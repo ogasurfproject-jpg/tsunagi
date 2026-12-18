@@ -326,6 +326,10 @@ jobs:
       contents: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # keep_board.py checks the board with run_board.py, which loads the referee from the HORIZON SHIELD files below.
+      # No implementation runs in this job; the fetch is the pinned commit of tools/tsunagi/hs_pin.json, nothing else.
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
       # The board comes from the score job's outputs; the artifact is read only when the board was too large for them.
       # Code an implementation runs may be able to delete artifacts of the run, so a missing artifact is not this job's
       # failure while the outputs hold the board.
