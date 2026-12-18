@@ -16,7 +16,9 @@
   "workers/a2a-card-sign/interop-matrix/vectors/",
   "workers/a2a-task-evidence/canon-v0/",
   "workers/hs-ledger/nenrin/",
-  "workers/hs-ledger/src/chain_v1.mjs"
+  "workers/hs-ledger/src/chain_v1.mjs",
+  "workers/hs-ledger/src/ed25519_point.mjs",
+  "workers/hs-ledger/src/ledger_append.mjs"
  ],
  "exclude": [
   "workers/hs-ledger/nenrin/tasuki-v0/"
