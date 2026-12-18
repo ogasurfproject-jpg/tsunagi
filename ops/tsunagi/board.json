@@ -1,5 +1,5 @@
 {
-  "board_sha256": "1c6c7a35be52fd9eef5c02bcbda46f2dac68e7e9218fe88432c9912b6691ae48",
+  "board_sha256": "6158aa2a21e19fce336a199365294226c24f894747c9fc1104ef05babc98ca22",
   "differential": {
     "agree": 40,
     "bundles": 40,
@@ -172,7 +172,7 @@
     "hs-a2a-task-evidence-canon": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-a2a-task-evidence-canon",
       "language": "Python",
       "license": null,
@@ -182,7 +182,7 @@
     "hs-cll-signed-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-cll-signed-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -192,7 +192,7 @@
     "hs-erc8404-v4-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-erc8404-v4-reader",
       "language": "Python",
       "license": null,
@@ -202,7 +202,7 @@
     "hs-ledger-trace-pin": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-ledger-trace-pin",
       "language": "JavaScript",
       "license": null,
@@ -212,7 +212,7 @@
     "hs-mhw0-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-mhw0-reader",
       "language": "Python",
       "license": null,
@@ -222,7 +222,7 @@
     "hs-nenrin-go": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-nenrin-go",
       "language": "Go",
       "license": null,
@@ -232,7 +232,7 @@
     "hs-nenrin-pypi": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-nenrin-pypi",
       "language": "Python",
       "license": null,
@@ -242,7 +242,7 @@
     "hs-nenrin-reference": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-nenrin-reference",
       "language": "JavaScript",
       "license": null,
@@ -252,7 +252,7 @@
     "hs-rvr-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-rvr-reader",
       "language": "Python",
       "license": null,
@@ -262,7 +262,7 @@
     "hs-settle-v1.10-approval": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-settle-v1.10-approval",
       "language": "Python",
       "license": null,
@@ -272,7 +272,7 @@
     "hs-trace-anchor-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-trace-anchor-reader",
       "language": "Python",
       "license": null,
@@ -282,7 +282,7 @@
     "hs-trace-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-trace-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -292,7 +292,7 @@
     "hs-trace-policy-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-trace-policy-reader",
       "language": "Python",
       "license": null,
@@ -302,7 +302,7 @@
     "hs-trace-signature-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-trace-signature-reader",
       "language": "Python",
       "license": null,
@@ -312,7 +312,7 @@
     "hs-x402-check-payment-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-x402-check-payment-reader",
       "language": "Python",
       "license": null,
@@ -322,7 +322,7 @@
     "hs-x402-receipt-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "id": "hs-x402-receipt-reader",
       "language": "Python",
       "license": null,
@@ -407,7 +407,7 @@
     "probity-a2a-card-readers": {
       "author": "astrogilda, Probity AI",
       "clone_error": null,
-      "commit": "1f438735102f982f982f92b546959ffcb4036800",
+      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
       "id": "probity-a2a-card-readers",
       "language": "Python",
       "license": "Apache-2.0",
@@ -511,9 +511,9 @@
       "sha256": "564b83e19ba3cbaffb478bffae6cac77be04655af63d5b6de98e74712ecf6191"
     },
     "earlier": {
-      "agree": 23,
+      "agree": 24,
       "disagree": [],
-      "nights": 23
+      "nights": 24
     },
     "export": {
       "bytes": 171942,
@@ -619,7 +619,7 @@
     "ok": true,
     "reason": null,
     "schema": "hs-tsunagi-ledger-vlc-v1",
-    "seconds": 11.1,
+    "seconds": 10.0,
     "stamped_heads": {
       "agree": 11,
       "confirmed": 11,
@@ -639,7 +639,7 @@
     },
     "status": "ran"
   },
-  "measured_at": "2026-12-18T16:37:57Z",
+  "measured_at": "2026-12-18T23:51:03Z",
   "pairs": [
     {
       "a": "babyblueviper1-approval-v2",
@@ -1148,10 +1148,10 @@
       "what": "the 12 mmr_consistency cases of real MMR proofs over this project's NENRIN ledger and each changed in one place, answered by the TRACE registry's own adapter and by this project's checkpoint reader, and compared by the board; the answer for every case must agree"
     }
   ],
-  "repository_commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+  "repository_commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
   "runs": [
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -1189,7 +1189,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -1254,2052 +1254,16 @@
       },
       "pinned": false,
       "reproduced": 13,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.2-edge",
-      "exit": 0,
-      "expected_total": 36,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 36,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "evidence_empty_array": {
-          "ok": true,
-          "reason": null
-        },
-        "evidence_empty_object": {
-          "ok": true,
-          "reason": null
-        },
-        "evidence_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "grant_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "key_identity_noncanonical_signbit": {
-          "ok": true,
-          "reason": null
-        },
-        "key_identity_small_order": {
-          "ok": true,
-          "reason": null
-        },
-        "key_mixed_order": {
-          "ok": true,
-          "reason": null
-        },
-        "key_order8_small_order": {
-          "ok": true,
-          "reason": null
-        },
-        "obs_element_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "obs_nonobject_with_valid": {
-          "ok": true,
-          "reason": null
-        },
-        "outcome_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "prev_absent_seq0": {
-          "ok": true,
-          "reason": null
-        },
-        "receipt_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "receipts_element_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "require_signatures_false": {
-          "ok": true,
-          "reason": null
-        },
-        "require_signatures_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "seq_duplicate_same_verdict": {
-          "ok": true,
-          "reason": null
-        },
-        "seq_not_integer": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_canonical_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_missing_padding": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_noncanonical_trailing_bits": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_trailing_newline": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_urlsafe_alphabet": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_whitespace": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_fraction_truncation_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_hour_24": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_impossible_day": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_lowercase_tz": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_offset": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_real_day_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_second_60": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_trailing_newline": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_year_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "unknown_bundle_keys": {
-          "ok": true,
-          "reason": null
-        },
-        "verdict_missing_is_distinct": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 36,
       "scored_by": "board",
       "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.2-action-presence",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "action_empty_object_accepted": {
-          "ok": true,
-          "reason": null
-        },
-        "action_empty_string": {
-          "ok": true,
-          "reason": null
-        },
-        "action_false": {
-          "ok": true,
-          "reason": null
-        },
-        "action_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "action_null": {
-          "ok": true,
-          "reason": null
-        },
-        "action_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_null": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_zero": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.3-survivors",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "p00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "p01_caller_sig_bit_flipped": {
-          "ok": true,
-          "reason": null
-        },
-        "p02_grant_signed_by_provider_key": {
-          "ok": true,
-          "reason": null
-        },
-        "p03_grant_ref_not_recomputing": {
-          "ok": true,
-          "reason": null
-        },
-        "p04_receipt_id_not_recomputing": {
-          "ok": true,
-          "reason": null
-        },
-        "p05_receipt_names_other_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "p06_hour_24_inside_window": {
-          "ok": true,
-          "reason": null
-        },
-        "p07_executed_after_not_after": {
-          "ok": true,
-          "reason": null
-        },
-        "p08_receipt_from_unauthorized_provider": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.3-own-proto",
-      "exit": 0,
-      "expected_total": 7,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 7,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "q00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "q01_own_proto_in_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "q02_own_proto_in_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "q03_own_proto_in_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "q04_audit_note_in_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "q05_audit_note_in_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "q06_audit_note_in_intent": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 7,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-conformance-v0-pinned",
-      "exit": 0,
-      "expected_total": 45,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 45,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "s00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_absent_with_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_intent_only": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_null_with_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_both_null_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_and_from_missing_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_and_to_missing_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_missing_from_null_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_lower_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s04_window_inverted": {
-          "ok": true,
-          "reason": null
-        },
-        "s04_window_zero_width": {
-          "ok": true,
-          "reason": null
-        },
-        "s05_intent_declared_after_exec": {
-          "ok": true,
-          "reason": null
-        },
-        "s06_obs_duplicate_h0": {
-          "ok": true,
-          "reason": null
-        },
-        "s06_obs_reversed": {
-          "ok": true,
-          "reason": null
-        },
-        "s07_outcome_array": {
-          "ok": true,
-          "reason": null
-        },
-        "s07_outcome_string": {
-          "ok": true,
-          "reason": null
-        },
-        "s08_evidence_kind_other": {
-          "ok": true,
-          "reason": null
-        },
-        "s09_link_upper_hex": {
-          "ok": true,
-          "reason": null
-        },
-        "s09_link_upper_prefix": {
-          "ok": true,
-          "reason": null
-        },
-        "s10_raction_nfd_vs_nfc": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_both_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_int_vs_int": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_int_vs_string": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_missing_vs_null": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_missing_vs_pass": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_null_vs_null": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_object_vs_object": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g13_caller_did_fragment": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g15_bad_caller_sig_extra_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g16_forged_witness_counts_in_r4": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g1_receipts_dup_malformed_binding": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g2a_consent_noncanonical": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g3_task_id_all_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g4_intent_without_grant_bad_sig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g5_observations_only_malformed": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_after_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_after_false": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_before_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g7_provider_equal_objects_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g9_bundle_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_open_grant_absent_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_open_grant_null_nosig": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 45,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.4-second-kill",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "k00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "k00b_base_with_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "k01_forged_second_receipt_set_aside": {
-          "ok": true,
-          "reason": null
-        },
-        "k02_intent_declared_after_not_after": {
-          "ok": true,
-          "reason": null
-        },
-        "k03_grant_ref_absent": {
-          "ok": true,
-          "reason": null
-        },
-        "k04_receipt_grant_ref_upper_case": {
-          "ok": true,
-          "reason": null
-        },
-        "k05_executed_at_31_september": {
-          "ok": true,
-          "reason": null
-        },
-        "k06_not_before_31_september": {
-          "ok": true,
-          "reason": null
-        },
-        "k07_intent_from_unauthorized_provider": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-intake-v0",
-      "exit": 0,
-      "expected_total": 28,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 28,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "canonicalization__01-non-ascii-values": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__02-non-bmp-values": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__03-utf16-key-order": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__04-utf16-key-order-nested": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_integer_out_of_range": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_lone_surrogate": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_non_finite_float": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_plain_trace": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_missing_runtime": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_wrong_profile": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__01-no-policy-uri": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__02-resolved-and-matches": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__03-digest-mismatch-minimal-mutation": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__04-digest-mismatch-different-object": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__05-referent-unreachable-no-route": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__06-resolved-and-matches-sha384": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__07-digest-bound-to-other-referent": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__08-policy-uri-is-a-relative-reference": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__09-sha384-bound-to-other-referent": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__10-policy-uri-carries-a-space": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__11-referent-unreachable-route-fails": {
-          "ok": true,
-          "reason": null
-        },
-        "signed_delegated_hop": {
-          "ok": true,
-          "reason": null
-        },
-        "signed_root": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_appraisal_full": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_cmcp_runtime": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_level0": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_level0_with_transcript": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_openshell_import": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 28,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-bind-v0",
-      "exit": 0,
-      "expected_total": 28,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 28,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "bind_acted_at_fraction": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_extra_member": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_other_relation": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_schema_other": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_sig_unpadded": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_signature_without_context": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_signed_by_other_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_states_other_thumbprint": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_uppercase_sha": {
-          "ok": true,
-          "reason": null
-        },
-        "binder_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_bernstein_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_iat_300s_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_max_age_zero_same_second": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_stale_allowed_by_policy": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_summit_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_trace_library_record": {
-          "ok": true,
-          "reason": null
-        },
-        "policy_binder_keys_not_list": {
-          "ok": true,
-          "reason": null
-        },
-        "policy_max_age_negative": {
-          "ok": true,
-          "reason": null
-        },
-        "record_changed_after_bind": {
-          "ok": true,
-          "reason": null
-        },
-        "record_lone_surrogate": {
-          "ok": true,
-          "reason": null
-        },
-        "three_independent_failures": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_claim_tampered": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_enveloped": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_issued_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_key_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_stale_at_act": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_unsafe_integer": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_unsigned_level0": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 28,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-span-v0",
-      "exit": 0,
-      "expected_total": 16,
-      "implementation": "hs-nenrin-reference",
-      "mode": "rerun",
-      "of": 16,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "span_attributes_of_another_bind": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_bernstein_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_iat_300s_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_max_age_zero_same_second": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_stale_allowed_by_policy": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_summit_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_trace_library_record": {
-          "ok": true,
-          "reason": null
-        },
-        "span_correct_but_binder_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "span_correct_but_trace_tampered": {
-          "ok": true,
-          "reason": null
-        },
-        "span_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "span_numeric_value": {
-          "ok": true,
-          "reason": null
-        },
-        "span_other_schema": {
-          "ok": true,
-          "reason": null
-        },
-        "span_record_sha_swapped": {
-          "ok": true,
-          "reason": null
-        },
-        "span_thumbprint_case_changed": {
-          "ok": true,
-          "reason": null
-        },
-        "span_url_points_elsewhere": {
-          "ok": true,
-          "reason": null
-        },
-        "span_without_bind_sha": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 16,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0",
-      "exit": 0,
-      "expected_total": 5,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 5,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "broken_chain": {
-          "ok": true,
-          "reason": null
-        },
-        "disagreement": {
-          "ok": true,
-          "reason": null
-        },
-        "equivocation": {
-          "ok": true,
-          "reason": null
-        },
-        "forged_signature": {
-          "ok": true,
-          "reason": null
-        },
-        "pass": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 5,
-      "scored_by": "board",
-      "seconds": 11.9,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.1",
-      "exit": 0,
-      "expected_total": 13,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 13,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "evidence_malformed": {
-          "ok": true,
-          "reason": null
-        },
-        "incomplete_pair": {
-          "ok": true,
-          "reason": null
-        },
-        "linkage_unpresented": {
-          "ok": true,
-          "reason": null
-        },
-        "linkage_unreconciled": {
-          "ok": true,
-          "reason": null
-        },
-        "non_utc_timestamp": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_signature_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_without_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "provider_sig_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "self_authorized": {
-          "ok": true,
-          "reason": null
-        },
-        "task_id_mismatch": {
-          "ok": true,
-          "reason": null
-        },
-        "task_id_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "witness_is_party": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 13,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 36,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "evidence_empty_array": {
-          "ok": true,
-          "reason": null
-        },
-        "evidence_empty_object": {
-          "ok": true,
-          "reason": null
-        },
-        "evidence_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "grant_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "key_identity_noncanonical_signbit": {
-          "ok": true,
-          "reason": null
-        },
-        "key_identity_small_order": {
-          "ok": true,
-          "reason": null
-        },
-        "key_mixed_order": {
-          "ok": true,
-          "reason": null
-        },
-        "key_order8_small_order": {
-          "ok": true,
-          "reason": null
-        },
-        "obs_element_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "obs_nonobject_with_valid": {
-          "ok": true,
-          "reason": null
-        },
-        "outcome_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "prev_absent_seq0": {
-          "ok": true,
-          "reason": null
-        },
-        "receipt_key_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "receipts_element_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "require_signatures_false": {
-          "ok": true,
-          "reason": null
-        },
-        "require_signatures_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "seq_duplicate_same_verdict": {
-          "ok": true,
-          "reason": null
-        },
-        "seq_not_integer": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_canonical_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_missing_padding": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_noncanonical_trailing_bits": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_trailing_newline": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_urlsafe_alphabet": {
-          "ok": true,
-          "reason": null
-        },
-        "sig_whitespace": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_fraction_truncation_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_hour_24": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_impossible_day": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_lowercase_tz": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_offset": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_real_day_ok": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_second_60": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_trailing_newline": {
-          "ok": true,
-          "reason": null
-        },
-        "ts_year_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "unknown_bundle_keys": {
-          "ok": true,
-          "reason": null
-        },
-        "verdict_missing_is_distinct": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 36,
-      "scored_by": "board",
-      "seconds": 0.2,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.2-action-presence",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "action_empty_object_accepted": {
-          "ok": true,
-          "reason": null
-        },
-        "action_empty_string": {
-          "ok": true,
-          "reason": null
-        },
-        "action_false": {
-          "ok": true,
-          "reason": null
-        },
-        "action_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "action_null": {
-          "ok": true,
-          "reason": null
-        },
-        "action_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_null": {
-          "ok": true,
-          "reason": null
-        },
-        "intent_action_zero": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.3-survivors",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "p00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "p01_caller_sig_bit_flipped": {
-          "ok": true,
-          "reason": null
-        },
-        "p02_grant_signed_by_provider_key": {
-          "ok": true,
-          "reason": null
-        },
-        "p03_grant_ref_not_recomputing": {
-          "ok": true,
-          "reason": null
-        },
-        "p04_receipt_id_not_recomputing": {
-          "ok": true,
-          "reason": null
-        },
-        "p05_receipt_names_other_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "p06_hour_24_inside_window": {
-          "ok": true,
-          "reason": null
-        },
-        "p07_executed_after_not_after": {
-          "ok": true,
-          "reason": null
-        },
-        "p08_receipt_from_unauthorized_provider": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.3-own-proto",
-      "exit": 0,
-      "expected_total": 7,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 7,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "q00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "q01_own_proto_in_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "q02_own_proto_in_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "q03_own_proto_in_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "q04_audit_note_in_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "q05_audit_note_in_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "q06_audit_note_in_intent": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 7,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-conformance-v0-pinned",
-      "exit": 0,
-      "expected_total": 45,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 45,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "s00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_absent_with_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_intent_only": {
-          "ok": true,
-          "reason": null
-        },
-        "s01_open_grant_null_with_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_both_null_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_and_from_missing_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_and_to_missing_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s02_r1_witness_missing_from_null_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_lower_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "s03_abind_upper_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s04_window_inverted": {
-          "ok": true,
-          "reason": null
-        },
-        "s04_window_zero_width": {
-          "ok": true,
-          "reason": null
-        },
-        "s05_intent_declared_after_exec": {
-          "ok": true,
-          "reason": null
-        },
-        "s06_obs_duplicate_h0": {
-          "ok": true,
-          "reason": null
-        },
-        "s06_obs_reversed": {
-          "ok": true,
-          "reason": null
-        },
-        "s07_outcome_array": {
-          "ok": true,
-          "reason": null
-        },
-        "s07_outcome_string": {
-          "ok": true,
-          "reason": null
-        },
-        "s08_evidence_kind_other": {
-          "ok": true,
-          "reason": null
-        },
-        "s09_link_upper_hex": {
-          "ok": true,
-          "reason": null
-        },
-        "s09_link_upper_prefix": {
-          "ok": true,
-          "reason": null
-        },
-        "s10_raction_nfd_vs_nfc": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_both_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_int_vs_int": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_int_vs_string": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_missing_vs_null": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_missing_vs_pass": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_null_vs_null": {
-          "ok": true,
-          "reason": null
-        },
-        "s12_r4_object_vs_object": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g13_caller_did_fragment": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g15_bad_caller_sig_extra_receipt": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g16_forged_witness_counts_in_r4": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g1_receipts_dup_malformed_binding": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g2a_consent_noncanonical": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g3_task_id_all_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g4_intent_without_grant_bad_sig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g5_observations_only_malformed": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_after_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_after_false": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g6_not_before_zero": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g7_provider_equal_objects_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_g9_bundle_not_object": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_open_grant_absent_nosig": {
-          "ok": true,
-          "reason": null
-        },
-        "s13_open_grant_null_nosig": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 45,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.4-second-kill",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "k00_base": {
-          "ok": true,
-          "reason": null
-        },
-        "k00b_base_with_intent": {
-          "ok": true,
-          "reason": null
-        },
-        "k01_forged_second_receipt_set_aside": {
-          "ok": true,
-          "reason": null
-        },
-        "k02_intent_declared_after_not_after": {
-          "ok": true,
-          "reason": null
-        },
-        "k03_grant_ref_absent": {
-          "ok": true,
-          "reason": null
-        },
-        "k04_receipt_grant_ref_upper_case": {
-          "ok": true,
-          "reason": null
-        },
-        "k05_executed_at_31_september": {
-          "ok": true,
-          "reason": null
-        },
-        "k06_not_before_31_september": {
-          "ok": true,
-          "reason": null
-        },
-        "k07_intent_from_unauthorized_provider": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-intake-v0",
-      "exit": 0,
-      "expected_total": 28,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 28,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "canonicalization__01-non-ascii-values": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__02-non-bmp-values": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__03-utf16-key-order": {
-          "ok": true,
-          "reason": null
-        },
-        "canonicalization__04-utf16-key-order-nested": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_integer_out_of_range": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_lone_surrogate": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_non_finite_float": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_canonical_plain_trace": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_missing_runtime": {
-          "ok": true,
-          "reason": null
-        },
-        "invalid_wrong_profile": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__01-no-policy-uri": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__02-resolved-and-matches": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__03-digest-mismatch-minimal-mutation": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__04-digest-mismatch-different-object": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__05-referent-unreachable-no-route": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__06-resolved-and-matches-sha384": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__07-digest-bound-to-other-referent": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__08-policy-uri-is-a-relative-reference": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__09-sha384-bound-to-other-referent": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__10-policy-uri-carries-a-space": {
-          "ok": true,
-          "reason": null
-        },
-        "policy-resolution__11-referent-unreachable-route-fails": {
-          "ok": true,
-          "reason": null
-        },
-        "signed_delegated_hop": {
-          "ok": true,
-          "reason": null
-        },
-        "signed_root": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_appraisal_full": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_cmcp_runtime": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_level0": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_level0_with_transcript": {
-          "ok": true,
-          "reason": null
-        },
-        "valid_openshell_import": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 28,
-      "scored_by": "board",
-      "seconds": 0.0,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-bind-v0",
-      "exit": 0,
-      "expected_total": 28,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 28,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "bind_acted_at_fraction": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_extra_member": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_other_relation": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_schema_other": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_sig_unpadded": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_signature_without_context": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_signed_by_other_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_states_other_thumbprint": {
-          "ok": true,
-          "reason": null
-        },
-        "bind_uppercase_sha": {
-          "ok": true,
-          "reason": null
-        },
-        "binder_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_bernstein_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_iat_300s_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_max_age_zero_same_second": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_stale_allowed_by_policy": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_summit_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "bound_trace_library_record": {
-          "ok": true,
-          "reason": null
-        },
-        "policy_binder_keys_not_list": {
-          "ok": true,
-          "reason": null
-        },
-        "policy_max_age_negative": {
-          "ok": true,
-          "reason": null
-        },
-        "record_changed_after_bind": {
-          "ok": true,
-          "reason": null
-        },
-        "record_lone_surrogate": {
-          "ok": true,
-          "reason": null
-        },
-        "three_independent_failures": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_claim_tampered": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_enveloped": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_issued_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_key_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_stale_at_act": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_unsafe_integer": {
-          "ok": true,
-          "reason": null
-        },
-        "trace_unsigned_level0": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 28,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-trace-span-v0",
-      "exit": 0,
-      "expected_total": 16,
-      "implementation": "hs-nenrin-go",
-      "mode": "rerun",
-      "of": 16,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "span_attributes_of_another_bind": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_bernstein_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_iat_300s_after_act": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_max_age_zero_same_second": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_stale_allowed_by_policy": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_summit_registered_key": {
-          "ok": true,
-          "reason": null
-        },
-        "span_bound_trace_library_record": {
-          "ok": true,
-          "reason": null
-        },
-        "span_correct_but_binder_not_pinned": {
-          "ok": true,
-          "reason": null
-        },
-        "span_correct_but_trace_tampered": {
-          "ok": true,
-          "reason": null
-        },
-        "span_empty": {
-          "ok": true,
-          "reason": null
-        },
-        "span_numeric_value": {
-          "ok": true,
-          "reason": null
-        },
-        "span_other_schema": {
-          "ok": true,
-          "reason": null
-        },
-        "span_record_sha_swapped": {
-          "ok": true,
-          "reason": null
-        },
-        "span_thumbprint_case_changed": {
-          "ok": true,
-          "reason": null
-        },
-        "span_url_points_elsewhere": {
-          "ok": true,
-          "reason": null
-        },
-        "span_without_bind_sha": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 16,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0",
-      "exit": 0,
-      "expected_total": 5,
-      "implementation": "hs-nenrin-pypi",
-      "mode": "rerun",
-      "of": 5,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "broken_chain": {
-          "ok": true,
-          "reason": null
-        },
-        "disagreement": {
-          "ok": true,
-          "reason": null
-        },
-        "equivocation": {
-          "ok": true,
-          "reason": null
-        },
-        "forged_signature": {
-          "ok": true,
-          "reason": null
-        },
-        "pass": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 5,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.1",
-      "exit": 0,
-      "expected_total": 13,
-      "implementation": "hs-nenrin-pypi",
-      "mode": "rerun",
-      "of": 13,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "evidence_malformed": {
-          "ok": true,
-          "reason": null
-        },
-        "incomplete_pair": {
-          "ok": true,
-          "reason": null
-        },
-        "linkage_unpresented": {
-          "ok": true,
-          "reason": null
-        },
-        "linkage_unreconciled": {
-          "ok": true,
-          "reason": null
-        },
-        "non_utc_timestamp": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_signature_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "preflight_without_grant": {
-          "ok": true,
-          "reason": null
-        },
-        "provider_sig_invalid": {
-          "ok": true,
-          "reason": null
-        },
-        "self_authorized": {
-          "ok": true,
-          "reason": null
-        },
-        "task_id_mismatch": {
-          "ok": true,
-          "reason": null
-        },
-        "task_id_missing": {
-          "ok": true,
-          "reason": null
-        },
-        "witness_is_party": {
-          "ok": true,
-          "reason": null
-        }
-      },
-      "pinned": false,
-      "reproduced": 13,
-      "scored_by": "board",
-      "seconds": 0.1,
-      "status": "ran"
-    },
-    {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
-      "corpus": "nenrin-interop-v0.2-edge",
-      "exit": 0,
-      "expected_total": 36,
-      "implementation": "hs-nenrin-pypi",
+      "implementation": "hs-nenrin-reference",
       "mode": "rerun",
       "of": 36,
       "ours": true,
@@ -3457,7 +1421,2043 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "action_empty_object_accepted": {
+          "ok": true,
+          "reason": null
+        },
+        "action_empty_string": {
+          "ok": true,
+          "reason": null
+        },
+        "action_false": {
+          "ok": true,
+          "reason": null
+        },
+        "action_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "action_null": {
+          "ok": true,
+          "reason": null
+        },
+        "action_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_null": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_zero": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.3-survivors",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "p00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "p01_caller_sig_bit_flipped": {
+          "ok": true,
+          "reason": null
+        },
+        "p02_grant_signed_by_provider_key": {
+          "ok": true,
+          "reason": null
+        },
+        "p03_grant_ref_not_recomputing": {
+          "ok": true,
+          "reason": null
+        },
+        "p04_receipt_id_not_recomputing": {
+          "ok": true,
+          "reason": null
+        },
+        "p05_receipt_names_other_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "p06_hour_24_inside_window": {
+          "ok": true,
+          "reason": null
+        },
+        "p07_executed_after_not_after": {
+          "ok": true,
+          "reason": null
+        },
+        "p08_receipt_from_unauthorized_provider": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.3-own-proto",
+      "exit": 0,
+      "expected_total": 7,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 7,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "q00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "q01_own_proto_in_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "q02_own_proto_in_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "q03_own_proto_in_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "q04_audit_note_in_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "q05_audit_note_in_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "q06_audit_note_in_intent": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 7,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-conformance-v0-pinned",
+      "exit": 0,
+      "expected_total": 45,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 45,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "s00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_absent_with_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_intent_only": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_null_with_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_both_null_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_and_from_missing_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_and_to_missing_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_missing_from_null_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_lower_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s04_window_inverted": {
+          "ok": true,
+          "reason": null
+        },
+        "s04_window_zero_width": {
+          "ok": true,
+          "reason": null
+        },
+        "s05_intent_declared_after_exec": {
+          "ok": true,
+          "reason": null
+        },
+        "s06_obs_duplicate_h0": {
+          "ok": true,
+          "reason": null
+        },
+        "s06_obs_reversed": {
+          "ok": true,
+          "reason": null
+        },
+        "s07_outcome_array": {
+          "ok": true,
+          "reason": null
+        },
+        "s07_outcome_string": {
+          "ok": true,
+          "reason": null
+        },
+        "s08_evidence_kind_other": {
+          "ok": true,
+          "reason": null
+        },
+        "s09_link_upper_hex": {
+          "ok": true,
+          "reason": null
+        },
+        "s09_link_upper_prefix": {
+          "ok": true,
+          "reason": null
+        },
+        "s10_raction_nfd_vs_nfc": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_both_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_int_vs_int": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_int_vs_string": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_missing_vs_null": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_missing_vs_pass": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_null_vs_null": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_object_vs_object": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g13_caller_did_fragment": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g15_bad_caller_sig_extra_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g16_forged_witness_counts_in_r4": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g1_receipts_dup_malformed_binding": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g2a_consent_noncanonical": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g3_task_id_all_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g4_intent_without_grant_bad_sig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g5_observations_only_malformed": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_after_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_after_false": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_before_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g7_provider_equal_objects_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g9_bundle_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_open_grant_absent_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_open_grant_null_nosig": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 45,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.4-second-kill",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "k00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "k00b_base_with_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "k01_forged_second_receipt_set_aside": {
+          "ok": true,
+          "reason": null
+        },
+        "k02_intent_declared_after_not_after": {
+          "ok": true,
+          "reason": null
+        },
+        "k03_grant_ref_absent": {
+          "ok": true,
+          "reason": null
+        },
+        "k04_receipt_grant_ref_upper_case": {
+          "ok": true,
+          "reason": null
+        },
+        "k05_executed_at_31_september": {
+          "ok": true,
+          "reason": null
+        },
+        "k06_not_before_31_september": {
+          "ok": true,
+          "reason": null
+        },
+        "k07_intent_from_unauthorized_provider": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-intake-v0",
+      "exit": 0,
+      "expected_total": 28,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 28,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "canonicalization__01-non-ascii-values": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__02-non-bmp-values": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__03-utf16-key-order": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__04-utf16-key-order-nested": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_integer_out_of_range": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_lone_surrogate": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_non_finite_float": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_plain_trace": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_missing_runtime": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_wrong_profile": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__01-no-policy-uri": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__02-resolved-and-matches": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__03-digest-mismatch-minimal-mutation": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__04-digest-mismatch-different-object": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__05-referent-unreachable-no-route": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__06-resolved-and-matches-sha384": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__07-digest-bound-to-other-referent": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__08-policy-uri-is-a-relative-reference": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__09-sha384-bound-to-other-referent": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__10-policy-uri-carries-a-space": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__11-referent-unreachable-route-fails": {
+          "ok": true,
+          "reason": null
+        },
+        "signed_delegated_hop": {
+          "ok": true,
+          "reason": null
+        },
+        "signed_root": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_appraisal_full": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_cmcp_runtime": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_level0": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_level0_with_transcript": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_openshell_import": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 28,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-bind-v0",
+      "exit": 0,
+      "expected_total": 28,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 28,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "bind_acted_at_fraction": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_extra_member": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_other_relation": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_schema_other": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_sig_unpadded": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_signature_without_context": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_signed_by_other_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_states_other_thumbprint": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_uppercase_sha": {
+          "ok": true,
+          "reason": null
+        },
+        "binder_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_bernstein_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_iat_300s_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_max_age_zero_same_second": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_stale_allowed_by_policy": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_summit_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_trace_library_record": {
+          "ok": true,
+          "reason": null
+        },
+        "policy_binder_keys_not_list": {
+          "ok": true,
+          "reason": null
+        },
+        "policy_max_age_negative": {
+          "ok": true,
+          "reason": null
+        },
+        "record_changed_after_bind": {
+          "ok": true,
+          "reason": null
+        },
+        "record_lone_surrogate": {
+          "ok": true,
+          "reason": null
+        },
+        "three_independent_failures": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_claim_tampered": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_enveloped": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_issued_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_key_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_stale_at_act": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_unsafe_integer": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_unsigned_level0": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 28,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-span-v0",
+      "exit": 0,
+      "expected_total": 16,
+      "implementation": "hs-nenrin-reference",
+      "mode": "rerun",
+      "of": 16,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "span_attributes_of_another_bind": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_bernstein_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_iat_300s_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_max_age_zero_same_second": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_stale_allowed_by_policy": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_summit_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_trace_library_record": {
+          "ok": true,
+          "reason": null
+        },
+        "span_correct_but_binder_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "span_correct_but_trace_tampered": {
+          "ok": true,
+          "reason": null
+        },
+        "span_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "span_numeric_value": {
+          "ok": true,
+          "reason": null
+        },
+        "span_other_schema": {
+          "ok": true,
+          "reason": null
+        },
+        "span_record_sha_swapped": {
+          "ok": true,
+          "reason": null
+        },
+        "span_thumbprint_case_changed": {
+          "ok": true,
+          "reason": null
+        },
+        "span_url_points_elsewhere": {
+          "ok": true,
+          "reason": null
+        },
+        "span_without_bind_sha": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 16,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0",
+      "exit": 0,
+      "expected_total": 5,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 5,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "broken_chain": {
+          "ok": true,
+          "reason": null
+        },
+        "disagreement": {
+          "ok": true,
+          "reason": null
+        },
+        "equivocation": {
+          "ok": true,
+          "reason": null
+        },
+        "forged_signature": {
+          "ok": true,
+          "reason": null
+        },
+        "pass": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 5,
+      "scored_by": "board",
+      "seconds": 11.4,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.1",
+      "exit": 0,
+      "expected_total": 13,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 13,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "evidence_malformed": {
+          "ok": true,
+          "reason": null
+        },
+        "incomplete_pair": {
+          "ok": true,
+          "reason": null
+        },
+        "linkage_unpresented": {
+          "ok": true,
+          "reason": null
+        },
+        "linkage_unreconciled": {
+          "ok": true,
+          "reason": null
+        },
+        "non_utc_timestamp": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_signature_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_without_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "provider_sig_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "self_authorized": {
+          "ok": true,
+          "reason": null
+        },
+        "task_id_mismatch": {
+          "ok": true,
+          "reason": null
+        },
+        "task_id_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "witness_is_party": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 13,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.2-edge",
+      "exit": 0,
+      "expected_total": 36,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 36,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "evidence_empty_array": {
+          "ok": true,
+          "reason": null
+        },
+        "evidence_empty_object": {
+          "ok": true,
+          "reason": null
+        },
+        "evidence_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "grant_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "key_identity_noncanonical_signbit": {
+          "ok": true,
+          "reason": null
+        },
+        "key_identity_small_order": {
+          "ok": true,
+          "reason": null
+        },
+        "key_mixed_order": {
+          "ok": true,
+          "reason": null
+        },
+        "key_order8_small_order": {
+          "ok": true,
+          "reason": null
+        },
+        "obs_element_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "obs_nonobject_with_valid": {
+          "ok": true,
+          "reason": null
+        },
+        "outcome_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "prev_absent_seq0": {
+          "ok": true,
+          "reason": null
+        },
+        "receipt_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "receipts_element_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "require_signatures_false": {
+          "ok": true,
+          "reason": null
+        },
+        "require_signatures_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "seq_duplicate_same_verdict": {
+          "ok": true,
+          "reason": null
+        },
+        "seq_not_integer": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_canonical_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_missing_padding": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_noncanonical_trailing_bits": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_trailing_newline": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_urlsafe_alphabet": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_whitespace": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_fraction_truncation_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_hour_24": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_impossible_day": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_lowercase_tz": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_offset": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_real_day_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_second_60": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_trailing_newline": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_year_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "unknown_bundle_keys": {
+          "ok": true,
+          "reason": null
+        },
+        "verdict_missing_is_distinct": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 36,
+      "scored_by": "board",
+      "seconds": 0.2,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.2-action-presence",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "action_empty_object_accepted": {
+          "ok": true,
+          "reason": null
+        },
+        "action_empty_string": {
+          "ok": true,
+          "reason": null
+        },
+        "action_false": {
+          "ok": true,
+          "reason": null
+        },
+        "action_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "action_null": {
+          "ok": true,
+          "reason": null
+        },
+        "action_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_null": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_action_zero": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.3-survivors",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "p00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "p01_caller_sig_bit_flipped": {
+          "ok": true,
+          "reason": null
+        },
+        "p02_grant_signed_by_provider_key": {
+          "ok": true,
+          "reason": null
+        },
+        "p03_grant_ref_not_recomputing": {
+          "ok": true,
+          "reason": null
+        },
+        "p04_receipt_id_not_recomputing": {
+          "ok": true,
+          "reason": null
+        },
+        "p05_receipt_names_other_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "p06_hour_24_inside_window": {
+          "ok": true,
+          "reason": null
+        },
+        "p07_executed_after_not_after": {
+          "ok": true,
+          "reason": null
+        },
+        "p08_receipt_from_unauthorized_provider": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.3-own-proto",
+      "exit": 0,
+      "expected_total": 7,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 7,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "q00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "q01_own_proto_in_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "q02_own_proto_in_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "q03_own_proto_in_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "q04_audit_note_in_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "q05_audit_note_in_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "q06_audit_note_in_intent": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 7,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-conformance-v0-pinned",
+      "exit": 0,
+      "expected_total": 45,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 45,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "s00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_absent_with_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_intent_only": {
+          "ok": true,
+          "reason": null
+        },
+        "s01_open_grant_null_with_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_both_null_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_and_from_missing_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_and_to_missing_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s02_r1_witness_missing_from_null_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_lower_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "s03_abind_upper_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s04_window_inverted": {
+          "ok": true,
+          "reason": null
+        },
+        "s04_window_zero_width": {
+          "ok": true,
+          "reason": null
+        },
+        "s05_intent_declared_after_exec": {
+          "ok": true,
+          "reason": null
+        },
+        "s06_obs_duplicate_h0": {
+          "ok": true,
+          "reason": null
+        },
+        "s06_obs_reversed": {
+          "ok": true,
+          "reason": null
+        },
+        "s07_outcome_array": {
+          "ok": true,
+          "reason": null
+        },
+        "s07_outcome_string": {
+          "ok": true,
+          "reason": null
+        },
+        "s08_evidence_kind_other": {
+          "ok": true,
+          "reason": null
+        },
+        "s09_link_upper_hex": {
+          "ok": true,
+          "reason": null
+        },
+        "s09_link_upper_prefix": {
+          "ok": true,
+          "reason": null
+        },
+        "s10_raction_nfd_vs_nfc": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_both_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_int_vs_int": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_int_vs_string": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_missing_vs_null": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_missing_vs_pass": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_null_vs_null": {
+          "ok": true,
+          "reason": null
+        },
+        "s12_r4_object_vs_object": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g13_caller_did_fragment": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g15_bad_caller_sig_extra_receipt": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g16_forged_witness_counts_in_r4": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g1_receipts_dup_malformed_binding": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g2a_consent_noncanonical": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g3_task_id_all_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g4_intent_without_grant_bad_sig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g5_observations_only_malformed": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_after_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_after_false": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g6_not_before_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g7_provider_equal_objects_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_g9_bundle_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_open_grant_absent_nosig": {
+          "ok": true,
+          "reason": null
+        },
+        "s13_open_grant_null_nosig": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 45,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.4-second-kill",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "k00_base": {
+          "ok": true,
+          "reason": null
+        },
+        "k00b_base_with_intent": {
+          "ok": true,
+          "reason": null
+        },
+        "k01_forged_second_receipt_set_aside": {
+          "ok": true,
+          "reason": null
+        },
+        "k02_intent_declared_after_not_after": {
+          "ok": true,
+          "reason": null
+        },
+        "k03_grant_ref_absent": {
+          "ok": true,
+          "reason": null
+        },
+        "k04_receipt_grant_ref_upper_case": {
+          "ok": true,
+          "reason": null
+        },
+        "k05_executed_at_31_september": {
+          "ok": true,
+          "reason": null
+        },
+        "k06_not_before_31_september": {
+          "ok": true,
+          "reason": null
+        },
+        "k07_intent_from_unauthorized_provider": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-intake-v0",
+      "exit": 0,
+      "expected_total": 28,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 28,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "canonicalization__01-non-ascii-values": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__02-non-bmp-values": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__03-utf16-key-order": {
+          "ok": true,
+          "reason": null
+        },
+        "canonicalization__04-utf16-key-order-nested": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_integer_out_of_range": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_lone_surrogate": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_non_finite_float": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_canonical_plain_trace": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_missing_runtime": {
+          "ok": true,
+          "reason": null
+        },
+        "invalid_wrong_profile": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__01-no-policy-uri": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__02-resolved-and-matches": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__03-digest-mismatch-minimal-mutation": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__04-digest-mismatch-different-object": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__05-referent-unreachable-no-route": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__06-resolved-and-matches-sha384": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__07-digest-bound-to-other-referent": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__08-policy-uri-is-a-relative-reference": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__09-sha384-bound-to-other-referent": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__10-policy-uri-carries-a-space": {
+          "ok": true,
+          "reason": null
+        },
+        "policy-resolution__11-referent-unreachable-route-fails": {
+          "ok": true,
+          "reason": null
+        },
+        "signed_delegated_hop": {
+          "ok": true,
+          "reason": null
+        },
+        "signed_root": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_appraisal_full": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_cmcp_runtime": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_level0": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_level0_with_transcript": {
+          "ok": true,
+          "reason": null
+        },
+        "valid_openshell_import": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 28,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-bind-v0",
+      "exit": 0,
+      "expected_total": 28,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 28,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "bind_acted_at_fraction": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_extra_member": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_other_relation": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_schema_other": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_sig_unpadded": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_signature_without_context": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_signed_by_other_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_states_other_thumbprint": {
+          "ok": true,
+          "reason": null
+        },
+        "bind_uppercase_sha": {
+          "ok": true,
+          "reason": null
+        },
+        "binder_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_bernstein_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_iat_300s_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_max_age_zero_same_second": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_stale_allowed_by_policy": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_summit_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "bound_trace_library_record": {
+          "ok": true,
+          "reason": null
+        },
+        "policy_binder_keys_not_list": {
+          "ok": true,
+          "reason": null
+        },
+        "policy_max_age_negative": {
+          "ok": true,
+          "reason": null
+        },
+        "record_changed_after_bind": {
+          "ok": true,
+          "reason": null
+        },
+        "record_lone_surrogate": {
+          "ok": true,
+          "reason": null
+        },
+        "three_independent_failures": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_claim_tampered": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_enveloped": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_issued_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_key_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_stale_at_act": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_unsafe_integer": {
+          "ok": true,
+          "reason": null
+        },
+        "trace_unsigned_level0": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 28,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-trace-span-v0",
+      "exit": 0,
+      "expected_total": 16,
+      "implementation": "hs-nenrin-go",
+      "mode": "rerun",
+      "of": 16,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "span_attributes_of_another_bind": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_bernstein_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_iat_300s_after_act": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_max_age_zero_same_second": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_stale_allowed_by_policy": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_summit_registered_key": {
+          "ok": true,
+          "reason": null
+        },
+        "span_bound_trace_library_record": {
+          "ok": true,
+          "reason": null
+        },
+        "span_correct_but_binder_not_pinned": {
+          "ok": true,
+          "reason": null
+        },
+        "span_correct_but_trace_tampered": {
+          "ok": true,
+          "reason": null
+        },
+        "span_empty": {
+          "ok": true,
+          "reason": null
+        },
+        "span_numeric_value": {
+          "ok": true,
+          "reason": null
+        },
+        "span_other_schema": {
+          "ok": true,
+          "reason": null
+        },
+        "span_record_sha_swapped": {
+          "ok": true,
+          "reason": null
+        },
+        "span_thumbprint_case_changed": {
+          "ok": true,
+          "reason": null
+        },
+        "span_url_points_elsewhere": {
+          "ok": true,
+          "reason": null
+        },
+        "span_without_bind_sha": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 16,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0",
+      "exit": 0,
+      "expected_total": 5,
+      "implementation": "hs-nenrin-pypi",
+      "mode": "rerun",
+      "of": 5,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "broken_chain": {
+          "ok": true,
+          "reason": null
+        },
+        "disagreement": {
+          "ok": true,
+          "reason": null
+        },
+        "equivocation": {
+          "ok": true,
+          "reason": null
+        },
+        "forged_signature": {
+          "ok": true,
+          "reason": null
+        },
+        "pass": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 5,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.1",
+      "exit": 0,
+      "expected_total": 13,
+      "implementation": "hs-nenrin-pypi",
+      "mode": "rerun",
+      "of": 13,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "evidence_malformed": {
+          "ok": true,
+          "reason": null
+        },
+        "incomplete_pair": {
+          "ok": true,
+          "reason": null
+        },
+        "linkage_unpresented": {
+          "ok": true,
+          "reason": null
+        },
+        "linkage_unreconciled": {
+          "ok": true,
+          "reason": null
+        },
+        "non_utc_timestamp": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_signature_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "preflight_without_grant": {
+          "ok": true,
+          "reason": null
+        },
+        "provider_sig_invalid": {
+          "ok": true,
+          "reason": null
+        },
+        "self_authorized": {
+          "ok": true,
+          "reason": null
+        },
+        "task_id_mismatch": {
+          "ok": true,
+          "reason": null
+        },
+        "task_id_missing": {
+          "ok": true,
+          "reason": null
+        },
+        "witness_is_party": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 13,
+      "scored_by": "board",
+      "seconds": 0.1,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
+      "corpus": "nenrin-interop-v0.2-edge",
+      "exit": 0,
+      "expected_total": 36,
+      "implementation": "hs-nenrin-pypi",
+      "mode": "rerun",
+      "of": 36,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "evidence_empty_array": {
+          "ok": true,
+          "reason": null
+        },
+        "evidence_empty_object": {
+          "ok": true,
+          "reason": null
+        },
+        "evidence_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "grant_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "intent_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "key_identity_noncanonical_signbit": {
+          "ok": true,
+          "reason": null
+        },
+        "key_identity_small_order": {
+          "ok": true,
+          "reason": null
+        },
+        "key_mixed_order": {
+          "ok": true,
+          "reason": null
+        },
+        "key_order8_small_order": {
+          "ok": true,
+          "reason": null
+        },
+        "obs_element_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "obs_nonobject_with_valid": {
+          "ok": true,
+          "reason": null
+        },
+        "outcome_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "prev_absent_seq0": {
+          "ok": true,
+          "reason": null
+        },
+        "receipt_key_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "receipts_element_not_object": {
+          "ok": true,
+          "reason": null
+        },
+        "require_signatures_false": {
+          "ok": true,
+          "reason": null
+        },
+        "require_signatures_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "seq_duplicate_same_verdict": {
+          "ok": true,
+          "reason": null
+        },
+        "seq_not_integer": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_canonical_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_missing_padding": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_noncanonical_trailing_bits": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_trailing_newline": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_urlsafe_alphabet": {
+          "ok": true,
+          "reason": null
+        },
+        "sig_whitespace": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_fraction_truncation_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_hour_24": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_impossible_day": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_lowercase_tz": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_offset": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_real_day_ok": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_second_60": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_trailing_newline": {
+          "ok": true,
+          "reason": null
+        },
+        "ts_year_zero": {
+          "ok": true,
+          "reason": null
+        },
+        "unknown_bundle_keys": {
+          "ok": true,
+          "reason": null
+        },
+        "verdict_missing_is_distinct": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 36,
+      "scored_by": "board",
+      "seconds": 0.2,
+      "status": "ran"
+    },
+    {
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -3511,7 +3511,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -3565,7 +3565,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -3611,7 +3611,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -3809,7 +3809,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -3863,7 +3863,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -3993,7 +3993,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4123,7 +4123,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -4205,7 +4205,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4331,7 +4331,7 @@
       "pinned": false,
       "reproduced": 28,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -4348,7 +4348,7 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "implementation",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran",
       "stdout_sha256": "b97c6088c71964e16445d2293aa18ec011e890d40b13887d2eefb866c74a9295"
     },
@@ -5264,7 +5264,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5328,7 +5328,7 @@
       "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5427,7 +5427,7 @@
       "status": "ran"
     },
     {
-      "commit": "1f438735102f982f982f92b546959ffcb4036800",
+      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -5498,7 +5498,7 @@
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "1f438735102f982f982f92b546959ffcb4036800",
+      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -5537,7 +5537,7 @@
       "stdout_sha256": "bf88276f294a4815a0a88d888b87a8b744fcae33710dcfef6ce2f6042112c93b"
     },
     {
-      "commit": "1f438735102f982f982f92b546959ffcb4036800",
+      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -5798,7 +5798,7 @@
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "1f438735102f982f982f92b546959ffcb4036800",
+      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -5960,9 +5960,9 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "implementation",
-      "seconds": 1.9,
+      "seconds": 1.8,
       "status": "ran",
-      "stdout_sha256": "e173149ae4a7d07bf2a0a59558af27878c827af0bd7e82bda6c485ccd7a63e9f"
+      "stdout_sha256": "505b048eca0d279784a20a5e90abdc0747042c3bbb94819870216bec62b927e6"
     },
     {
       "commit": "a8e12763ce8648797b93b217226457c49218fd97",
@@ -6262,7 +6262,7 @@
       ],
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 0.6,
       "status": "ran",
       "stdout_sha256": "e18a61c6e3224b2db2354f98d08be02cada3496b22de5c55b65180aa8e13ffb7"
     },
@@ -6338,7 +6338,7 @@
       ],
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.5,
+      "seconds": 0.4,
       "status": "ran",
       "stdout_sha256": "8e47a0ae1a303b3bbedc8932ca05daa9a34cc9b8024b1b04f244803d296b6609"
     },
@@ -6356,9 +6356,9 @@
       "pinned": false,
       "reproduced": 11,
       "scored_by": "implementation",
-      "seconds": 1.9,
+      "seconds": 1.6,
       "status": "ran",
-      "stdout_sha256": "cda949df4f5bc1ae5e008d61a9eef2b0836ddd15cec7471eb627c333cd93bdaa"
+      "stdout_sha256": "4b5384ba8bc0321d70e3340460d5ab25de1662e23549fdb9cd3bbdc161d76683"
     },
     {
       "commit": "de125120119e4a2ef70a6df0f58d5f87d00e2968",
@@ -6433,7 +6433,7 @@
       ],
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.1,
       "status": "ran",
       "stdout_sha256": "4cf52990ecf76cdeaa279b3772825519dd5cdc66b599c2145b94c7a1a2a6eaab"
     },
@@ -6598,7 +6598,7 @@
       ],
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.1,
       "status": "ran",
       "stdout_sha256": "a756c8462f56295f646603b63959ab883c917bdcfb8a933f7b34961fa33121c9"
     },
@@ -6664,7 +6664,7 @@
       ],
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.1,
       "status": "ran",
       "stdout_sha256": "cb94277358e9ea722ea14bccbb8eef329ea177276e1a27745cf4cf1103dc700c"
     },
@@ -7234,7 +7234,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 2.2,
+      "seconds": 2.6,
       "status": "ran"
     },
     {
@@ -7600,7 +7600,7 @@
         }
       },
       "pinned": true,
-      "report_sha256": "31278fd71097bcd52e093845b21ed170fafbe46cbccf601aeade38b19fc6e4bc",
+      "report_sha256": "f5611edffa00e97619bedab342e14c456c2f67be933c5c48d44fb5ffb209b396",
       "reproduced": 3,
       "scored_by": "board",
       "seconds": 0.1,
@@ -7969,14 +7969,14 @@
         }
       },
       "pinned": true,
-      "report_sha256": "55563f323d1d3203d534a782e6d979b61fc6fd911e4cc272c54fa1d976eb3b76",
+      "report_sha256": "91ed53423c43eab8a9dfdcac2910713abcdcd176525cd859ca4b51dc85ab4c66",
       "reproduced": 3,
       "scored_by": "board",
-      "seconds": 2.3,
+      "seconds": 3.2,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "erc8404-rvr-canonical-json-v0",
       "exit": 0,
       "expected_total": 38,
@@ -9426,7 +9426,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "erc8404-v4-lab-v0",
       "exit": 0,
       "expected_total": 109,
@@ -9881,7 +9881,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "x402-delivered-resource-v0",
       "exit": 0,
       "expected_total": 12,
@@ -10000,11 +10000,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.9,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "x402-delivered-resource-v1",
       "exit": 0,
       "expected_total": 14,
@@ -10138,7 +10138,7 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 1.0,
+      "seconds": 0.9,
       "status": "ran"
     },
     {
@@ -10249,7 +10249,7 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 4.1,
+      "seconds": 3.5,
       "status": "ran"
     },
     {
@@ -10375,11 +10375,11 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 4.7,
+      "seconds": 4.2,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "check-payment-v0",
       "exit": 0,
       "expected_total": 7,
@@ -10457,7 +10457,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "check-payment-v1",
       "exit": 0,
       "expected_total": 9,
@@ -10547,7 +10547,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.5,
+      "seconds": 0.4,
       "status": "ran"
     },
     {
@@ -10631,7 +10631,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 1.1,
+      "seconds": 0.9,
       "status": "ran"
     },
     {
@@ -10705,11 +10705,11 @@
       "pinned": true,
       "reproduced": 7,
       "scored_by": "board",
-      "seconds": 0.6,
+      "seconds": 0.9,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "a2a-task-evidence-canon-v0/reference",
       "exit": 0,
       "expected_total": 7,
@@ -10755,7 +10755,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "a2a-task-evidence-canon-v0/rfc8785",
       "exit": 0,
       "expected_total": 7,
@@ -10801,7 +10801,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
       "exit": 0,
       "expected_total": 7,
@@ -11509,7 +11509,7 @@
       "pinned": false,
       "reproduced": 2,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
@@ -11647,7 +11647,7 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 0.8,
+      "seconds": 0.9,
       "status": "ran"
     },
     {
@@ -11713,11 +11713,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-anchor-inclusion-v1",
       "exit": 0,
       "expected_total": 27,
@@ -11843,7 +11843,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-registry-verifier-v1/batch_inclusion",
       "exit": 0,
       "expected_total": 16,
@@ -11925,7 +11925,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-registry-verifier-v1/producer_signature",
       "exit": 0,
       "expected_total": 4,
@@ -11955,11 +11955,11 @@
       "pinned": false,
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-canonicalization-v1",
       "exit": 0,
       "expected_total": 4,
@@ -11993,7 +11993,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-registry-verifier-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 3,
@@ -12023,7 +12023,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-registry-verifier-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 2,
@@ -12049,7 +12049,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-registry-verifier-v1/checkpoint_signature",
       "exit": 0,
       "expected_total": 3,
@@ -12079,7 +12079,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 14,
@@ -12153,7 +12153,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 12,
@@ -12219,7 +12219,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "trace-policy-resolution-v1",
       "exit": 0,
       "expected_total": 13,
@@ -12289,7 +12289,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "cll-03-signature-v1",
       "exit": 0,
       "expected_total": 26,
@@ -12407,11 +12407,11 @@
       "pinned": false,
       "reproduced": 26,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-raw",
       "exit": 0,
       "expected_total": 54,
@@ -12645,7 +12645,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-cose",
       "exit": 0,
       "expected_total": 14,
@@ -12719,7 +12719,7 @@
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "cll-checkpoint-conformance-pre03-v1/receipt",
       "exit": 0,
       "expected_total": 90,
@@ -13093,11 +13093,11 @@
       "pinned": false,
       "reproduced": 90,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "cll-checkpoint-conformance-pre03-v1/outcome",
       "exit": 0,
       "expected_total": 537,
@@ -15259,11 +15259,11 @@
       "pinned": false,
       "reproduced": 537,
       "scored_by": "board",
-      "seconds": 0.4,
+      "seconds": 0.6,
       "status": "ran"
     },
     {
-      "commit": "da5b6d2e2ddd295cab1a7166f42844b7e832e990",
+      "commit": "b63d8c92e40b1609f5cab51869308343593e00ed",
       "corpus": "mhw-0-b8868ae",
       "exit": 0,
       "expected_total": 10,
@@ -15317,7 +15317,7 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 23.5,
+      "seconds": 23.4,
       "status": "ran"
     },
     {
@@ -15375,7 +15375,7 @@
       "pinned": true,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 23.3,
+      "seconds": 23.4,
       "status": "ran"
     }
   ],
