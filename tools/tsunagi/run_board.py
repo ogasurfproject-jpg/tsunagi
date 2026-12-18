@@ -20,19 +20,6 @@ candidate rule's bytes for the same inputs (workers/a2a-task-evidence/canon-v0);
 Since 2026-12-08 a third, /codepoint-ascii-integer, the rule of AER-1's Section 7.1, on which the board runs the serializer
 of the AER-1 conformance runners (zambodotdev/aer-1, conformance.py and conformance.js) at the head of their branch.
 
-YORIAI's vectors (parse "batch_yoriai_referee"): yoriai-measure-v2, yoriai-log-v1 and yoriai-witness-v1, from YORIAI's own
-vector files pinned in expected/yoriai-ee6069c/, and yoriai-log-v1-0.16.2 and yoriai-select-v1, from those of its tag v0.16.2
-pinned in expected/yoriai-299e481/, yoriai-convert-v1, from that of its tag v0.16.3 pinned in expected/yoriai-e032452/,
-yoriai-convert-v1-0.16.4, from that of its tag v0.16.4 pinned in expected/yoriai-c06aafa/, the five of its tag v0.16.5
-(yoriai-measure-v2-0.16.5, yoriai-log-v1-0.16.5, yoriai-witness-v1-0.16.5, yoriai-select-v1-0.16.5, yoriai-convert-v1-0.16.5)
-pinned in expected/yoriai-4009985/, yoriai-log-v1-0.16.6 and yoriai-witness-v1-0.16.6, from those of its tag v0.16.6 pinned
-in expected/yoriai-2c5aeba/ with its attestors file and the root certificate of the enclave that file lists, and
-yoriai-witness-v1-0.16.7, from that of its tag v0.16.7 pinned in expected/yoriai-5ae8a0d/ with its attestors file and the two
-root certificates that file names (Google's and Intel Trust Authority's).
-The board writes what YORIAI's checks hand an implementation (@in), the
-implementation writes the value it computed for each vector (@out), and the board compares every value with the pinned one
-(yoriai_corpus.py). Vectors are named as YORIAI's checks name a failure.
-
 Receipts (parse "batch_receipt_referee"): x402-delivered-resource-v0 and -v1, the delivered-resource x402 payment receipt
 of babyblueviper1/invinoveritas as recorded and copies of it changed one way each (v1 is v0 and two more). The board writes each case's files (@in),
 the implementation answers accepted or refused (@out), and the board compares every answer with the corpus pinned in
@@ -46,12 +33,6 @@ and the buyer's bound args. The board writes each case's inputs (@in), the imple
 (@out), and the board compares both with the corpus pinned in expected/, whose answers are an outside reader's
 (tools/x402_check_payment) and agree with the cases' author's own (payment_corpus.py). A checker with check_payment.py's
 command line runs through adapters/check_payment_batch.py, offline, on the recorded answers only.
-
-The tasuki walk (parse "batch_tasuki_referee"): nenrin-tasuki-walk-v1, the walk of one paid call of the SEKI door link by
-link (workers/hs-ledger/nenrin/tasuki-v0/TASUKI.md), as closed worlds of answers: the public's answers of 2026-11-08 and
-copies changed one way each. The board writes each case's world and instant (@in), the implementation writes verdict, exit,
-causes and [link, state, follows] per link (@out), and the board compares them with the vectors, whose sha256 is pinned in
-expected/ (tasuki_corpus.py). Both rows are this project's; the vectors are its own walk's.
 
 TRACE's anchor inclusion vectors (parse "batch_trace_referee"): trace-anchor-inclusion-v1, the 27 numbered vectors of TRACE's
 conformance suite (agentrust-io/trace-spec, conformance/tests/vectors/anchor-inclusion at e349f18f, Apache-2.0), copied into
@@ -152,7 +133,7 @@ KEEP_REPORTS = None   # --keep-reports DIR: write each crosswalk comparison repo
 # the board's own tools and adapters. Snapshotted before anything outside runs, checked and restored after each run.
 GUARDED = [os.path.join(NENRIN, d) for d in ("interop-v0", "interop-v0.1", "interop-v0.2", "interop-v0.3", "conformance-v0", "sdk", "sdk-python/src",
                                              "musubi-v0", "trace-intake-v0", "trace-bind-v0", "trace-span-v0", "trace-pin-v0",
-                                             "vate-s3-v0", "tasuki-v0")] + [HERE, os.path.join(ROOT, "tools", "erc8404"),
+                                             "vate-s3-v0")] + [HERE, os.path.join(ROOT, "tools", "erc8404"),
                                                                os.path.join(ROOT, "tools", "x402_receipt"),
                                                                os.path.join(ROOT, "tools", "x402_check_payment"),
                                                                os.path.join(ROOT, "tools", "trace_anchor"),
@@ -621,18 +602,6 @@ def _ledger_vlc():
 LEDGER_VLC = _ledger_vlc()
 
 
-def _yoriai():
-    """yoriai_corpus.py beside this file: YORIAI's conformance vectors, pinned here and refereed by the board (parse
-    "batch_yoriai_referee"). Loaded by path like the referee, before any outside code runs."""
-    spec = importlib.util.spec_from_file_location("tsunagi_yoriai_corpus", os.path.join(HERE, "yoriai_corpus.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-YORIAI = _yoriai()
-
-
 def _receipt():
     """receipt_corpus.py beside this file: receipt corpora, pinned here and refereed by the board (parse
     "batch_receipt_referee"). Loaded by path like the referee, before any outside code runs."""
@@ -649,15 +618,6 @@ def _payment():
     """payment_corpus.py beside this file: payment corpora, pinned here and refereed by the board (parse
     "batch_payment_referee"). Loaded by path like the referee, before any outside code runs."""
     spec = importlib.util.spec_from_file_location("tsunagi_payment_corpus", os.path.join(HERE, "payment_corpus.py"))
-    mod = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(mod)
-    return mod
-
-
-def _tasuki():
-    """tasuki_corpus.py beside this file: the tasuki walk's vectors, pinned here and refereed by the board (parse
-    "batch_tasuki_referee"). Loaded by path like the referee, before any outside code runs."""
-    spec = importlib.util.spec_from_file_location("tsunagi_tasuki_corpus", os.path.join(HERE, "tasuki_corpus.py"))
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
@@ -683,7 +643,6 @@ def _cll():
 
 
 PAYMENT = _payment()
-TASUKI = _tasuki()
 TRACE = _trace()
 CLL = _cll()
 
@@ -979,7 +938,7 @@ def step_ok(key, val):
 def compact(board):
     """In a run the board scored, a case answered with exactly the value it wanted is written as {"ok": true} (with any
     other field it had, such as "reason"), without "result" and "want": the value is the corpus's own, pinned in this
-    repository, so writing it twice for every passing case added only bytes (2026-12-09: YORIAI's rows of digests were
+    repository, so writing it twice for every passing case added only bytes (2026-12-09: one project's rows of digests were
     most of the board, which travels in job outputs GitHub caps at 1 MB). A case answered otherwise keeps both, and so
     does an ok case whose "want" names a set of answers rather than one value. Pairs are made before this, from the
     full answers, and a run an implementation scored itself is left as it reported."""
@@ -1395,10 +1354,8 @@ def run_board(spec, ext_dir, local=None, providers=None):
     approval = {n: load_approval_corpus(n) for n in APPROVAL_CORPORA}
     crosswalk = {n: load_crosswalk_expected(n) for n in CROSSWALK_CORPORA}
     canon = {n: load_canonical_corpus(n) for n in CANONICAL_CORPORA}
-    yoriai = {n: YORIAI.load(n) for n in YORIAI.CORPORA}
     receipt = {n: RECEIPT.load(n) for n in RECEIPT.CORPORA}
     payment = {n: PAYMENT.load(n) for n in PAYMENT.CORPORA}
-    tasuki = {n: TASUKI.load(n) for n in TASUKI.CORPORA}
     trace = {n: TRACE.load(n) for n in TRACE.CORPORA}
     cll = {n: CLL.load(n) for n in CLL.CORPORA}
     mhw = {}
@@ -1524,8 +1481,8 @@ def run_board(spec, ext_dir, local=None, providers=None):
                                     "problem": "the run changed files the board scores against; they were restored and the cell is not a pass"})
                     rows.append(row)
                     continue
-                if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee", "batch_yoriai_referee",
-                                    "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee",
+                if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
+                                    "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee",
                                     "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
@@ -1537,18 +1494,12 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         if run["parse"] == "batch_approval_referee":
                             cases, batch = approval[run["corpus"]]
                             score = score_approval
-                        elif run["parse"] == "batch_yoriai_referee":
-                            cases, batch = yoriai[run["corpus"]]
-                            score = lambda c, r, t, name=run["corpus"]: YORIAI.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_receipt_referee":
                             cases, batch = receipt[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: RECEIPT.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_payment_referee":
                             cases, batch = payment[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: PAYMENT.score(name, c, r, t)  # noqa: E731
-                        elif run["parse"] == "batch_tasuki_referee":
-                            cases, batch = tasuki[run["corpus"]]
-                            score = lambda c, r, t, name=run["corpus"]: TASUKI.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_trace_referee":
                             cases, batch = trace[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: TRACE.score(name, c, r, t)  # noqa: E731
@@ -1724,8 +1675,8 @@ def differential(spec, heads, dirs, vectors, snap=None):
             "note": "fresh keys and signatures every run; there is no frozen answer, only whether the implementations agree"}
 
 
-BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee", "batch_yoriai_referee",
-                "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_tasuki_referee", "batch_trace_referee",
+BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
+                "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
                 "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings")
 
 

@@ -1,0 +1,44 @@
+{
+ "what": "The HORIZON SHIELD reference implementations and test vectors that some rows of the TSUNAGI board run or read. They belong to ogasurfproject-jpg/horizon-shield and stay under that repository's license; fetch_hs.py copies them into a checkout at this one commit, and .gitignore keeps them out of this repository.",
+ "repo": "https://github.com/ogasurfproject-jpg/horizon-shield",
+ "commit": "8399831b803642f5cedf8f23289cec9a53fd4723",
+ "paths": [
+  "tools/cll_signed_checkpoint_reader/",
+  "tools/erc8404/",
+  "tools/mhw0/",
+  "tools/nenrin_cll/",
+  "tools/peer_head/",
+  "tools/trace_anchor/",
+  "tools/x402_check_payment/",
+  "tools/x402_receipt/",
+  "tools/tsunagi/hs_approval_batch.py",
+  "tools/tsunagi/hs_approval_on.py",
+  "workers/a2a-card-sign/interop-matrix/vectors/",
+  "workers/a2a-task-evidence/canon-v0/",
+  "workers/hs-ledger/nenrin/",
+  "workers/hs-ledger/src/chain_v1.mjs"
+ ],
+ "exclude": [
+  "workers/hs-ledger/nenrin/tasuki-v0/"
+ ],
+ "sets": {
+  "conformance": [
+   "tools/erc8404/",
+   "workers/hs-ledger/nenrin/interop-v0/",
+   "workers/hs-ledger/nenrin/interop-v0.1/",
+   "workers/hs-ledger/nenrin/interop-v0.2/",
+   "workers/hs-ledger/nenrin/interop-v0.3/",
+   "workers/hs-ledger/nenrin/conformance-v0/pinned/",
+   "workers/hs-ledger/nenrin/interop-v0.4/second-kill/",
+   "workers/hs-ledger/nenrin/trace-intake-v0/",
+   "workers/hs-ledger/nenrin/trace-bind-v0/",
+   "workers/hs-ledger/nenrin/trace-span-v0/",
+   "workers/hs-ledger/nenrin/trace-pin-v0/",
+   "workers/hs-ledger/nenrin/vate-s3-v0/",
+   "workers/hs-ledger/nenrin/musubi-v0/fixtures/babyblueviper1_approver_v2/",
+   "workers/hs-ledger/nenrin/sdk-python/src/nenrin_verify/*.py",
+   "workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/"
+  ]
+ },
+ "sets_what": "conformance: what the reusable workflow tsunagi-conformance.yml needs to score a single row in someone else's CI (the same paths its sparse checkout held before the split). The default, every path in paths, is what the nightly board needs."
+}

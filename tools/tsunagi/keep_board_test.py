@@ -67,8 +67,9 @@ NOW = calendar.timegm(time.strptime(board0["measured_at"], "%Y-%m-%dT%H:%M:%SZ")
 # ---- for an honest board, what it writes is what the board says ---------------------------------------------------
 t("render: making every string plain changes nothing in BOARD.md for the kept board",
   RB.to_md(kb.deep_plain(board0), kb.deep_plain(hist0)) == RB.to_md(board0, hist0))
-t("registry: every implementation on the kept board is a row of this checkout's implementations.json",
-  set(board0["implementations"]) <= {i["id"] for i in spec_now["implementations"]})
+t("registry: every implementation on the kept board is a row of this checkout's implementations.json, or one it retired",
+  set(board0["implementations"]) <= {i["id"] for i in spec_now["implementations"]} | {r["id"] for r in spec_now.get("retired", [])})
+t("registry: a retired id is not also a row", not ({i["id"] for i in spec_now["implementations"]} & {r["id"] for r in spec_now.get("retired", [])}))
 same = True
 for iid, b in RB.badges(board0).items():
     p = os.path.join(KEPT, "badges", iid + ".json")

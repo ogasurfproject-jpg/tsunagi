@@ -5,6 +5,13 @@ repository at the default branch head, against the corpora in this repository. T
 [`ops/tsunagi/BOARD.md`](../../ops/tsunagi/BOARD.md), with the whole run in `board.json` (sha256 inside),
 streaks in `history.json` and a badge per implementation in `badges/`.
 
+TSUNAGI began on 2026-10-08 inside ogasurfproject-jpg/horizon-shield and was split out into this repository with its
+history on 2026-12-19. Some rows run HORIZON SHIELD's own reference implementations, and some corpora are HORIZON SHIELD's
+test vectors. Those stay in that repository under its own license: `tools/tsunagi/fetch_hs.py` copies them into a
+checkout at the one commit named in `tools/tsunagi/hs_pin.json`, `.gitignore` keeps them out of this repository, and
+every workflow that needs them runs the fetch first. Run `python3 -I tools/tsunagi/fetch_hs.py` once before running the
+board or its tests locally.
+
 What a green cell establishes: that this code, at this commit, reproduced this corpus on this run. What it does not:
 that the corpus is right, that the code is correct elsewhere, or anything about who wrote it. A green cell is not an
 endorsement, and a red one is written down, never hidden.
@@ -48,38 +55,6 @@ answer (`result`) beside the expected value (`want`).
   `a2a-task-evidence-canon-v0/codepoint-ascii-integer`: the rule of AER-1's Section 7.1, on which the board runs the
   serializers of AER-1's own conformance runners (zambodotdev/aer-1, Python and JavaScript) every night. Score your
   binding on the corpus of the rule it implements.
-- **Refereed by the board, YORIAI's vectors** (`"parse": "batch_yoriai_referee"`): `yoriai-measure-v2` (111),
-  `yoriai-log-v1` (424) and `yoriai-witness-v1` (72), YORIAI's own conformance vectors (github.com/ogasurfproject-jpg/yoriai,
-  `vectors/`), pinned in `tools/tsunagi/expected/yoriai-ee6069c/` with the attestors file, each by sha256, as taken at
-  commit `ee6069c1`. The board writes one JSON object (`corpus`, `source`, the inputs) holding what YORIAI's own checks
-  hand an implementation, your command writes `{"<vector>": {"value": <what you computed>}}` or
-  `{"<vector>": {"error": "..."}}`, and the board compares every value with the pinned one after canonical JSON
-  (`tools/tsunagi/yoriai_corpus.py`); `yoriai-measure-v2` by the rule its vector file states (every key of expected except
-  the top-level `reading`, numbers as strings with three decimals). Vectors are named as YORIAI's checks name a failure
-  (`canonical 3`, `inclusion 2/5`, `receipt: <name>`, `case 12`, `report 3`). The first rows are the reference
-  implementations by YORIAI (Yakumo Co., Ltd.), whose representative director also runs this board, in Python and
-  JavaScript; they are not independent implementations. They run through `adapters/yoriai_batch.py` and `.mjs`, and
-  YORIAI's own `VECTORS_PASS` is YORIAI's check, not the board's cell.
-  A second pair of rows, `yoriai-python-0.16.2` and `yoriai-js-0.16.2`, is pinned to the tag `v0.16.2` (commit `299e481e`,
-  the tree of the packages yoriai 0.16.2 on PyPI and npm). At that commit `measure-v2.json` and `witness-v1.json` are the
-  same bytes as at `ee6069c1`, so those rows run `yoriai-measure-v2` (111) and `yoriai-witness-v1` (72) as they are;
-  `log-v1.json` has 14 more vectors, the checks of a published answer (`publication: <name>`), which is
-  `yoriai-log-v1-0.16.2` (438); and `select-v1.json` is new, `yoriai-select-v1` (51, `select <k>`), compared by the rule
-  its vector file states, the same as measure-v2's. The two changed files are pinned in
-  `tools/tsunagi/expected/yoriai-299e481/` with the attestors file, each by sha256; 672 vectors a row. The rows pinned to
-  `ee6069c1` and their three corpora are not changed, so a number cited from them stays what it was.
-  A third pair of rows, `yoriai-python-0.16.3` and `yoriai-js-0.16.3`, is pinned to the tag `v0.16.3` (commit `e032452c`).
-  At that commit the four files above are the same bytes as at `299e481e`, and `convert-v1.json` is new,
-  `yoriai-convert-v1` (31, `convert <k>`): the votes read from a promptfoo results file or an Inspect AI eval log. A
-  vector's value is the votes or, for the 8 inputs the conversion refuses, the exact text of the error, compared whole.
-  The file is pinned in `tools/tsunagi/expected/yoriai-e032452/` by sha256; 703 vectors a row. The rows pinned to
-  `ee6069c1` and `299e481e` are not changed.
-  A fourth pair of rows, `yoriai-python-0.16.4` and `yoriai-js-0.16.4`, is pinned to the tag `v0.16.4` (commit `c06aafac`,
-  the tree of the packages `yoriai` 0.16.4 on PyPI and npm). At that commit the four files of `v0.16.2` are the same bytes,
-  and `convert-v1.json` keeps the 31 vectors of `v0.16.3` as its first 31 and adds 14, the votes read from a DeepEval test
-  run, 4 of them inputs the conversion refuses: `yoriai-convert-v1-0.16.4` (45), compared as above. The file is pinned in
-  `tools/tsunagi/expected/yoriai-c06aafa/` by sha256; 717 vectors a row. The rows pinned to `ee6069c1`, `299e481e` and
-  `e032452c` are not changed.
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in
@@ -103,16 +78,6 @@ answer (`result`) beside the expected value (`want`).
   checker with check_payment.py's command line runs unchanged through `adapters/check_payment_batch.py`, offline, on the
   recorded answers only (`--replay`, `--offline`); `--checker-arg` passes an argument through to the checker (this
   project's reader reads v0 with `--rules=v0`). `tools/x402_check_payment/README.md` has the cases.
-- **Refereed by the board, the tasuki walk** (`"parse": "batch_tasuki_referee"`): `nenrin-tasuki-walk-v1`, the walk of one
-  paid call of the SEKI door link by link (`workers/hs-ledger/nenrin/tasuki-v0/TASUKI.md`): 20 closed worlds, the public's
-  answers of 2026-11-08 and copies changed one way each, in `tasuki-v0/vectors/tasuki-walk-v1.json`, whose sha256 is pinned
-  in `tools/tsunagi/expected/nenrin-tasuki-walk-v1.json`. The board writes `[{"name", "record_sha256", "now", "answers"}]`
-  (answers: URL to `{status, body or body_b64}`; any other URL is 404 `{"error":"not_found"}`), your command writes
-  `{"<name>": {"verdict", "exit", "causes", "links": [[link, state, follows], ...]}}`, and the board compares the four
-  fields exactly (`tasuki_corpus.py`). The expectations are this project's own walk's (`nenrin_verify.tasuki`); both rows,
-  `hs-tasuki-python` and `hs-tasuki-js` (a second implementation written from TASUKI.md without reading the Python), are
-  this project's and are not a pair of independent implementations. TASUKI.md section 11 says what the vectors cannot
-  carry (settle->recompute by recomputation, the network, the clock, a witness answer).
 - **Refereed by the board, TRACE's anchor inclusion vectors** (`"parse": "batch_trace_referee"`): `trace-anchor-inclusion-v1`,
   the 27 numbered vectors of TRACE's conformance suite (`agentrust-io/trace-spec`, `conformance/tests/vectors/anchor-inclusion`
   at e349f18f, Apache-2.0), copied byte for byte into `tools/tsunagi/expected/trace-anchor-inclusion-v1/` and each pinned by
@@ -364,7 +329,7 @@ commit of this repository you pin, so a pass in your CI is the same kind of fact
 
     jobs:
       tsunagi:
-        uses: ogasurfproject-jpg/horizon-shield/.github/workflows/tsunagi-conformance.yml@<full commit sha>
+        uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-conformance.yml@<full commit sha>
         with:
           corpus: erc8404-rvr-canonical-json-v0
           command: python3 conformance/reader.py {in} {out}
@@ -385,7 +350,7 @@ reads no secret. The result is in the job summary; the job fails unless every ca
 
 `list` names the corpora a single row can be scored on: the NENRIN corpora, ERC-8404's `rvr-canonical-json-v0`, the three
 A2A Task Evidence corpora, the
-a2a-approval-v2 vectors, YORIAI's vectors, the x402 delivered-resource receipt, the CLL signed checkpoint groups, the A2A Agent Card signature groups and
+a2a-approval-v2 vectors, the x402 delivered-resource receipt, the CLL signed checkpoint groups, the A2A Agent Card signature groups and
 the VATE and NENRIN S3 crosswalk. To be on the board every night, and in IMPLEMENTATIONS.md, add your row (below).
 
 **A2A Agent Card signatures** (`a2a-card-sign-v01/s0-control`, `.../s3-unknown-fields`, `.../s3-unknown-isolated`, `.../s4-dual-name`): your command
@@ -424,7 +389,7 @@ commit, in your own repository. To list yourself under tonight's fresh bundles, 
 
 Your badge, for your own README:
 
-    ![TSUNAGI](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ogasurfproject-jpg/horizon-shield/main/ops/tsunagi/badges/<your-id>.json)
+    ![TSUNAGI](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ogasurfproject-jpg/tsunagi/main/ops/tsunagi/badges/<your-id>.json)
 
 To change your command, rename your row or leave the board, open an issue or a pull request; it is done the same
 day. The board runs your default branch head, unless your row sets `"pin"` to a full 40-hex commit sha agreed with you: then it runs exactly that commit, a pin that cannot be fetched is reported as not run (never replaced by the head), and the commit cell is marked pinned. Moving a pin is a separate change you approve. Each run row may also set `"mode"`: `rerun` (the default, the board runs your checker) or `saved` (the board compares reports you saved); board.json records which one each cell did. The board never runs outside code with a write token or a secret. Since 2026-12-08 every row runs in a job of its own, at the commit that night's plan resolved, and the board is scored in a job where no implementation's code runs, from the record your row's own job made (`run_board.py --record` and `--replay`, `tape_gate.py`): no other row's code can change your row's numbers, and if your job leaves no record that matches its own log, your row reads not run, with the reason.

@@ -374,20 +374,6 @@ t("check-payment: the author's checker at the head of its default branch runs v1
 t("check-payment: this project's reader runs v0 under --rules=v0 and v1 under its default rules",
   {r["corpus"]: r["cmd"][3:-2] for r in _pay["hs-x402-check-payment-reader"]["runs"]}
   == {"check-payment-v0": ["--checker", "reader.py", "--checker-arg", "--rules=v0"], "check-payment-v1": ["--checker", "reader.py"]})
-tsk_impls = [i for i in impls if any(r["parse"] == "batch_tasuki_referee" for r in i["runs"])]
-tsk_runs = [r for i in tsk_impls for r in i["runs"] if r["parse"] == "batch_tasuki_referee"]
-t("every tasuki-refereed run names a pinned corpus and counts all of its cases",
-  tsk_runs and all(r["corpus"] in rb.TASUKI.CORPORA and r["total"] == len(rb.TASUKI.load(r["corpus"])[0]) for r in tsk_runs))
-t("the tasuki rows are this project's two (Python and JavaScript), each saying it is not independent",
-  sorted(i["id"] for i in tsk_impls) == ["hs-tasuki-js", "hs-tasuki-python"] and all(i["ours"] for i in tsk_impls)
-  and all("not independent" in i["note"] or "not an independent" in i["note"] for i in tsk_impls))
-t("no pair counts the two tasuki rows as two people agreeing",   # the pairs of implementations.json, not the differential test's spec
-  not any({p.get("a"), p.get("b")} & {"hs-tasuki-js", "hs-tasuki-python"}
-          for p in json.load(open(os.path.join(rb.HERE, "implementations.json"), encoding="utf-8"))["pairs"]))
-t("integrity: the tasuki vectors, TASUKI.md and tasuki.mjs are guarded like the corpora",
-  os.path.join(rb.NENRIN, "tasuki-v0", "vectors", "tasuki-walk-v1.json") in rb.snapshot()
-  and os.path.join(rb.NENRIN, "tasuki-v0", "tasuki.mjs") in rb.snapshot())
-t("the tasuki walk's referee is one the board scores itself", "batch_tasuki_referee" in rb.BOARD_SCORED)
 trc_impls = [i for i in impls if any(r["parse"] == "batch_trace_referee" for r in i["runs"])]
 trc_runs = [r for i in trc_impls for r in i["runs"] if r["parse"] == "batch_trace_referee"]
 t("every TRACE-anchor-refereed run names a pinned corpus and counts all of its cases",
@@ -1363,8 +1349,14 @@ rb.TAPES, rb.REPLAY_DEADLINE, rb.HEADS = saved
 import fnmatch, re
 _wf = open(os.path.join(rb.ROOT, ".github", "workflows", "tsunagi-preview.yml"), encoding="utf-8").read()
 _paths = re.findall(r'^\s+- "([^"]+)"', _wf.split("\npermissions:")[0], re.M)
+# Since the split (2026-12-19) a guarded path fetched from horizon-shield changes only when tools/tsunagi/hs_pin.json does,
+# so a pull request that moves the pin must start these checks, and that covers every path the pin fetches.
+_pin = json.load(open(os.path.join(rb.HERE, "hs_pin.json"), encoding="utf-8"))
+_pinned = lambda rel: any(rel == q.rstrip("/") or (q.endswith("/") and rel.startswith(q)) for q in _pin["paths"])  # noqa: E731
+_pin_starts = any(fnmatch.fnmatch("tools/tsunagi/hs_pin.json", p) for p in _paths)
 _missing = [os.path.relpath(g, rb.ROOT).replace(os.sep, "/") for g in rb.GUARDED
-            if not any(fnmatch.fnmatch(os.path.relpath(g, rb.ROOT).replace(os.sep, "/") + "/x", p) for p in _paths)]
+            if not any(fnmatch.fnmatch(os.path.relpath(g, rb.ROOT).replace(os.sep, "/") + "/x", p) for p in _paths)
+            and not (_pin_starts and _pinned(os.path.relpath(g, rb.ROOT).replace(os.sep, "/")))]
 t("preview: a pull request that changes any corpus the board guards runs these checks (paths cover GUARDED: %s)" % (_missing or "all"),
   len(rb.GUARDED) > 0 and not _missing)
 

@@ -280,6 +280,10 @@ def main():
         if not ln.strip().startswith("/"):
             break
         pats.append(ln.strip().lstrip("/"))
+    # after the split the board step holds tools/tsunagi/ only; fetch_hs.py --set conformance then adds the HORIZON SHIELD
+    # corpora at the commit in hs_pin.json, so what the step can read is both lists together
+    pin = json.load(open(os.path.join(ROOT, "tools", "tsunagi", "hs_pin.json"), encoding="utf-8"))
+    pats = pats + list(pin["sets"]["conformance"])   # a directory ends in "/", as in the sparse list
     with tempfile.TemporaryDirectory(prefix="tsunagi-sparse-") as t:
         for rel in pats:
             if rel.endswith("/"):
@@ -300,7 +304,7 @@ def main():
         # negative control: list reads every A2A group, so the reusable workflow's sparse checkout must hold them; the
         # same checkout without that one line must fail on them (the line is there for a reason, not by chance)
         vec = "workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/"
-        check("the reusable workflow's sparse checkout holds the A2A groups", vec in pats, str(pats))
+        check("the reusable workflow's checkout and conformance set hold the A2A groups", vec in pats, str(pats))
         shutil.rmtree(os.path.join(t, vec), ignore_errors=True)
         q = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600)
         check("negative control: without the A2A groups the sparse checkout cannot list the corpora",

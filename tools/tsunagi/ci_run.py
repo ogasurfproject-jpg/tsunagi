@@ -67,9 +67,6 @@ def corpora(rb):
     for name in rb.APPROVAL_CORPORA:
         cases, _ = rb.load_approval_corpus(name)
         out[name] = ("batch_approval_referee", len(cases))
-    for name in rb.YORIAI.CORPORA:
-        cases, _ = rb.YORIAI.load(name)
-        out[name] = ("batch_yoriai_referee", len(cases))
     for name in rb.RECEIPT.CORPORA:
         cases, _ = rb.RECEIPT.load(name)
         out[name] = ("batch_receipt_referee", len(cases))
@@ -79,9 +76,6 @@ def corpora(rb):
     for name in rb.V4LAB.CORPORA:
         cases, _ = rb.V4LAB.load(name)
         out[name] = ("batch_v4lab_referee", len(cases))
-    for name in rb.TASUKI.CORPORA:
-        cases, _ = rb.TASUKI.load(name)
-        out[name] = ("batch_tasuki_referee", len(cases))
     for name in rb.TRACE.CORPORA:
         cases, _ = rb.TRACE.load(name)
         out[name] = ("batch_trace_referee", len(cases))

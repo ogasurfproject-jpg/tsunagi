@@ -1,0 +1,39 @@
+# Contributing
+
+Thank you for taking the time. Two kinds of contribution are most common here.
+
+## Put your implementation on the board
+
+Open one pull request that adds your row to `tools/tsunagi/implementations.json`. `tools/tsunagi/README.md` says what a
+row holds: your public repository, its license, the command the board runs, and the corpus it is scored on. Before you
+open it, you can try your row against your own working copy:
+
+    python3 -I tools/tsunagi/fetch_hs.py
+    python3 tools/tsunagi/run_board.py --out /tmp/b --only YOUR-ID --local YOUR-ID=/path/to/your/checkout
+
+The pull request runs the preview workflow, which scores your row the way the nightly board will. A row is yours: you
+can ask for it to be pinned to a commit, renamed or removed, and the maintainers will do that.
+
+## Change the board, a corpus or an adapter
+
+Open an issue first when the change would alter how an existing corpus is scored or change an expected answer, so the
+authors of the implementations scored on it can say what they think (see GOVERNANCE.md). Run the offline checks before
+you push:
+
+    python3 -I tools/tsunagi/fetch_hs.py
+    for t in tools/tsunagi/*_test.py tools/tsunagi/selftest/*_test.py; do python3 -I "$t" || break; done
+
+## Sign-off (DCO)
+
+Every commit must be signed off under the [Developer Certificate of Origin](https://developercertificate.org/), with a
+line like this at the end of the commit message:
+
+    Signed-off-by: Your Name <you@example.com>
+
+`git commit -s` adds it for you. By signing off you certify that you wrote the change, or otherwise have the right to
+submit it under the project's license.
+
+## Conduct
+
+Be direct and kind. Say what you measured and where. A report that contradicts the board's own result is the most
+useful kind of report and is always welcome.

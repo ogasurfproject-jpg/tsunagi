@@ -1,0 +1,20 @@
+# Fetched by tools/tsunagi/fetch_hs.py from ogasurfproject-jpg/horizon-shield at the commit in tools/tsunagi/hs_pin.json.
+# Never committed here.
+.hs_fetched
+/tools/cll_signed_checkpoint_reader/
+/tools/erc8404/
+/tools/mhw0/
+/tools/nenrin_cll/
+/tools/peer_head/
+/tools/trace_anchor/
+/tools/x402_check_payment/
+/tools/x402_receipt/
+/tools/tsunagi/hs_approval_batch.py
+/tools/tsunagi/hs_approval_on.py
+/workers/a2a-card-sign/interop-matrix/vectors/
+/workers/a2a-task-evidence/canon-v0/
+/workers/hs-ledger/nenrin/
+/workers/hs-ledger/src/chain_v1.mjs
+__pycache__/
+node_modules/
+board-out/
