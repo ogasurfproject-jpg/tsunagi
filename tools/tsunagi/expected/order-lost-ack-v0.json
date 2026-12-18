@@ -1,0 +1,441 @@
+{
+ "cases": [
+  {
+   "about": "The order went out and the store's receipt came back.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "sent"
+     }
+    ],
+    "lookups": [],
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-19T09:00:30Z",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "30cf624504fb9f861da3b11a393b3b455665c1f6af3f39a4711c0a45729464f579e482da81524d212f7b941713e54a6c8609938208d94c0fdfd254c0c7a87d0c"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-01-confirmed",
+   "want": {
+    "may_send": "no",
+    "orders": 1,
+    "state": "placed",
+    "tell_customer": "placed"
+   }
+  },
+  {
+   "about": "The order went out and no answer came back. Nothing says whether it was placed.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-02-lost-confirmation",
+   "want": {
+    "may_send": "lookup_first",
+    "orders": null,
+    "state": "unknown",
+    "tell_customer": "checking"
+   }
+  },
+  {
+   "about": "No answer came back; asked afterwards, the store says it accepted the key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-19T09:02:00Z",
+       "found": true,
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001"
+       ],
+       "order_key": "ok-7f3a91c2",
+       "type": "lookup"
+      },
+      "sig_hex": "ce0d0a997057d2cf6f62de9f81f762c41ebf3b1a275474f45d29867d7d81d5f48e58e13b3a49549760d352006e74db848ad70dea64ede4efdd36877e4c173901"
+     }
+    ],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-03-lookup-found",
+   "want": {
+    "may_send": "no",
+    "orders": 1,
+    "state": "placed",
+    "tell_customer": "placed"
+   }
+  },
+  {
+   "about": "No answer came back; asked afterwards, the store says it never accepted the key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-19T09:02:00Z",
+       "found": false,
+       "kid": "store-1",
+       "order_ids": [],
+       "order_key": "ok-7f3a91c2",
+       "type": "lookup"
+      },
+      "sig_hex": "9e4ef2ec71d5442122a25cb9c478666f78f4f3b54066a28f64ace7e89e7f255323e90ca551ff8aeb48d956af5eb107a04fbe88c271ce7436d7c7881cd8509300"
+     }
+    ],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-04-lookup-not-found",
+   "want": {
+    "may_send": "same_key_only",
+    "orders": 0,
+    "state": "not_placed",
+    "tell_customer": "not_placed"
+   }
+  },
+  {
+   "about": "The store's 'not found' was made before the attempt it would speak for.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:30Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-19T09:00:00Z",
+       "found": false,
+       "kid": "store-1",
+       "order_ids": [],
+       "order_key": "ok-7f3a91c2",
+       "type": "lookup"
+      },
+      "sig_hex": "aacd7561ab6010719810984f46bb82bb67cf91b85c13a409a503e2242b95cca4f1bfd3586f7bc255bf5419d5be9c89c7da3bc8f164ef0fde8aae42245841eb04"
+     }
+    ],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-05-lookup-too-old",
+   "want": {
+    "may_send": "lookup_first",
+    "orders": null,
+    "state": "unknown",
+    "tell_customer": "checking"
+   }
+  },
+  {
+   "about": "Sent again under the same key; the store kept one order and said so twice.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:02:00Z",
+      "transport": "sent"
+     }
+    ],
+    "lookups": [],
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-19T09:00:30Z",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "30cf624504fb9f861da3b11a393b3b455665c1f6af3f39a4711c0a45729464f579e482da81524d212f7b941713e54a6c8609938208d94c0fdfd254c0c7a87d0c"
+     },
+     {
+      "payload": {
+       "accepted_at": "2026-12-19T09:00:30Z",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "30cf624504fb9f861da3b11a393b3b455665c1f6af3f39a4711c0a45729464f579e482da81524d212f7b941713e54a6c8609938208d94c0fdfd254c0c7a87d0c"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-06-retry-same-key",
+   "want": {
+    "may_send": "no",
+    "orders": 1,
+    "state": "placed",
+    "tell_customer": "placed"
+   }
+  },
+  {
+   "about": "Sent again under a new key: the store now holds two orders for one approval.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-c84e0d55",
+      "sent_at": "2026-12-19T09:02:00Z",
+      "transport": "sent"
+     }
+    ],
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-19T09:05:00Z",
+       "found": true,
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001"
+       ],
+       "order_key": "ok-7f3a91c2",
+       "type": "lookup"
+      },
+      "sig_hex": "41f3cf9c8e93579c95a06a20626c1737740538c514867c8d2acc885b463907dc31b14c5e33fc1226ce7fdb1359f631f3dbe0cc2b5343415ff6c05ecd4b307308"
+     }
+    ],
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-19T09:02:00Z",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1002",
+       "order_key": "ok-c84e0d55",
+       "type": "receipt"
+      },
+      "sig_hex": "df0e293f99fd8aae546bfffdb69cc61620eea50957c4a3bb4190058c55e7d47389776449ac8c677ae67846bd4467d0c6533c2e8f33ec2e3d911a6c406601d700"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-07-retry-new-key",
+   "want": {
+    "may_send": "no",
+    "orders": 2,
+    "state": "duplicate",
+    "tell_customer": "duplicate"
+   }
+  },
+  {
+   "about": "A receipt arrived, but its signature does not verify under the store's key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [],
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-19T09:00:30Z",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "31cf624504fb9f861da3b11a393b3b455665c1f6af3f39a4711c0a45729464f579e482da81524d212f7b941713e54a6c8609938208d94c0fdfd254c0c7a87d0c"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-08-forged-receipt",
+   "want": {
+    "may_send": "lookup_first",
+    "orders": null,
+    "state": "unknown",
+    "tell_customer": "checking"
+   }
+  },
+  {
+   "about": "A 'not found' answer names the store, but was signed by another key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-19T09:02:00Z",
+       "found": false,
+       "kid": "store-1",
+       "order_ids": [],
+       "order_key": "ok-7f3a91c2",
+       "type": "lookup"
+      },
+      "sig_hex": "a521d40c1c5cc36a2a9abd8fea1d8713c38bb150b1f731e48f65e6a5b56a9a42986d59f741e9d89ba49791bd2c032bf46a1813190607b7d5b1dc8751cbed4402"
+     }
+    ],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-09-lookup-wrong-key",
+   "want": {
+    "may_send": "lookup_first",
+    "orders": null,
+    "state": "unknown",
+    "tell_customer": "checking"
+   }
+  },
+  {
+   "about": "The agent's own transport says the request never left.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-19-001",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-19T09:00:00Z",
+      "transport": "not_sent"
+     }
+    ],
+    "lookups": [],
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "LA-10-never-left",
+   "want": {
+    "may_send": "same_key_only",
+    "orders": 0,
+    "state": "not_placed",
+    "tell_customer": "not_placed"
+   }
+  }
+ ],
+ "corpus": "order-lost-ack-v0",
+ "keys": "test keys made from fixed seeds in tools/order_lost_ack/build_corpus.py; they sign nothing else",
+ "schema": "hs-tsunagi-lost-ack-corpus-v0",
+ "spec": "tools/order_lost_ack/SPEC.md"
+}

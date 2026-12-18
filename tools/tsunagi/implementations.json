@@ -1526,6 +1526,53 @@
       ]
     },
     {
+      "id": "hs-order-lost-ack-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-lost-ack-v0 (tools/order_lost_ack/reader.py), written from SPEC.md beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-lost-ack-v0",
+          "cwd": "@hs/tools/order_lost_ack",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 10
+        }
+      ]
+    },
+    {
+      "id": "hs-order-lost-ack-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-lost-ack-v0 (tools/order_lost_ack/reader.mjs), written from SPEC.md beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-lost-ack-v0",
+          "cwd": "@hs/tools/order_lost_ack",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 10
+        }
+      ]
+    },
+    {
       "id": "babyblueviper1-invinoveritas-receipt-check",
       "ours": false,
       "author": "babyblueviper1",

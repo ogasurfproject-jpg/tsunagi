@@ -25,6 +25,11 @@ of babyblueviper1/invinoveritas as recorded and copies of it changed one way eac
 the implementation answers accepted or refused (@out), and the board compares every answer with the corpus pinned in
 expected/, whose answers are an outside reader's (tools/x402_receipt), not the receipt author's (receipt_corpus.py).
 
+Orders (parse "batch_lostack_referee"): order-lost-ack-v0, ten cases of one customer approval each, where the store's
+confirmation may not have come back (tools/order_lost_ack/SPEC.md). The board writes each case (@in), the implementation
+answers {state, orders, may_send, tell_customer} (@out), and the board compares all four with the corpus pinned in expected/
+(lostack_corpus.py).
+
 Payments (parse "batch_payment_referee"): check-payment-v1 and -v0, seven EIP-3009 payments on Base from
 babyblueviper1/invinoveritas (b2f7257 and d860b8dc; v1 reviews a verdict checked without bound args as UNSCOPED, and adds
 two refuse cases derived from one of them: a settlement at the bound valid_before, and a receipt with two authorizations),
@@ -612,6 +617,18 @@ def _receipt():
 
 
 RECEIPT = _receipt()
+
+
+def _lostack():
+    """lostack_corpus.py beside this file: the order corpus order-lost-ack-v0, pinned here and refereed by the board (parse
+    "batch_lostack_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_lostack_corpus", os.path.join(HERE, "lostack_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+LOSTACK = _lostack()
 
 
 def _payment():
@@ -1355,6 +1372,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
     crosswalk = {n: load_crosswalk_expected(n) for n in CROSSWALK_CORPORA}
     canon = {n: load_canonical_corpus(n) for n in CANONICAL_CORPORA}
     receipt = {n: RECEIPT.load(n) for n in RECEIPT.CORPORA}
+    lostack = {n: LOSTACK.load(n) for n in LOSTACK.CORPORA}
     payment = {n: PAYMENT.load(n) for n in PAYMENT.CORPORA}
     trace = {n: TRACE.load(n) for n in TRACE.CORPORA}
     cll = {n: CLL.load(n) for n in CLL.CORPORA}
@@ -1482,7 +1500,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     rows.append(row)
                     continue
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
-                                    "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee",
+                                    "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
                                     "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
@@ -1497,6 +1515,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_receipt_referee":
                             cases, batch = receipt[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: RECEIPT.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_lostack_referee":
+                            cases, batch = lostack[run["corpus"]]
+                            score = lambda c, r, t, name=run["corpus"]: LOSTACK.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_payment_referee":
                             cases, batch = payment[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: PAYMENT.score(name, c, r, t)  # noqa: E731
@@ -1676,7 +1697,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
-                "batch_receipt_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
+                "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
                 "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings")
 
 

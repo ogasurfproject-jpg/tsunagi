@@ -70,6 +70,9 @@ def corpora(rb):
     for name in rb.RECEIPT.CORPORA:
         cases, _ = rb.RECEIPT.load(name)
         out[name] = ("batch_receipt_referee", len(cases))
+    for name in rb.LOSTACK.CORPORA:
+        cases, _ = rb.LOSTACK.load(name)
+        out[name] = ("batch_lostack_referee", len(cases))
     for name in rb.PAYMENT.CORPORA:
         cases, _ = rb.PAYMENT.load(name)
         out[name] = ("batch_payment_referee", len(cases))

@@ -55,6 +55,13 @@ answer (`result`) beside the expected value (`want`).
   `a2a-task-evidence-canon-v0/codepoint-ascii-integer`: the rule of AER-1's Section 7.1, on which the board runs the
   serializers of AER-1's own conformance runners (zambodotdev/aer-1, Python and JavaScript) every night. Score your
   binding on the corpus of the rule it implements.
+- **Refereed by the board, orders** (`"parse": "batch_lostack_referee"`): `order-lost-ack-v0`, ten cases of one customer
+  approval each, where the store's confirmation may not have come back (`tools/order_lost_ack/SPEC.md`), pinned in
+  `tools/tsunagi/expected/` (sha256 pinned in `lostack_corpus.py`) and built by `tools/order_lost_ack/build_corpus.py`. The
+  board writes `[{"name", "case"}]`, your command writes `{"<name>": {"state", "orders", "may_send", "tell_customer"}}`,
+  and the board compares all four with the corpus. The question each case asks: does the checker keep "no confirmation
+  came back" apart from "no order exists"? Two readers of this project run on it (`reader.py`, `reader.mjs`); a reader by
+  anyone else is welcome as a row.
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in
