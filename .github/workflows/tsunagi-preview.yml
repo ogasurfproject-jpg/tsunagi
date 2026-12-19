@@ -52,6 +52,8 @@ jobs:
         run: python3 tools/tsunagi/keep_board_test.py
       - name: How ci_run.py runs one row for someone else's CI, offline
         run: python3 tools/tsunagi/ci_run_test.py
+      - name: What a release manifest fixes, and that a corpus keeps its cases under its name, offline
+        run: python3 -I tools/tsunagi/release_manifest_test.py
       - name: What the plan hands every job of the nightly run, offline
         run: python3 -I tools/tsunagi/plan_board_test.py
       - name: Which tapes the nightly score job replays, offline

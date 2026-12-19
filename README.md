@@ -17,6 +17,8 @@ compared vector by vector, so a corpus is not only checked against frozen answer
   [`tools/tsunagi/README.md`](tools/tsunagi/README.md).
 - Run your own implementation against one corpus in your own CI with the reusable workflow
   [`.github/workflows/tsunagi-conformance.yml`](.github/workflows/tsunagi-conformance.yml).
+- Releases: each tag fixes the corpora, their cases and the workflows in a manifest anyone can regenerate
+  ([`releases/`](releases/), [CHANGELOG.md](CHANGELOG.md), [RELEASING.md](RELEASING.md)).
 
 TSUNAGI began on 2026-10-08 inside
 [ogasurfproject-jpg/horizon-shield](https://github.com/ogasurfproject-jpg/horizon-shield) and was split out into this
