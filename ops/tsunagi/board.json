@@ -1,5 +1,5 @@
 {
-  "board_sha256": "0ff40882a09f933499c723c5acdc69825d579bfb652f5a5841bff9ad9d110e8f",
+  "board_sha256": "f2eecaf80bfc04c2b3c66f5e3b1734f7a9e789df37bae6235100b6bc08d16c98",
   "differential": {
     "agree": 40,
     "bundles": 40,
@@ -80,7 +80,7 @@
     "agentrust-trace-tests": {
       "author": "agentrust-io",
       "clone_error": null,
-      "commit": "86063caf005b17c8f5e0c6ff32bd83bf37867cdf",
+      "commit": "512832d4a349a0bbc21c1eca9726952826404046",
       "id": "agentrust-trace-tests",
       "language": "Python",
       "license": "Apache-2.0",
@@ -100,7 +100,7 @@
     "babyblueviper1-approval-v2": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "id": "babyblueviper1-approval-v2",
       "language": "Python",
       "license": "MIT",
@@ -110,7 +110,7 @@
     "babyblueviper1-invinoveritas-check-payment": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "8ca106ce87fb3be602e79a1f21833aa886800cad",
+      "commit": "95b65c50da7e78fce779a89c20c56b2d67c4d01f",
       "id": "babyblueviper1-invinoveritas-check-payment",
       "language": "Python",
       "license": "Apache-2.0",
@@ -141,7 +141,7 @@
     "babyblueviper1-invinoveritas-receipt-check": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "8ca106ce87fb3be602e79a1f21833aa886800cad",
+      "commit": "95b65c50da7e78fce779a89c20c56b2d67c4d01f",
       "id": "babyblueviper1-invinoveritas-receipt-check",
       "language": "Python",
       "license": "Apache-2.0",
@@ -162,7 +162,7 @@
     "babyblueviper1-nenrin-cleanroom": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "id": "babyblueviper1-nenrin-cleanroom",
       "language": "Python",
       "license": "MIT",
@@ -172,7 +172,7 @@
     "hs-a2a-task-evidence-canon": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-a2a-task-evidence-canon",
       "language": "Python",
       "license": null,
@@ -182,7 +182,7 @@
     "hs-cll-signed-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-cll-signed-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -192,7 +192,7 @@
     "hs-erc8404-v4-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-erc8404-v4-reader",
       "language": "Python",
       "license": null,
@@ -202,7 +202,7 @@
     "hs-ledger-trace-pin": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-ledger-trace-pin",
       "language": "JavaScript",
       "license": null,
@@ -212,7 +212,7 @@
     "hs-mhw0-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-mhw0-reader",
       "language": "Python",
       "license": null,
@@ -222,7 +222,7 @@
     "hs-nenrin-go": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-nenrin-go",
       "language": "Go",
       "license": null,
@@ -232,7 +232,7 @@
     "hs-nenrin-pypi": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-nenrin-pypi",
       "language": "Python",
       "license": null,
@@ -242,7 +242,7 @@
     "hs-nenrin-reference": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-nenrin-reference",
       "language": "JavaScript",
       "license": null,
@@ -252,7 +252,7 @@
     "hs-order-lost-ack-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-order-lost-ack-js",
       "language": "JavaScript",
       "license": null,
@@ -262,7 +262,7 @@
     "hs-order-lost-ack-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-order-lost-ack-python",
       "language": "Python",
       "license": null,
@@ -272,7 +272,7 @@
     "hs-rvr-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-rvr-reader",
       "language": "Python",
       "license": null,
@@ -282,7 +282,7 @@
     "hs-settle-v1.10-approval": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-settle-v1.10-approval",
       "language": "Python",
       "license": null,
@@ -292,7 +292,7 @@
     "hs-trace-anchor-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-trace-anchor-reader",
       "language": "Python",
       "license": null,
@@ -302,7 +302,7 @@
     "hs-trace-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-trace-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -312,7 +312,7 @@
     "hs-trace-policy-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-trace-policy-reader",
       "language": "Python",
       "license": null,
@@ -322,7 +322,7 @@
     "hs-trace-signature-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-trace-signature-reader",
       "language": "Python",
       "license": null,
@@ -332,7 +332,7 @@
     "hs-x402-check-payment-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-x402-check-payment-reader",
       "language": "Python",
       "license": null,
@@ -342,7 +342,7 @@
     "hs-x402-receipt-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "id": "hs-x402-receipt-reader",
       "language": "Python",
       "license": null,
@@ -427,7 +427,7 @@
     "probity-a2a-card-readers": {
       "author": "astrogilda, Probity AI",
       "clone_error": null,
-      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
+      "commit": "a1cdd4b6a34248ff3bfd48c6df72c5ac233c187f",
       "id": "probity-a2a-card-readers",
       "language": "Python",
       "license": "Apache-2.0",
@@ -437,7 +437,7 @@
     "zambodotdev-aer-1-js": {
       "author": "zambodotdev",
       "clone_error": null,
-      "commit": "997a4277420e0eee59fe7ec1a4d2cca32c83f2f0",
+      "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
       "id": "zambodotdev-aer-1-js",
       "language": "JavaScript",
       "license": "MIT",
@@ -447,7 +447,7 @@
     "zambodotdev-aer-1-python": {
       "author": "zambodotdev",
       "clone_error": null,
-      "commit": "997a4277420e0eee59fe7ec1a4d2cca32c83f2f0",
+      "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
       "id": "zambodotdev-aer-1-python",
       "language": "Python",
       "license": "MIT",
@@ -464,17 +464,17 @@
       "url": "https://raw.githubusercontent.com/MattyIceMatrix/vlc-1/dada2c991fe34358cb5022fef08784ca438fc827/adapters/jidec-ledger-chained.json"
     },
     "anchor": {
-      "bitcoin_block": 980615,
+      "bitcoin_block": 980731,
       "bitcoin_header": "ok",
-      "block_hash": "000000000000000000005f2224a91ff4e790955da9c1582414e4445bd0e15c69",
+      "block_hash": "00000000000000000001319f1e0b3739be81d2de3e8e3561493caf11a3c05265",
       "explorers": [
         "mempool.space",
         "blockstream.info"
       ],
-      "header_time": "2026-12-18T02:09:04Z",
-      "merkle_root": "8c2bdbde58f3a0e60bfb5b355e9ac11844c26dccfb5fca8d06d284400b3f329a",
+      "header_time": "2026-12-19T01:44:56Z",
+      "merkle_root": "8347212e278e705c8010b82647cacc0eca87f8232944911d5f4a4bb39e26d5d7",
       "proof": "ok",
-      "proof_sha256": "5b4734be64caa6c070a5e694eed537d7a8cbe78e6500c3c04ea748ca44e19195"
+      "proof_sha256": "c74338d7b9f0246cceb3e0b55decef7ad38a4c89d2dfe3f961738b14c55a94a3"
     },
     "checker": {
       "author": "Matthew Moore",
@@ -487,26 +487,21 @@
       "version": "1.0.0"
     },
     "checkpoint": {
-      "anchored_at": "2026-12-18T00:30:56.405Z",
-      "bitcoin_block": 980615,
-      "block_time": "2026-12-18 02:09 UTC",
-      "claim_sha256": "76891fc219d2b9bcdb5763b6a3e3761173ce22502ac3d0a5803f9e5a4a6b36db",
-      "entry": 534,
+      "anchored_at": "2026-12-19T00:30:55.171Z",
+      "bitcoin_block": 980731,
+      "block_time": "2026-12-19 01:44 UTC",
+      "claim_sha256": "b6cfa76b19f4b682b0901ad25b926a12dbbfa243d0b6a5cb3345718730c0359f",
+      "entry": 541,
       "ledger_head": {
         "chain": "jidec-chain-v1",
-        "entry_sha256": "e16ed9e6e695193904cb287295ffd87e0bfcec0d2d410a90c823364352e9d3d5",
-        "marker_sha256": "842a2e3352bea5a25947d9c2759c5aebfdf82ffbd3f05ae51dcb7ff63f005300",
-        "n": 533
+        "entry_sha256": "dfdc0284ab26f98ac0477b3443cc96c9c2711d5d706a343cca71273441100b42",
+        "marker_sha256": "a72431ba858db477837df80ed668a8c6f52cae676dbb6d478e7ca24dbed64176",
+        "n": 540
       },
       "looked_at": 40,
       "ots_status": "confirmed",
       "skipped": [],
-      "waiting": [
-        {
-          "entry": 541,
-          "ots_status": "pending"
-        }
-      ]
+      "waiting": []
     },
     "controls": {
       "flip-byte": {
@@ -529,29 +524,29 @@
     },
     "controls_ok": true,
     "cut": {
-      "entries": 533,
+      "entries": 540,
       "entry_n_is_the_checkpoint_s": true,
       "marker_is_the_checkpoint_s": true,
-      "marker_sha256": "842a2e3352bea5a25947d9c2759c5aebfdf82ffbd3f05ae51dcb7ff63f005300",
-      "sha256": "564b83e19ba3cbaffb478bffae6cac77be04655af63d5b6de98e74712ecf6191"
+      "marker_sha256": "a72431ba858db477837df80ed668a8c6f52cae676dbb6d478e7ca24dbed64176",
+      "sha256": "526769cbd4e1a6d6ed142f3e62acf87fe5ee0d766fe1b33a9fb2dbc52880e354"
     },
     "earlier": {
-      "agree": 25,
+      "agree": 26,
       "disagree": [],
-      "nights": 25
+      "nights": 26
     },
     "export": {
-      "bytes": 173541,
+      "bytes": 173856,
       "end": {
-        "entry_sha256": "93ff064d64c249c9b0e4c61bda19340dc9f8783caea044d638ac12ef4326b90b",
-        "head": "1856d2ef9b9c742d8b8645b6dde2bb612c03cdd9199d5a89697b9ae67b73e6bb",
-        "n": 542,
+        "entry_sha256": "260c6b01dd3ab7d97e809b6514e229b0487f6512e94fc6335e23a8d7051ddc15",
+        "head": "f9ffb4d98e1f5fa0929b57356198f9d61788fac2b8aa412087d68ff20d440d15",
+        "n": 543,
         "schema": "jidec-head-v1"
       },
-      "entries": 542,
+      "entries": 543,
       "problems": [],
-      "recomputed_head": "1856d2ef9b9c742d8b8645b6dde2bb612c03cdd9199d5a89697b9ae67b73e6bb",
-      "sha256": "3e516697771aedf7fed997369a708ebd68bdd8f3d6fb74af25202e853eab2287",
+      "recomputed_head": "f9ffb4d98e1f5fa0929b57356198f9d61788fac2b8aa412087d68ff20d440d15",
+      "sha256": "cf256806179f3512b38e88ceec7ea7bf0ff44cc7047d2c0e6baf1a5099b64c5a",
       "url": "https://ledger.horizonshield.dev/ledger/export.jsonl"
     },
     "grade": {
@@ -559,8 +554,8 @@
       "attested_level": 1,
       "exit": 0,
       "grade": "structural L1, attested L1",
-      "head_compared": "842a2e3352bea5a25947d9c2759c5aebfdf82ffbd3f05ae51dcb7ff63f005300",
-      "head_reported": "842a2e3352bea5a25947d9c2759c5aebfdf82ffbd3f05ae51dcb7ff63f005300",
+      "head_compared": "a72431ba858db477837df80ed668a8c6f52cae676dbb6d478e7ca24dbed64176",
+      "head_reported": "a72431ba858db477837df80ed668a8c6f52cae676dbb6d478e7ca24dbed64176",
       "requirements": {
         "VLC-L1-1": {
           "class": "structural",
@@ -644,27 +639,27 @@
     "ok": true,
     "reason": null,
     "schema": "hs-tsunagi-ledger-vlc-v1",
-    "seconds": 11.1,
+    "seconds": 9.5,
     "stamped_heads": {
-      "agree": 12,
-      "confirmed": 10,
+      "agree": 11,
+      "confirmed": 11,
       "disagree": [],
       "entries_agree": 40,
       "entries_disagree": [],
       "entries_read": 40,
       "said_broken": [],
-      "seen": 12,
+      "seen": 11,
       "walked": {
         "complete": true,
-        "from": 542,
+        "from": 543,
         "stopped": null,
-        "to": 503,
+        "to": 504,
         "whole_export": false
       }
     },
     "status": "ran"
   },
-  "measured_at": "2026-12-19T01:33:42Z",
+  "measured_at": "2026-12-19T23:35:54Z",
   "pairs": [
     {
       "a": "babyblueviper1-approval-v2",
@@ -1173,10 +1168,10 @@
       "what": "the 12 mmr_consistency cases of real MMR proofs over this project's NENRIN ledger and each changed in one place, answered by the TRACE registry's own adapter and by this project's checkpoint reader, and compared by the board; the answer for every case must agree"
     }
   ],
-  "repository_commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+  "repository_commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
   "runs": [
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -1210,11 +1205,11 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.4,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -1284,7 +1279,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -1442,11 +1437,11 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 0.3,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -1500,7 +1495,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -1550,11 +1545,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -1596,11 +1591,11 @@
       "pinned": false,
       "reproduced": 7,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -1798,7 +1793,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -1848,11 +1843,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -1982,7 +1977,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -2112,7 +2107,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -2194,7 +2189,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -2228,11 +2223,11 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 12.1,
+      "seconds": 9.2,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -2302,7 +2297,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -2464,7 +2459,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -2518,7 +2513,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -2572,7 +2567,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -2618,7 +2613,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -2816,7 +2811,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -2870,7 +2865,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -2996,11 +2991,11 @@
       "pinned": false,
       "reproduced": 28,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -3130,7 +3125,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -3212,7 +3207,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -3250,7 +3245,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -3316,11 +3311,11 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -3482,7 +3477,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -3532,11 +3527,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -3590,7 +3585,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -3636,7 +3631,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -3830,11 +3825,11 @@
       "pinned": false,
       "reproduced": 45,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -3888,7 +3883,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4018,7 +4013,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4148,7 +4143,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -4230,7 +4225,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4356,7 +4351,7 @@
       "pinned": false,
       "reproduced": 28,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
@@ -4373,7 +4368,7 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "implementation",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran",
       "stdout_sha256": "b97c6088c71964e16445d2293aa18ec011e890d40b13887d2eefb866c74a9295"
     },
@@ -4391,7 +4386,7 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "implementation",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran",
       "stdout_sha256": "e1e79096aedc01ad60a3182d8ce6392c82501e8fee491a89f67552696ef233e0"
     },
@@ -4409,7 +4404,7 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "implementation",
-      "seconds": 0.3,
+      "seconds": 0.5,
       "status": "ran",
       "stdout_sha256": "021478294fa83a94a2dc7aef8e77830b1eace07cbea7cef9a67ff720e25f386e"
     },
@@ -4448,7 +4443,7 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -4518,7 +4513,7 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -4680,7 +4675,7 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 0.3,
+      "seconds": 0.5,
       "status": "ran"
     },
     {
@@ -4697,7 +4692,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "implementation",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran",
       "stdout_sha256": "72cc15341d9fa93b42494cd856143c855175a35d5996c03cd9342cfdd769dd78"
     },
@@ -4752,11 +4747,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -4794,7 +4789,7 @@
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -4860,11 +4855,11 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.4,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -5022,11 +5017,11 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 1.0,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -5080,7 +5075,7 @@
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -5126,7 +5121,7 @@
       "status": "ran"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5190,7 +5185,7 @@
       "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
     },
     {
-      "commit": "1b4a44794dbcd71677e8a8418edd63ed0fd12659",
+      "commit": "56b3e36475feef15a0989ea1394dc645fe2389a1",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5289,7 +5284,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5353,7 +5348,7 @@
       "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -5448,11 +5443,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
+      "commit": "a1cdd4b6a34248ff3bfd48c6df72c5ac233c187f",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -5523,7 +5518,7 @@
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
+      "commit": "a1cdd4b6a34248ff3bfd48c6df72c5ac233c187f",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -5557,12 +5552,12 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "implementation",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran",
       "stdout_sha256": "bf88276f294a4815a0a88d888b87a8b744fcae33710dcfef6ce2f6042112c93b"
     },
     {
-      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
+      "commit": "a1cdd4b6a34248ff3bfd48c6df72c5ac233c187f",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -5818,12 +5813,12 @@
       ],
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran",
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "7e6f8289e103e09c0602afe7e6b850ee9e05cb14",
+      "commit": "a1cdd4b6a34248ff3bfd48c6df72c5ac233c187f",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -5967,7 +5962,7 @@
       ],
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran",
       "stdout_sha256": "bf88276f294a4815a0a88d888b87a8b744fcae33710dcfef6ce2f6042112c93b"
     },
@@ -5985,9 +5980,9 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "implementation",
-      "seconds": 1.6,
+      "seconds": 1.5,
       "status": "ran",
-      "stdout_sha256": "d74767fb7957c031b7ca6168720084c0cf7d3e95c67561734fda7491aef7be1f"
+      "stdout_sha256": "c77b20d64289b86c995a30c3e8723255b1692bc9b8945d778bfc895876ebff6d"
     },
     {
       "commit": "a8e12763ce8648797b93b217226457c49218fd97",
@@ -6383,7 +6378,7 @@
       "scored_by": "implementation",
       "seconds": 1.7,
       "status": "ran",
-      "stdout_sha256": "cfec006f4da4569e65c8de61b7e2c04ee79d748a75892fdc3702417627ea0fdb"
+      "stdout_sha256": "4dc2ddc74214582f9f0cfc856e2759d46d6a1d47a73ab3174301acbf065e7013"
     },
     {
       "commit": "de125120119e4a2ef70a6df0f58d5f87d00e2968",
@@ -6458,7 +6453,7 @@
       ],
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran",
       "stdout_sha256": "4cf52990ecf76cdeaa279b3772825519dd5cdc66b599c2145b94c7a1a2a6eaab"
     },
@@ -6623,7 +6618,7 @@
       ],
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran",
       "stdout_sha256": "a756c8462f56295f646603b63959ab883c917bdcfb8a933f7b34961fa33121c9"
     },
@@ -6689,7 +6684,7 @@
       ],
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran",
       "stdout_sha256": "cb94277358e9ea722ea14bccbb8eef329ea177276e1a27745cf4cf1103dc700c"
     },
@@ -7259,7 +7254,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 3.3,
+      "seconds": 2.8,
       "status": "ran"
     },
     {
@@ -7625,7 +7620,7 @@
         }
       },
       "pinned": true,
-      "report_sha256": "1bffb7e231c3f101aeeb2fa73e462726a2869caff595923b8301b82e498f6294",
+      "report_sha256": "40d260507ca38e0c46447fd1217c85ca8c38acaf9780923b0239229f81365847",
       "reproduced": 3,
       "scored_by": "board",
       "seconds": 0.1,
@@ -7994,14 +7989,14 @@
         }
       },
       "pinned": true,
-      "report_sha256": "5b6a8ef8b23a2fb9579397dae8962c2de1bc2361a41788cc49fb3af705dc7379",
+      "report_sha256": "462fc4be639d35124b599241c2161558b90ec4381c18ce019c54fb91e899579c",
       "reproduced": 3,
       "scored_by": "board",
       "seconds": 2.7,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "erc8404-rvr-canonical-json-v0",
       "exit": 0,
       "expected_total": 38,
@@ -9451,7 +9446,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "erc8404-v4-lab-v0",
       "exit": 0,
       "expected_total": 109,
@@ -9906,7 +9901,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "x402-delivered-resource-v0",
       "exit": 0,
       "expected_total": 12,
@@ -10025,11 +10020,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 1.1,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "x402-delivered-resource-v1",
       "exit": 0,
       "expected_total": 14,
@@ -10163,11 +10158,11 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 0.8,
+      "seconds": 1.3,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "order-lost-ack-v0",
       "exit": 0,
       "expected_total": 10,
@@ -10225,7 +10220,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "order-lost-ack-v0",
       "exit": 0,
       "expected_total": 10,
@@ -10283,7 +10278,7 @@
       "status": "ran"
     },
     {
-      "commit": "8ca106ce87fb3be602e79a1f21833aa886800cad",
+      "commit": "95b65c50da7e78fce779a89c20c56b2d67c4d01f",
       "corpus": "x402-delivered-resource-v0",
       "exit": 0,
       "expected_total": 12,
@@ -10390,11 +10385,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 3.2,
+      "seconds": 3.4,
       "status": "ran"
     },
     {
-      "commit": "8ca106ce87fb3be602e79a1f21833aa886800cad",
+      "commit": "95b65c50da7e78fce779a89c20c56b2d67c4d01f",
       "corpus": "x402-delivered-resource-v1",
       "exit": 0,
       "expected_total": 14,
@@ -10516,11 +10511,11 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 3.8,
+      "seconds": 4.0,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "check-payment-v0",
       "exit": 0,
       "expected_total": 7,
@@ -10598,7 +10593,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "check-payment-v1",
       "exit": 0,
       "expected_total": 9,
@@ -10692,7 +10687,7 @@
       "status": "ran"
     },
     {
-      "commit": "8ca106ce87fb3be602e79a1f21833aa886800cad",
+      "commit": "95b65c50da7e78fce779a89c20c56b2d67c4d01f",
       "corpus": "check-payment-v1",
       "exit": 0,
       "expected_total": 9,
@@ -10772,7 +10767,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.9,
+      "seconds": 1.1,
       "status": "ran"
     },
     {
@@ -10846,11 +10841,11 @@
       "pinned": true,
       "reproduced": 7,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "a2a-task-evidence-canon-v0/reference",
       "exit": 0,
       "expected_total": 7,
@@ -10896,7 +10891,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "a2a-task-evidence-canon-v0/rfc8785",
       "exit": 0,
       "expected_total": 7,
@@ -10942,7 +10937,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
       "exit": 0,
       "expected_total": 7,
@@ -11034,7 +11029,7 @@
       "status": "ran"
     },
     {
-      "commit": "997a4277420e0eee59fe7ec1a4d2cca32c83f2f0",
+      "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
       "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
       "exit": 0,
       "expected_total": 7,
@@ -11080,7 +11075,7 @@
       "status": "ran"
     },
     {
-      "commit": "997a4277420e0eee59fe7ec1a4d2cca32c83f2f0",
+      "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
       "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
       "exit": 0,
       "expected_total": 7,
@@ -11126,7 +11121,7 @@
       "status": "ran"
     },
     {
-      "commit": "86063caf005b17c8f5e0c6ff32bd83bf37867cdf",
+      "commit": "512832d4a349a0bbc21c1eca9726952826404046",
       "corpus": "trace-anchor-inclusion-v1",
       "exit": 0,
       "expected_total": 27,
@@ -11252,7 +11247,7 @@
       "status": "ran"
     },
     {
-      "commit": "86063caf005b17c8f5e0c6ff32bd83bf37867cdf",
+      "commit": "512832d4a349a0bbc21c1eca9726952826404046",
       "corpus": "trace-canonicalization-v1",
       "exit": 0,
       "expected_total": 4,
@@ -11286,7 +11281,7 @@
       "status": "ran"
     },
     {
-      "commit": "86063caf005b17c8f5e0c6ff32bd83bf37867cdf",
+      "commit": "512832d4a349a0bbc21c1eca9726952826404046",
       "corpus": "trace-policy-resolution-v1",
       "exit": 0,
       "expected_total": 13,
@@ -11478,7 +11473,7 @@
       "pinned": false,
       "reproduced": 27,
       "scored_by": "board",
-      "seconds": 1.4,
+      "seconds": 2.0,
       "status": "ran"
     },
     {
@@ -11560,7 +11555,7 @@
       "pinned": false,
       "reproduced": 16,
       "scored_by": "board",
-      "seconds": 0.6,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
@@ -11594,7 +11589,7 @@
       "pinned": false,
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
@@ -11624,7 +11619,7 @@
       "pinned": false,
       "reproduced": 3,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
@@ -11680,7 +11675,7 @@
       "pinned": false,
       "reproduced": 3,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
@@ -11714,7 +11709,7 @@
       "pinned": false,
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -11788,7 +11783,7 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 0.5,
+      "seconds": 0.7,
       "status": "ran"
     },
     {
@@ -11854,11 +11849,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.5,
+      "seconds": 0.6,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-anchor-inclusion-v1",
       "exit": 0,
       "expected_total": 27,
@@ -11984,7 +11979,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-registry-verifier-v1/batch_inclusion",
       "exit": 0,
       "expected_total": 16,
@@ -12066,7 +12061,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-registry-verifier-v1/producer_signature",
       "exit": 0,
       "expected_total": 4,
@@ -12100,7 +12095,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-canonicalization-v1",
       "exit": 0,
       "expected_total": 4,
@@ -12134,7 +12129,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-registry-verifier-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 3,
@@ -12164,7 +12159,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-registry-verifier-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 2,
@@ -12190,7 +12185,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-registry-verifier-v1/checkpoint_signature",
       "exit": 0,
       "expected_total": 3,
@@ -12220,7 +12215,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 14,
@@ -12294,7 +12289,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 12,
@@ -12360,7 +12355,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "trace-policy-resolution-v1",
       "exit": 0,
       "expected_total": 13,
@@ -12430,7 +12425,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "cll-03-signature-v1",
       "exit": 0,
       "expected_total": 26,
@@ -12552,7 +12547,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-raw",
       "exit": 0,
       "expected_total": 54,
@@ -12786,7 +12781,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-cose",
       "exit": 0,
       "expected_total": 14,
@@ -12860,7 +12855,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "cll-checkpoint-conformance-pre03-v1/receipt",
       "exit": 0,
       "expected_total": 90,
@@ -13238,7 +13233,7 @@
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "cll-checkpoint-conformance-pre03-v1/outcome",
       "exit": 0,
       "expected_total": 537,
@@ -15400,11 +15395,11 @@
       "pinned": false,
       "reproduced": 537,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 0.6,
       "status": "ran"
     },
     {
-      "commit": "9cfe08a332a5408c7ecc32fba22c5b4b7733fadf",
+      "commit": "09a3f1a3e4fff3303ad4dbf2d22c3732d51aa413",
       "corpus": "mhw-0-b8868ae",
       "exit": 0,
       "expected_total": 10,
@@ -15458,7 +15453,7 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 29.1,
+      "seconds": 23.7,
       "status": "ran"
     },
     {
@@ -15516,7 +15511,7 @@
       "pinned": true,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 19.6,
+      "seconds": 23.3,
       "status": "ran"
     }
   ],
