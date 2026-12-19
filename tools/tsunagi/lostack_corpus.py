@@ -59,10 +59,12 @@ def _answer(a):
         return None, "error: " + str(a["error"])[:160]
     if set(a) != set(FIELDS):
         return None, "not {state, orders, may_send, tell_customer}"
-    if a["state"] not in STATES:
+    if not isinstance(a["state"], str) or a["state"] not in STATES:   # a list or an object here is not a state either
         return None, "state is not one of placed, duplicate, not_placed, unknown"
     if a["orders"] is not None and (isinstance(a["orders"], bool) or not isinstance(a["orders"], int)):
         return None, "orders is not a whole number or null"
+    if not all(a[k] is None or isinstance(a[k], str) for k in ("may_send", "tell_customer")):
+        return None, "may_send or tell_customer is not a string or null"
     return {k: a[k] for k in FIELDS}, None
 
 
