@@ -75,6 +75,11 @@ def main():
     check("an answer with another shape is a miss", s["reproduced"] == 9)
     s = broken(lambda r: r[first].update({"orders": True}))
     check("orders true is not a number", s["reproduced"] == 9)
+    s = broken(lambda r: r[first].update({"state": ["placed"]}))
+    check("a state that is a list is a miss, not an exception (found by fuzz_untrusted_test.py)",
+          s["reproduced"] == 9 and s["per_vector"][first]["problem"].startswith("state"))
+    s = broken(lambda r: r[first].update({"may_send": {"no": True}}))
+    check("may_send that is an object is a miss", s["reproduced"] == 9 and "string or null" in s["per_vector"][first]["problem"])
     s = broken(lambda r: r.update({"LA-99-extra": right[first]}))
     check("an extra case is reported", s.get("extra_cases") == ["LA-99-extra"])
     check("no output file is reported", lc.score(NAME, cases, None, 10)["problem"].startswith("the implementation wrote no"))
