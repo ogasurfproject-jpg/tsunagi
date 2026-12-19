@@ -45,7 +45,7 @@ jobs:
       - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
         run: python3 -I tools/tsunagi/fetch_hs.py
       - name: python dependency of the Python port (pinned)
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.7"
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/adequacy.txt
       - name: the measurement, held to expect.json
         env:
           SET: ${{ matrix.set }}
@@ -88,7 +88,7 @@ jobs:
       - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
         run: python3 -I tools/tsunagi/fetch_hs.py
       - name: python dependency of the Python port (pinned)
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.7"
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/adequacy.txt
       - name: corpus-adequacy at the commit adequacy-v0 ran
         run: |
           git init -q "$RUNNER_TEMP/ca"

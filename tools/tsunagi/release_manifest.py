@@ -33,6 +33,9 @@ FILES = [
     ".github/workflows/tsunagi-preview.yml",
     "tools/tsunagi/hs_pin.json",
     "tools/tsunagi/implementations.json",
+    "tools/tsunagi/requirements/adequacy.txt",
+    "tools/tsunagi/requirements/board.txt",
+    "tools/tsunagi/requirements/checker.txt",
 ]
 
 
