@@ -1,5 +1,7 @@
 # TSUNAGI
 
+[![OpenSSF Best Practices](https://www.bestpractices.dev/projects/18395/badge)](https://www.bestpractices.dev/projects/18395)
+
 TSUNAGI (繋, "to connect") is a nightly conformance board for verifiers of agent evidence: signed agent cards, trust
 records, receipts, ledger proofs and the canonical bytes they are built on. Every night it fetches each registered
 implementation from its author's own repository, at the default branch head or at a pinned commit, runs it against the
