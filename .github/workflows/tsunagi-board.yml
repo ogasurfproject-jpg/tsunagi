@@ -112,7 +112,7 @@ jobs:
           node-version: 24
           package-manager-cache: false   # no cache an implementation's job could write and another job restore
       - name: What the offline tests' own implementation needs (pinned)
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.7" "rfc8785==0.1.4"
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/checker.txt
       - name: How the board reads each output, offline
         run: python3 tools/tsunagi/run_board_test.py
       - name: How the implementation report reads a board, offline
@@ -167,7 +167,7 @@ jobs:
           go-version: "1.26.x"
           cache: false
       - name: What the implementations need (pinned)
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.7" "rfc8785==0.1.4" "uv==0.8.22"
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
       - name: This run's commits and fresh bundles, from the plan job's outputs
         env:
           PLAN_IDS: ${{ needs.plan.outputs.ids }}
@@ -206,7 +206,7 @@ jobs:
       - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
         run: python3 -I tools/tsunagi/fetch_hs.py
       - name: What the checker needs (pinned)
-        run: python -m pip install --disable-pip-version-check "cryptography==46.0.7" "rfc8785==0.1.4"
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/checker.txt
       - name: The ledger's nightly VLC-1 grade (vlc-check, pinned by sha256)
         id: l
         run: |
