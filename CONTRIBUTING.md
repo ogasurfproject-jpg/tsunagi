@@ -23,6 +23,19 @@ you push:
     python3 -I tools/tsunagi/fetch_hs.py
     for t in tools/tsunagi/*_test.py tools/tsunagi/selftest/*_test.py; do python3 -I "$t" || break; done
 
+## Tests come with the change
+
+New or changed behavior of the board, a referee, an adapter, a corpus or a workflow comes with a test in the same pull
+request: a case in `tools/tsunagi/*_test.py`, in a corpus's own self test, or in `tools/tsunagi/selftest/`. A pull
+request without one is asked for a test before it is merged, unless it only changes documents. The tests run offline
+(commands above) and on every pull request in the preview workflow, which also compiles this repository's own Python
+with warnings treated as errors. CodeQL runs on every pull request too.
+
+## Reporting a bug or a security issue
+
+Bugs and wrong answers on the board: a GitHub issue, with the run, the row and the case. Security issues: privately,
+as [SECURITY.md](SECURITY.md) says, not in a public issue.
+
 ## Sign-off (DCO)
 
 Every commit must be signed off under the [Developer Certificate of Origin](https://developercertificate.org/), with a
