@@ -1,8 +1,10 @@
 # The reusable workflow tsunagi-conformance.yml, called on outside implementations the way their own repositories would
 # call it: the official A2A Python, Go and .NET SDKs on the A2A Agent Card groups (with uv, Go and .NET at the versions the
-# nightly board uses, and one run under a declared reading), and Poke-nushi's NENRIN and VATE S3 crosswalk on its saved
-# reports (with mode and records). This repository holds none of them, so each job's setup first puts that repository,
-# at the commit the nightly board of 2026-12-07 scored, into a directory of this checkout and runs the repository's own
+# nightly board uses, and one run under a declared reading), Poke-nushi's NENRIN and VATE S3 crosswalk on its saved
+# reports (with mode and records), and TRACE's own two checkers, trace-tests (agentrust-io/trace-spec) and trace-verify
+# (agentrust-io/trace-registry), on TRACE's anchor inclusion vectors. This repository holds none of them, so each job's
+# setup first puts that repository, at the commit a nightly board scored (2026-12-07 for the A2A SDKs and VATE,
+# 2026-12-19 for TRACE), into a directory of this checkout and runs the repository's own
 # setup there (tools/tsunagi/selftest/fetch_at.py, which fetches a commit the way run_board.py does). The corpus, the
 # command and the scoring are the ones that repository's CI would use, with the directory named in the command. All must
 # pass. tsunagi-conformance-selftest covers this repository's own readers; this workflow runs when the reusable
@@ -20,6 +22,8 @@ on:
       - "tools/tsunagi/adapters/a2a_go_card/**"
       - "tools/tsunagi/adapters/a2a_dotnet_card/**"
       - "tools/tsunagi/adapters/vate_crosswalk.py"
+      - "tools/tsunagi/adapters/trace_tests_anchor_batch.py"
+      - "tools/tsunagi/adapters/trace_verify_cli_batch.py"
       - "tools/tsunagi/hs_pin.json"
   workflow_dispatch:
 
@@ -87,8 +91,30 @@ jobs:
       sparse-checkout: |
         /tools/tsunagi/selftest/
 
+  # TRACE's conformance suite, trace-tests: its TR-ANC-002 check from the checkout's conformance/src, standard library
+  # only, on the 27 anchor inclusion vectors, as trace-spec's own test_anchor_vectors.py calls it.
+  trace-tests:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: trace-anchor-inclusion-v1
+      setup: python3 -I -B {board}/selftest/fetch_at.py https://github.com/agentrust-io/trace-spec.git 86063caf005b17c8f5e0c6ff32bd83bf37867cdf trace-spec
+      command: python3 -I -B {board}/adapters/trace_tests_anchor_batch.py {impl}/trace-spec {in} {out}
+      sparse-checkout: |
+        /tools/tsunagi/selftest/
+
+  # The TRACE registry's verifier, trace-verify: its own command line (python -m trace_verify, inclusion only, standard
+  # library) on the same 27 vectors.
+  trace-verify:
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      corpus: trace-anchor-inclusion-v1
+      setup: python3 -I -B {board}/selftest/fetch_at.py https://github.com/agentrust-io/trace-registry.git 093dfab2fd8727e2ebc034e28b7aaadec09f50e3 trace-registry
+      command: python3 -I -B {board}/adapters/trace_verify_cli_batch.py {impl}/trace-registry {in} {out}
+      sparse-checkout: |
+        /tools/tsunagi/selftest/
+
   outside-passed:
-    needs: [a2a-python, a2a-python-s3, a2a-go, a2a-dotnet, vate-saved]
+    needs: [a2a-python, a2a-python-s3, a2a-go, a2a-dotnet, vate-saved, trace-tests, trace-verify]
     runs-on: ubuntu-24.04
     steps:
       - name: The outputs say what the jobs did
@@ -97,7 +123,8 @@ jobs:
         run: |
           python3 -I - <<'EOF'
           import json, os, sys
-          want = {"a2a-python": 5, "a2a-python-s3": 13, "a2a-go": 5, "a2a-dotnet": 5, "vate-saved": 3}
+          want = {"a2a-python": 5, "a2a-python-s3": 13, "a2a-go": 5, "a2a-dotnet": 5, "vate-saved": 3,
+                  "trace-tests": 27, "trace-verify": 27}
           needs = json.loads(os.environ["NEEDS"])
           bad = []
           for job, n in want.items():
