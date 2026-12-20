@@ -31,6 +31,12 @@ request without one is asked for a test before it is merged, unless it only chan
 (commands above) and on every pull request in the preview workflow, which also compiles this repository's own Python
 with warnings treated as errors. CodeQL runs on every pull request too.
 
+## Review other people's changes
+
+A review is as useful as a pull request. Any approval or objection on a pull request is read before it is merged, and
+the project wants reviewers from outside the organization that started it. If you would like to be listed as a
+reviewer, say so in an issue (see GOVERNANCE.md).
+
 ## Reporting a bug or a security issue
 
 Bugs and wrong answers on the board: a GitHub issue, with the run, the row and the case. Security issues: privately,
