@@ -1,0 +1,43 @@
+# TSUNAGI OCTA row: its made-up day graded by the author's own conformance.py and OCTA adapters (pinned in
+# tools/tsunagi/octa_vlc.py), not by the stand-in the offline test uses. The row's first run on the author's days showed
+# that the stand-in and the real checker counted the anchor's length differently, so the offline test alone cannot be
+# trusted for that. This runs on every pull request that touches the OCTA row, and by hand.
+#
+# The checker is code this project did not write, so the job has a read-only token, no secrets, and writes nothing
+# back. Every request is a GET to raw.githubusercontent.com at the pinned commit, checked by sha256.
+name: tsunagi-octa-outside
+
+on:
+  pull_request:
+    paths:
+      - "tools/tsunagi/octa_*.py"
+      - "tools/tsunagi/ledger_vlc.py"
+      - ".github/workflows/tsunagi-octa-outside.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-octa-outside-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  octa-outside:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: How the OCTA row grades a made-up day with the stand-in, offline
+        run: python3 -I tools/tsunagi/octa_vlc_test.py
+      - name: The same made-up day graded by the author's conformance.py and adapters (pinned), with both controls
+        run: |
+          set -o pipefail
+          python3 -I tools/tsunagi/octa_vlc_outside_test.py | tee -a "$GITHUB_STEP_SUMMARY"

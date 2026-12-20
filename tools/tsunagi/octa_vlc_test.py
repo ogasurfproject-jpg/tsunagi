@@ -36,20 +36,35 @@ elif a.mutate == "flip-byte":
     lines[i] = s[:j] + ("0" if s[j] != "0" else "1") + s[j + 1:]
 def c(o):
     return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+# Counted the way conformance.py counts (its lines 1345 and 1356 to 1361, and 1642): when the adapter roots the chain in
+# the first record (integrity.root.kind canonical_first_record or field_of_first_record), that record is the root and is
+# not in the body; END is not in the body either; N is a length of the body, and a held length over it is truncation.
+try:
+    kind = json.loads(ad.decode("utf-8"))["integrity"]["root"]["kind"]
+except Exception:
+    kind = None
 ok, prev, at_n = True, None, None
 want, n = a.expect_prefix_head.split("@")
+n = int(n)
 try:
     recs = [json.loads(l) for l in lines]
 except ValueError:
     recs, ok = [], False
-for i, r in enumerate(recs, 1):
+for r in recs:
     body = {k: v for k, v in r.items() if k != "hash"}
     if r.get("hash") != hashlib.sha256((prev.encode() if prev else b"") + c(body)).hexdigest():
         ok = False
     prev = r.get("hash")
-    if i == int(n):
-        at_n = prev
-if not recs or recs[-1].get("class") != "END" or at_n != want:
+body = recs[1:] if kind in ("canonical_first_record", "field_of_first_record") else list(recs)
+if recs and recs[-1].get("class") == "END":
+    body = body[:-1]
+else:
+    ok = False
+if kind is None or n < 1 or n > len(body):
+    ok = False
+else:
+    at_n = body[n - 1].get("hash")
+if at_n != want:
     ok = False
 lvl = 4 if ok else 0
 print(json.dumps({"spec": "stand-in", "structural_level": lvl, "attested_level": 5 if ok else 0, "head": prev,
@@ -83,25 +98,32 @@ PRODUCER = {"office": ("octa-edge", "octa-edge-witness"), "site": ("octa-edge-si
 def day_logs(n, door):
     """the shapes of the published 2026-12-18 and 12-19 logs: the office journal says decision and carries run_id, which
     its witness does not; the site journal says request; every witness record says REQUEST and names decision_seq"""
-    start = {"class": "EPOCH_START", "chain": "octa-chain.v2", "day": DAY, "producer": PRODUCER[door][0], "started_at": 1}
-    J = [dict(start)]
-    W = [dict(start, producer=PRODUCER[door][1])]
+    start = {"class": "EPOCH_START", "chain": "octa-chain.v2", "day": DAY, "producer": PRODUCER[door][0],
+             "policy_digest": "%064x" % (11 if door == "office" else 12), "started_at": 1797638400}
+    cover = {"class": "COVERAGE", "attached": "made-up handler", "basis": "made up for the test: one handler appends one record",
+             "excluded_by_design": "made_up_exclusions", "n_attached": 1, "n_unattached": 0, "unattached_here": ""}
+    J = [dict(start), dict(cover)]
+    W = [dict(start, producer=PRODUCER[door][1], policy_digest="%064x" % (21 if door == "office" else 22)), dict(cover)]
     for i in range(n):
         if door == "office":
             d = {"actor": "desk-%d" % (i % 3), "verb": "read", "resource": "file-%d" % i, "allowed": i % 4 != 0,
                  "args_sha256": "%064x" % i}
-            J.append(dict(d, **{"class": "decision", "seq": i, "at": 1000 + i, "reason": "rule", "run_id": "run-1"}))
+            J.append(dict(d, **{"class": "decision", "seq": i, "at": 1797640000 + i, "reason": "rule", "run_id": "run-1"}))
         else:
             d = {"admin_key_present": False, "allowed": i % 2 == 0, "method": "GET", "route": "r-%d" % i, "size": "undeclared"}
-            J.append(dict(d, **{"class": "request", "seq": i, "at": 1000 + i, "reason": "rule"}))
-        W.append(dict(d, **{"class": "REQUEST", "seq": i, "at": 1000 + i, "status": 200, "decision_seq": i}))
-    J.append({"class": "END", "lost_total": 0})
-    W.append({"class": "END", "lost_total": 0})
+            J.append(dict(d, **{"class": "request", "seq": i, "at": 1797640000 + i, "reason": "rule"}))
+        W.append(dict(d, **{"class": "REQUEST", "seq": i, "at": 1797640000 + i, "status": 200, "decision_seq": i}))
+    J.append({"class": "END", "lost_total": 0, "exported_at": 1797727500})
+    W.append({"class": "END", "lost_total": 0, "exported_at": 1797727500})
     return chained(J), chained(W)
 
 
-ADAPTER = {"journal": b'{"adapter":"made-up office journal"}', "witness": b'{"adapter":"made-up office witness"}',
-           "site-journal": b'{"adapter":"made-up site journal"}', "site-witness": b'{"adapter":"made-up site witness"}'}
+def made_adapter(name, kind="canonical_first_record"):
+    """a made-up adapter: only what the stand-in and the row read (the root kind decides how the checker counts N)"""
+    return json.dumps({"name": name, "integrity": {"mechanism": "sha256-chain-canonical", "root": {"kind": kind}}}, sort_keys=True).encode()
+
+
+ADAPTER = {log: made_adapter("made-up " + log) for log in ("journal", "witness", "site-journal", "site-witness")}
 ADAPTER_J, ADAPTER_W = ADAPTER["journal"], ADAPTER["witness"]
 PIN = {"repo": "made-up", "commit": "c" * 40,
        "checker": {"path": "conformance.py", "spec": "stand-in", "sha256": sha(STANDIN.encode())},
@@ -124,13 +146,15 @@ def world():
                  "head": recs[-1]["hash"]}).encode()
         files["live/%s/%s" % (DAY, rec)] = json.dumps(
             {"type": "octa-reconcile.v1", "kind": door, "day": DAY, "chain": "octa-chain.v2", "result": "consistent",
-             "journal_head": J[-1]["hash"], "witness_head": W[-1]["hash"], "decisions": len(J) - 2,
-             "witnessed_answered_200": len(W) - 2, "claimed_not_witnessed": [], "witnessed_not_claimed": []}).encode()
+             "journal_head": J[-1]["hash"], "witness_head": W[-1]["hash"],
+             "decisions": sum(1 for x in J if x["class"] in ("decision", "request")),
+             "witnessed_answered_200": sum(1 for x in W if x["class"] == "REQUEST" and x.get("status") == 200), "claimed_not_witnessed": [], "witnessed_not_claimed": []}).encode()
     files["anchors.jsonl"] = ("\n".join(json.dumps(a, sort_keys=True) for a in anchors) + "\n").encode()
     return files
 
 
-def getter(files, checker=STANDIN.encode(), down=False):
+def getter(files, checker=STANDIN.encode(), down=False, adapters=None):
+    adapters = adapters or ADAPTER
     def get(url, limit):
         if down:
             raise LV.NetError("down")
@@ -138,7 +162,7 @@ def getter(files, checker=STANDIN.encode(), down=False):
             return 200, files["anchors.jsonl"]
         if url == ov.RAW + PIN["commit"] + "/conformance.py":
             return 200, checker
-        for log, ab in ADAPTER.items():
+        for log, ab in adapters.items():
             if url == ov.RAW + PIN["commit"] + "/registry/live/adapters/" + log + ".json":
                 return 200, ab
         p = url[len(ov.RAW + "live-anchors/"):] if url.startswith(ov.RAW + "live-anchors/") else None
@@ -373,6 +397,49 @@ check("octa-chain.v1: the reader says the day is not bound by the chain, and sti
       v1["day_bound_by_chain"] is False and not v1["journal_problems"] and any("day" in p for p in v1b["journal_problems"]))
 check("octa-chain.v2: the day is bound by the chain", rd.read(W0["live/%s/journal.jsonl" % DAY], W0["live/%s/witness.jsonl" % DAY],
                                                              door="office", day=DAY)["day_bound_by_chain"] is True)
+
+# N for --expect-prefix-head. The first run on the author's own days (2026-12-18 and 12-19) came out L0 on all eight
+# logs: the row passed records_before_end as N, and conformance.py counts the body, which leaves out the first record
+# when the chain is rooted in it. The stand-in counted lines, so the made-up day hid the same mistake. These hold both.
+r = run(W0)
+check("N is the records before END less the root record, for every log (root kind canonical_first_record)",
+      all(L["n_checked"] == L["records_before_end"] - 1 and L["root_kind"] == "canonical_first_record" for L in r["logs"].values()))
+with tempfile.TemporaryDirectory() as td:
+    ck, adp, lg = (os.path.join(td, x) for x in ("conformance.py", "a.json", "journal.jsonl"))
+    open(ck, "w").write(STANDIN); open(adp, "wb").write(ADAPTER["journal"]); open(lg, "wb").write(W0["live/%s/journal.jsonl" % DAY])
+    recs = [json.loads(x) for x in W0["live/%s/journal.jsonl" % DAY].decode().splitlines()]
+    head, rbe = recs[-1]["head"], len(recs) - 1
+    _, wrong, _ = ov.check(sys.executable, ck, adp, lg, "%s@%d" % (head, rbe))
+    _, right, _ = ov.check(sys.executable, ck, adp, lg, "%s@%d" % (head, rbe - 1))
+    check("the stand-in counts as the checker does: N = records before END comes out L0 (the first run's mistake), N - 1 L4",
+          LV._level(wrong, "structural_level") == 0 and LV._level(right, "structural_level") == 4)
+
+other = {log: made_adapter("made-up " + log, "fixed") for log in ADAPTER}
+W = copy.deepcopy(W0)
+for log in other:
+    k = "live/%s/%s.grade.json" % (DAY, log); g = json.loads(W[k]); g["adapter_sha256"] = sha(other[log]); W[k] = json.dumps(g).encode()
+pin2 = dict(PIN, adapters={sha(other[log]): (log + ".json",) + PIN["adapters"][sha(ADAPTER[log])][1:] for log in other})
+r = ov.run(day=DAY, get=getter(W, adapters=other), pin=pin2)
+check("an adapter whose root is not the first record: N is the records before END, and the day is ok",
+      r["ok"] and all(L["n_checked"] == L["records_before_end"] for L in r["logs"].values()))
+
+bad = dict(ADAPTER, journal=json.dumps({"name": "no root kind", "integrity": {"mechanism": "sha256-chain-canonical"}}).encode())
+W = copy.deepcopy(W0); k = "live/%s/journal.grade.json" % DAY
+g = json.loads(W[k]); g["adapter_sha256"] = sha(bad["journal"]); W[k] = json.dumps(g).encode()
+pin3 = dict(PIN, adapters=dict(PIN["adapters"], **{sha(bad["journal"]): ("journal.json", "journal", "office")}))
+r = ov.run(day=DAY, get=getter(W, adapters=bad), pin=pin3)
+check("an adapter whose root kind cannot be read is a row not run, with the reason", r["status"] == "not_run" and "root.kind" in r["reason"])
+
+W = copy.deepcopy(W0)
+out = []
+for ln in W["anchors.jsonl"].decode().splitlines():
+    a = json.loads(ln)
+    if a["log"] == "site-witness":
+        a["records_before_end"] = 1
+    out.append(json.dumps(a, sort_keys=True))
+W["anchors.jsonl"] = ("\n".join(out) + "\n").encode()
+r = run(W)
+check("an anchor that leaves no record in the counted body is a row not run, not a silent count", r["status"] == "not_run" and "leaves 0" in r["reason"])
 
 print("%d checks failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)

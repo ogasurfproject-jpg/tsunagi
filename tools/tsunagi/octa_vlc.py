@@ -20,8 +20,11 @@ directory (and --out).
               OCTA adapters at the pinned commit, byte for byte, and one for that kind of log (journal or witness) at
               that front door (office or site). The grade.json must not be of a mutated log, its head must be END's
               hash, and the anchor's record count, event count and levels must be the log's and the grade's.
-  5 grade     conformance.py --log <log> --adapter <adapter> --expect-prefix-head <anchored head>@<records before END>
-              --json, as the author's README says to check a log against its anchor. Its levels are compared with the
+  5 grade     conformance.py --log <log> --adapter <adapter> --expect-prefix-head <anchored head>@<N> --json, as the
+              author's README says to check a log against its anchor. N is the length the checker counts: the
+              records before END, less the first record when the adapter roots the chain in it (integrity.root.kind
+              canonical_first_record or field_of_first_record: the checker takes that record as the root and leaves
+              it out of the body). An adapter whose root kind cannot be read, or an N under 1, is a row not run. Its levels are compared with the
               ones the author's grade.json states, and the head it reports must be the log's own END record's hash.
   6 controls  the same with two of the spec's own Annex A mutations (truncate-tail, flip-byte). Each must come out at
               L0: a check that cannot fail would be no check.
@@ -83,6 +86,8 @@ PIN = {
 DOORS = (("office", "journal", "witness", "reconcile.json"), ("site", "site-journal", "site-witness", "site-reconcile.json"))
 LIMITS = {"checker": 1 << 21, "anchors": 4 << 20, "log": 32 << 20, "json": 1 << 20, "adapter": 1 << 18}
 CONTROLS = ("truncate-tail", "flip-byte")
+# root kinds under which conformance.py takes the first record as the chain's root and leaves it out of the counted body
+FIRST_RECORD_ROOTS = ("canonical_first_record", "field_of_first_record")
 HEX64 = set("0123456789abcdef")
 
 
@@ -157,6 +162,20 @@ def _last(b):
     return r.get("head"), r.get("hash"), r.get("records"), len(lines) - 1
 
 
+def root_kind(adapter_bytes):
+    """integrity.root.kind of an adapter, or None when it cannot be read."""
+    try:
+        k = json.loads(adapter_bytes.decode("utf-8"))["integrity"]["root"]["kind"]
+    except (ValueError, UnicodeDecodeError, KeyError, TypeError):
+        return None
+    return k if isinstance(k, str) and k else None
+
+
+def n_checked(records_before_end, kind):
+    """The N for --expect-prefix-head: the records before END, less the root record when the chain is rooted in it."""
+    return records_before_end - 1 if kind in FIRST_RECORD_ROOTS else records_before_end
+
+
 def _yesterday():
     return (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)).isoformat()
 
@@ -197,7 +216,7 @@ def _run(row, t, day, get, python, pin, out_dir):
     if missing:
         raise _Stop("%s is not anchored yet for %s" % (", ".join(missing), day))
     base = RAW + "live-anchors/live/%s/" % day
-    logs, raw_of, adapters = {}, {}, {}
+    logs, raw_of, adapters, root_kinds = {}, {}, {}, {}
     for log in want:
         a = anc[log]
         b = _get(get, base + log + ".jsonl", LIMITS["log"], log)
@@ -248,13 +267,25 @@ def _run(row, t, day, get, python, pin, out_dir):
             ab = _get(get, RAW + pin["commit"] + "/registry/live/adapters/" + ad[0], LIMITS["adapter"], ad[0])
             if LV.sha(ab) != gj.get("adapter_sha256"):
                 raise _Stop("%s at the pinned commit is not the pinned one" % ad[0])
+            root_kinds[ad[0]] = root_kind(ab)
+            if root_kinds[ad[0]] is None:
+                raise _Stop("%s has no readable integrity.root.kind, so the length to check the anchor at is not known" % ad[0])
             adapters[ad[0]] = os.path.join(t, ad[0])
             with open(adapters[ad[0]], "wb") as f:
                 f.write(ab)
         path = os.path.join(t, log + ".jsonl")
         with open(path, "wb") as f:
             f.write(b)
-        prefix = "%s@%s" % (L["head"] if _hex64(L["head"]) else "0" * 64, L["records_before_end"] if isinstance(L["records_before_end"], int) else 1)
+        L["root_kind"] = root_kinds[ad[0]]
+        if _hex64(L["head"]) and isinstance(L["records_before_end"], int):
+            L["n_checked"] = n_checked(L["records_before_end"], L["root_kind"])
+            if L["n_checked"] < 1:
+                raise _Stop("%s on %s: the anchor holds %d record(s) before END, which leaves %d in the body the checker counts"
+                            % (log, day, L["records_before_end"], L["n_checked"]))
+            prefix = "%s@%d" % (L["head"], L["n_checked"])
+        else:   # the anchor carries no head and count: already a problem above, and the grade cannot match it
+            L["n_checked"] = None
+            prefix = "%s@1" % ("0" * 64)
         code, rep, tail = check(python, checker, adapters[ad[0]], path, prefix)
         g = {"exit": code, "grade": LV.grade_of(rep), "structural_level": LV._level(rep, "structural_level"),
              "attested_level": LV._level(rep, "attested_level"), "head_reported": (rep or {}).get("head"),
