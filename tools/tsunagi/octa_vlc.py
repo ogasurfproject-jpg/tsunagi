@@ -17,7 +17,9 @@ directory (and --out).
               log missing from it) is a row not run, with the reason; two different lines for one log are a finding.
   3 logs      each log as committed under live/<day>/, whose sha256 must be the anchored export_sha256.
   4 adapter   the adapter the author graded that log with (named by its sha256 in <log>.grade.json) must be one of the
-              OCTA adapters at the pinned commit, byte for byte, and one for that kind of log (journal or witness).
+              OCTA adapters at the pinned commit, byte for byte, and one for that kind of log (journal or witness) at
+              that front door (office or site). The grade.json must not be of a mutated log, its head must be END's
+              hash, and the anchor's record count, event count and levels must be the log's and the grade's.
   5 grade     conformance.py --log <log> --adapter <adapter> --expect-prefix-head <anchored head>@<records before END>
               --json, as the author's README says to check a log against its anchor. Its levels are compared with the
               ones the author's grade.json states, and the head it reports must be the log's own END record's hash.
@@ -25,8 +27,10 @@ directory (and --out).
               L0: a check that cannot fail would be no check.
   7 reader    octa_read.py (beside this file, written from the published bytes, not from the author's tools) reads
               each front door's journal and witness: both chains recomputed (octa-chain.v1 and v2), END checked, and
-              every answered request paired one to one with the decision it names, every shared field compared. The
-              head each END record carries (the hash before it) must be the anchored head.
+              every answered request paired one to one with the decision it names, every shared field compared, and
+              each log held to its door's shape (event class, producer, the day, integer sequence numbers, a witness
+              record carrying every field of its decision). The head each END record carries (the hash before it)
+              must be the anchored head.
   8 reconcile the author's reconcile.json for that front door must say what the reader found: the same end hashes,
               the same number of decisions and of answered requests, and nothing claimed but not witnessed or
               witnessed but not claimed.
@@ -62,18 +66,18 @@ PIN = {
     "commit": "ee50625d9f52c2850b700cf07212de5cf16193a8",
     "checker": {"path": "conformance.py", "spec": "VLC-1 1.4.20-draft",
                 "sha256": "8374c95ac8c64fccacef823aef7b33e24e3285ee07643ecef2b1d460c9071817"},
-    # the OCTA journal and witness adapters at that commit: sha256 -> (path, the kind of log it is for)
+    # the OCTA journal and witness adapters at that commit: sha256 -> (path, the kind of log, the front door)
     "adapters": {
-        "ffd3cbbf33ad292055c98d0454db729246ee6f121315b914d82cd853eadfa0fa": ("octa-edge.vlc1-adapter.v1.json", "journal"),
-        "b958c80eb21110ff7055233bd4758270a8daef61233021bdb1a8139dba616c7d": ("octa-edge.vlc1-adapter.v2.json", "journal"),
-        "06800ad7dde357e2cf531f77ac7ce9a5d5d6acbcd311edf4e393bf608727f206": ("octa-edge.vlc1-adapter.v3.json", "journal"),
-        "04b2c5c500bcba2903693c8fe0c0bca6741cf8b47e5e6d0eada25f41e5319c21": ("octa-edge-site.vlc1-adapter.v2.json", "journal"),
-        "e393460c5e65f8ee7c7141d882e423bb2963f289328bcaa982658e217be6eda8": ("octa-edge-site.vlc1-adapter.v3.json", "journal"),
-        "93d66503701e55d3ac971efade332b329ca378586aec7b0690a727c812dc09c9": ("octa-edge-site.vlc1-adapter.v4.json", "journal"),
-        "b560f686781b48d5737d31efc467d475a8971d2a6f0144e3d238879fea29a61b": ("octa-edge-witness.vlc1-adapter.v1.json", "witness"),
-        "eb9aacb864f6448a9ee4f09a3016dc10f9d9ff629fb0da3577d4d7bf7fc5089c": ("octa-edge-witness.vlc1-adapter.v2.json", "witness"),
-        "49b5bfca635d8ed2b8344bcbc94fcb9553575d4a736c4e6612b650aef73d196d": ("octa-witness-site.vlc1-adapter.v1.json", "witness"),
-        "3a5ecaf521596a2463382d363cb9d94e84bd04774f40998ca5884f8e9816bdd9": ("octa-witness-site.vlc1-adapter.v2.json", "witness"),
+        "ffd3cbbf33ad292055c98d0454db729246ee6f121315b914d82cd853eadfa0fa": ("octa-edge.vlc1-adapter.v1.json", "journal", "office"),
+        "b958c80eb21110ff7055233bd4758270a8daef61233021bdb1a8139dba616c7d": ("octa-edge.vlc1-adapter.v2.json", "journal", "office"),
+        "06800ad7dde357e2cf531f77ac7ce9a5d5d6acbcd311edf4e393bf608727f206": ("octa-edge.vlc1-adapter.v3.json", "journal", "office"),
+        "04b2c5c500bcba2903693c8fe0c0bca6741cf8b47e5e6d0eada25f41e5319c21": ("octa-edge-site.vlc1-adapter.v2.json", "journal", "site"),
+        "e393460c5e65f8ee7c7141d882e423bb2963f289328bcaa982658e217be6eda8": ("octa-edge-site.vlc1-adapter.v3.json", "journal", "site"),
+        "93d66503701e55d3ac971efade332b329ca378586aec7b0690a727c812dc09c9": ("octa-edge-site.vlc1-adapter.v4.json", "journal", "site"),
+        "b560f686781b48d5737d31efc467d475a8971d2a6f0144e3d238879fea29a61b": ("octa-edge-witness.vlc1-adapter.v1.json", "witness", "office"),
+        "eb9aacb864f6448a9ee4f09a3016dc10f9d9ff629fb0da3577d4d7bf7fc5089c": ("octa-edge-witness.vlc1-adapter.v2.json", "witness", "office"),
+        "49b5bfca635d8ed2b8344bcbc94fcb9553575d4a736c4e6612b650aef73d196d": ("octa-witness-site.vlc1-adapter.v1.json", "witness", "site"),
+        "3a5ecaf521596a2463382d363cb9d94e84bd04774f40998ca5884f8e9816bdd9": ("octa-witness-site.vlc1-adapter.v2.json", "witness", "site"),
     },
 }
 DOORS = (("office", "journal", "witness", "reconcile.json"), ("site", "site-journal", "site-witness", "site-reconcile.json"))
@@ -141,14 +145,16 @@ def check(python, checker, adapter, log, prefix, mutation=None, timeout=LV.CHECK
 
 
 def _last(b):
-    """(the hash before END, END's own hash) as the log's last record states them, or (None, None)."""
+    """(the hash before END, END's own hash, END's event count, the number of records before END) as the log states
+    them, or Nones."""
+    lines = b.rstrip(b"\n").split(b"\n")
     try:
-        r = json.loads(b.rstrip(b"\n").rsplit(b"\n", 1)[-1].decode("utf-8"))
+        r = json.loads(lines[-1].decode("utf-8"))
     except (ValueError, UnicodeDecodeError):
-        return None, None
+        return None, None, None, None
     if not isinstance(r, dict) or r.get("class") != "END":
-        return None, None
-    return r.get("head"), r.get("hash")
+        return None, None, None, None
+    return r.get("head"), r.get("hash"), r.get("records"), len(lines) - 1
 
 
 def _yesterday():
@@ -204,21 +210,38 @@ def _run(row, t, day, get, python, pin, out_dir):
             L["problems"].append("the committed file is not the anchored one")
         if not _hex64(L["head"]) or not isinstance(L["records_before_end"], int) or L["records_before_end"] < 1:
             L["problems"].append("the anchor carries no head and record count")
-        L["end_head"], L["end_hash"] = _last(b)
+        L["end_head"], L["end_hash"], end_events, before_end = _last(b)
+        if isinstance(L["records_before_end"], int) and L["records_before_end"] != before_end:
+            L["problems"].append("the anchor says %s records before END, the log has %s" % (L["records_before_end"], before_end))
+        if "events" in a and a.get("events") != end_events:
+            L["problems"].append("the anchor says %r events, END says %r" % (a.get("events"), end_events))
         try:
             gj = json.loads(_get(get, base + log + ".grade.json", LIMITS["json"], log + ".grade.json"))
         except ValueError:
             gj = None
         gj = gj if isinstance(gj, dict) else {}
         L["stated"] = {"adapter": gj.get("adapter"), "adapter_sha256": gj.get("adapter_sha256"),
-                       "structural_level": LV._level(gj, "structural_level"), "attested_level": LV._level(gj, "attested_level")}
-        ad = pin["adapters"].get(gj.get("adapter_sha256"))
+                       "structural_level": LV._level(gj, "structural_level"), "attested_level": LV._level(gj, "attested_level"),
+                       "head": gj.get("head"), "mutation": gj.get("mutation")}
+        if gj.get("mutation") is not None:
+            L["problems"].append("the author's grade.json was made on a mutated log (%r)" % gj.get("mutation"))
+        if gj.get("head") != L["end_hash"]:
+            L["problems"].append("the head in the author's grade.json is not END's hash")
+        for k, lk in (("structural", "structural_level"), ("attested", "attested_level")):
+            if k in a and a.get(k) != L["stated"][lk]:
+                L["problems"].append("the anchor says %s %r, the author's grade.json %r" % (k, a.get(k), L["stated"][lk]))
+        ah = gj.get("adapter_sha256")
+        ad = pin["adapters"].get(ah) if isinstance(ah, str) else None
         kind = "witness" if log.endswith("witness") else "journal"
+        door = "site" if log.startswith("site") else "office"
         if ad is None:
             L["problems"].append("the adapter the author graded with is not one of the OCTA adapters at the pinned commit")
             continue
         if ad[1] != kind:
             L["problems"].append("the author graded this %s with an adapter for a %s" % (kind, ad[1]))
+            continue
+        if len(ad) > 2 and ad[2] != door:
+            L["problems"].append("the author graded this %s %s with an adapter for the %s door" % (door, kind, ad[2]))
             continue
         L["adapter"] = ad[0]
         if ad[0] not in adapters:
@@ -252,13 +275,14 @@ def _run(row, t, day, get, python, pin, out_dir):
     row["logs"] = logs
     doors = {}
     for door, jl, wl, rec in DOORS:
-        r = OR.read(raw_of[jl], raw_of[wl])
+        r = OR.read(raw_of[jl], raw_of[wl], door=door, day=day)
         D = {"chain": r["chain"], "consistent": r["consistent"], "decisions": r["decisions"],
              "requests_answered_200": r["requests_answered_200"], "problems": r["journal_problems"] + r["witness_problems"],
              "decisions_not_witnessed": r["decisions_not_witnessed"][:20],
              "witnessed_naming_no_decision": r["witnessed_naming_no_decision"][:20],
              "field_differences": r["field_differences"][:20], "at_witness_minus_journal": r["at_witness_minus_journal"],
-             "journal_end_hash": r["journal_end_hash"], "witness_end_hash": r["witness_end_hash"]}
+             "journal_end_hash": r["journal_end_hash"], "witness_end_hash": r["witness_end_hash"],
+             "day_bound_by_chain": r["day_bound_by_chain"]}
         D["end_heads_are_the_anchored_heads"] = (logs[jl]["end_head"] == logs[jl]["head"] and logs[wl]["end_head"] == logs[wl]["head"]
                                                  and r["journal_end_hash"] == logs[jl]["end_hash"]
                                                  and r["witness_end_hash"] == logs[wl]["end_hash"])
@@ -271,6 +295,7 @@ def _run(row, t, day, get, python, pin, out_dir):
         D["stated"]["claimed_not_witnessed"] = len(rc.get("claimed_not_witnessed") or []) if isinstance(rc.get("claimed_not_witnessed"), list) else None
         D["stated"]["witnessed_not_claimed"] = len(rc.get("witnessed_not_claimed") or []) if isinstance(rc.get("witnessed_not_claimed"), list) else None
         D["reconcile_agrees"] = ((rc.get("result") == "consistent") == r["consistent"]
+                                 and rc.get("day") == day and rc.get("kind") == door
                                  and rc.get("journal_head") == r["journal_end_hash"]
                                  and rc.get("witness_head") == r["witness_end_hash"]
                                  and rc.get("decisions") == r["decisions"]
