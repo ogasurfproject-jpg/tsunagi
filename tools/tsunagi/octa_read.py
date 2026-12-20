@@ -11,11 +11,26 @@ the END record (head = the hash before it, records = the event records, lost_tot
 decision numbers run 0, 1, 2, ... Then it pairs the two logs: each witness REQUEST answered 200 names the decision it
 carried (decision_seq), so the pairing is one to one, not a multiset, and every field both records carry is compared.
 The clock ("at") is each Worker's own and is counted apart, as witness minus journal in seconds.
+
+Given the front door (office or site) and the day, it also holds each log to the shapes the published logs have: every
+event record of the journal is of the door's one class (the office's decision, the site's request) and every event of
+the witness a REQUEST, each log names its own producer and that day, a sequence number is an integer and not true or
+1.0, and a witness record carries every field of the decision it names (the office journal's run_id apart). In
+octa-chain.v1 the first record is not bound by the chain (its hash is the policy digest's), so the day it names is read
+but is not evidence; day_bound_by_chain says which.
 """
 import collections, hashlib, json, sys
 
 NON_EVENT = {"EPOCH_START", "END", "DROP", "COVERAGE", "POLICY"}
 OWN = {"class", "hash", "seq", "at", "reason", "status", "decision_seq"}   # each log's own; "at" is compared apart
+DOOR = {   # the published logs' shapes: the journal's event class, the two producers, the journal's own fields
+    "office": {"event": "decision", "producers": ("octa-edge", "octa-edge-witness"), "journal_only": {"run_id"}},
+    "site": {"event": "request", "producers": ("octa-edge-site", "octa-witness-site"), "journal_only": set()},
+}
+
+
+def _int(x):
+    return type(x) is int
 
 
 def canon(o):
@@ -72,23 +87,49 @@ def chain(raw, name):
     return recs, probs
 
 
-def read(jraw, wraw):
+def shape(recs, name, event, producer, day):
+    """what in a log's records is not the shape that door's log has"""
+    probs = []
+    if not recs:
+        return probs
+    if recs[0].get("producer") != producer:
+        probs.append("%s: the producer is %r, not %s" % (name, recs[0].get("producer"), producer))
+    for i, r in enumerate(recs, 1):
+        c = r.get("class")
+        if c not in NON_EVENT and c != event:
+            probs.append("%s line %d: an event of class %r (this log's events are %s)" % (name, i, c, event))
+        if "day" in r and r.get("day") != day:
+            probs.append("%s line %d: names the day %r, not %s" % (name, i, r.get("day"), day))
+        if c == event and not _int(r.get("seq")):
+            probs.append("%s line %d: seq is not an integer" % (name, i))
+        if event == "REQUEST" and c == event and r.get("status") == 200 and not _int(r.get("decision_seq")):
+            probs.append("%s line %d: decision_seq is not an integer" % (name, i))
+    return probs
+
+
+def read(jraw, wraw, door=None, day=None):
+    """door ("office" or "site") and day add the shape checks; without them the reader is as it was."""
     J, pj = chain(jraw, "journal")
     W, pw = chain(wraw, "witness")
-    out = {"chain": J[0].get("chain", "octa-chain.v1") if J else None, "journal_sha256": hashlib.sha256(jraw).hexdigest(), "witness_sha256": hashlib.sha256(wraw).hexdigest(),
+    if door is not None:
+        D = DOOR[door]
+        pj = pj + shape(J, "journal", D["event"], D["producers"][0], day)
+        pw = pw + shape(W, "witness", "REQUEST", D["producers"][1], day)
+    out = {"chain": J[0].get("chain", "octa-chain.v1") if J else None,
+           "day_bound_by_chain": bool(J and W and J[0].get("chain") == "octa-chain.v2" and W[0].get("chain") == "octa-chain.v2"), "journal_sha256": hashlib.sha256(jraw).hexdigest(), "witness_sha256": hashlib.sha256(wraw).hexdigest(),
            "journal_problems": pj, "witness_problems": pw}
     dec = [r for r in J if r.get("class") in ("decision", "request")]   # the office journal says decision, the site's request
     req = [r for r in W if r.get("class") == "REQUEST"]
     out["decisions"], out["requests"] = len(dec), len(req)
     seqs = [r.get("seq") for r in dec]
-    out["decision_numbers_in_order"] = seqs == list(range(len(dec)))
-    by_seq = {r.get("seq"): r for r in dec}
+    out["decision_numbers_in_order"] = all(_int(x) for x in seqs) and seqs == list(range(len(dec)))
+    by_seq = {r.get("seq"): r for r in dec if _int(r.get("seq"))}   # True == 1 and 1.0 == 1 in a dict: integers only
     answered = [r for r in req if r.get("status") == 200]
     out["requests_answered_200"] = len(answered)
     paired, differs, unknown, skews, only_j, only_w = set(), [], [], [], set(), set()
     for r in answered:
         s = r.get("decision_seq")
-        d = by_seq.get(s)
+        d = by_seq.get(s) if _int(s) else None
         if d is None:
             unknown.append(s)
             continue
@@ -96,6 +137,11 @@ def read(jraw, wraw):
             differs.append({"decision_seq": s, "field": "(witnessed twice)"})
         paired.add(s)
         only_j.update(set(d) - set(r) - OWN); only_w.update(set(r) - set(d) - OWN)
+        if door is not None:   # a witness record that names the decision must carry what the decision says
+            for f in sorted(set(d) - set(r) - OWN - DOOR[door]["journal_only"]):
+                differs.append({"decision_seq": s, "field": f + " (not in the witness record)"})
+            if "allowed" not in d or "allowed" not in r:
+                differs.append({"decision_seq": s, "field": "allowed (not in both records)"})
         for f in sorted((set(r) & set(d)) - OWN):   # the fields both logs carry; each log's own extras are listed
             if r.get(f) != d.get(f):
                 differs.append({"decision_seq": s, "field": f})
