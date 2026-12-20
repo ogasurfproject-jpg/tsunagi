@@ -1280,6 +1280,39 @@ t("board markdown: the ledger section is there when the board ran it, and only t
   and "Tonight: not run: the checker wheel could not be fetched (HTTP 503)" in rb.to_md(dict(base, ledger_vlc=row), h)
   and "## The ledger" not in rb.to_md(base, h))
 
+# ---- OCTA's nightly row (octa_vlc.py), on the board like the ledger's ----
+orow = rb.OCTA_VLC.run(day="2026-12-19", get=lambda url, limit: (503, b""))
+t("octa: run_board loads octa_vlc beside it, and a night it cannot reach is not run", orow["status"] == "not_run" and "HTTP 503" in orow["reason"])
+t("octa: the not-run row run_board writes has octa_vlc's shape and pin", rb.octa_not_run("x")["schema"] == rb.OCTA_VLC.SCHEMA
+  and rb.octa_not_run("x")["pin"]["commit"] == rb.OCTA_VLC.PIN["commit"] and set(rb.octa_not_run("x")) >= set(orow) - {"seconds"})
+ob = {"measured_at": "2026-12-20T18:41:00Z", "runs": [], "octa_vlc": orow}
+h = rb.update_history(None, ob)
+h = rb.update_history(h, {"measured_at": "2026-12-21T18:41:00Z", "runs": []})
+t("history: a run without the OCTA row keeps OCTA's nights as they were", len(h.get("octa_vlc", [])) == 1 and h["octa_vlc"][0]["status"] == "not_run")
+for i in range(rb.HISTORY_KEEP + 3):
+    h = rb.update_history(h, dict(ob, measured_at="2026-12-%02dT18:41:00Z" % (i % 28 + 1)))
+t("history: OCTA keeps the last HISTORY_KEEP nights", len(h["octa_vlc"]) == rb.HISTORY_KEEP)
+t("board markdown: the OCTA section is there when the board has the row, and only then",
+  "## OCTA, graded by its author's checker" in rb.to_md(dict(base, octa_vlc=orow), h)
+  and "Tonight (2026-12-19): not run:" in rb.to_md(dict(base, octa_vlc=orow), h)
+  and "## OCTA" not in rb.to_md(base, h))
+fake_ran = {"schema": rb.OCTA_VLC.SCHEMA, "status": "ran", "ok": True, "day": "2026-12-19", "pin": orow["pin"], "anchors": {"sha256": "a" * 64},
+            "logs": {"journal": {"grade": {"grade": "structural L4, attested L5", "structural_level": 4, "attested_level": 5,
+                                           "requirements": {"VLC-L1-1": "x" * 50}, "stderr_tail": "s"}, "n_checked": 4, "records_before_end": 5,
+                                 "controls_ok": True, "agrees_with_stated": True, "problems": []}},
+            "doors": {"office": {"decisions": 3, "requests_answered_200": 3, "consistent": True, "reconcile_agrees": True}}}
+br = rb.OCTA_VLC.board_row(fake_ran)
+t("octa: board.json keeps the levels, not the checker's full requirements or stderr (they stay in the job's artifact)",
+  "requirements" not in br["logs"]["journal"]["grade"] and "stderr_tail" not in br["logs"]["journal"]["grade"]
+  and br["logs"]["journal"]["grade"]["structural_level"] == 4 and "requirements" in fake_ran["logs"]["journal"]["grade"])
+md = "\n".join(rb.OCTA_VLC.to_md(br, [rb.OCTA_VLC.history_row("2026-12-20", br)]))
+t("octa: the section names each log's grade, the N checked, the controls, each door, and what the row does not establish",
+  "| journal | structural L4, attested L5 | 4 of 5 before END | yes | agrees |" in md and "office: 3 decisions, 3 answered, paired one to one" in md
+  and "What it does not" in md and "2026-12-19 ok" in md)
+tb = rb.tidy({"runs": [], "implementations": {}, "octa_vlc": dict(br, reason="see https://evil.example/x\nnext")})
+t("hostile: the OCTA row's own text keeps no link and no line break; its pin stays", "\n" not in json.dumps(tb["octa_vlc"]["reason"])
+  and "https://" not in tb["octa_vlc"]["reason"] and tb["octa_vlc"]["pin"]["repo"].startswith("https://"))
+
 # FROM_TEAM_811c H5: an outside row that writes its answers in many-byte characters must not push the board past the six
 # job outputs the score job hands it on in (plan_board.py --parts 6), or the keep job falls back to an artifact.
 import json, random, time

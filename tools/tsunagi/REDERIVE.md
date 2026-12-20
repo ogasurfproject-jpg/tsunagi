@@ -34,6 +34,7 @@ the referee instead:
 | `board` | `board_core_sha256` | this digest itself |
 | `board` | `measured_at` | the clock of the run that made the board |
 | `board` | `ledger_vlc` | reads the live ledger when the board is made; another run reads another head |
+| `board` | `octa_vlc` | OCTA's row, made in its own job from the live front doors; a re-derivation does not run it |
 | `board` | `differential` | fresh keys and signatures every run; there is no frozen answer to give again |
 | `runs[]` | `seconds` | how long a run took on that runner |
 
@@ -57,7 +58,8 @@ A night's board is the file `ops/tsunagi/board.json` at the commit the keep job 
 
 It checks out this repository at `repository_commit`, runs each row in a job of its own at the commit the night ran
 (read only token, no secret, the same as the nightly row jobs), scores the board in a job where no row's code runs, and
-compares the board core with the night's. It does not run the ledger row or the differential (both outside the core).
+compares the board core with the night's. It does not run the ledger row, OCTA's row or the differential (all three
+outside the core).
 
 From your own repository, one job:
 

@@ -157,6 +157,53 @@ def _ledger(lv, why):
         why.append("ledger_vlc: not plain or out of range at %s" % ", ".join(bad[:5])[:300])
 
 
+def _octa(ov, why):
+    """OCTA's row (octa_vlc.py): the pinned vlc-1 repo, commit, checker and spec, finite numbers in range, and no link
+    or invisible character in any other text, the rest of the pin included (a later step pins its own tools there, as
+    hex). The row's own job wrote it; here it is data, like the ledger's."""
+    OV = RB.OCTA_VLC
+    if not isinstance(ov, dict) or ov.get("schema") != OV.SCHEMA or ov.get("status") not in ("ran", "not_run"):
+        why.append("octa_vlc: not a ran or not_run row of %s" % OV.SCHEMA); return
+    pin = {"repo": OV.PIN["repo"], "commit": OV.PIN["commit"], "checker_sha256": OV.PIN["checker"]["sha256"],
+           "spec": OV.PIN["checker"]["spec"]}
+    got = ov.get("pin")
+    if not (isinstance(got, dict) and all(got.get(k) == v for k, v in pin.items())):
+        why.append("octa_vlc: pin is not the pinned checker")
+    bad = []
+
+    def walk(o, path, depth):
+        if depth > 12:
+            bad.append(path + " (too deep)"); return
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if path == ".pin" and k == "repo":
+                    continue
+                if not (isinstance(k, str) and no_link(k) and len(k) <= 200):
+                    bad.append(path + " key"); continue
+                walk(v, path + "." + k, depth + 1)
+        elif isinstance(o, list):
+            if len(o) > 5000:
+                bad.append(path + " (too long)"); return
+            for i, v in enumerate(o):
+                walk(v, "%s[%d]" % (path, i), depth + 1)
+        elif isinstance(o, str):
+            if not (no_link(o) and len(o) <= 4000):
+                bad.append(path)
+        elif isinstance(o, bool) or o is None:
+            pass
+        elif isinstance(o, int):
+            if abs(o) > 10 ** 12:
+                bad.append(path)
+        elif isinstance(o, float):
+            if not math.isfinite(o) or abs(o) > 10 ** 12:
+                bad.append(path)
+        else:
+            bad.append(path)
+    walk(ov, "", 0)
+    if bad:
+        why.append("octa_vlc: not plain or out of range at %s" % ", ".join(bad[:5])[:300])
+
+
 def check(board, spec, commit, kept=None, now=None):
     """Every reason the board cannot be kept; empty when it can. now: this keep job's clock (seconds since the epoch)."""
     why = []
@@ -334,8 +381,10 @@ def check(board, spec, commit, kept=None, now=None):
 
     if "ledger_vlc" in board:
         _ledger(board["ledger_vlc"], why)
+    if "octa_vlc" in board:
+        _octa(board["octa_vlc"], why)
     extra = set(board) - {"schema", "measured_at", "repository_commit", "implementations", "runs", "pairs", "differential",
-                          "summary", "ledger_vlc", "board_sha256", "board_core_sha256"}
+                          "summary", "ledger_vlc", "octa_vlc", "board_sha256", "board_core_sha256"}
     if extra:
         why.append("unexpected keys %s" % ", ".join(sorted(extra))[:120])
 

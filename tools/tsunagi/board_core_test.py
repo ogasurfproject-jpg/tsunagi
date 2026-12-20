@@ -26,7 +26,7 @@ def t(name, cond):
 # The fields the core leaves out. Changing this list is changing what a re-derivation promises: it must be done here,
 # in board_core.py and in REDERIVE.md together, in one reviewed pull request.
 FROZEN = [("board", "board_sha256"), ("board", "board_core_sha256"), ("board", "measured_at"), ("board", "ledger_vlc"),
-          ("board", "differential"), ("runs[]", "seconds")]
+          ("board", "octa_vlc"), ("board", "differential"), ("runs[]", "seconds")]
 t("the fields the core leaves out are exactly the frozen list (a change here is red until this test changes too)",
   [tuple(x[:2]) for x in BC.EXCLUDED] == FROZEN)
 doc = open(os.path.join(HERE, "REDERIVE.md"), encoding="utf-8").read()
@@ -41,13 +41,14 @@ t("the core does not change the board it reads", json.dumps(board, sort_keys=Tru
 
 b = copy.deepcopy(board)
 b["measured_at"] = "2030-01-01T00:00:00Z"; b["board_sha256"] = "0" * 64; b["board_core_sha256"] = "1" * 64
-b["ledger_vlc"] = {"anything": "else"}; b["differential"] = {"status": "not run", "reason": "x"}
+b["ledger_vlc"] = {"anything": "else"}; b["octa_vlc"] = {"status": "not_run", "reason": "x"}
+b["differential"] = {"status": "not run", "reason": "x"}
 for r in b["runs"]:
     r["seconds"] = 999.9
-t("measured_at, board_sha256, board_core_sha256, ledger_vlc, differential and every run's seconds leave the core as it was",
+t("measured_at, board_sha256, board_core_sha256, ledger_vlc, octa_vlc, differential and every run's seconds leave the core as it was",
   BC.core_sha256(b) == c0 and BC.compare(board, b) == [])
-b2 = copy.deepcopy(board); b2.pop("ledger_vlc", None); b2.pop("differential", None)
-t("a board made without the ledger row and without the differential has the same core", BC.core_sha256(b2) == c0)
+b2 = copy.deepcopy(board); b2.pop("ledger_vlc", None); b2.pop("octa_vlc", None); b2.pop("differential", None)
+t("a board made without the ledger row, OCTA's row and the differential has the same core", BC.core_sha256(b2) == c0)
 
 ran = [r for r in board["runs"] if isinstance(r.get("per_vector"), dict) and r["per_vector"]]
 r0 = ran[0]

@@ -208,6 +208,33 @@ if "ledger_vlc" in board0:
     code, lines, out = run_keep(bl)
     t("keep: a ledger row whose own text held a URL and a line break is kept, once the board has tidied it (red team 6)",
       code == 0 and lines[0].startswith("kept board"))
+OCTA_NOT_RUN = RB.OCTA_VLC.board_row(RB.octa_not_run("no record from the OCTA row's own job"))
+bo = copy.deepcopy(board0); bo["octa_vlc"] = copy.deepcopy(OCTA_NOT_RUN); bo = reseal(RB.tidy(bo))
+code, lines, out = run_keep(bo)
+hist_o = json.loads(out.get("history.json", b"{}").decode()) if code == 0 else {}
+t("keep: a board with OCTA's row is kept, history.json gets OCTA's night and BOARD.md its section",
+  code == 0 and lines[0].startswith("kept board") and len(hist_o.get("octa_vlc") or []) >= 1
+  and "## OCTA, graded by its author's checker" in out.get("BOARD.md", b"").decode())
+bo = copy.deepcopy(board0); bo["octa_vlc"] = copy.deepcopy(OCTA_NOT_RUN)
+bo["octa_vlc"]["reason"] = "the anchors could not be fetched: https://raw.githubusercontent.com/x\nnext line"
+bo = reseal(RB.tidy(bo))
+code, lines, out = run_keep(bo)
+t("keep: an OCTA row whose own text held a URL and a line break is kept, once the board has tidied it",
+  code == 0 and lines[0].startswith("kept board"))
+refused("OCTA's pin points at another repository", lambda b: b.update({"octa_vlc": dict(copy.deepcopy(OCTA_NOT_RUN),
+        pin=dict(OCTA_NOT_RUN["pin"], repo="https://example.invalid/phish"))}), "octa_vlc: pin is not the pinned checker")
+bo = copy.deepcopy(board0); bo["octa_vlc"] = copy.deepcopy(OCTA_NOT_RUN)
+bo["octa_vlc"]["pin"]["pairs"] = {"commit": "d" * 40, "tool_sha256": "e" * 64, "lib_sha256": "f" * 64}
+code, lines, out = run_keep(reseal(RB.tidy(bo)))
+t("keep: an OCTA pin that a later step adds its own hex pin to is kept", code == 0 and lines[0].startswith("kept board"))
+refused("a link in the rest of OCTA's pin", lambda b: b.update({"octa_vlc": dict(copy.deepcopy(OCTA_NOT_RUN),
+        pin=dict(OCTA_NOT_RUN["pin"], pairs={"commit": "https://example.invalid/phish"}))}), "octa_vlc: not plain")
+refused("a link in OCTA's text", lambda b: b.update({"octa_vlc": dict(copy.deepcopy(OCTA_NOT_RUN), reason="see https://example.invalid")}),
+        "octa_vlc: not plain")
+refused("an OCTA number past any range", lambda b: b.update({"octa_vlc": dict(copy.deepcopy(OCTA_NOT_RUN), seconds=10 ** 15)}),
+        "octa_vlc: not plain or out of range")
+refused("an OCTA row of another shape", lambda b: b.update({"octa_vlc": {"schema": "x", "status": "ran"}}),
+        "octa_vlc: not a ran or not_run row")
 code, lines, out = run_keep(board0, now=NOW + 40 * 3600)
 t("refuse: a board measured more than 36 hours before the keep job", code == 1 and any("36 hours" in x for x in lines))
 code, lines, out = run_keep(dict(board0, summary=dict(board0["summary"])), kept_board=dict(board0, board_sha256="0" * 64))
