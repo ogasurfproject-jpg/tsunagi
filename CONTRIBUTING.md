@@ -35,7 +35,8 @@ with warnings treated as errors. CodeQL runs on every pull request too.
 
 A review is as useful as a pull request. Any approval or objection on a pull request is read before it is merged, and
 the project wants reviewers from outside the organization that started it. If you would like to be listed as a
-reviewer, say so in an issue (see GOVERNANCE.md).
+reviewer, say so in an issue (see GOVERNANCE.md and REVIEWERS.md). If your implementation is on the board, you can
+also have a statement about your row published in OWNER_STATEMENTS.md.
 
 ## Reporting a bug or a security issue
 

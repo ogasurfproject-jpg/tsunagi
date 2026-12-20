@@ -6,5 +6,5 @@
 
 ## Reviewers
 
-None yet. The project is looking for reviewers from outside The HORIZONs Co., Ltd.; [GOVERNANCE.md](GOVERNANCE.md)
-says what a reviewer does and how to become one.
+Reviewers are listed in [REVIEWERS.md](REVIEWERS.md). [GOVERNANCE.md](GOVERNANCE.md) says what a reviewer does, what
+a reviewer's review can stop, and how to become one.
