@@ -1,9 +1,9 @@
-# TSUNAGI OCTA row: its made-up day graded by the author's own conformance.py and OCTA adapters (pinned in
-# tools/tsunagi/octa_vlc.py), not by the stand-in the offline test uses. The row's first run on the author's days showed
+# TSUNAGI OCTA row: its made-up day graded by the author's own conformance.py and OCTA adapters, and paired by his
+# tools/reconcile_pairs_day.py (all pinned in tools/tsunagi/octa_vlc.py), not by the stand-ins the offline test uses. The row's first run on the author's days showed
 # that the stand-in and the real checker counted the anchor's length differently, so the offline test alone cannot be
 # trusted for that. This runs on every pull request that touches the OCTA row, and by hand.
 #
-# The checker is code this project did not write, so the job has a read-only token, no secrets, and writes nothing
+# The checker and the pairing tool are code this project did not write, so the job has a read-only token, no secrets, and writes nothing
 # back. Every request is a GET to raw.githubusercontent.com at the pinned commit, checked by sha256.
 name: tsunagi-octa-outside
 

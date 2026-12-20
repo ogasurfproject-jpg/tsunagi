@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Offline checks of octa_vlc.py (the nightly OCTA row) and octa_read.py (its second reader). No network: a made-up OCTA
 day (office and site, journal and witness, octa-chain.v2) is built here with its anchors, grades and reconciles, and a
-stand-in for conformance.py recomputes the chain and compares its head the way VLC-1 does. Each planted fault must be
-caught, and the clean day must come out ok."""
+stand-in for conformance.py recomputes the chain and compares its head the way VLC-1 does. Stand-ins for the author's
+tools/reconcile_pairs_day.py and the reconcile_day.py it imports pair the day the way the author's README and code say
+(step 9). Each planted fault must be caught, and the clean day must come out ok."""
 import copy, hashlib, json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import octa_vlc as ov
@@ -71,6 +72,77 @@ print(json.dumps({"spec": "stand-in", "structural_level": lvl, "attested_level":
                   "adapter_sha256": hashlib.sha256(ad).hexdigest(), "requirements": {}}))
 '''
 
+# step 9: stand-ins for vlc-1's tools/reconcile_day.py (KINDS, canon, die, load) and tools/reconcile_pairs_day.py, written
+# here from what the author's files say they do (read as text, never run on a maintainer's computer). The real ones run
+# in octa_vlc_outside_test.py, in GitHub Actions, on this same made-up day, and must write the same bytes.
+PAIRS_LIB = r'''
+import hashlib, json, sys
+KINDS = {"office": {"journal_producer": "octa-edge", "witness_producer": "octa-edge-witness", "journal_event": "decision", "witness_event": "REQUEST"},
+         "site": {"journal_producer": "octa-edge-site", "witness_producer": "octa-witness-site", "journal_event": "request", "witness_event": "REQUEST"}}
+def canon(o):
+    return json.dumps(o, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+def die(m):
+    print("reconcile_day: " + m, file=sys.stderr); sys.exit(2)
+def load(path, producer, event):
+    recs, head, seq = [], None, 0
+    for i, line in enumerate([l for l in open(path, encoding="utf-8") if l.strip()], 1):
+        r = json.loads(line); h = r.pop("hash", None)
+        if i == 1 and r.get("chain") == "octa-chain.v2":
+            want = hashlib.sha256(canon(r).encode()).hexdigest()
+        elif i == 1:
+            want = hashlib.sha256(str(r.get("policy_digest", "")).encode()).hexdigest()
+        else:
+            want = hashlib.sha256((head + canon(r)).encode()).hexdigest()
+        if h != want:
+            die("%s line %d: chain broken" % (path, i))
+        if r.get("class") == event:
+            if r.get("seq") != seq:
+                die("sequence gap")
+            seq += 1
+        if r.get("class") == "END" and (r.get("head") != head or r.get("records") != seq):
+            die("END does not match the chain")
+        head = h; recs.append(r)
+    if not recs or recs[0].get("class") != "EPOCH_START" or recs[0].get("producer") != producer or recs[-1].get("class") != "END":
+        die("not the log")
+    return recs, head
+'''
+PAIRS_TOOL = r'''
+import argparse, os, sys
+from collections import Counter
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from reconcile_day import KINDS, canon, die, load
+NOT_COMPARED = {"seq", "hash", "at", "class", "decision_seq", "status", "prev"}
+ap = argparse.ArgumentParser()
+for k in ("--kind", "--journal", "--witness", "--out"):
+    ap.add_argument(k)
+a = ap.parse_args(); k = KINDS[a.kind]
+J, _ = load(a.journal, k["journal_producer"], k["journal_event"]); W, _ = load(a.witness, k["witness_producer"], k["witness_event"])
+if J[0].get("day") != W[0].get("day"):
+    die("different days")
+dec = {r.get("seq"): r for r in J if r.get("class") == k["journal_event"]}
+named, wnc, mm, lags, paired = Counter(), [], [], [], 0
+for r in [r for r in W if r.get("class") == k["witness_event"]]:
+    s = r.get("decision_seq")
+    if not isinstance(s, int) or isinstance(s, bool) or s < 0:
+        continue
+    named[s] += 1; d = dec.get(s)
+    if d is None or named[s] > 1:
+        wnc.append({"witness_seq": r.get("seq"), "decision_seq": s, "why": "no such decision" if d is None else "decision named more than once"}); continue
+    diff = {f: {"journal": d.get(f), "witness": r.get(f)} for f in sorted((set(d) & set(r)) - NOT_COMPARED) if d.get(f) != r.get(f)}
+    if diff:
+        mm.append({"witness_seq": r.get("seq"), "decision_seq": s, "fields": diff}); continue
+    paired += 1
+    if isinstance(d.get("at"), int) and isinstance(r.get("at"), int):
+        lags.append(r["at"] - d["at"])
+cnw = [{"decision_seq": s} for s in sorted(dec) if named[s] == 0]
+ok = not cnw and not wnc and not mm
+out = {"verdict": "consistent" if ok else "divergent", "kind": a.kind, "day": J[0].get("day"), "join": "decision_seq, one to one, every shared field",
+       "paired": paired, "claimed_not_witnessed": cnw, "witnessed_not_claimed": wnc, "field_mismatch": mm,
+       "clock": {"max_lag_s": max(lags) if lags else None, "witness_earlier": sum(1 for x in lags if x < 0)}, "not_compared": sorted(NOT_COMPARED)}
+open(a.out, "w", encoding="utf-8").write(canon(out) + "\n")
+sys.exit(0 if ok else 1)
+'''
+
 
 def sha(b):
     return hashlib.sha256(b).hexdigest()
@@ -127,8 +199,20 @@ ADAPTER = {log: made_adapter("made-up " + log) for log in ("journal", "witness",
 ADAPTER_J, ADAPTER_W = ADAPTER["journal"], ADAPTER["witness"]
 PIN = {"repo": "made-up", "commit": "c" * 40,
        "checker": {"path": "conformance.py", "spec": "stand-in", "sha256": sha(STANDIN.encode())},
+       "pairs": {"commit": "d" * 40, "tool": {"path": "tools/reconcile_pairs_day.py", "sha256": sha(PAIRS_TOOL.encode())},
+                 "lib": {"path": "tools/reconcile_day.py", "sha256": sha(PAIRS_LIB.encode())}},
        "adapters": {sha(ADAPTER[log]): (log + ".json", "witness" if log.endswith("witness") else "journal",
                                         "site" if log.startswith("site") else "office") for log in ADAPTER}}
+
+
+def pair_with(tool, lib, door, jb, wb):
+    """(exit, the pairs file's bytes) of a pairing tool and its module on one door's logs"""
+    with tempfile.TemporaryDirectory() as td:
+        for n, b in (("reconcile_pairs_day.py", tool), ("reconcile_day.py", lib), ("j.jsonl", jb), ("w.jsonl", wb)):
+            open(os.path.join(td, n), "wb").write(b)
+        code, b, _ = ov.pairs_run(sys.executable, os.path.join(td, "reconcile_pairs_day.py"), door, os.path.join(td, "j.jsonl"),
+                                  os.path.join(td, "w.jsonl"), os.path.join(td, "out.json"))
+        return code, b
 
 
 def world():
@@ -149,15 +233,20 @@ def world():
              "journal_head": J[-1]["hash"], "witness_head": W[-1]["hash"],
              "decisions": sum(1 for x in J if x["class"] in ("decision", "request")),
              "witnessed_answered_200": sum(1 for x in W if x["class"] == "REQUEST" and x.get("status") == 200), "claimed_not_witnessed": [], "witnessed_not_claimed": []}).encode()
+        _, files["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])] = pair_with(PAIRS_TOOL.encode(), PAIRS_LIB.encode(), door, dump(J), dump(W))
     files["anchors.jsonl"] = ("\n".join(json.dumps(a, sort_keys=True) for a in anchors) + "\n").encode()
     return files
 
 
-def getter(files, checker=STANDIN.encode(), down=False, adapters=None):
+def getter(files, checker=STANDIN.encode(), down=False, adapters=None, tool=PAIRS_TOOL.encode(), lib=PAIRS_LIB.encode()):
     adapters = adapters or ADAPTER
     def get(url, limit):
         if down:
             raise LV.NetError("down")
+        if url == ov.RAW + "d" * 40 + "/tools/reconcile_pairs_day.py" and tool is not None:
+            return 200, tool
+        if url == ov.RAW + "d" * 40 + "/tools/reconcile_day.py" and lib is not None:
+            return 200, lib
         if url == ov.ANCHORS_URL:
             return 200, files["anchors.jsonl"]
         if url == ov.RAW + PIN["commit"] + "/conformance.py":
@@ -440,6 +529,100 @@ for ln in W["anchors.jsonl"].decode().splitlines():
 W["anchors.jsonl"] = ("\n".join(out) + "\n").encode()
 r = run(W)
 check("an anchor that leaves no record in the counted body is a row not run, not a silent count", r["status"] == "not_run" and "leaves 0" in r["reason"])
+
+# step 9: the author's pairing (reconcile_pairs_day.py, pinned apart), beside the reader
+r = run(W0)
+check("pairs: on the clean day the author's pairing agrees with the reader at both doors and is his committed file, byte for byte",
+      r["ok"] and all(D["pairs"]["agrees_with_reader"] and D["pairs"]["stated_agrees"] is True and D["pairs"]["verdict"] == "consistent"
+                      for D in r["doors"].values()))
+check("pairs: it paired every decision (7 at the office, 4 at the site), with the clock as the reader counts it",
+      r["doors"]["office"]["pairs"]["paired"] == 7 and r["doors"]["site"]["pairs"]["paired"] == 4
+      and r["doors"]["office"]["pairs"]["clock"] == {"max_lag_s": 0, "witness_earlier": 0})
+check("pairs: the pin of step 9 is in the row, apart from the checker's", r["pin"]["pairs"]["commit"] == "d" * 40
+      and r["pin"]["commit"] == "c" * 40 and r["pin"]["pairs"]["tool_sha256"] == sha(PAIRS_TOOL.encode()))
+check("pairs: the summary names the pairing", "the author's pairing agrees and is his committed file" in ov.summary(r))
+
+W = copy.deepcopy(W0)
+for door in ("office", "site"):
+    del W["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])]
+r = run(W)
+check("pairs: a day the author has not paired yet is ok and says so (not stated, not a fault)",
+      r["ok"] and all(D["pairs"]["stated"] is None and D["pairs"]["stated_agrees"] is None for D in r["doors"].values())
+      and "not committed" in ov.summary(r))
+
+W = copy.deepcopy(W0); k = "live/%s/site-pairs.json" % DAY
+pj = json.loads(W[k]); pj["paired"] += 1
+W[k] = (json.dumps(pj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+r = run(W)
+check("pairs: a committed site-pairs.json that is not what his own tool writes on the anchored logs is caught",
+      not r["ok"] and r["doors"]["site"]["pairs"]["stated_agrees"] is False and r["doors"]["site"]["consistent"])
+
+r = run(W0, tool=PAIRS_TOOL.encode() + b"\n# changed\n")
+check("pairs: a reconcile_pairs_day.py that is not the pinned one is a row not run",
+      r["status"] == "not_run" and "reconcile_pairs_day.py is not the pinned one" in r["reason"])
+r = run(W0, lib=None)
+check("pairs: a reconcile_day.py that cannot be fetched is a row not run", r["status"] == "not_run" and "reconcile_day.py" in r["reason"])
+
+W = copy.deepcopy(W0); k = "live/%s/witness.jsonl" % DAY
+recs = [json.loads(x) for x in W[k].decode().splitlines()]
+del recs[3]
+W[k] = dump(chained(recs)); reanchor(W, "witness")
+r = run(W)
+Po = r["doors"]["office"]["pairs"]
+check("pairs: a witness record removed (its sequence now has a gap): the author's tool cannot pair (exit 2), the reader finds a "
+      "decision not witnessed, and the two agree that the door is not consistent",
+      not r["ok"] and Po["exit"] == 2 and Po["agrees_with_reader"] and "stderr_tail" in Po)
+W = copy.deepcopy(W0); k = "live/%s/witness.jsonl" % DAY
+recs = [json.loads(x) for x in W[k].decode().splitlines()]
+del recs[3]
+for i, x in enumerate([x for x in recs if x.get("class") == "REQUEST"]):
+    x["seq"] = i
+W[k] = dump(chained(recs)); reanchor(W, "witness")
+r = run(W)
+Po = r["doors"]["office"]["pairs"]
+check("pairs: a witness record removed and the rest renumbered: the author's pairing and the reader both find decision 1 not witnessed, and agree",
+      not r["ok"] and Po["verdict"] == "divergent" and Po["exit"] == 1 and Po["claimed_not_witnessed"] == 1 and Po["agrees_with_reader"]
+      and r["doors"]["office"]["decisions_not_witnessed"] == [1])
+
+liar = PAIRS_TOOL.replace("ok = not cnw and not wnc and not mm", "ok = True; cnw = wnc = mm = []")
+pin_l = dict(PIN, pairs=dict(PIN["pairs"], tool=dict(PIN["pairs"]["tool"], sha256=sha(liar.encode()))))
+r = ov.run(day=DAY, get=getter(W, tool=liar.encode()), pin=pin_l)
+check("pairs: a pairing that says consistent where the reader finds a decision not witnessed is shown to disagree",
+      not r["ok"] and not r["doors"]["office"]["pairs"]["agrees_with_reader"])
+
+W = copy.deepcopy(W0)
+J, Wr = logrecs(W, "journal"), logrecs(W, "witness")
+J[3]["at"] += 2
+W["live/%s/journal.jsonl" % DAY] = b""   # placeholder, replaced below
+publish(W, "journal", J); restate(W, "office")
+_, W["live/%s/pairs.json" % DAY] = pair_with(PAIRS_TOOL.encode(), PAIRS_LIB.encode(), "office", W["live/%s/journal.jsonl" % DAY], dump(Wr))
+r = run(W)
+check("pairs: a witness that recorded before the journal (clock 2 s earlier) is counted the same by both: witness_earlier 1",
+      r["doors"]["office"]["pairs"]["clock"]["witness_earlier"] == 1 and r["doors"]["office"]["pairs"]["agrees_with_reader"] and r["ok"])
+
+W = copy.deepcopy(W0)
+Wr = logrecs(W, "witness")
+[x for x in Wr if x.get("decision_seq") == 2][0]["reason"] = "not the journal's"
+publish(W, "witness", Wr); restate(W, "office")
+r = run(W)
+check("pairs: a field the reader leaves to each log (reason) but the author compares splits them, and the row says so",
+      r["doors"]["office"]["consistent"] and not r["doors"]["office"]["pairs"]["agrees_with_reader"] and not r["ok"]
+      and "DISAGREES (divergent" in ov.summary(r))
+
+# the board's keeping of step 9 (board.json, history.json, BOARD.md)
+r = run(W0)
+h = ov.history_row(DAY, ov.board_row(r)); md = "\n".join(ov.to_md(ov.board_row(r), [h]))
+check("pairs on the board: board.json keeps the pairing, history keeps it in a few words, BOARD.md names it per door",
+      ov.board_row(r)["doors"]["site"]["pairs"]["paired"] == 4 and h["doors"]["office"]["pairs"] == "agrees, his committed file"
+      and "the author's pairing (`reconcile_pairs_day.py`, vlc-1 `dddddddd`) agrees, his committed file." in md)
+W = copy.deepcopy(W0); k = "live/%s/site-pairs.json" % DAY
+pj = json.loads(W[k]); pj["paired"] += 1
+W[k] = (json.dumps(pj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+r = run(W); md = "\n".join(ov.to_md(ov.board_row(r)))
+check("pairs on the board: a committed file that is not his tool's output is in bold on BOARD.md", "**agrees, NOT his committed file**" in md)
+r = ov.run(day=DAY, get=getter(W0), pin=dict((k, v) for k, v in PIN.items() if k != "pairs"))
+check("pairs on the board: a row with no step 9 (a pin without pairs) keeps the old lines", r["ok"]
+      and ov.history_row(DAY, r)["doors"]["office"]["pairs"] is None and "pairing (`" not in "\n".join(ov.to_md(r)))
 
 print("%d checks failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)
