@@ -1,0 +1,32 @@
+# The OpenTimestamps client, for the seal job of tsunagi-board.yml only (it can read, never write). Pinned by version and by
+# the sha256 of every file PyPI publishes for it that pip may pick on ubuntu-24.04 with CPython 3.11, installed with
+# --require-hashes --no-deps. To change a version, take the hashes from https://pypi.org/pypi/<name>/<version>/json and
+# keep this list complete.
+opentimestamps-client==0.8.0 \
+    --hash=sha256:dff3e7a0a6c22ce9ef841a51edc9251580c0c829aee4581c43107f4e428a8154 \
+    --hash=sha256:df8a25be1163bb46b410f6e43e0129ca18427d0d16d2890164a1fda7e5199d1c
+opentimestamps==0.5.0 \
+    --hash=sha256:bbe386274469292b54bb1d2e3af29b3e17f30025f12516bfc4aea3474b12e848 \
+    --hash=sha256:c38e20e3970b821273c827a14365d3f8542aad390f26f340091daf10d4d2e428
+python-bitcoinlib==0.12.2 \
+    --hash=sha256:2f29a9f475f21c12169b3a6cc8820f34f11362d7ff1200a5703dce3e4e903a44 \
+    --hash=sha256:c65ab61427c77c38d397bfc431f71d86fd355b453a536496ec3fcb41bd10087d
+pycryptodomex==3.24.2 \
+    --hash=sha256:e340408a601003f235b50117cd16f87b2a5b4760765aafe93340eeaadeb0414d \
+    --hash=sha256:e4dbc29e2575365d15e272f769329106277649aea081e2119cf43d66950f8f8f
+GitPython==3.2.1 \
+    --hash=sha256:d66b0832aa8755c1a84892937282df0befb16c97e5a64aeebd68be9c5e323f53 \
+    --hash=sha256:0f1229ec5c057bdabdeeda8bda4f17bda679ab33dbccc00f24e6a480553c8613
+gitdb==4.0.12 \
+    --hash=sha256:67073e15955400952c6565cc3e707c554a4eea2e428946f7a4c162fab9bd9bcf \
+    --hash=sha256:5ef71f855d191a3326fcfbc0d5da835f26b13fbcba60c32c21091c349ffdb571
+smmap==5.0.3 \
+    --hash=sha256:c106e05d5a61449cf6ba9a1e650227ecfb141590d2a98412103ff35d89fc7b2f \
+    --hash=sha256:4d9debb8b99007ae47165abc08670bd74cb74b5227dda7f643eccc4e9eb5642c
+platformdirs==4.16.0 \
+    --hash=sha256:b1e850499b77dd0c1d949a34c72f54efa964c59e66eb94bcc9ea05ceeb33dc18 \
+    --hash=sha256:95b650a05a7ff99a7b1dc618e19ae3fd4711431d0bd42fef3ece7d4014b6a2ef
+PySocks==1.7.1 \
+    --hash=sha256:2725bd0a9925919b9b51739eea5f9e2bae91e83288108a9ad338b2e3a4435ee5 \
+    --hash=sha256:08e69f092cc6dbe92a0fdd16eeb9b9ffbc13cadfe5ca4c7bd92ffb078b293299 \
+    --hash=sha256:3f8804571ebe159c380ac6de37643bb4685970655d3bba243530d6558b799aa0

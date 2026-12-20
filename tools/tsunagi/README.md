@@ -327,6 +327,14 @@ To make it yourself from any board.json:
     python3 tools/tsunagi/implementation_report.py --board ops/tsunagi/board.json \
         --implementations tools/tsunagi/implementations.json --out /tmp/report
 
+## Make a night's board again in your own CI
+
+The board's numbers come from this repository's own Actions. You do not have to take them on trust: the reusable
+workflow `tsunagi-rederive.yml` makes one night's board again in your repository, from the commits that night's
+`board.json` names, compares its board core (`board_core_sha256`) with the night's, and attests the result. Each kept
+board is also stamped with OpenTimestamps (`ops/tsunagi/anchors/`) and attested in the public Rekor log. What the core
+leaves out, how a re-derivation is shown on BOARD.md, and how to check an anchor: [`REDERIVE.md`](REDERIVE.md).
+
 ## Run the board's referee in your own CI
 
 Both ways below score your implementation with the board's own code (`run_board.py` on one row: your checkout), at a

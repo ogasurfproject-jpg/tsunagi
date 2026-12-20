@@ -13,6 +13,8 @@
 #           its sha256 is the one that log names (tools/tsunagi/tape_gate.py), replays the tapes against this
 #           checkout's referee and corpora (run_board.py --replay), and reports as its job outputs the board's sha256,
 #           board.json itself in parts, and the id of the artifact it uploaded (under a name no other job can guess);
+#   seal    read only, after score: stamps the board with OpenTimestamps (pinned by hash) and reads the re-derivation
+#           receipts from their own attestations (tools/tsunagi/REDERIVE.md); hands both to keep as job outputs;
 #   keep    the only job that can write: reads the board from the score job's outputs (from that artifact, by its id,
 #           only when the board was too large for them), keeps it only if it is the one the score job reported and one
 #           this registry could have made (tools/tsunagi/keep_board.py), and commits it. An implementation's code that
@@ -121,6 +123,12 @@ jobs:
         run: python3 tools/tsunagi/keep_board_test.py
       - name: What the plan hands every job, offline
         run: python3 -I tools/tsunagi/plan_board_test.py
+      - name: The board core, and the fields it leaves out, offline
+        run: python3 -I tools/tsunagi/board_core_test.py
+      - name: Re-derivation, its receipts and the anchors, offline
+        run: python3 -I tools/tsunagi/rederive_test.py
+      - name: How re-derivations are counted (REDERIVATION_RULES.md), offline
+        run: python3 -I tools/tsunagi/test_tally_rederivations.py
       - name: Which tapes the score job replays, offline
         run: python3 -I tools/tsunagi/tape_gate_test.py
       - name: Each implementation recorded in its own run, the board scored where none runs, offline
@@ -315,15 +323,93 @@ jobs:
           path: board-out/
           retention-days: 30
 
-  keep:
+  # seal: after the board is scored, and before it is kept. Read only. The only job of this workflow that runs the
+  # OpenTimestamps client (pinned by hash, requirements/ots.txt) and reads other repositories' attestations (gh). It
+  # hands the keep job, as job outputs, the night's anchor files and the re-derivation receipts; the keep job writes only
+  # what board_anchor.py accept and rederive_receipts.py render let through (tools/tsunagi/REDERIVE.md). A calendar or
+  # the API being down costs that night's anchor or receipts, never the board.
+  seal:
     needs: score
+    if: ${{ !cancelled() && needs.score.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    continue-on-error: true
+    permissions:
+      contents: read
+    outputs:
+      anchors: ${{ steps.a.outputs.anchors }}
+      anchors_sha256: ${{ steps.a.outputs.anchors_sha256 }}
+      receipts: ${{ steps.r.outputs.receipts }}
+      receipts_sha256: ${{ steps.r.outputs.receipts_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0   # the receipts read past boards and check commits against this repository's history
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        continue-on-error: true
+        with:
+          artifact-ids: ${{ needs.score.outputs.board_artifact_id }}
+          path: ${{ runner.temp }}/board-in
+      - name: The board the score job made (its outputs, else its artifact), checked against the board_sha256 it reported
+        env:
+          BOARD_SHA256: ${{ needs.score.outputs.board_sha256 }}
+          BOARD_JSON_1: ${{ needs.score.outputs.board_json_1 }}
+          BOARD_JSON_2: ${{ needs.score.outputs.board_json_2 }}
+          BOARD_JSON_3: ${{ needs.score.outputs.board_json_3 }}
+          BOARD_JSON_4: ${{ needs.score.outputs.board_json_4 }}
+          BOARD_JSON_5: ${{ needs.score.outputs.board_json_5 }}
+          BOARD_JSON_6: ${{ needs.score.outputs.board_json_6 }}
+          BOARD_JSON_SHA256: ${{ needs.score.outputs.board_json_sha256 }}
+        run: |
+          if ! python3 -I tools/tsunagi/plan_board.py --unpack-parts board_json "$RUNNER_TEMP/board.json" --parts 6; then
+            found=$(find "$RUNNER_TEMP/board-in" -maxdepth 3 -type f -name board.json -not -path '*/reports/*' 2>/dev/null || true)
+            [ "$(printf '%s\n' "$found" | grep -c .)" = 1 ] && cp "$found" "$RUNNER_TEMP/board.json"
+          fi
+          python3 -I -c 'import json, os, sys; b = json.load(open(sys.argv[1], encoding="utf-8")); sys.exit(0 if b.get("board_sha256") == os.environ["BOARD_SHA256"] else 1)' "$RUNNER_TEMP/board.json"
+      - name: The OpenTimestamps client (pinned by hash)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/ots.txt
+      - name: Stamp tonight's board; put each earlier stamp that Bitcoin has confirmed into a .upgraded copy
+        id: a
+        run: |
+          set -uo pipefail
+          out="$RUNNER_TEMP/anchors-out"; mkdir -p "$out"
+          name=$(python3 -I tools/tsunagi/board_anchor.py text --board "$RUNNER_TEMP/board.json" --anchors ops/tsunagi/anchors --out "$out")
+          echo "anchor: $name" | tee -a "$GITHUB_STEP_SUMMARY"
+          case "$name" in
+            *.board.txt) if ots stamp "$out/$name"; then mv "$out/$name.ots" "$out/${name%.txt}.ots"; else rm -f "$out/$name"; echo "the calendars did not stamp tonight's board" | tee -a "$GITHUB_STEP_SUMMARY"; fi ;;
+          esac
+          for f in $(python3 -I tools/tsunagi/board_anchor.py todo --anchors ops/tsunagi/anchors); do
+            cp "ops/tsunagi/anchors/$f" "$RUNNER_TEMP/up.ots"
+            ots upgrade "$RUNNER_TEMP/up.ots" > /dev/null 2>&1 || true
+            if ots info "$RUNNER_TEMP/up.ots" 2> /dev/null | grep -q BitcoinBlockHeaderAttestation; then
+              cp "$RUNNER_TEMP/up.ots" "$out/$f.upgraded"; echo "upgraded: $f" | tee -a "$GITHUB_STEP_SUMMARY"
+            fi
+            rm -f "$RUNNER_TEMP/up.ots" "$RUNNER_TEMP/up.ots.bak"
+          done
+          python3 -I tools/tsunagi/board_anchor.py pack --dir "$out" >> "$GITHUB_OUTPUT"
+      - name: Re-derivations, each read from the Sigstore certificate of its own attestation
+        id: r
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -I tools/tsunagi/rederive_receipts.py check --rows ops/tsunagi/rederivations.json --repo-dir . >> "$GITHUB_OUTPUT"
+
+  keep:
+    needs: [score, seal]
     # !cancelled(): a failed ledger job (or any job further up) must not cost the night's board; the score job already
     # writes the ledger as not run when its row is missing. With keep: false this job still downloads the board and
     # checks it exactly as it would keep it, and commits nothing.
     if: ${{ !cancelled() && needs.score.result == 'success' }}
     runs-on: ubuntu-24.04
+    # id-token and attestations: write, for actions/attest only (no key, no secret: a Sigstore certificate for this run).
+    # This job runs no outside code; the seal job, which does, can only read.
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # keep_board.py checks the board with run_board.py, which loads the referee from the HORIZON SHIELD files below.
@@ -339,7 +425,12 @@ jobs:
           artifact-ids: ${{ needs.score.outputs.board_artifact_id }}
           path: ${{ runner.temp }}/board-in
       - name: Keep the board
+        id: k
         env:
+          ANCHORS: ${{ needs.seal.outputs.anchors }}
+          ANCHORS_SHA256: ${{ needs.seal.outputs.anchors_sha256 }}
+          RECEIPTS: ${{ needs.seal.outputs.receipts }}
+          RECEIPTS_SHA256: ${{ needs.seal.outputs.receipts_sha256 }}
           BOARD_SHA256: ${{ needs.score.outputs.board_sha256 }}
           KEEP: ${{ github.event_name != 'workflow_dispatch' || inputs.keep }}
           BOARD_JSON_1: ${{ needs.score.outputs.board_json_1 }}
@@ -384,6 +475,12 @@ jobs:
             report_ok=0
           fi
           tee -a "$GITHUB_STEP_SUMMARY" < "$RUNNER_TEMP/report.log"
+          # The seal job's anchor files and receipts, as far as they hold (tools/tsunagi/REDERIVE.md); neither can stop the board.
+          python3 -I tools/tsunagi/board_anchor.py accept --board ops/tsunagi/board.json --anchors ops/tsunagi/anchors | tee -a "$GITHUB_STEP_SUMMARY" || true
+          python3 tools/tsunagi/rederive_receipts.py render --board-md ops/tsunagi/BOARD.md | tee -a "$GITHUB_STEP_SUMMARY" || true
+          mkdir -p "$RUNNER_TEMP/attest"
+          cp ops/tsunagi/board.json "$RUNNER_TEMP/attest/board.json"
+          python3 -I tools/tsunagi/board_core.py --board ops/tsunagi/board.json --write-core "$RUNNER_TEMP/attest/board-core.json" | tee -a "$GITHUB_STEP_SUMMARY"
           if [ "$KEEP" != "true" ]; then
             echo "keep: false. The board passed every check the keep job makes and would have been kept; nothing is committed." | tee -a "$GITHUB_STEP_SUMMARY"
             git status --short ops/tsunagi/ | head -20
@@ -416,7 +513,17 @@ jobs:
             echo "push failed three times; the record was not kept." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+          echo "kept=1" >> "$GITHUB_OUTPUT"
           if [ "$report_ok" != 1 ]; then
             echo "the board was kept, but the implementation report failed (above); IMPLEMENTATIONS.md still describes an earlier board." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 1
           fi
+      # The board just committed, and its core, attested in GitHub's Sigstore (public Rekor log, a second outside clock
+      # besides the OpenTimestamps anchor). Only when this run committed a board.
+      - name: Attest the night's board.json and board core
+        if: ${{ steps.k.outputs.kept == '1' }}
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: |
+            ${{ runner.temp }}/attest/board.json
+            ${{ runner.temp }}/attest/board-core.json
