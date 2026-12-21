@@ -83,6 +83,17 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
       and json.load(open(os.path.join(d, "heads.json"))) == {"a": "c" * 40}
       and open(os.path.join(d, "gen.json"), "rb").read() == b'[{"name": "b1", "bundle": {}}]'
       and open(os.path.join(d, "ledger-row.json"), "rb").read() == row)
+    orow = b'{"schema": "hs-tsunagi-octa-vlc-v1", "status": "ran"}\n'
+    otext, osha = pb.pack(orow)
+    do = os.path.join(td, "unpacked_octa")
+    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", do], env=dict(env, OCTA_ROW=otext, OCTA_ROW_SHA256=osha),
+                       capture_output=True, text=True)
+    t("unpack: the OCTA row comes back as octa-row.json beside the ledger's", p.returncode == 0
+      and open(os.path.join(do, "octa-row.json"), "rb").read() == orow and open(os.path.join(do, "ledger-row.json"), "rb").read() == row)
+    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", os.path.join(td, "unpacked_octa2")],
+                       env=dict(env, OCTA_ROW=otext, OCTA_ROW_SHA256="0" * 64), capture_output=True, text=True)
+    t("unpack: an OCTA row that does not match its sha256 is not written, and is not an error of its own",
+      p.returncode == 0 and not os.path.exists(os.path.join(td, "unpacked_octa2", "octa-row.json")) and "no OCTA row" in p.stdout)
     d2 = os.path.join(td, "unpacked2")
     env2 = dict(env, PLAN_GEN_SHA256="0" * 64, LEDGER_ROW="", LEDGER_ROW_SHA256="")
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", d2], env=env2, capture_output=True, text=True)

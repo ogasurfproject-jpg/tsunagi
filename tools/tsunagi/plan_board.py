@@ -13,7 +13,7 @@ code an implementation runs in its own job, can change what the other jobs read.
 base64-encoded, with the sha256 of its bytes.
 
 --unpack DIR, in a later job, writes them back as files (ids.json, heads.json, gen.json) from the environment
-(PLAN_IDS, PLAN_HEADS, PLAN_GEN, PLAN_GEN_SHA256), and the ledger's row too when LEDGER_ROW is set, after checking
+(PLAN_IDS, PLAN_HEADS, PLAN_GEN, PLAN_GEN_SHA256), and the ledger's row too when LEDGER_ROW is set (the OCTA row when OCTA_ROW is), after checking
 each sha256 it was given. --pack NAME FILE prints FILE as an output line pair NAME=..., NAME_sha256=....
 
 The score job hands the keep job the board the same way, as job outputs, because code an implementation runs may be
@@ -147,7 +147,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--implementations", default=os.path.join(HERE, "implementations.json"))
     ap.add_argument("--github-output", metavar="FILE", help="append ids, heads, gen and gen_sha256 to FILE (GITHUB_OUTPUT)")
-    ap.add_argument("--unpack", metavar="DIR", help="write ids.json, heads.json, gen.json (and ledger-row.json) from the environment")
+    ap.add_argument("--unpack", metavar="DIR", help="write ids.json, heads.json, gen.json (and ledger-row.json, octa-row.json) from the environment")
     ap.add_argument("--pack", nargs=2, metavar=("NAME", "FILE"), help="print FILE as the output lines NAME=... and NAME_sha256=...")
     ap.add_argument("--parts", type=int, metavar="K",
                     help="with --pack: print NAME_1 ... NAME_K and NAME_sha256 instead; with --unpack-parts: read that many")
@@ -221,6 +221,13 @@ def main(argv=None):
                 print("plan: no ledger row from the ledger's own job (or it does not match its sha256)")
             else:
                 with open(os.path.join(a.unpack, "ledger-row.json"), "wb") as f:
+                    f.write(row)
+        if "OCTA_ROW" in os.environ:
+            row = unpack(os.environ.get("OCTA_ROW"), os.environ.get("OCTA_ROW_SHA256"))
+            if row is None:
+                print("plan: no OCTA row from the OCTA row's own job (or it does not match its sha256)")
+            else:
+                with open(os.path.join(a.unpack, "octa-row.json"), "wb") as f:
                     f.write(row)
         print("plan: %d implementations, %d heads, gen %s" % (len(ids), len(heads), os.environ.get("PLAN_GEN_SHA256", "")[:16]))
         return 0 if ok else 1

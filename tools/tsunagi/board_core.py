@@ -2,8 +2,9 @@
 """TSUNAGI board core: the part of a nightly board.json that another run of the same commits must give again, byte for byte.
 
 board.json holds fields that change every time the board is made, even from the same commits: when it was measured, how
-many seconds each run took, the ledger row (it reads the live ledger at that moment), the differential (fresh keys and
-signatures every run), and board_sha256 itself. The board core is board.json with exactly the fields in EXCLUDED taken
+many seconds each run took, the ledger row (it reads the live ledger at that moment), OCTA's row (its own job reads the
+live front doors; a re-derivation does not run it), the differential (fresh keys and signatures every run), and
+board_sha256 itself. The board core is board.json with exactly the fields in EXCLUDED taken
 out, written as canonical JSON (sorted keys, no spaces, UTF-8). Its sha256 is board_core_sha256. Two runs of the board
 at the same repository_commit and the same implementation commits give the same board core, unless an implementation
 answers differently, and then compare() names the cells that differ.
@@ -27,6 +28,7 @@ EXCLUDED = (
     ("board", "board_core_sha256", "this digest itself"),
     ("board", "measured_at", "the clock of the run that made the board"),
     ("board", "ledger_vlc", "reads the live ledger when the board is made; another run reads another head"),
+    ("board", "octa_vlc", "OCTA's row, made in its own job from the live front doors; a re-derivation does not run it"),
     ("board", "differential", "fresh keys and signatures every run; there is no frozen answer to give again"),
     ("runs[]", "seconds", "how long a run took on that runner"),
 )

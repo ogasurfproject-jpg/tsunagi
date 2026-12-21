@@ -100,6 +100,12 @@ whose OpenTimestamps proof is in a Bitcoin block; the board checks that proof an
 stamped inside the entries it reads. The row is in board.json (ledger_vlc), history.json and BOARD.md. It needs the
 network; it is skipped with --only or --no-ledger-vlc.
 
+OCTA, graded by its author's checker (octa_vlc.py): each night the previous UTC day of OCTA (VLC-1, Matthew Moore, MIT) is
+graded by the author's conformance.py and OCTA adapters, pinned at one vlc-1 commit by sha256 (PIN in octa_vlc.py, the one
+place to change), and read a second time by octa_read.py. It runs in its own job, like the ledger's row, and the row is in
+board.json (octa_vlc, without the checker's full requirements, which stay in the job's artifact), history.json and BOARD.md.
+It needs the network; it is skipped with --only or --no-octa-vlc.
+
 Each row of implementations.json is code in its author's own repository. The board clones it at the default branch
 head, runs the command in the row against this repository's corpus, and records the commit it ran, the exit code,
 the counts and, where the implementation prints them, one result per vector. Rows marked ours are one column among
@@ -607,6 +613,17 @@ def _ledger_vlc():
 LEDGER_VLC = _ledger_vlc()
 
 
+def _octa_vlc():
+    """octa_vlc.py beside this file, loaded by path like the ledger's row, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_octa_vlc", os.path.join(HERE, "octa_vlc.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+OCTA_VLC = _octa_vlc()
+
+
 def _receipt():
     """receipt_corpus.py beside this file: receipt corpora, pinned here and refereed by the board (parse
     "batch_receipt_referee"). Loaded by path like the referee, before any outside code runs."""
@@ -789,7 +806,7 @@ def ledger_text(s):
 def _tidy_ledger(o, path=""):
     if isinstance(o, dict):
         for k in list(o):
-            if path == "" and k in ("checker", "adapter"):
+            if path == "" and k in ("checker", "adapter", "pin"):
                 continue
             if path == ".export" and k == "url":
                 continue
@@ -830,6 +847,8 @@ def tidy(board):
                 r[k] = bounded(r[k], 7)
     if isinstance(board.get("ledger_vlc"), dict):
         _tidy_ledger(board["ledger_vlc"])
+    if isinstance(board.get("octa_vlc"), dict):
+        _tidy_ledger(board["octa_vlc"])
     for h in (board.get("implementations") or {}).values():
         if isinstance(h.get("clone_error"), str):
             h["clone_error"] = plain_head(h["clone_error"])
@@ -1044,6 +1063,14 @@ def ledger_not_run(reason):
             "checker": {k: c[k] for k in ("name", "version", "author", "license", "url", "sha256", "module", "module_sha256") if k in c},
             "adapter": dict(LEDGER_VLC.ADAPTER), "export": None, "checkpoint": None, "stamped_heads": None, "anchor": None,
             "cut": None, "grade": None, "controls": None, "earlier": None, "seconds": 0.0}
+
+
+def octa_not_run(reason):
+    """The OCTA row, in octa_vlc.run's shape, for a night it was not graded."""
+    p = OCTA_VLC.PIN
+    return {"schema": OCTA_VLC.SCHEMA, "status": "not_run", "ok": False, "reason": reason, "day": None,
+            "pin": {"repo": p["repo"], "commit": p["commit"], "checker_sha256": p["checker"]["sha256"], "spec": p["checker"]["spec"]},
+            "anchors": None, "logs": None, "doors": None, "seconds": 0.0}
 
 
 def _no_constant(name):
@@ -1740,6 +1767,10 @@ def update_history(prev, board):
         hist["ledger_vlc"] = prev["ledger_vlc"]
     if isinstance(board.get("ledger_vlc"), dict):   # one row a night: the ledger's VLC-1 grade (ledger_vlc.history_row)
         hist["ledger_vlc"] = (hist.get("ledger_vlc", []) + [LEDGER_VLC.history_row(day, board["ledger_vlc"])])[-HISTORY_KEEP:]
+    if isinstance(prev, dict) and isinstance(prev.get("octa_vlc"), list):
+        hist["octa_vlc"] = prev["octa_vlc"]
+    if isinstance(board.get("octa_vlc"), dict):   # one row a night: OCTA's previous UTC day (octa_vlc.history_row)
+        hist["octa_vlc"] = (hist.get("octa_vlc", []) + [OCTA_VLC.history_row(day, board["octa_vlc"])])[-HISTORY_KEEP:]
     return hist
 
 
@@ -1840,6 +1871,9 @@ def to_md(board, hist=None):
     lv = board.get("ledger_vlc")
     if isinstance(lv, dict):
         L += ["", "## The ledger, graded by an outside checker", ""] + LEDGER_VLC.to_md(lv, (hist or {}).get("ledger_vlc"))
+    ov = board.get("octa_vlc")
+    if isinstance(ov, dict):
+        L += ["", "## OCTA, graded by its author's checker", ""] + OCTA_VLC.to_md(ov, (hist or {}).get("octa_vlc"))
     L += ["", "## Join", "",
           "Add your implementation with one pull request: a row in `tools/tsunagi/implementations.json` naming your "
           "public repository, the command, and the corpus. It appears on the next night's board, at your own commit, "
@@ -1874,6 +1908,9 @@ def main():
     ap.add_argument("--gen", metavar="FILE", help="the differential's fresh bundles, made once for every job of a run")
     ap.add_argument("--ledger-only", metavar="FILE", help="run only the ledger's VLC-1 grade and write its row to FILE")
     ap.add_argument("--ledger-in", metavar="FILE", help="the ledger row that the ledger's own job wrote")
+    ap.add_argument("--no-octa-vlc", action="store_true", help="skip OCTA's nightly row (it needs the network; --only skips it too)")
+    ap.add_argument("--octa-only", metavar="FILE", help="run only OCTA's row (the previous UTC day) and write it to FILE")
+    ap.add_argument("--octa-in", metavar="FILE", help="the OCTA row that the OCTA row's own job wrote")
     ap.add_argument("--heads", metavar="FILE",
                     help="the commit of every row with a repository, resolved once by the run's plan (plan_board.py): "
                          "a row is cloned at that commit, and replay refuses a tape that ran another")
@@ -1901,6 +1938,19 @@ def main():
             f.write(raw)
         print(LEDGER_VLC.summary(row))
         print("TSUNAGI_LEDGER %s" % hashlib.sha256(raw).hexdigest())
+        return 0
+    if a.octa_only:   # its own job: conformance.py is outside code too
+        snap = snapshot()
+        row = OCTA_VLC.run(out_dir=os.path.join(os.path.abspath(a.out), "octa"))
+        tampered = restore_if_changed(snap)
+        if tampered:
+            row.update({"ok": False, "tampered_with": tampered[:20],
+                        "problem": "the run changed files the board scores against; they were restored and the row is not ok"})
+        raw = (json.dumps(row, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode("utf-8")
+        with open(a.octa_only, "wb") as f:
+            f.write(raw)
+        print(OCTA_VLC.summary(row))
+        print("TSUNAGI_OCTA %s" % hashlib.sha256(raw).hexdigest())
         return 0
     if a.record:
         if not a.only or "," in a.only:
@@ -1971,6 +2021,25 @@ def main():
                          "not_run": sum(1 for r in rows if r.get("status") != "ran")}}
     if ledger is not None:
         board["ledger_vlc"] = ledger
+    octa = None
+    if a.octa_in:   # the row the OCTA row's own job wrote: data here, nothing of it runs
+        try:
+            octa = json.load(open(a.octa_in, encoding="utf-8"))
+        except (OSError, ValueError, RecursionError):
+            octa = None
+        if not isinstance(octa, dict) or octa.get("schema") != OCTA_VLC.SCHEMA:
+            octa = octa_not_run("no record from the OCTA row's own job")
+    elif TAPE_MODE == "replay" and not a.no_octa_vlc:
+        octa = octa_not_run("no record from the OCTA row's own job")
+    elif not (a.only or a.no_octa_vlc):   # after every implementation, with its own snapshot: conformance.py is outside code too
+        snap = snapshot()
+        octa = OCTA_VLC.run(out_dir=os.path.join(os.path.abspath(a.out), "octa"))
+        tampered = restore_if_changed(snap)
+        if tampered:
+            octa.update({"ok": False, "tampered_with": tampered[:20],
+                         "problem": "the run changed files the board scores against; they were restored and the row is not ok"})
+    if octa is not None:
+        board["octa_vlc"] = OCTA_VLC.board_row(octa)
     board = fit(clean(tidy(compact(board))))
     # board_core_sha256 (board_core.py, REDERIVE.md): the sha256 of the board without the fields that change every time
     # it is made. Another run of the same commits gives it again; it is inside board_sha256 like every other field.
@@ -1999,6 +2068,8 @@ def main():
             print("differential: not run: " + diff["reason"])
     if ledger is not None:
         print(LEDGER_VLC.summary(ledger))
+    if octa is not None:
+        print(OCTA_VLC.summary(octa))
     return 0
 
 

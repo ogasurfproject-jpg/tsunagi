@@ -9,6 +9,8 @@
 #           tape into its own log (gzip and base64 in parts) with its sha256. No tape travels as an artifact: code an
 #           implementation runs may be able to create or delete artifacts of the run, never another job's log;
 #   ledger  the ledger's nightly VLC-1 grade (vlc-check, pinned by sha256), in its own job;
+#   octa    OCTA's previous UTC day graded by its author's conformance.py and adapters (pinned by sha256 in octa_vlc.py),
+#           in its own job, like the ledger's row; it is data in the score job, where nothing of it runs;
 #   score   runs no implementation: rebuilds each tape from that implementation's own job log only, keeps it only when
 #           its sha256 is the one that log names (tools/tsunagi/tape_gate.py), replays the tapes against this
 #           checkout's referee and corpora (run_board.py --replay), and reports as its job outputs the board's sha256,
@@ -190,7 +192,7 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/tape"
           python3 tools/tsunagi/run_board.py --record "$RUNNER_TEMP/tape/$ID.json" --only "$ID" \
-            --heads "$RUNNER_TEMP/plan/heads.json" --gen "$RUNNER_TEMP/plan/gen.json" --no-ledger-vlc \
+            --heads "$RUNNER_TEMP/plan/heads.json" --gen "$RUNNER_TEMP/plan/gen.json" --no-ledger-vlc --no-octa-vlc \
             --out "$RUNNER_TEMP/board-out" | tee "$RUNNER_TEMP/record.out"
           grep -v '^TSUNAGI_TAPE_PART ' "$RUNNER_TEMP/record.out" >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -233,8 +235,44 @@ jobs:
           retention-days: 30
           if-no-files-found: warn
 
+  octa:
+    needs: decide
+    if: needs.decide.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+    outputs:
+      row: ${{ steps.o.outputs.row }}
+      row_sha256: ${{ steps.o.outputs.row_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: OCTA's previous UTC day, graded by its author's checker and adapters (pinned by sha256 in octa_vlc.py)
+        id: o
+        run: |
+          set -o pipefail
+          python3 -I tools/tsunagi/run_board.py --octa-only "$RUNNER_TEMP/octa-row.json" --out "$RUNNER_TEMP/octa-out" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I tools/tsunagi/plan_board.py --pack row "$RUNNER_TEMP/octa-row.json" >> "$GITHUB_OUTPUT"
+      - name: A name for the OCTA row's files no other job can guess
+        id: on
+        run: echo "name=tsunagi-octa-$(python3 -c 'import secrets; print(secrets.token_hex(8))')" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        continue-on-error: true   # the files (logs, the checker's reports, the full row) are kept for reading later
+        with:
+          name: ${{ steps.on.outputs.name }}
+          path: ${{ runner.temp }}/octa-out/
+          retention-days: 30
+          if-no-files-found: warn
+
   score:
-    needs: [plan, impl, ledger]
+    needs: [plan, impl, ledger, octa]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -271,6 +309,8 @@ jobs:
           PLAN_GEN_SHA256: ${{ needs.plan.outputs.gen_sha256 }}
           LEDGER_ROW: ${{ needs.ledger.outputs.row }}
           LEDGER_ROW_SHA256: ${{ needs.ledger.outputs.row_sha256 }}
+          OCTA_ROW: ${{ needs.octa.outputs.row }}
+          OCTA_ROW_SHA256: ${{ needs.octa.outputs.row_sha256 }}
         run: python3 tools/tsunagi/plan_board.py --unpack "$RUNNER_TEMP/plan"
       - name: Which tapes are each implementation's own job's record (rebuilt from its own log)
         env:
@@ -306,7 +346,7 @@ jobs:
           set -o pipefail
           gen=(); [ -f "$RUNNER_TEMP/plan/gen.json" ] && gen=(--gen "$RUNNER_TEMP/plan/gen.json")
           python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" "${gen[@]}" \
-            --ledger-in "$RUNNER_TEMP/plan/ledger-row.json" --history-in ops/tsunagi/history.json \
+            --ledger-in "$RUNNER_TEMP/plan/ledger-row.json" --octa-in "$RUNNER_TEMP/plan/octa-row.json" --history-in ops/tsunagi/history.json \
             --ext-dir "$RUNNER_TEMP/ext" --keep-reports board-out/reports --out board-out | tee -a "$GITHUB_STEP_SUMMARY"
           sha=$(python3 -c 'import json; print(json.load(open("board-out/board.json", encoding="utf-8"))["board_sha256"])')
           echo "TSUNAGI_BOARD $sha"
