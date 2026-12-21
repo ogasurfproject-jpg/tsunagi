@@ -1249,7 +1249,33 @@ def parse_dotnet_test(out):
     return None, None, None
 
 
+def parse_expectation_lines(out):
+    """A suite that prints one line per expectation: `PASS  <name>` or `FAIL  <name>`, the name without spaces, then
+    whatever the author adds. Each such line is one expectation, kept as plain() makes it. A line that starts `NOTE` is
+    a finding the suite records and does not assert: kept, never counted. The count is read only when the last line
+    that is not empty is `<N> expectation failures` and N is the number of FAIL lines; without that line (the suite
+    stopped, the output was cut) or with a name twice there is no count, never a pass. -> (n, of, per, notes)"""
+    out = out[-OUT_TAIL:]
+    per, notes, twice = {}, [], False
+    lines = out.splitlines()
+    for line in lines:
+        m = re.match(r"^(PASS|FAIL)\s+(\S+)", line)
+        if m:
+            name = plain(m.group(2), 200)
+            twice = twice or name in per
+            per[name] = {"ok": m.group(1) == "PASS", "line": plain(line, 400)}
+        elif re.match(r"^NOTE\s", line):
+            notes.append(plain(line, 400))
+    last = [x for x in lines if x.strip()][-1:] or [""]
+    m = re.match(r"^(\d{1,9}) expectation failures?(?:\b|$)", last[0])
+    bad = sum(not v["ok"] for v in per.values())
+    if not m or twice or not per or int(m.group(1)) != bad:
+        return None, None, per or None, notes[:100]
+    return len(per) - bad, len(per), per, notes[:100]
+
+
 def parse(kind, code, out, total):
+    notes = None
     if kind == "count_line":
         n, t, per = parse_count_line(out)
     elif kind == "all_pass":
@@ -1262,12 +1288,17 @@ def parse(kind, code, out, total):
         n, t, per = parse_pytest(out)
     elif kind == "dotnet_test":
         n, t, per = parse_dotnet_test(out)
+    elif kind == "expectation_lines":
+        n, t, per, notes = parse_expectation_lines(out)
     else:
         raise ValueError("unknown parse kind %r" % kind)
     if (n is not None and n > MAX_COUNT) or (t is not None and t > MAX_COUNT):
         n, t = None, None   # a count past any corpus is no count, never a pass
     passed = code == 0 and n is not None and n == t == total
-    return {"reproduced": n, "of": t, "expected_total": total, "passed": passed, "per_vector": per}
+    res = {"reproduced": n, "of": t, "expected_total": total, "passed": passed, "per_vector": per}
+    if notes is not None:
+        res["notes"] = notes   # what the suite records and does not assert, kept and not counted
+    return res
 
 
 def expand(s, impl_dir, board_dir, vectors, io=None):
@@ -1598,6 +1629,10 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 code, out, err, secs = outside(impl["id"], step, lambda: sh(cmd, cwd=cwd, env=env))
                 res = parse(run["parse"], code, out, run["total"])
                 res["scored_by"] = "implementation"
+                if run["parse"] == "expectation_lines":   # every line the suite printed for itself, in this run's log
+                    print("```\n%s | %s\n%s\n```" % (plain(impl["id"], 200), plain(run["corpus"], 200), "\n".join(
+                        [v["line"] for v in (res["per_vector"] or {}).values()] + res["notes"]
+                        + ["(%s of %s expectations met, %s registered)" % (res["reproduced"], res["of"], run["total"])])), flush=True)
                 row.update({"status": "ran", "exit": code, "seconds": secs, "stdout_sha256": hashlib.sha256(out.encode()).hexdigest(), **res})
                 if code != 0 and not out.strip():
                     row["stderr_tail"] = plain(err)
