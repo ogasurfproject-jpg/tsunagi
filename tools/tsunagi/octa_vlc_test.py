@@ -3,7 +3,7 @@
 day (office and site, journal and witness, octa-chain.v2) is built here with its anchors, grades and reconciles, and a
 stand-in for conformance.py recomputes the chain and compares its head the way VLC-1 does. Stand-ins for the author's
 tools/reconcile_pairs_day.py and the reconcile_day.py it imports pair the day the way the author's README and code say
-(step 9). Each planted fault must be caught, and the clean day must come out ok."""
+(step 9), and the files they write stand for the ones he commits (step 10). Each planted fault must be caught, and the clean day must come out ok."""
 import copy, hashlib, json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import octa_vlc as ov
@@ -540,22 +540,25 @@ check("pairs: it paired every decision (7 at the office, 4 at the site), with th
       and r["doors"]["office"]["pairs"]["clock"] == {"max_lag_s": 0, "witness_earlier": 0})
 check("pairs: the pin of step 9 is in the row, apart from the checker's", r["pin"]["pairs"]["commit"] == "d" * 40
       and r["pin"]["commit"] == "c" * 40 and r["pin"]["pairs"]["tool_sha256"] == sha(PAIRS_TOOL.encode()))
-check("pairs: the summary names the pairing", "the author's pairing agrees and is his committed file" in ov.summary(r))
+check("pairs: the summary names the pairing", "the author's pairing agrees; his committed file agrees" in ov.summary(r))
 
 W = copy.deepcopy(W0)
 for door in ("office", "site"):
     del W["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])]
 r = run(W)
 check("pairs: a day the author has not paired yet is ok and says so (not stated, not a fault)",
-      r["ok"] and all(D["pairs"]["stated"] is None and D["pairs"]["stated_agrees"] is None for D in r["doors"].values())
-      and "not committed" in ov.summary(r))
+      r["ok"] and all(D["pairs"]["stated"] is None and D["pairs"]["stated_agrees"] is None and D["pairs"]["published"] is None
+                      for D in r["doors"].values())
+      and "his pairs file not committed" in ov.summary(r))
 
 W = copy.deepcopy(W0); k = "live/%s/site-pairs.json" % DAY
 pj = json.loads(W[k]); pj["paired"] += 1
 W[k] = (json.dumps(pj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
 r = run(W)
 check("pairs: a committed site-pairs.json that is not what his own tool writes on the anchored logs is caught",
-      not r["ok"] and r["doors"]["site"]["pairs"]["stated_agrees"] is False and r["doors"]["site"]["consistent"])
+      not r["ok"] and r["doors"]["site"]["pairs"]["stated_agrees"] is False and r["doors"]["site"]["consistent"]
+      and r["doors"]["site"]["pairs"]["published"]["fields_differ"] == ["paired"]
+      and not r["doors"]["site"]["pairs"]["published"]["agrees_with_reader"])
 
 r = run(W0, tool=PAIRS_TOOL.encode() + b"\n# changed\n")
 check("pairs: a reconcile_pairs_day.py that is not the pinned one is a row not run",
@@ -613,16 +616,99 @@ check("pairs: a field the reader leaves to each log (reason) but the author comp
 r = run(W0)
 h = ov.history_row(DAY, ov.board_row(r)); md = "\n".join(ov.to_md(ov.board_row(r), [h]))
 check("pairs on the board: board.json keeps the pairing, history keeps it in a few words, BOARD.md names it per door",
-      ov.board_row(r)["doors"]["site"]["pairs"]["paired"] == 4 and h["doors"]["office"]["pairs"] == "agrees, his committed file"
-      and "the author's pairing (`reconcile_pairs_day.py`, vlc-1 `dddddddd`) agrees, his committed file." in md)
+      ov.board_row(r)["doors"]["site"]["pairs"]["paired"] == 4 and h["doors"]["office"]["pairs"] == "agrees; his committed file agrees"
+      and "the author's pairing (`reconcile_pairs_day.py`, vlc-1 `dddddddd`) agrees; his committed file agrees." in md)
 W = copy.deepcopy(W0); k = "live/%s/site-pairs.json" % DAY
 pj = json.loads(W[k]); pj["paired"] += 1
 W[k] = (json.dumps(pj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
 r = run(W); md = "\n".join(ov.to_md(ov.board_row(r)))
-check("pairs on the board: a committed file that is not his tool's output is in bold on BOARD.md", "**agrees, NOT his committed file**" in md)
+check("pairs on the board: a committed file that is not his tool's output is in bold on BOARD.md",
+      "**agrees; his committed file DISAGREES with the reader and is NOT what the pinned tool writes (paired)**" in md)
 r = ov.run(day=DAY, get=getter(W0), pin=dict((k, v) for k, v in PIN.items() if k != "pairs"))
 check("pairs on the board: a row with no step 9 (a pin without pairs) keeps the old lines", r["ok"]
       and ov.history_row(DAY, r)["doors"]["office"]["pairs"] is None and "pairing (`" not in "\n".join(ov.to_md(r)))
+
+# step 10: his committed pairs.json and site-pairs.json, read on their own, beside the reader and beside the pinned tool
+def pub(W, door, edit=None, raw=None):
+    k = "live/%s/%s" % (DAY, ov.PAIRS_STATED[door])
+    if raw is not None:
+        W[k] = raw
+        return
+    pj = json.loads(W[k]); edit(pj)
+    W[k] = (json.dumps(pj, sort_keys=True, separators=(",", ":"), ensure_ascii=False) + "\n").encode()
+
+r = run(W0)
+Q = {d: D["pairs"]["published"] for d, D in r["doors"].items()}
+check("published: on the clean day both committed files agree with the reader and the pinned tool, byte for byte, and the row keeps their sha256",
+      r["ok"] and all(q["agrees_with_reader"] and q["agrees_with_tool"] and q["same_bytes"] and q["fields_extra"] == []
+                      for q in Q.values())
+      and Q["office"]["sha256"] == sha(W0["live/%s/pairs.json" % DAY]) and Q["site"]["sha256"] == sha(W0["live/%s/site-pairs.json" % DAY]))
+
+W = copy.deepcopy(W0)
+W["live/%s/pairs.json" % DAY] = (json.dumps(json.loads(W0["live/%s/pairs.json" % DAY]), indent=2) + "\n").encode()
+r = run(W)
+q = r["doors"]["office"]["pairs"]["published"]
+check("published: the same content written another way (indented) is ok and is said to be not byte for byte",
+      r["ok"] and q["agrees_with_reader"] and q["agrees_with_tool"] and not q["same_bytes"]
+      and r["doors"]["office"]["pairs"]["stated_agrees"] is False and "his committed file agrees (not byte for byte)" in ov.summary(r))
+
+W = copy.deepcopy(W0); pub(W, "site", lambda pj: pj.update(tool_commit="e" * 40))
+r = run(W)
+q = r["doors"]["site"]["pairs"]["published"]
+check("published: a field a later tool of his writes as well is ok, named, and not a fault",
+      r["ok"] and q["fields_extra"] == ["tool_commit"] and "not byte for byte: he writes tool_commit too" in ov.summary(r))
+
+W = copy.deepcopy(W0); pub(W, "office", lambda pj: pj.pop("clock"))
+r = run(W)
+q = r["doors"]["office"]["pairs"]["published"]
+check("published: a file that leaves out a field the pinned tool writes (clock) is caught",
+      not r["ok"] and q["fields_missing"] == ["clock"] and not q["agrees_with_tool"] and r["doors"]["office"]["pairs"]["agrees_with_reader"])
+
+W = copy.deepcopy(W0); pub(W, "office", lambda pj: pj.update(not_compared=sorted(pj["not_compared"] + ["reason"])))
+r = run(W)
+q = r["doors"]["office"]["pairs"]["published"]
+check("published: a file written by a tool that compares otherwise (not_compared changed) is shown, not passed",
+      not r["ok"] and q["fields_differ"] == ["not_compared"] and q["agrees_with_reader"] and not q["agrees_with_tool"])
+
+W = copy.deepcopy(W0)
+pub(W, "office", lambda pj: pj.update(verdict="divergent", claimed_not_witnessed=[{"decision_seq": 2, "why": "not witnessed"}]))
+r = run(W)
+q = r["doors"]["office"]["pairs"]["published"]
+check("published: a file that says decision 2 was not witnessed, where the reader and his tool pair every decision, is caught",
+      not r["ok"] and q["verdict"] == "divergent" and not q["agrees_with_reader"] and not q["agrees_with_tool"]
+      and r["doors"]["office"]["pairs"]["agrees_with_reader"] and "his committed file DISAGREES with the reader" in ov.summary(r))
+
+W = copy.deepcopy(W0); k = "live/%s/witness.jsonl" % DAY
+recs = [json.loads(x) for x in W[k].decode().splitlines()]
+del recs[3]
+for i, x in enumerate([x for x in recs if x.get("class") == "REQUEST"]):
+    x["seq"] = i
+W[k] = dump(chained(recs)); reanchor(W, "witness")
+r = run(W)          # pairs.json is still the clean day's: it says consistent where both readers find decision 1 not witnessed
+q = r["doors"]["office"]["pairs"]["published"]
+check("published: a committed file that says consistent on a day both readers find a decision not witnessed is caught twice",
+      not r["ok"] and q["verdict"] == "consistent" and not q["agrees_with_reader"] and not q["agrees_with_tool"]
+      and r["doors"]["office"]["pairs"]["agrees_with_reader"])
+
+W = copy.deepcopy(W0); pub(W, "site", raw=b"<html>not json</html>\n")
+r = run(W)
+q = r["doors"]["site"]["pairs"]["published"]
+check("published: a committed file that is not JSON is caught and said to be unreadable",
+      not r["ok"] and not q["agrees_with_reader"] and not q["agrees_with_tool"] and "(unreadable)" in ov.summary(r))
+
+W = copy.deepcopy(W0); del W["live/%s/site-pairs.json" % DAY]
+r = run(W)
+check("published: one door paired and the other not yet: the paired one is read, the other is not stated, and the row is ok",
+      r["ok"] and r["doors"]["office"]["pairs"]["published"]["agrees_with_reader"] and r["doors"]["site"]["pairs"]["published"] is None)
+
+W = copy.deepcopy(W0)
+W["live/%s/pairs.json" % DAY] = (json.dumps(json.loads(W0["live/%s/pairs.json" % DAY]), indent=2) + "\n").encode()
+pub(W, "site", lambda pj: pj.update(paired=pj["paired"] + 1))
+r = run(W); h = ov.history_row(DAY, ov.board_row(r)); md = "\n".join(ov.to_md(ov.board_row(r), [h]))
+check("published on the board: not byte for byte is plain, a file that disagrees is in bold, and history keeps both",
+      "vlc-1 `dddddddd`) agrees; his committed file agrees (not byte for byte)." in md
+      and "**agrees; his committed file DISAGREES with the reader and is NOT what the pinned tool writes (paired)**" in md
+      and h["doors"]["office"]["pairs"] == "agrees; his committed file agrees (not byte for byte)" and not h["ok"])
 
 print("%d checks failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)

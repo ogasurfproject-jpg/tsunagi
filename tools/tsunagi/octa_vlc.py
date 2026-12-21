@@ -41,8 +41,12 @@ directory (and --out).
               its own pinned commit (pin["pairs"], apart from the checker's), sha256 pinned, run as python3 -I on each front
               door's journal and witness. Its verdict, the decisions it finds not witnessed, the requests it finds naming
               no decision and, on a consistent door, the number it paired and the clock must be what the reader found.
-              When the author has committed his own pairs.json (site-pairs.json) for the day, it must be the same bytes
-              as this run's; a day he has not paired yet is written down as not stated, not as a fault.
+ 10 published the author's own pairs.json and site-pairs.json for the day, which his workflow live-evidence-pairs commits
+              beside reconcile.json each night. They are not in anchors.jsonl, so the row keeps the sha256 it read. Each
+              is read on its own and must say what the reader found (as step 9 reads the tool's output), and on every
+              field the pinned tool writes it must say what that tool wrote here. Byte for byte is reported but not
+              required: his workflow runs the tool of his main, which may later write more fields. A day he has not
+              paired yet is written down as not stated, not as a fault.
 
 ok is true only when every step held, every log graded at least L1 structural and L1 attested, and nothing the author
 stated disagrees with what was recomputed here. A disagreement is kept in the row as found; nothing is rewritten.
@@ -104,6 +108,7 @@ PIN["pairs"] = {
             "sha256": "92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1"},
 }
 PAIRS_STATED = {"office": "pairs.json", "site": "site-pairs.json"}
+PAIRS_EXIT = {"consistent": 0, "divergent": 1}    # the exit his tool gives with each verdict (his workflow commits 0 and 1 only)
 
 
 class _Stop(Exception):
@@ -216,6 +221,29 @@ def pairs_compare(code, b, r, door, day):
                  and clock.get("witness_earlier") == sum(1 for x in skews if x < 0))
     P["agrees_with_reader"] = bool(agree)
     return P
+
+
+def published_compare(sb, pb, r, door, day):
+    """step 10: the author's committed pairs file, read on its own: beside the reader (as step 9 reads the tool's output),
+    and beside what the pinned tool wrote here (pb), on every field that tool writes"""
+    def obj(b):
+        try:
+            o = json.loads(b.decode("utf-8")) if b is not None else None
+        except (ValueError, UnicodeDecodeError):
+            o = None
+        return o if isinstance(o, dict) else None
+    p, o = obj(sb), obj(pb)
+    code = PAIRS_EXIT.get(p.get("verdict")) if p is not None else None
+    Q = pairs_compare(-1 if code is None else code, sb, r, door, day)
+    both = p is not None and o is not None
+    missing = sorted(k for k in o if k not in p) if both else None
+    differ = sorted(k for k in o if k in p and p[k] != o[k]) if both else None
+    return {"sha256": LV.sha(sb), "verdict": Q["verdict"], "paired": Q["paired"],
+            "agrees_with_reader": bool(code is not None and Q["agrees_with_reader"]),
+            "agrees_with_tool": bool(both and not missing and not differ),
+            "fields_missing": missing, "fields_differ": differ,
+            "fields_extra": sorted(k for k in p if k not in o) if both else None,
+            "same_bytes": pb is not None and sb == pb}
 
 
 def _last(b):
@@ -431,13 +459,14 @@ def _run(row, t, day, get, python, pin, out_dir):
                 st, sb = get(base + PAIRS_STATED[door], LIMITS["json"])
             except LV.NetError as x:
                 raise _Stop("%s could not be fetched: %s" % (PAIRS_STATED[door], x))
-            if st == 404:
-                Pr["stated"], Pr["stated_agrees"] = None, None      # the author has not paired this day (yet)
+            if st == 404:      # the author has not paired this day (yet)
+                Pr["stated"], Pr["stated_agrees"], Pr["published"] = None, None, None
             elif st != 200:
                 raise _Stop("%s answered HTTP %s" % (PAIRS_STATED[door], st))
             else:
                 Pr["stated"] = LV.sha(sb)
                 Pr["stated_agrees"] = pb is not None and sb == pb
+                Pr["published"] = published_compare(sb, pb, r, door, day)     # step 10
             D["pairs"] = Pr
             keep[PAIRS_STATED[door] + ".ours"] = pb
         else:
@@ -451,7 +480,7 @@ def _run(row, t, day, get, python, pin, out_dir):
                              and L["grade"]["head_reported"] == L["end_hash"] and L["agrees_with_stated"] and L["controls_ok"]
                              for L in logs.values())
                      and all(D["consistent"] and D["end_heads_are_the_anchored_heads"] and D["reconcile_agrees"]
-                             and (D["pairs"] is None or (D["pairs"]["agrees_with_reader"] and D["pairs"]["stated_agrees"] is not False))
+                             and _pairs_fine(D["pairs"])
                              for D in doors.values()))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -472,9 +501,9 @@ def summary(row):
                                   "" if L.get("agrees_with_stated", True) else " (the author's grade.json says otherwise)"))
     for door, D in row["doors"].items():
         Pr = D.get("pairs")
-        pairs = "" if Pr is None else ", the author's pairing %s%s" % (
+        pairs = "" if Pr is None else ", the author's pairing %s; %s" % (
             "agrees" if Pr["agrees_with_reader"] else "DISAGREES (%s, exit %s)" % (Pr.get("verdict"), Pr.get("exit")),
-            {None: " (his pairs file not committed)", True: " and is his committed file", False: " but is NOT his committed file"}[Pr.get("stated_agrees")])
+            _published_word(Pr))
         parts.append("%s: %d decisions, %d answered, %s, reconcile %s%s" % (
             door, D["decisions"], D["requests_answered_200"], "paired one to one" if D["consistent"] else "NOT consistent",
             "agrees" if D["reconcile_agrees"] else "DISAGREES", pairs))
@@ -494,12 +523,35 @@ def board_row(row):
     return r
 
 
+def _pairs_fine(P):
+    """steps 9 and 10 held at a door: no step 9, or the pairing agrees with the reader and his committed file (when there
+    is one) agrees with the reader and with the pinned tool"""
+    if P is None:
+        return True
+    Q = P.get("published")
+    return bool(P.get("agrees_with_reader") and (Q is None or (Q.get("agrees_with_reader") and Q.get("agrees_with_tool"))))
+
+
+def _published_word(P):
+    """step 10 in a few words"""
+    Q = P.get("published")
+    if Q is None:
+        return "his pairs file not committed"
+    if Q.get("agrees_with_reader") and Q.get("agrees_with_tool"):
+        return "his committed file agrees" + ("" if Q.get("same_bytes") else " (not byte for byte%s)" % (
+            ": he writes %s too" % ", ".join(Q["fields_extra"]) if Q.get("fields_extra") else ""))
+    return "his committed file " + " and ".join(
+        x for x in (None if Q.get("agrees_with_reader") else "DISAGREES with the reader",
+                    None if Q.get("agrees_with_tool") else "is NOT what the pinned tool writes (%s)" % ", ".join(
+                        (Q.get("fields_missing") or []) + (Q.get("fields_differ") or []) or ["unreadable"])) if x)
+
+
 def _pairs_word(P):
-    """the author's pairing (step 9) in a few words: agrees / disagrees, and his committed file"""
+    """the author's pairing (steps 9 and 10) in a few words: agrees / disagrees, and his committed file"""
     if not isinstance(P, dict):
         return None
-    return "%s%s" % ("agrees" if P.get("agrees_with_reader") else "disagrees (%s, exit %s)" % (P.get("verdict"), P.get("exit")),
-                     {True: ", his committed file", False: ", NOT his committed file", None: ", his file not committed"}.get(P.get("stated_agrees"), ""))
+    return "%s; %s" % ("agrees" if P.get("agrees_with_reader") else "disagrees (%s, exit %s)" % (P.get("verdict"), P.get("exit")),
+                       _published_word(P))
 
 
 def history_row(day, row):
@@ -548,7 +600,7 @@ def to_md(row, hist=None, show=7):
                 "agrees" if D.get("reconcile_agrees") else "**disagrees**",
                 "" if pw is None else "; the author's pairing (`reconcile_pairs_day.py`, vlc-1 `%s`) %s" % (
                     ((row.get("pin") or {}).get("pairs") or {}).get("commit", "")[:8],
-                    pw if pw.startswith("agrees") and "NOT" not in pw else "**%s**" % pw)))
+                    pw if _pairs_fine(D.get("pairs")) else "**%s**" % pw)))
     if hist:
         L.append("")
         L.append("Last nights: " + ", ".join("%s %s" % (h.get("day") or h.get("at"), "ok" if h.get("ok") else
