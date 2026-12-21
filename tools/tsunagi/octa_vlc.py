@@ -37,6 +37,12 @@ directory (and --out).
   8 reconcile the author's reconcile.json for that front door must say what the reader found: the same end hashes,
               the same number of decisions and of answered requests, and nothing claimed but not witnessed or
               witnessed but not claimed.
+  9 pairs     the author's own pairing, tools/reconcile_pairs_day.py of vlc-1 (with the reconcile_day.py it imports), at
+              its own pinned commit (pin["pairs"], apart from the checker's), sha256 pinned, run as python3 -I on each front
+              door's journal and witness. Its verdict, the decisions it finds not witnessed, the requests it finds naming
+              no decision and, on a consistent door, the number it paired and the clock must be what the reader found.
+              When the author has committed his own pairs.json (site-pairs.json) for the day, it must be the same bytes
+              as this run's; a day he has not paired yet is written down as not stated, not as a fault.
 
 ok is true only when every step held, every log graded at least L1 structural and L1 attested, and nothing the author
 stated disagrees with what was recomputed here. A disagreement is kept in the row as found; nothing is rewritten.
@@ -84,11 +90,20 @@ PIN = {
     },
 }
 DOORS = (("office", "journal", "witness", "reconcile.json"), ("site", "site-journal", "site-witness", "site-reconcile.json"))
-LIMITS = {"checker": 1 << 21, "anchors": 4 << 20, "log": 32 << 20, "json": 1 << 20, "adapter": 1 << 18}
+LIMITS = {"checker": 1 << 21, "anchors": 4 << 20, "log": 32 << 20, "json": 1 << 20, "adapter": 1 << 18, "tool": 1 << 18}
 CONTROLS = ("truncate-tail", "flip-byte")
 # root kinds under which conformance.py takes the first record as the chain's root and leaves it out of the counted body
 FIRST_RECORD_ROOTS = ("canonical_first_record", "field_of_first_record")
 HEX64 = set("0123456789abcdef")
+# step 9: the author's pairing (added to vlc-1 on 2026-12-20, commit dc272948ea18), pinned apart from the checker
+PIN["pairs"] = {
+    "commit": "dc272948ea186c7d6d5345dcc5e0b97f34e1e943",
+    "tool": {"path": "tools/reconcile_pairs_day.py",
+             "sha256": "a1764692381139c6b3e336e17e92a37bda0b3c2e852a9ac9e940173fe273d09f"},
+    "lib": {"path": "tools/reconcile_day.py",
+            "sha256": "92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1"},
+}
+PAIRS_STATED = {"office": "pairs.json", "site": "site-pairs.json"}
 
 
 class _Stop(Exception):
@@ -149,6 +164,60 @@ def check(python, checker, adapter, log, prefix, mutation=None, timeout=LV.CHECK
     return r.returncode, rep if isinstance(rep, dict) else None, (r.stderr or "").strip()[-300:]
 
 
+def pairs_run(python, tool, door, jpath, wpath, out, timeout=LV.CHECK_TIMEOUT):
+    """the author's reconcile_pairs_day.py on one door: (exit, its JSON as bytes or None, stderr tail)"""
+    d = os.path.dirname(out)
+    argv = [python, "-I", tool, "--kind", door, "--journal", jpath, "--witness", wpath, "--out", out]
+    env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": d, "TMPDIR": d, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
+    try:
+        r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return 124, None, "timeout after %ds" % timeout
+    except OSError as x:
+        return 127, None, str(x)[:300]
+    b = open(out, "rb").read() if os.path.isfile(out) else None
+    return r.returncode, b, (r.stderr or "").strip()[-300:]
+
+
+def _ints(xs):
+    return sorted(x for x in xs if type(x) is int)
+
+
+def pairs_compare(code, b, r, door, day):
+    """what the author's pairing says beside what the reader (octa_read.read, r) found, and whether they agree"""
+    try:
+        p = json.loads(b.decode("utf-8")) if b is not None else None
+    except (ValueError, UnicodeDecodeError):
+        p = None
+    p = p if isinstance(p, dict) else {}
+    cnw = p.get("claimed_not_witnessed") if isinstance(p.get("claimed_not_witnessed"), list) else None
+    wnc = p.get("witnessed_not_claimed") if isinstance(p.get("witnessed_not_claimed"), list) else None
+    fm = p.get("field_mismatch") if isinstance(p.get("field_mismatch"), list) else None
+    clock = p.get("clock") if isinstance(p.get("clock"), dict) else {}
+    P = {"exit": code, "verdict": p.get("verdict"), "paired": p.get("paired"),
+         "claimed_not_witnessed": len(cnw) if cnw is not None else None,
+         "witnessed_not_claimed": len(wnc) if wnc is not None else None,
+         "field_mismatch": len(fm) if fm is not None else None,
+         "clock": {"max_lag_s": clock.get("max_lag_s"), "witness_earlier": clock.get("witness_earlier")},
+         "sha256": LV.sha(b) if b is not None else None}
+    if code == 2:   # the author's tool could not pair (a chain, a sequence or END it does not accept): agrees only when
+        P["agrees_with_reader"] = not r["consistent"]   # the reader did not find the door consistent either
+        return P
+    skews = [k for k, n in r["at_witness_minus_journal"].items() for _ in range(n)]
+    agree = (code in (0, 1) and (code == 0) == (p.get("verdict") == "consistent")
+             and p.get("day") == day and p.get("kind") == door and cnw is not None and wnc is not None and fm is not None
+             and (p.get("verdict") == "consistent") == bool(r["consistent"])
+             and _ints(x.get("decision_seq") for x in cnw if isinstance(x, dict)) == _ints(r["decisions_not_witnessed"])
+             and _ints(x.get("decision_seq") for x in wnc if isinstance(x, dict) and x.get("why") == "no such decision")
+             == _ints(r["witnessed_naming_no_decision"]))
+    if agree and r["consistent"]:
+        agree = (p.get("paired") == r["decisions"] == r["requests_answered_200"]
+                 and clock.get("max_lag_s") == (max(skews) if skews else None)
+                 and clock.get("witness_earlier") == sum(1 for x in skews if x < 0))
+    P["agrees_with_reader"] = bool(agree)
+    return P
+
+
 def _last(b):
     """(the hash before END, END's own hash, END's event count, the number of records before END) as the log states
     them, or Nones."""
@@ -187,7 +256,9 @@ def run(day=None, get=LV.http_get, python=None, pin=None, out_dir=None):
     t0 = time.time()
     row = {"schema": SCHEMA, "status": "not_run", "ok": False, "reason": None, "day": day,
            "pin": {"repo": pin["repo"], "commit": pin["commit"], "checker_sha256": pin["checker"]["sha256"],
-                   "spec": pin["checker"]["spec"]},
+                   "spec": pin["checker"]["spec"],
+                   "pairs": ({"commit": pin["pairs"]["commit"], "tool_sha256": pin["pairs"]["tool"]["sha256"],
+                              "lib_sha256": pin["pairs"]["lib"]["sha256"]} if pin.get("pairs") else None)},
            "anchors": None, "logs": None, "doors": None}
     try:
         with tempfile.TemporaryDirectory(prefix="tsunagi-octa-") as t:
@@ -208,6 +279,18 @@ def _run(row, t, day, get, python, pin, out_dir):
     checker = os.path.join(t, "conformance.py")
     with open(checker, "wb") as f:
         f.write(ck)
+    ptool = None
+    if pin.get("pairs"):   # step 9's tool and the module it imports, side by side as in vlc-1's tools/
+        pd = os.path.join(t, "pairs-tools")
+        os.makedirs(pd)
+        for part in ("tool", "lib"):
+            q = pin["pairs"][part]
+            b = _get(get, RAW + pin["pairs"]["commit"] + "/" + q["path"], LIMITS["tool"], q["path"].rsplit("/", 1)[-1])
+            if LV.sha(b) != q["sha256"]:
+                raise _Stop("%s is not the pinned one (sha256 %s)" % (q["path"], LV.sha(b)))
+            with open(os.path.join(pd, q["path"].rsplit("/", 1)[-1]), "wb") as f:
+                f.write(b)
+        ptool = os.path.join(pd, pin["pairs"]["tool"]["path"].rsplit("/", 1)[-1])
     anc_raw = _get(get, ANCHORS_URL, LIMITS["anchors"], "anchors.jsonl")
     anc, aprobs = anchored(anc_raw, day)
     row["anchors"] = {"sha256": LV.sha(anc_raw), "problems": aprobs}
@@ -333,6 +416,32 @@ def _run(row, t, day, get, python, pin, out_dir):
                                  and rc.get("witnessed_answered_200") == r["requests_answered_200"]
                                  and D["stated"]["claimed_not_witnessed"] == len(r["decisions_not_witnessed"])
                                  and D["stated"]["witnessed_not_claimed"] == len(r["witnessed_naming_no_decision"]))
+        if ptool:
+            pw = os.path.join(t, "pairs-" + door)
+            os.makedirs(pw)
+            for log in (jl, wl):
+                with open(os.path.join(pw, log + ".jsonl"), "wb") as f:
+                    f.write(raw_of[log])
+            code, pb, ptail = pairs_run(python, ptool, door, os.path.join(pw, jl + ".jsonl"), os.path.join(pw, wl + ".jsonl"),
+                                        os.path.join(pw, PAIRS_STATED[door]))
+            Pr = pairs_compare(code, pb, r, door, day)
+            if code not in (0, 1):
+                Pr["stderr_tail"] = ptail
+            try:
+                st, sb = get(base + PAIRS_STATED[door], LIMITS["json"])
+            except LV.NetError as x:
+                raise _Stop("%s could not be fetched: %s" % (PAIRS_STATED[door], x))
+            if st == 404:
+                Pr["stated"], Pr["stated_agrees"] = None, None      # the author has not paired this day (yet)
+            elif st != 200:
+                raise _Stop("%s answered HTTP %s" % (PAIRS_STATED[door], st))
+            else:
+                Pr["stated"] = LV.sha(sb)
+                Pr["stated_agrees"] = pb is not None and sb == pb
+            D["pairs"] = Pr
+            keep[PAIRS_STATED[door] + ".ours"] = pb
+        else:
+            D["pairs"] = None
         doors[door] = D
     row["doors"] = doors
     row["status"] = "ran"
@@ -342,6 +451,7 @@ def _run(row, t, day, get, python, pin, out_dir):
                              and L["grade"]["head_reported"] == L["end_hash"] and L["agrees_with_stated"] and L["controls_ok"]
                              for L in logs.values())
                      and all(D["consistent"] and D["end_heads_are_the_anchored_heads"] and D["reconcile_agrees"]
+                             and (D["pairs"] is None or (D["pairs"]["agrees_with_reader"] and D["pairs"]["stated_agrees"] is not False))
                              for D in doors.values()))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -361,9 +471,13 @@ def summary(row):
         parts.append("%s %s%s" % (log, g.get("grade") or "not graded (%s)" % why,
                                   "" if L.get("agrees_with_stated", True) else " (the author's grade.json says otherwise)"))
     for door, D in row["doors"].items():
-        parts.append("%s: %d decisions, %d answered, %s, reconcile %s" % (
+        Pr = D.get("pairs")
+        pairs = "" if Pr is None else ", the author's pairing %s%s" % (
+            "agrees" if Pr["agrees_with_reader"] else "DISAGREES (%s, exit %s)" % (Pr.get("verdict"), Pr.get("exit")),
+            {None: " (his pairs file not committed)", True: " and is his committed file", False: " but is NOT his committed file"}[Pr.get("stated_agrees")])
+        parts.append("%s: %d decisions, %d answered, %s, reconcile %s%s" % (
             door, D["decisions"], D["requests_answered_200"], "paired one to one" if D["consistent"] else "NOT consistent",
-            "agrees" if D["reconcile_agrees"] else "DISAGREES"))
+            "agrees" if D["reconcile_agrees"] else "DISAGREES", pairs))
     return "OCTA (VLC-1) %s at vlc-1 %s: %s; %s" % (row["day"], row["pin"]["commit"][:7], "; ".join(parts),
                                                   "ok" if row["ok"] else "NOT ok")
 
@@ -380,6 +494,14 @@ def board_row(row):
     return r
 
 
+def _pairs_word(P):
+    """the author's pairing (step 9) in a few words: agrees / disagrees, and his committed file"""
+    if not isinstance(P, dict):
+        return None
+    return "%s%s" % ("agrees" if P.get("agrees_with_reader") else "disagrees (%s, exit %s)" % (P.get("verdict"), P.get("exit")),
+                     {True: ", his committed file", False: ", NOT his committed file", None: ", his file not committed"}.get(P.get("stated_agrees"), ""))
+
+
 def history_row(day, row):
     """One night, as history.json keeps it (the last HISTORY_KEEP nights)."""
     ran = row.get("status") == "ran"
@@ -389,7 +511,8 @@ def history_row(day, row):
             "levels": {k: [(L.get("grade") or {}).get("structural_level"), (L.get("grade") or {}).get("attested_level")]
                        for k, L in logs.items()} if ran else None,
             "doors": {d: {"decisions": D.get("decisions"), "answered": D.get("requests_answered_200"),
-                          "consistent": bool(D.get("consistent")), "reconcile_agrees": bool(D.get("reconcile_agrees"))}
+                          "consistent": bool(D.get("consistent")), "reconcile_agrees": bool(D.get("reconcile_agrees")),
+                          "pairs": _pairs_word(D.get("pairs"))}
                       for d, D in doors.items()} if ran else None,
             "reason": None if ran else row.get("reason")}
 
@@ -418,10 +541,14 @@ def to_md(row, hist=None, show=7):
                 "agrees" if v.get("agrees_with_stated") else "**differs**"))
         L.append("")
         for d, D in (row.get("doors") or {}).items():
-            L.append("- %s: %s decisions, %s answered, %s; the author's reconcile %s." % (
+            pw = _pairs_word(D.get("pairs"))
+            L.append("- %s: %s decisions, %s answered, %s; the author's reconcile %s%s." % (
                 d, D.get("decisions"), D.get("requests_answered_200"),
                 "paired one to one" if D.get("consistent") else "**not paired one to one**",
-                "agrees" if D.get("reconcile_agrees") else "**disagrees**"))
+                "agrees" if D.get("reconcile_agrees") else "**disagrees**",
+                "" if pw is None else "; the author's pairing (`reconcile_pairs_day.py`, vlc-1 `%s`) %s" % (
+                    ((row.get("pin") or {}).get("pairs") or {}).get("commit", "")[:8],
+                    pw if pw.startswith("agrees") and "NOT" not in pw else "**%s**" % pw)))
     if hist:
         L.append("")
         L.append("Last nights: " + ", ".join("%s %s" % (h.get("day") or h.get("at"), "ok" if h.get("ok") else

@@ -12,8 +12,11 @@ commit pinned in octa_vlc.py and checked by sha256, and runs the row on that day
   - the N the row passed is the records before END less the root record,
   - both Annex A controls (truncate-tail, flip-byte) come out at L0 with that same N,
   - N passed as the records before END (the first run's mistake) comes out at L0 under the real checker too,
-  - both front doors pair one to one.
-conformance.py is code this project did not write. It runs only inside GitHub Actions (GITHUB_ACTIONS=true), with the
+  - both front doors pair one to one,
+  - the author's own pairing (tools/reconcile_pairs_day.py and reconcile_day.py, at the commit pinned for step 9 and
+    checked by sha256) agrees with the reader at both doors, and writes the same bytes as octa_vlc_test.py's stand-in
+    wrote for the made-up day (so the stand-in the offline test uses pairs as the author's tool does).
+conformance.py and the pairing tool are code this project did not write. They run only inside GitHub Actions (GITHUB_ACTIONS=true), with the
 row's own fetcher (GET only, fixed hosts, no redirects), never on a maintainer's computer.
 """
 import copy, json, os, sys, tempfile
@@ -76,6 +79,11 @@ def main():
         b = fetch(base + "registry/live/adapters/" + ad[0], ov.LIMITS["adapter"], ad[0])
         check("%s: %s is the pinned bytes" % (log, ad[0]), LV.sha(b) == h)
         adapters[ad[0]] = b
+    pp = pin["pairs"]
+    ptool = fetch(ov.RAW + pp["commit"] + "/" + pp["tool"]["path"], ov.LIMITS["tool"], pp["tool"]["path"])
+    plib = fetch(ov.RAW + pp["commit"] + "/" + pp["lib"]["path"], ov.LIMITS["tool"], pp["lib"]["path"])
+    check("%s at the commit pinned for step 9 is the pinned one" % pp["tool"]["path"], LV.sha(ptool) == pp["tool"]["sha256"], LV.sha(ptool)[:16])
+    check("%s at that commit is the pinned one" % pp["lib"]["path"], LV.sha(plib) == pp["lib"]["sha256"], LV.sha(plib)[:16])
     if FAILS:
         return 1
 
@@ -90,6 +98,10 @@ def main():
             return 200, W["anchors.jsonl"]
         if url == base + pin["checker"]["path"]:
             return 200, checker
+        if url == ov.RAW + pp["commit"] + "/" + pp["tool"]["path"]:
+            return 200, ptool
+        if url == ov.RAW + pp["commit"] + "/" + pp["lib"]["path"]:
+            return 200, plib
         if url.startswith(base + "registry/live/adapters/") and url[len(base + "registry/live/adapters/"):] in adapters:
             return 200, adapters[url[len(base + "registry/live/adapters/"):]]
         p = url[len(ov.RAW + "live-anchors/"):] if url.startswith(ov.RAW + "live-anchors/") else None
@@ -117,6 +129,10 @@ def main():
         check("%s: truncate-tail and flip-byte come out at L0 with the same N" % log, bool(L.get("controls_ok")), json.dumps(c))
     for door, D in r["doors"].items():
         check("%s: journal and witness pair one to one" % door, D["consistent"], json.dumps(D["problems"])[:300])
+        Pr = D.get("pairs") or {}
+        check("%s: the author's pairing, run here, agrees with the reader (verdict, paired, clock)" % door,
+              bool(Pr.get("agrees_with_reader")), json.dumps({k: Pr.get(k) for k in ("exit", "verdict", "paired", "clock", "stderr_tail")}))
+        check("%s: and writes the same bytes as the offline test's stand-in" % door, Pr.get("stated_agrees") is True, str(Pr.get("sha256")))
 
     # the first run's mistake, under the real checker: N passed as the records before END
     with tempfile.TemporaryDirectory(prefix="tsunagi-octa-outside-") as td:
