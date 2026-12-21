@@ -61,6 +61,12 @@ jobs:
         run: python3 -I tools/tsunagi/fuzz_untrusted_test.py
       - name: What the plan hands every job of the nightly run, offline
         run: python3 -I tools/tsunagi/plan_board_test.py
+      - name: The board core, and the fields it leaves out, offline
+        run: python3 -I tools/tsunagi/board_core_test.py
+      - name: Re-derivation, its receipts and the anchors, offline
+        run: python3 -I tools/tsunagi/rederive_test.py
+      - name: How re-derivations are counted (REDERIVATION_RULES.md), offline
+        run: python3 -I tools/tsunagi/test_tally_rederivations.py
       - name: Which tapes the nightly score job replays, offline
         run: python3 -I tools/tsunagi/tape_gate_test.py
       - name: Each implementation recorded in its own run, the board scored where none runs, offline

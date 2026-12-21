@@ -1,0 +1,282 @@
+# TSUNAGI re-derivation: make one night's board again, in anyone's own repository, and attest the result.
+#
+# Input: board_commit, the commit of ogasurfproject-jpg/tsunagi that holds that night's ops/tsunagi/board.json (the
+# nightly keep job's commit), and tools_commit, the commit of this workflow (the same sha as after @ in uses:).
+#   resolve   reads the night's board.json and names what the night ran: this repository at its repository_commit, and
+#             each row at the commit the board names (tools/tsunagi/rederive.py plan). Today's branch heads are never used;
+#   impl      one job per row, read-only token, no secret: clones that row at the night's commit, runs it, and prints
+#             the record of every call into its own log (run_board.py --record), the same as the nightly row jobs;
+#   score     runs no row's code: rebuilds each record from that row's own job log (tape_gate.py), scores the board
+#             with the night's referee and corpora (run_board.py --replay), and compares its board core with the
+#             night's (tools/tsunagi/rederive.py verdict, tools/tsunagi/board_core.py);
+#   rederived named "rederived <night> <core made again> <verdict>": attests the result (actions/attest, Sigstore; no
+#             key, no secret). The certificate names the calling repository, this workflow's file and commit, and the run.
+# The ledger row and the differential are not run (both are outside the board core). A verdict other than same is a
+# finding and the run stays green; a red run means the board could not be made at all.
+#
+# Call it from your own repository (tools/tsunagi/REDERIVE.md):
+#   permissions: {contents: read, actions: read, id-token: write, attestations: write}
+#   jobs:
+#     rederive:
+#       uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-rederive.yml@<40 hex commit>
+#       with: {board_commit: <40 hex>, tools_commit: <the same 40 hex as after @>}
+name: tsunagi-rederive
+
+on:
+  workflow_call:
+    inputs:
+      board_commit:
+        description: "The commit of ogasurfproject-jpg/tsunagi that holds the night's ops/tsunagi/board.json"
+        type: string
+        required: true
+      tools_commit:
+        description: "The commit of ogasurfproject-jpg/tsunagi this workflow is called at (the sha after @)"
+        type: string
+        required: true
+  workflow_dispatch:
+    inputs:
+      board_commit:
+        description: "The commit that holds the night's ops/tsunagi/board.json"
+        type: string
+        required: true
+      tools_commit:
+        description: "The commit of this repository whose re-derivation tools to use (empty: this run's commit)"
+        type: string
+        required: false
+        default: ""
+
+permissions: {}
+
+jobs:
+  resolve:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      ids: ${{ steps.p.outputs.ids }}
+      heads: ${{ steps.p.outputs.heads }}
+      board_commit: ${{ steps.i.outputs.board_commit }}
+      tools_commit: ${{ steps.i.outputs.tools_commit }}
+      repository_commit: ${{ steps.r.outputs.repository_commit }}
+    steps:
+      - name: The inputs, as 40 hex commits
+        id: i
+        env:
+          BC: ${{ inputs.board_commit }}
+          TC: ${{ inputs.tools_commit }}
+          EVENT: ${{ github.event_name }}
+          SHA: ${{ github.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ -z "$TC" ] && [ "$EVENT" = workflow_dispatch ] && [ "$REPO" = ogasurfproject-jpg/tsunagi ]; then TC="$SHA"; fi
+          for x in "$BC" "$TC"; do
+            printf '%s' "$x" | grep -Eq '^[0-9a-f]{40}$' || { echo "board_commit and tools_commit must be full 40 hex commits"; exit 1; }
+          done
+          echo "board_commit=$BC" >> "$GITHUB_OUTPUT"
+          echo "tools_commit=$TC" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ steps.i.outputs.board_commit }}
+          path: night
+          persist-credentials: false
+          sparse-checkout: |
+            /ops/tsunagi/board.json
+          sparse-checkout-cone-mode: false
+      - name: The night's repository_commit
+        id: r
+        run: |
+          rc=$(python3 -I -c 'import json, re, sys; b = json.load(open(sys.argv[1], encoding="utf-8")); c = b.get("repository_commit"); print(c if b.get("schema") == "hs-tsunagi-board-v1" and isinstance(c, str) and re.fullmatch(r"[0-9a-f]{40}", c) else "")' night/ops/tsunagi/board.json)
+          [ -n "$rc" ] || { echo "the board at board_commit is not a board this workflow can make again"; exit 1; }
+          echo "repository_commit=$rc" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ steps.i.outputs.tools_commit }}
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ steps.r.outputs.repository_commit }}
+          path: made
+          persist-credentials: false
+      - name: What the night ran, from its board alone
+        id: p
+        run: |
+          set -o pipefail
+          python3 -I tools/tools/tsunagi/rederive.py plan --board night/ops/tsunagi/board.json \
+            --implementations made/tools/tsunagi/implementations.json --out "$RUNNER_TEMP/plan" | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "ids=$(cat "$RUNNER_TEMP/plan/ids.json")" >> "$GITHUB_OUTPUT"
+          echo "heads=$(cat "$RUNNER_TEMP/plan/heads.json")" >> "$GITHUB_OUTPUT"
+
+  impl:
+    needs: resolve
+    name: impl (${{ matrix.id }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    continue-on-error: true
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        id: ${{ fromJSON(needs.resolve.outputs.ids) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ needs.resolve.outputs.repository_commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the night's hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the implementations need (pinned, as the night had it)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: Run this row at the night's commit, and record what its code answered (the record goes into this job's own log)
+        env:
+          ID: ${{ matrix.id }}
+          PLAN_HEADS: ${{ needs.resolve.outputs.heads }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/plan" "$RUNNER_TEMP/tape"
+          python3 -I -c 'import json, os, sys; h = json.loads(os.environ["PLAN_HEADS"]); assert isinstance(h, dict); json.dump(h, open(sys.argv[1], "w"))' "$RUNNER_TEMP/plan/heads.json"
+          python3 tools/tsunagi/run_board.py --record "$RUNNER_TEMP/tape/$ID.json" --only "$ID" \
+            --heads "$RUNNER_TEMP/plan/heads.json" --no-ledger-vlc --no-differential \
+            --out "$RUNNER_TEMP/board-out" | tee "$RUNNER_TEMP/record.out"
+          grep -v '^TSUNAGI_TAPE_PART ' "$RUNNER_TEMP/record.out" >> "$GITHUB_STEP_SUMMARY" || true
+
+  score:
+    needs: [resolve, impl]
+    if: ${{ !cancelled() && needs.resolve.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read   # to read each row job's own log in this run; nothing here can write
+    outputs:
+      night: ${{ steps.v.outputs.night }}
+      core: ${{ steps.v.outputs.core }}
+      verdict: ${{ steps.v.outputs.verdict }}
+      result: ${{ steps.v.outputs.result }}
+      result_sha256: ${{ steps.v.outputs.result_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ needs.resolve.outputs.repository_commit }}
+          path: made
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ needs.resolve.outputs.tools_commit }}
+          path: tools
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ needs.resolve.outputs.board_commit }}
+          path: night
+          persist-credentials: false
+          sparse-checkout: |
+            /ops/tsunagi/board.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the night's hs_pin.json
+        working-directory: made
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: Which records are each row job's own (rebuilt from its own log in this run)
+        working-directory: made
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PLAN_IDS: ${{ needs.resolve.outputs.ids }}
+          PLAN_HEADS: ${{ needs.resolve.outputs.heads }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/plan" "$RUNNER_TEMP/logs"
+          python3 -I -c 'import json, os, sys; json.dump(json.loads(os.environ["PLAN_IDS"]), open(sys.argv[1], "w")); json.dump(json.loads(os.environ["PLAN_HEADS"]), open(sys.argv[2], "w"))' "$RUNNER_TEMP/plan/ids.json" "$RUNNER_TEMP/plan/heads.json"
+          # Called from another workflow, a job is named "<caller job> / impl (<id>)": the part after the last " / " is
+          # the name tape_gate.py reads.
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=latest&per_page=100" \
+            --jq '.jobs[] | [(.id | tostring), (.name | sub("^.* / "; "")), .status, (.conclusion // "")] | @tsv' > "$RUNNER_TEMP/jobs.tsv"
+          while IFS=$'\t' read -r jid jname _ _; do
+            case "$jname" in
+              "impl ("*")")
+                for i in 1 2 3; do
+                  code=$(curl -sS -L --max-time 180 --max-filesize 268435456 -o "$RUNNER_TEMP/logs/$jid.txt" -w '%{http_code}' \
+                    -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
+                    "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/jobs/$jid/logs" < /dev/null) || code=000
+                  if [ "$code" = 200 ]; then break; fi
+                  rm -f "$RUNNER_TEMP/logs/$jid.txt"
+                  sleep $((i * 5))
+                done ;;
+            esac
+          done < "$RUNNER_TEMP/jobs.tsv"
+          python3 tools/tsunagi/tape_gate.py --ids "$RUNNER_TEMP/plan/ids.json" --jobs "$RUNNER_TEMP/jobs.tsv" \
+            --logs "$RUNNER_TEMP/logs" --out "$RUNNER_TEMP/tapes" --min-share 0.5 | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Score the board again from the row jobs' records (no row's code runs here)
+        working-directory: made
+        run: |
+          set -o pipefail
+          python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" \
+            --no-ledger-vlc --no-differential --ext-dir "$RUNNER_TEMP/ext" --out "$RUNNER_TEMP/board-out" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Compare the board core with the night's
+        id: v
+        env:
+          BC: ${{ needs.resolve.outputs.board_commit }}
+          TC: ${{ needs.resolve.outputs.tools_commit }}
+        run: |
+          set -o pipefail
+          mkdir -p "$RUNNER_TEMP/result"
+          python3 -I tools/tools/tsunagi/rederive.py verdict --board night/ops/tsunagi/board.json --rederived "$RUNNER_TEMP/board-out/board.json" \
+            --board-commit "$BC" --tools-commit "$TC" --result "$RUNNER_TEMP/result/tsunagi-rederivation.json" \
+            --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
+          python3 -I tools/tools/tsunagi/plan_board.py --pack result "$RUNNER_TEMP/result/tsunagi-rederivation.json" >> "$GITHUB_OUTPUT"
+
+  rederived:
+    needs: score
+    if: ${{ !cancelled() && needs.score.result == 'success' }}
+    name: rederived ${{ needs.score.outputs.night }} ${{ needs.score.outputs.core }} ${{ needs.score.outputs.verdict }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # id-token and attestations: write, for actions/attest only. No row's code runs in this job.
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: The result, as the score job reported it (checked by its sha256)
+        env:
+          RESULT: ${{ needs.score.outputs.result }}
+          RESULT_SHA256: ${{ needs.score.outputs.result_sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/result"
+          python3 -I -c 'import base64, gzip, hashlib, os, sys
+          raw = gzip.decompress(base64.b64decode(os.environ["RESULT"], validate=True))
+          assert hashlib.sha256(raw).hexdigest() == os.environ["RESULT_SHA256"]
+          open(sys.argv[1], "wb").write(raw)' "$RUNNER_TEMP/result/tsunagi-rederivation.json"
+          echo "result sha256 $RESULT_SHA256" >> "$GITHUB_STEP_SUMMARY"
+      - name: Attest the result (subject and predicate are the same JSON)
+        uses: actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6 # v4.2.2
+        with:
+          subject-path: ${{ runner.temp }}/result/tsunagi-rederivation.json
+          predicate-type: https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/REDERIVE.md#rederivation-v1
+          predicate-path: ${{ runner.temp }}/result/tsunagi-rederivation.json

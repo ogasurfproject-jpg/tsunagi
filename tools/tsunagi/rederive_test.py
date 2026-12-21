@@ -1,0 +1,307 @@
+#!/usr/bin/env python3
+"""Offline tests: making a night's board again (rederive.py), the receipts read from attestations
+(rederive_receipts.py), and the anchors the keep job accepts (board_anchor.py). Nothing here reaches the network."""
+import base64, copy, hashlib, importlib.util, json, os, shutil, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location("t_" + name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+RD, RR, BA, BC = load("rederive"), load("rederive_receipts"), load("board_anchor"), load("board_core")
+FAILED = []
+
+
+def t(name, cond):
+    print(("ok   " if cond else "FAIL ") + name)
+    if not cond:
+        FAILED.append(name)
+
+
+board = json.load(open(os.path.join(ROOT, "ops", "tsunagi", "board.json"), encoding="utf-8"))
+spec = json.load(open(os.path.join(HERE, "implementations.json"), encoding="utf-8"))
+
+# ---- plan: what the night ran, from its board alone
+ids, heads = RD.plan(board, spec)
+t("plan: one job for every row of the registry", ids == [i["id"] for i in spec["implementations"]])
+pinned = [i for i in spec["implementations"] if i.get("repo") and i.get("pin")]
+named = [i for i in spec["implementations"] if i.get("repo") and not i.get("pin")
+         and isinstance((board["implementations"].get(i["id"]) or {}).get("commit"), str)]
+t("plan: a row with a repository runs the commit the night's board names, never a branch head",
+  all(heads[i["id"]] == board["implementations"][i["id"]]["commit"] for i in named) and len(named) > 0)
+t("plan: a pinned row runs its pin", all(heads[i["id"]] == i["pin"] for i in pinned))
+b_err = copy.deepcopy(board)
+k = named[0]["id"]
+b_err["implementations"][k]["commit"] = None
+b_err["implementations"][k]["clone_error"] = "fatal: repository not found"
+_, h2 = RD.plan(b_err, spec)
+t("plan: a row the night could not clone keeps the night's reason and is not run",
+  isinstance(h2[k], dict) and "not run that night: fatal: repository not found" == h2[k]["error"])
+
+# ---- verdict
+again = copy.deepcopy(board)
+again["measured_at"] = "2031-01-01T00:00:00Z"
+for r in again["runs"]:
+    r["seconds"] = 12.5
+again.pop("ledger_vlc", None); again.pop("differential", None)
+v1 = RD.verdict(board, again, "a" * 40, "b" * 40)
+v2 = RD.verdict(board, copy.deepcopy(again), "a" * 40, "b" * 40)
+t("same night made again twice: the same core both times, verdict same, no mismatch",
+  v1["verdict"] == "same" and v1["core"] == v2["core"] == v1["board_core_sha256"] and v1["mismatches"] == [])
+t("the result's bytes are the same both times (the attested subject is stable)", RD.result_bytes(v1) == RD.result_bytes(v2))
+t("the result carries night, board_commit, tools_commit, board_core_sha256 and core",
+  v1["night"] == board["measured_at"][:10] and v1["board_commit"] == "a" * 40 and v1["tools_commit"] == "b" * 40)
+
+one = copy.deepcopy(again)
+r0 = [r for r in one["runs"] if isinstance(r.get("per_vector"), dict) and r["per_vector"]][0]
+case = sorted(r0["per_vector"])[0]
+r0["per_vector"][case]["ok"] = not r0["per_vector"][case].get("ok")
+v3 = RD.verdict(board, one)
+t("one cell answered otherwise: differs, and that cell is the one mismatch (cell is <implementation id>|<corpus>)",
+  v3["verdict"] == "differs" and len(v3["mismatches"]) == 1 and v3["mismatches"][0]["cell"] == "%s|%s" % (r0["implementation"], r0.get("corpus"))
+  and v3["mismatches"][0]["path"] == "per_vector.%s.ok" % case)
+
+gone_id = None
+for iid, h in board["implementations"].items():
+    if isinstance(h.get("commit"), str) and not h.get("clone_error") and not h.get("ours") and any(r["implementation"] == iid for r in board["runs"]):
+        gone_id = iid
+        break
+fp = copy.deepcopy(again)
+fp["implementations"][gone_id]["clone_error"] = ("the commit this run resolved %s could not be fetched: fatal: remote error: upload-pack: "
+                                                 "not our ref %s" % (board["implementations"][gone_id]["commit"], board["implementations"][gone_id]["commit"]))
+for r in fp["runs"]:
+    if r["implementation"] == gone_id:
+        for k2 in list(r):
+            if k2 not in ("implementation", "corpus", "ours", "commit"):
+                r.pop(k2)
+        r.update({"status": "not run", "passed": False})
+fp["summary"]["passed"] -= 1
+v4 = RD.verdict(board, fp)
+t("a row whose commit was force pushed away: not_re_derivable, named with the reason, and no other cell differs",
+  v4["verdict"] == "not_re_derivable" and [x["implementation"] for x in v4["not_re_derivable"]] == [gone_id]
+  and "can no longer be fetched" in v4["not_re_derivable"][0]["why"] and v4["mismatches"] == [])
+fp2 = copy.deepcopy(fp)
+ix = next(n for n, r in enumerate(fp2["runs"]) if r["implementation"] != gone_id and isinstance(r.get("per_vector"), dict) and r["per_vector"])
+c2 = sorted(fp2["runs"][ix]["per_vector"])[0]
+fp2["runs"][ix]["per_vector"][c2]["ok"] = not fp2["runs"][ix]["per_vector"][c2].get("ok")
+v5 = RD.verdict(board, fp2)
+t("a force pushed row and another cell that differs: differs, only the other cell listed",
+  v5["verdict"] == "differs" and [m["cell"] for m in v5["mismatches"]] == ["%s|%s" % (fp2["runs"][ix]["implementation"], fp2["runs"][ix].get("corpus"))])
+cut_b = copy.deepcopy(board); cut_a = copy.deepcopy(again)
+ic = next(n for n, r in enumerate(cut_b["runs"]) if not r["ours"] and isinstance(r.get("per_vector"), dict) and r["per_vector"])
+rc = cut_b["runs"][ic]
+size = len(json.dumps(rc["per_vector"], ensure_ascii=False).encode("utf-8"))
+rc["per_vector"] = {"...": RD.CUT % size}
+t("an answer the night cut to a note: made again in full, it is cut the same way and agrees", RD.verdict(cut_b, cut_a)["verdict"] == "same")
+ra = cut_a["runs"][ic]
+ra["per_vector"][sorted(ra["per_vector"])[0]]["extra"] = "x" * 10
+t("...and when its bytes differ, the cut note's length differs and the cell is listed", RD.verdict(cut_b, cut_a)["verdict"] == "differs")
+
+# ---- receipts read from the attestation
+REPO, SUBJ = "someone/their-ci", None
+res = RD.verdict(board, again, "c" * 40, "d" * 40)
+raw = RD.result_bytes(res)
+SUBJ = hashlib.sha256(raw).hexdigest()
+
+
+def bundle(statement):
+    return {"dsseEnvelope": {"payloadType": "application/vnd.in-toto+json",
+                             "payload": base64.b64encode(json.dumps(statement).encode()).decode(), "signatures": []}}
+
+
+def stmt(pred=None, name=RR.SUBJECT_NAME, digest=None, ptype=RR.PREDICATE):
+    return {"_type": "https://in-toto.io/Statement/v1", "subject": [{"name": name, "digest": {"sha256": digest or SUBJ}}],
+            "predicateType": ptype, "predicate": pred if pred is not None else json.loads(raw)}
+
+
+def cert(repo=REPO, owner=None, signer=None, digest=None, runner="github-hosted", run=None, tlog=True):
+    owner = owner or repo.split("/")[0]
+    v = {"verificationResult": {"signature": {"certificate": {
+        "issuer": RR.ISSUER, "sourceRepositoryURI": "https://github.com/" + repo,
+        "sourceRepositoryOwnerURI": "https://github.com/" + owner,
+        "buildSignerURI": signer or "https://github.com/%s/%s@refs/heads/main" % (RR.HOME, RR.WF),
+        "buildSignerDigest": digest or "d" * 40, "runnerEnvironment": runner,
+        "runInvocationURI": run or "https://github.com/%s/actions/runs/777/attempts/2" % repo}},
+        "verifiedTimestamps": ([{"type": "Tlog", "timestamp": "2026-12-22T01:02:03Z"}] if tlog else [{"type": "TimestampAuthority", "timestamp": "2026-12-22T01:02:03Z"}])}}
+    return [v]
+
+
+NIGHT_CORE = (res["board_core_sha256"], res["night"], None)
+
+
+def chk(row, bundles, ver, ours=lambda s: s == "d" * 40, core=NIGHT_CORE):
+    return RR.check_row(row, lambda r: bundles, lambda rawb, b, repo: ver, ours, lambda c: core)
+
+
+row = {"repo": REPO, "subject_sha256": SUBJ}
+g = chk(row, [bundle(stmt())], cert())
+t("receipt: a run outside the organization, public Rekor time, same core: named, agrees, counted as outside",
+  g["named"] and g["agrees"] and not g["self"] and g["public_tlog"] and g["hand"] == "someone" and g["run_id"] == 777 and g["run_attempt"] == 2
+  and g["core"] == res["core"] and g["night"] == res["night"] and g["tlog_time"] == "2026-12-22T01:02:03Z" and set(RR.FIELD_NAMES) <= set(g))
+s = chk({"repo": "ogasurfproject-jpg/tsunagi-check", "subject_sha256": SUBJ}, [bundle(stmt())], cert(repo="ogasurfproject-jpg/tsunagi-check"))
+t("receipt: a run of this project's organization is named self and not counted outside",
+  s["named"] and s["self"] and RR.counts([s])["self"] == 1 and RR.counts([s])["outside_public"] == 0)
+p = chk(row, [bundle(stmt())], cert(tlog=False))
+t("receipt: a private repository's attestation (no public Rekor time): named, no public clock, counted apart",
+  p["named"] and not p["public_tlog"] and RR.counts([p])["outside_no_public_clock"] == 1 and RR.counts([p])["outside_public"] == 0)
+for label, kw in (("another calling repository", {"repo": "other/repo"}),
+                  ("a signer workflow that is not tsunagi-rederive.yml", {"signer": "https://github.com/someone/their-ci/.github/workflows/fake.yml@refs/heads/main"}),
+                  ("a signer commit that is not the result's tools_commit", {"digest": "e" * 40}),
+                  ("a self-hosted runner", {"runner": "self-hosted"}),
+                  ("a run of another repository", {"run": "https://github.com/other/repo/actions/runs/1/attempts/1"})):
+    x = chk(row, [bundle(stmt())], cert(**kw))
+    t("receipt: %s is not named" % label, not x["named"] and not x["agrees"] and x["why"].startswith("certificate:"))
+x = chk(row, [bundle(stmt())], cert(), ours=lambda s: False)
+t("receipt: a signer commit outside this repository's history is not named", not x["named"])
+x = chk(row, [bundle(stmt())], None)
+t("receipt: a bundle gh attestation verify does not verify is not named", not x["named"])
+x = chk(row, [], cert())
+t("receipt: no attestation for the subject: not named", not x["named"] and "no attestation" in x["why"])
+bad = json.loads(raw); bad["core"] = "0" * 64
+x = chk(row, [bundle(stmt(pred=bad))], cert())
+t("receipt: a predicate whose bytes are not the subject is not read", not x["named"])
+x = chk(row, [bundle(stmt(ptype="https://slsa.dev/provenance/v1"))], cert())
+t("receipt: another predicate type is not read", not x["named"])
+x = chk(row, [bundle(stmt())], cert(), core=("f" * 64, res["night"], None))
+t("receipt: named, but the night's core recomputed here is another: disagrees, still shown", x["named"] and not x["agrees"] and "night's board core is" in x["why"])
+x = chk({"repo": REPO, "subject_sha256": SUBJ, "note": "trust me"}, [bundle(stmt())], cert())
+t("receipt: a row with fields of its own (a self report) is not read", not x["named"] and "form" in x["why"])
+x = chk({"repo": REPO, "subject_sha256": SUBJ, "bundle": "elsewhere.json"}, [bundle(stmt())], cert())
+t("receipt: a bundle path outside ops/tsunagi/rederivations/<subject>.json is not read", not x["named"])
+
+plain = load("run_board").plain
+seen = [g, s, p, chk(row, [], cert())]
+sec = RR.render(seen, plain)
+t("render: counts outside with a public clock, named without one, self, and not named apart",
+  "(1, of which 1 agree)" in sec and "no public clock (a private repository): 1" in sec and "never counted): 1" in sec and "not shown: 1" in sec)
+t("render: the run link carries run id and attempt; self is marked as self; a private repository's row says no public clock",
+  "/actions/runs/777/attempts/2" in sec and "| self |" in sec and "named, no public clock" in sec and "rederivation-rules-v0" in sec)
+
+# ---- the rules (REDERIVATION_RULES.md, tally_rederivations.py) on rows read from attestations
+def drow(repo, run_id, cell_path, value, digest="9" * 64):
+    r2 = json.loads(raw)
+    r2["verdict"] = "differs"; r2["core"] = digest
+    r2["mismatches"] = [{"cell": cell_path[0], "path": cell_path[1], "board": True, "rederived": value}]
+    b2 = RD.BC.canonical(r2).encode("utf-8")
+    sub = hashlib.sha256(b2).hexdigest()
+    st = {"_type": "https://in-toto.io/Statement/v1", "subject": [{"name": RR.SUBJECT_NAME, "digest": {"sha256": sub}}],
+          "predicateType": RR.PREDICATE, "predicate": r2}
+    return RR.check_row({"repo": repo, "subject_sha256": sub}, lambda r: [bundle(st)], lambda rb_, b, rp: cert(repo=repo, run="https://github.com/%s/actions/runs/%d/attempts/1" % (repo, run_id)),
+                        lambda x: x == "d" * 40, lambda c: NIGHT_CORE)
+
+
+one = drow("alice/ci", 901, ("impl|corp", "per_vector.x.ok"), False)
+s1 = RR.render([one], plain)
+t("rules: one new hand's mismatch is an unconfirmed discrepancy, not disputed", "| `impl` | `corp` | unconfirmed |" in s1 and "| new |" in s1)
+two = drow("bob/ci", 902, ("impl|corp", "per_vector.x.ok"), False)
+s2 = RR.render([one, two], plain)
+t("rules: the same discrepancy from a second independent hand makes the cell disputed", "| `impl` | `corp` | disputed |" in s2 and "disputed" in s2.split("History")[-1])
+sf = drow("ogasurfproject-jpg/check", 903, ("impl|corp", "per_vector.x.ok"), False)
+s3 = RR.render([one, sf], plain)
+t("rules: a self row is shown as self and confirms nothing", "| `impl` | `corp` | unconfirmed |" in s3 and "| self |" in s3)
+s4 = RR.render([one, chk(row, [], cert())], plain)
+t("rules: a row that is not named never reaches the tally (no crash on its empty night)", "| `impl` | `corp` | unconfirmed |" in s4 and "not shown: 1" in s4)
+t("receipt: the night's board core recomputed here is kept as night_core", g["night_core"] == res["board_core_sha256"])
+
+# Two boards on one UTC day (<day>.2.board.txt): each row is counted against the board it re-derived, and they do not mix.
+CORE2 = "7" * 64
+def same_day(repo, run_id, night_core, agree=True):
+    r2 = json.loads(raw)
+    r2["core"] = night_core if agree else "6" * 64
+    r2["verdict"] = "same" if agree else "differs"
+    r2["mismatches"] = [] if agree else [{"cell": "impl|corp", "path": "passed", "board": True, "rederived": False}]
+    b2 = RD.BC.canonical(r2).encode("utf-8"); sub = hashlib.sha256(b2).hexdigest()
+    st = {"_type": "https://in-toto.io/Statement/v1", "subject": [{"name": RR.SUBJECT_NAME, "digest": {"sha256": sub}}],
+          "predicateType": RR.PREDICATE, "predicate": r2}
+    return RR.check_row({"repo": repo, "subject_sha256": sub}, lambda r: [bundle(st)],
+                        lambda rb_, b, rp: cert(repo=repo, run="https://github.com/%s/actions/runs/%d/attempts/1" % (repo, run_id)),
+                        lambda x: x == "d" * 40, lambda c: (night_core, res["night"], None))
+first = same_day("carol/ci", 911, res["board_core_sha256"])
+second = same_day("dave/ci", 912, CORE2)
+tt = RR.tally_of([first, second], "2026-12-20")
+byrun = {r["run"]: r for r in tt["rows"]}
+t("two boards on one day: both re-derivations are counted, each against its own board, nothing dropped",
+  first["night"] == second["night"] and len(tt["rows"]) == 2 and tt["dropped"] == []
+  and byrun[first["run"]]["verdict"] == "agrees" and byrun[second["run"]]["verdict"] == "agrees"
+  and byrun[first["run"]]["night_core"] == res["board_core_sha256"] and byrun[second["run"]]["night_core"] == CORE2)
+mixed = RR.tally_of([first, same_day("erin/ci", 913, CORE2, agree=False)], "2026-12-20")
+br = {r["run"]: r for r in mixed["rows"]}
+t("two boards on one day: a mismatch against the second board does not touch the row that agreed with the first",
+  br[first["run"]]["verdict"] == "agrees" and [r["verdict"] for r in mixed["rows"] if r["run"] != first["run"]] == ["disagrees"]
+  and "impl|corp" in mixed["cells"])
+nocore = dict(first, night_core=None, run="https://github.com/carol/ci/actions/runs/914/attempts/1")
+t("a named row whose board could not be read here (no night_core) is listed as dropped by the tally",
+  [d["run"] for d in RR.tally_of([nocore], "2026-12-20")["dropped"]] == [nocore["run"]])
+md0 = "# board\n\ntext\n"
+md1 = RR.put_section(md0, sec)
+md2 = RR.put_section(md1, RR.render([g], plain))
+t("render: the section is replaced on the next night, never added twice", md2.count(RR.START) == 1 and md2.count("## Re-derived by") == 1)
+evil = dict(g, why="| [x](https://evil) <b>`", repo=REPO)
+t("render: text from a row cannot break the table or become a link", "https://evil" not in RR.render([evil], plain) and "<b>" not in RR.render([evil], plain))
+txt, sha = RR.pack(seen)
+t("receipts travel packed with their sha256", RR.unpack(txt, sha) == json.loads(json.dumps(seen)) and RR.unpack(txt, "0" * 64) is None)
+
+# ---- anchors
+td = tempfile.mkdtemp(prefix="anchor-test-")
+try:
+    braw = json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True).encode() + b"\n"
+    text = BA.text_for(board, braw)
+    lines = text.splitlines()
+    t("anchor text: schema, measured_at, repository_commit, board_sha256, board_core_sha256, board_json_sha256",
+      lines[0] == BA.SCHEMA and lines[4] == "board_core_sha256 " + BC.core_sha256(board) and lines[5] == "board_json_sha256 " + hashlib.sha256(braw).hexdigest())
+    an = os.path.join(td, "anchors")
+    os.makedirs(an)
+    base, same = BA.name_for(board, an, text)
+    t("anchor name: the board's UTC day", base == board["measured_at"][:10] and not same)
+
+    def ots(digest_hex, tail=b"\xf0\x10calendar"):
+        return BA.OTS_MAGIC + b"\x01\x08" + bytes.fromhex(digest_hex) + tail
+
+    tsha = hashlib.sha256(text.encode()).hexdigest()
+    w, r = BA.accept({base + ".board.txt": text.encode(), base + ".board.ots": ots(tsha)}, board, braw, an)
+    t("accept: the .txt of the board being kept and an .ots of its sha256 are written", sorted(w) == [base + ".board.ots", base + ".board.txt"] and r == [])
+    base2, same2 = BA.name_for(board, an, text)
+    t("anchor name: the same board again is already anchored", same2 and base2 == base)
+    other = dict(board, measured_at=board["measured_at"][:11] + "23:59:59Z")
+    otext = BA.text_for(other, braw)
+    t("anchor name: a second board on the same day is <day>.2", BA.name_for(other, an, otext) == (base + ".2", False))
+    w, r = BA.accept({base + ".board.txt": b"x"}, board, braw, an)
+    t("accept: a file already on main is never rewritten", w == [] and "never rewritten" in r[0])
+    w, r = BA.accept({base + ".2.board.txt": b"not this board\n"}, board, braw, an)
+    t("accept: a .txt that does not name the board being kept is refused", w == [] and "does not name" in r[0])
+    w, r = BA.accept({base + ".2.board.txt": text.encode(), base + ".2.board.ots": ots("0" * 64)}, board, braw, an)
+    t("accept: an .ots of another digest is refused (its .txt is still written)", base + ".2.board.ots" not in w and any("not an OpenTimestamps proof" in x for x in r))
+    w, r = BA.accept({"../evil.board.txt": text.encode(), "x.sh": b"", base + ".3.board.ots": ots(tsha)}, board, braw, an)
+    t("accept: names not of the anchor form, and an .ots with no .txt, are refused", w == [] and len(r) == 3)
+    t("todo: an .ots with no .upgraded is listed", BA.todo(an) == [base + ".board.ots"])
+    w, r = BA.accept({base + ".board.ots.upgraded": ots(tsha, b"\x00\x05\x88\x96\x0d\x73\xd7\x19\x01bitcoin")}, board, braw, an)
+    t("accept: an .upgraded that commits to the same digest is written beside the .ots, which is unchanged",
+      w == [base + ".board.ots.upgraded"] and open(os.path.join(an, base + ".board.ots"), "rb").read() == ots(tsha))
+    t("todo: once upgraded it is not listed", BA.todo(an) == [])
+    w, r = BA.accept({base + ".2.board.ots.upgraded": ots(tsha)}, board, braw, an)
+    t("accept: an .upgraded with no .ots on main is refused", w == [] and "no .ots on main" in r[0])
+    t("ots_digest: not an OpenTimestamps file is None", BA.ots_digest(b"hello") is None and BA.ots_digest(BA.OTS_MAGIC + b"\x01\x02" + b"0" * 32) is None)
+    found = []
+    for dp, dn, fn in os.walk(os.path.join(ROOT, "workers")):
+        found += [os.path.join(dp, f) for f in fn if f.endswith(".ots")]
+    if found:
+        dg = BA.ots_digest(open(found[0], "rb").read())
+        t("ots_digest reads a real OpenTimestamps file of this checkout (%s)" % os.path.relpath(found[0], ROOT), dg is not None and len(dg) == 64)
+    else:
+        print("skip reading a real .ots (none in this checkout)")
+    packed, psha = BA.pack_dir(an)
+    files = BA.unpack(packed, psha)
+    t("anchors travel packed with their sha256", sorted(files) == sorted(os.listdir(an)) and BA.unpack(packed, "0" * 64) is None)
+finally:
+    shutil.rmtree(td)
+
+if FAILED:
+    print("\nFAILED: %d" % len(FAILED))
+    sys.exit(1)
+print("\nALL PASS (tsunagi: re-derivation, receipts and anchors)")

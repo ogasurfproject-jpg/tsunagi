@@ -1,0 +1,220 @@
+#!/usr/bin/env python3
+"""TSUNAGI re-derivation: make one night's board again, from the commits that night's board names, and say whether its
+board core (board_core.py) is the same.
+
+The reusable workflow .github/workflows/tsunagi-rederive.yml runs this in anyone's own repository. Its steps:
+
+  plan     --board B --implementations J --out DIR
+           From the night's board.json alone: ids.json (every row of the registry at the board's repository_commit) and
+           heads.json (the commit the board names for each row with a repository). The row jobs then run those commits,
+           never the branch heads of today. A row the night could not clone keeps the night's reason.
+  verdict  --board B --rederived R [--out FILE] [--github-output FILE] [--summary FILE]
+           Compares the cores of the night's board B and the board R made again. The verdict is
+             same              the two board cores are the same bytes;
+             not_re_derivable  every row that could be made again agrees, and some rows could not be made again because
+                               the commit the night ran can no longer be fetched (a force push, a deleted repository);
+                               each is named with the reason;
+             differs           some cell of a row that was made again is not the same; every such cell is listed.
+           It prints TSUNAGI_REDERIVED <night> <board core of B> <board core of R> <verdict>.
+
+A cell the night cut to a note so the board fit the run's outputs (run_board.py fit()) is cut the same way in R before
+the comparison; the note carries the byte length of the answer, so a cut cell still compares that length.
+Standard library only. No implementation's code runs here: this reads two board.json files and a registry.
+"""
+import argparse, copy, importlib.util, json, os, re, sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+HEX40 = re.compile(r"[0-9a-f]{40}")
+SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
+CUT = "the answers were cut so the board fits what the nightly run carries (%d bytes)"
+GONE = re.compile(r"could not be fetched|could not be checked out|Repository not found|not our ref|no such remote ref|"
+                  r"unadvertised object|couldn't find remote ref", re.I)
+
+
+def _load(name):
+    spec = importlib.util.spec_from_file_location("tsunagi_" + name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BC = _load("board_core")
+
+
+def night(board):
+    m = board.get("measured_at")
+    return m[:10] if isinstance(m, str) and len(m) >= 10 else None
+
+
+def plan(board, spec):
+    """(ids, heads) for the row jobs, from the night's board and the registry at the board's repository_commit."""
+    if not isinstance(board, dict) or board.get("schema") != "hs-tsunagi-board-v1":
+        raise ValueError("not an hs-tsunagi-board-v1 board")
+    ids = [i["id"] for i in spec["implementations"]]
+    if any(not SAFE_ID.fullmatch(i) for i in ids) or len(set(ids)) != len(ids):
+        raise ValueError("implementation ids must be unique and [A-Za-z0-9._-]")
+    named = board.get("implementations") or {}
+    heads = {}
+    for impl in spec["implementations"]:
+        if not impl.get("repo"):
+            continue
+        h = named.get(impl["id"]) or {}
+        c = h.get("commit")
+        if impl.get("pin"):
+            heads[impl["id"]] = impl["pin"]
+        elif isinstance(c, str) and HEX40.fullmatch(c):
+            heads[impl["id"]] = c
+        else:
+            why = h.get("clone_error") if isinstance(h.get("clone_error"), str) and h.get("clone_error") else \
+                "the night's board names no commit for this row"
+            heads[impl["id"]] = {"error": "not run that night: " + why}
+    return ids, heads
+
+
+def align_cuts(orig, again):
+    """again, with every answer the night cut to a note cut the same way (the note carries the answer's byte length)."""
+    again = copy.deepcopy(again)
+    cut = {}
+    for r in orig.get("runs") or []:
+        for k in ("per_vector", "findings"):
+            v = r.get(k)
+            if isinstance(v, dict) and set(v) == {"..."}:
+                cut[(r.get("implementation"), r.get("corpus"), k)] = True
+    for r in again.get("runs") or []:
+        for k in ("per_vector", "findings"):
+            if (r.get("implementation"), r.get("corpus"), k) in cut:
+                v = r.get(k)
+                if not (isinstance(v, dict) and set(v) == {"..."}) and v is not None:
+                    r[k] = {"...": CUT % len(json.dumps(v, ensure_ascii=False).encode("utf-8"))}
+    return again
+
+
+def gone_rows(orig, again):
+    """{id: reason} for rows the night made and that could not be made again because their commit cannot be fetched."""
+    out = {}
+    ho, ha = orig.get("implementations") or {}, again.get("implementations") or {}
+    for iid, h in ha.items():
+        err = h.get("clone_error")
+        o = ho.get(iid) or {}
+        if isinstance(err, str) and err and not o.get("clone_error") and GONE.search(err):
+            out[iid] = "the commit the night ran (%s) can no longer be fetched: %s" % (str(o.get("commit") or "?")[:12], err[:200])
+    return out
+
+
+def cell_key(cell):
+    """(cell, path) in the receipt's form: cell is "<implementation id>|<corpus>" for a run, "<implementation id>|" for a
+    row of implementations, "board|" for anything else; path is the rest, inside that cell. A second run of the same
+    implementation and corpus (another mode or reading) has its path begin with "#2 "."""
+    m = re.match(r"runs\[([^|\]]*)\|([^\]#]*)(#[0-9]+)?\]\.?(.*)$", cell)
+    if m:
+        return "%s|%s" % (m.group(1), m.group(2)), ((m.group(3) + " ") if m.group(3) else "") + m.group(4)
+    m = re.match(r"implementations\.([A-Za-z0-9._-]+)\.?(.*)$", cell)
+    if m:
+        return "%s|" % m.group(1), m.group(2)
+    return "board|", cell
+
+
+def verdict(orig, again, board_commit=None, tools_commit=None):
+    again = align_cuts(orig, again)
+    a, b = BC.core_sha256(orig), BC.core_sha256(again)
+    gone = gone_rows(orig, again)
+    cells = BC.compare(orig, again, limit=100000)
+
+    def about_gone(c):
+        cell = c["cell"]
+        for iid in gone:
+            if cell.startswith("runs[%s|" % iid) or cell.startswith("implementations.%s." % iid) or cell == "implementations.%s" % iid:
+                return True
+        return bool(gone) and (cell.startswith("pairs") or cell.startswith("summary."))
+    rest = [c for c in cells if not about_gone(c)]
+    if a == b:
+        v = "same"
+    elif rest:
+        v = "differs"
+    elif gone:
+        v = "not_re_derivable"
+    else:
+        v = "differs"
+    mism = []
+    for c in rest[:500]:
+        k, path = cell_key(c["cell"])
+        mism.append({"cell": k, "path": path, "board": c["a"], "rederived": c["b"]})
+    return {"schema": "hs-tsunagi-rederivation-v1", "night": night(orig), "board_commit": board_commit, "tools_commit": tools_commit,
+            "repository_commit": orig.get("repository_commit"), "board_sha256": orig.get("board_sha256"),
+            "board_core_sha256": a, "core": b, "verdict": v,
+            "not_re_derivable": [{"implementation": k, "why": gone[k]} for k in sorted(gone)],
+            "mismatches": mism, "mismatches_total": len(rest), "excluded": [list(x[:2]) for x in BC.EXCLUDED]}
+
+
+def result_bytes(res):
+    """The rederivation result as it is attested: canonical JSON, no newline (its sha256 is the attestation's subject)."""
+    return BC.canonical(res).encode("utf-8")
+
+
+def md(res):
+    lines = ["## TSUNAGI re-derivation of the board of %s" % res["night"], "",
+             "| | |", "|---|---|",
+             "| verdict | `%s` |" % res["verdict"],
+             "| board core of the night | `%s` |" % res["board_core_sha256"],
+             "| board core made again | `%s` |" % res["core"],
+             "| board.json sha256 of the night | `%s` |" % res["board_sha256"],
+             "| board commit | `%s` |" % res["board_commit"],
+             "| repository_commit | `%s` |" % res["repository_commit"], ""]
+    for x in res["not_re_derivable"]:
+        lines.append("- not re-derivable: %s: %s" % (x["implementation"], x["why"].replace("|", "?")))
+    if res["mismatches"]:
+        lines += ["", "Cells that differ (%d):" % res["mismatches_total"], ""]
+        for c in res["mismatches"][:50]:
+            lines.append("- `%s` `%s`: night %s, again %s" % (c["cell"].replace("`", "?"), c["path"].replace("`", "?"),
+                                                           json.dumps(c["board"])[:80].replace("`", "?"), json.dumps(c["rederived"])[:80].replace("`", "?")))
+    return "\n".join(lines) + "\n"
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    p = sub.add_parser("plan")
+    p.add_argument("--board", required=True)
+    p.add_argument("--implementations", default=os.path.join(HERE, "implementations.json"))
+    p.add_argument("--out", required=True)
+    v = sub.add_parser("verdict")
+    v.add_argument("--board", required=True)
+    v.add_argument("--rederived", required=True)
+    v.add_argument("--out")
+    v.add_argument("--github-output")
+    v.add_argument("--summary")
+    v.add_argument("--board-commit")
+    v.add_argument("--tools-commit")
+    v.add_argument("--result", help="write the result here as the bytes the attestation names (canonical JSON)")
+    a = ap.parse_args(argv)
+    board = json.load(open(a.board, encoding="utf-8"))
+    if a.cmd == "plan":
+        ids, heads = plan(board, json.load(open(a.implementations, encoding="utf-8")))
+        os.makedirs(a.out, exist_ok=True)
+        for name, obj in (("ids.json", ids), ("heads.json", heads)):
+            with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
+                json.dump(obj, f, sort_keys=True)
+        print("rederive plan: night %s, %d rows, %d with a commit" % (night(board), len(ids), sum(1 for x in heads.values() if isinstance(x, str))))
+        return 0
+    for x in (a.board_commit, a.tools_commit):
+        if x is not None and not HEX40.fullmatch(x):
+            ap.error("--board-commit and --tools-commit are 40 hex")
+    res = verdict(board, json.load(open(a.rederived, encoding="utf-8")), a.board_commit, a.tools_commit)
+    if a.result:
+        with open(a.result, "wb") as f:
+            f.write(result_bytes(res))
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as f:
+            f.write(json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
+    if a.github_output:
+        with open(a.github_output, "a", encoding="utf-8") as f:
+            f.write("board_core=%s\ncore=%s\nverdict=%s\nnight=%s\n" % (res["board_core_sha256"], res["core"], res["verdict"], res["night"]))
+    if a.summary:
+        with open(a.summary, "a", encoding="utf-8") as f:
+            f.write(md(res))
+    print("TSUNAGI_REDERIVED %s %s %s %s" % (res["night"], res["board_core_sha256"], res["core"], res["verdict"]))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

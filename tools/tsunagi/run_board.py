@@ -688,6 +688,17 @@ def _v4lab():
 V4LAB = _v4lab()
 
 
+def _board_core():
+    """board_core.py beside this file: which fields of a board another run must give again (REDERIVE.md)."""
+    spec = importlib.util.spec_from_file_location("tsunagi_board_core", os.path.join(HERE, "board_core.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+BOARD_CORE = _board_core()
+
+
 def canonical(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
@@ -1961,6 +1972,9 @@ def main():
     if ledger is not None:
         board["ledger_vlc"] = ledger
     board = fit(clean(tidy(compact(board))))
+    # board_core_sha256 (board_core.py, REDERIVE.md): the sha256 of the board without the fields that change every time
+    # it is made. Another run of the same commits gives it again; it is inside board_sha256 like every other field.
+    board["board_core_sha256"] = BOARD_CORE.core_sha256(board)
     board["board_sha256"] = hashlib.sha256(canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     os.makedirs(a.out, exist_ok=True)
     hist = update_history(prev, board)

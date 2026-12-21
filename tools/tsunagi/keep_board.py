@@ -166,6 +166,9 @@ def check(board, spec, commit, kept=None, now=None):
     want = hashlib.sha256(RB.canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     if board.get("board_sha256") != want:
         why.append("board_sha256 does not recompute")
+    # A board made before 2026-12-21 has no board_core_sha256; a board that has one must recompute (board_core.py).
+    if "board_core_sha256" in board and board["board_core_sha256"] != RB.BOARD_CORE.core_sha256(board):
+        why.append("board_core_sha256 does not recompute")
     if not isinstance(board.get("measured_at"), str) or not WHEN.fullmatch(board["measured_at"]):
         why.append("measured_at is not a UTC time")
     else:
@@ -332,7 +335,7 @@ def check(board, spec, commit, kept=None, now=None):
     if "ledger_vlc" in board:
         _ledger(board["ledger_vlc"], why)
     extra = set(board) - {"schema", "measured_at", "repository_commit", "implementations", "runs", "pairs", "differential",
-                          "summary", "ledger_vlc", "board_sha256"}
+                          "summary", "ledger_vlc", "board_sha256", "board_core_sha256"}
     if extra:
         why.append("unexpected keys %s" % ", ".join(sorted(extra))[:120])
 
