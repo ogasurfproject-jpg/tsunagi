@@ -122,6 +122,7 @@ SAMPLES = {
     "json_results": json.dumps({"results": [{"id": "a", "matches": True, "canonical_sha256": "0" * 64}]}),
     "pytest": "5 passed, 1 failed",
     "dotnet_test": "Passed!  - Failed: 0, Passed: 11, Skipped: 0, Total: 11",
+    "expectation_lines": "PASS  a\nFAIL  b detail\nNOTE  c\n\n1 expectation failures: ['b']",
 }
 for kind, sample in SAMPLES.items():
     for _ in range(ROUNDS):

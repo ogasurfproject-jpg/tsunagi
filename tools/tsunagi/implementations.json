@@ -2400,6 +2400,28 @@
           "total": 10
         }
       ]
+    },
+    {
+      "id": "agentnomos-nomos-trust-chain-verifier",
+      "ours": false,
+      "author": "AgentNOMOS",
+      "repo": "https://github.com/AgentNOMOS/nomos-trust-chain-verifier.git",
+      "language": "Python",
+      "license": "Apache-2.0",
+      "pin": "237e0685dc906a2407fa4c1c2a2b39dd680d92ce",
+      "note": "AgentNOMOS's NOMOS trust-chain verifier (verifier/nomos_repro_verify.py and its fail-closed wrapper verifier/verify_bundle.py, standard library only), run by its own suite tests/run_vectors.py on its own published test vectors, pinned to 237e0685dc90 as agreed in a2aproject/A2A#1769. Self-reported: the board counts the suite's PASS and FAIL lines, keeps its NOTE lines without counting them, and does not score these vectors itself. It goes on the public board only after the author has reviewed its first run.",
+      "runs": [
+        {
+          "corpus": "nomos-trust-chain-verifier/test-vectors (the author's own)",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "tests/run_vectors.py"
+          ],
+          "parse": "expectation_lines",
+          "total": 12
+        }
+      ]
     }
   ],
   "pairs": [

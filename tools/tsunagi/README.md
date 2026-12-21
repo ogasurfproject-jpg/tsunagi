@@ -210,9 +210,11 @@ answer (`result`) beside the expected value (`want`).
   and read through `adapters/a2a_js_card.mjs`, and `adapters/a2a_go_card/main.go` copied into the Go SDK's checkout and
   built there with the SDK's own `go.mod`. Both read this repository's copy of s0 and are paired with the Python SDK.
   The official Java SDK carries the signature type but no signer or verifier yet, so it has no row.
-- **Self-reported** (`count_line`, `all_pass`, `approval_lines`, `json_results`, `pytest`, `dotnet_test`). The board
-  reads the count your command prints (`dotnet_test`: the summary line of `dotnet test`, summed over every test
-  assembly and framework, so run one framework). Kept for implementations that registered that way; the board says so
+- **Self-reported** (`count_line`, `all_pass`, `approval_lines`, `json_results`, `pytest`, `dotnet_test`,
+  `expectation_lines`). The board reads the count your command prints (`dotnet_test`: the summary line of
+  `dotnet test`, summed over every test assembly and framework, so run one framework; `expectation_lines`: one
+  `PASS  <name>` or `FAIL  <name>` line per expectation, `NOTE` lines kept and not counted, and a last line
+  `<N> expectation failures` that agrees with the FAIL lines, without which there is no count). Kept for implementations that registered that way; the board says so
   in the "scored by" column.
 - **Tonight's fresh bundles.** The adversary in `workers/hs-ledger/nenrin/conformance-v0` signs a new set of edge
   bundles with new keys on every run. Every implementation listed under `differential` reads the same batch, and the

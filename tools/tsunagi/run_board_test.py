@@ -64,6 +64,51 @@ ids = [i["id"] for i in spec["implementations"]]
 t("implementation ids are unique", len(ids) == len(set(ids)))
 t("every refereed run names a corpus the referee knows", all(r["corpus"] in rb.REFEREE.CORPORA for i in spec["implementations"] for r in i["runs"] if r["parse"] == "batch_referee"))
 t("every outside row names a public https repository and a licence", all(i["repo"] and i["repo"].startswith("https://") and i.get("license") for i in spec["implementations"] if not i["ours"]))
+# expectation lines (2026-12-21, a2aproject/A2A#1769): the output the suite's README gives as its expected output
+D = " \u2014 "
+NOMOS = ("PASS  positive.core.exit0" + D + "exit=0\nPASS  positive.core.21of21\nPASS  positive.wrapper.exit0" + D + "exit=0\n"
+         "PASS  positive.wrapper.gate_pass\nPASS  tampered-signature.exit1" + D + "exit=1\n"
+         "PASS  tampered-signature.ed25519_fails" + D + "expected allow.ed25519_signature_valid to FAIL\n"
+         "PASS  tampered-intent.exit1" + D + "exit=1\nPASS  tampered-intent.digest_fails\nPASS  tampered-capability.exit1" + D + "exit=1\n"
+         "PASS  tampered-capability.digest_fails\nPASS  unsupported-schema.wrapper.exit1" + D + "exit=1\n"
+         "PASS  unsupported-schema.wrapper.reason\n"
+         "NOTE  core-verifier-v1 on unsupported-schema vector: exit=0 (v1 does not gate the top-level schema field; wrapper does"
+         + D + "proposed as upstream v1.1 change)\n\n0 expectation failures" + D + "ALL EXPECTATIONS MET\n")
+r = rb.parse("expectation_lines", 0, NOMOS, 12)
+t("expectation lines: the suite's expected output is 12 of 12, a pass, and its NOTE line is kept and not counted",
+  r["passed"] and r["reproduced"] == 12 and r["of"] == 12 and len(r["per_vector"]) == 12
+  and r["notes"] == [NOMOS.splitlines()[12]] and r["per_vector"]["positive.core.21of21"] == {"ok": True, "line": "PASS  positive.core.21of21"}
+  and r["per_vector"]["positive.core.exit0"]["line"] == "PASS  positive.core.exit0" + D + "exit=0")
+FAILED1 = NOMOS.replace("PASS  tampered-intent.digest_fails", "FAIL  tampered-intent.digest_fails").replace(
+    "0 expectation failures" + D + "ALL EXPECTATIONS MET", "1 expectation failures: ['tampered-intent.digest_fails']")
+r = rb.parse("expectation_lines", 1, FAILED1, 12)
+t("expectation lines: one FAIL line is 11 of 12 and not a pass", not r["passed"] and r["reproduced"] == 11 and r["of"] == 12
+  and r["per_vector"]["tampered-intent.digest_fails"]["ok"] is False)
+r = rb.parse("expectation_lines", 0, NOMOS.replace("PASS  tampered-intent.digest_fails", "FAIL  tampered-intent.digest_fails"), 12)
+t("expectation lines: a FAIL line under a last line that says 0 failures is no count", not r["passed"] and r["reproduced"] is None)
+r = rb.parse("expectation_lines", 0, NOMOS.rsplit("\n\n", 1)[0] + "\n", 12)
+t("expectation lines: no last line is no count, never a pass, and the lines are still kept",
+  not r["passed"] and r["reproduced"] is None and len(r["per_vector"]) == 12 and len(r["notes"]) == 1)
+r = rb.parse("expectation_lines", 0, NOMOS[:NOMOS.index("tampered-intent.exit1") + 10], 12)
+t("expectation lines: output cut in the middle of a line is no count", not r["passed"] and r["reproduced"] is None)
+r = rb.parse("expectation_lines", 0, NOMOS.replace("PASS  positive.core.21of21", "PASS  positive.core.exit0"), 12)
+t("expectation lines: a name twice is no count", not r["passed"] and r["reproduced"] is None)
+r = rb.parse("expectation_lines", 0, NOMOS, 13)
+t("expectation lines: 12 of 12 when 13 are registered is not a pass", not r["passed"] and r["reproduced"] == 12)
+r = rb.parse("expectation_lines", 1, NOMOS, 12)
+t("expectation lines: a non-zero exit is not a pass even with every line", not r["passed"])
+HOSTILE = NOMOS.replace("PASS  positive.core.21of21", "PASS  positive.core.21of21 see https://example.invalid/x [here](https://example.invalid) \u202e")
+HOSTILE = HOSTILE.replace("NOTE  core-verifier-v1", "NOTE  www.example.invalid <b>`x`</b> core-verifier-v1")
+r = rb.parse("expectation_lines", 0, HOSTILE, 12)
+kept = [v["line"] for v in r["per_vector"].values()] + r["notes"]
+t("expectation lines: a link, markup or an invisible character in a line is kept as plain words",
+  r["passed"] and not any(rb.LINKY.search(x) or any(c in x for c in "[]<>`|\u202e") for x in kept))
+nomos = [i for i in spec["implementations"] if i["id"] == "agentnomos-nomos-trust-chain-verifier"]
+t("the AgentNOMOS row: one outside row pinned to 237e0685dc90, run by its own suite, self-reported 12 expectations",
+  len(nomos) == 1 and nomos[0]["pin"] == "237e0685dc906a2407fa4c1c2a2b39dd680d92ce" and nomos[0]["ours"] is False
+  and nomos[0]["runs"] == [{"corpus": "nomos-trust-chain-verifier/test-vectors (the author's own)", "cwd": "@impl",
+                            "cmd": ["python3", "tests/run_vectors.py"], "parse": "expectation_lines", "total": 12}]
+  and "expectation_lines" not in rb.BOARD_SCORED)
 t("every pair names two registered implementations", all(p["a"] in ids and p["b"] in ids for p in spec["pairs"]))
 
 # ---- refereed runs, history, badges, differential (offline: fake implementations written to a temp dir) ----------
@@ -223,6 +268,19 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-read-") as td:
     rows_x, _, _, _ = rb.run_board(spec_x, os.path.join(td, "ext"))
     t("a row the board cannot read stops as not run with the error's name, never the board",
       rows_x[0]["status"] == "not_run" and "ValueError" in rows_x[0]["reason"] and "passed" not in rows_x[0])
+    suite = os.path.join(td, "suite.py"); open(suite, "w", encoding="utf-8").write("import sys\nsys.stdout.write(%r)\n" % NOMOS)
+    spec_n = {"implementations": [{"id": "n", "ours": False, "author": "a", "repo": None, "language": "Python",
+                                   "runs": [{"corpus": "c", "cwd": td, "cmd": [sys.executable, suite],
+                                             "parse": "expectation_lines", "total": 12}]}], "pairs": []}
+    import contextlib, io
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        rows_n, _, _, _ = rb.run_board(spec_n, os.path.join(td, "ext_n"))
+    shown = buf.getvalue()
+    t("expectation lines: a run of the suite is a self-reported pass with its NOTE line, and the board prints every line it kept and the count",
+      rows_n[0]["status"] == "ran" and rows_n[0]["passed"] and rows_n[0]["scored_by"] == "implementation"
+      and rows_n[0]["notes"] == [NOMOS.splitlines()[12]]
+      and all(x in shown for x in NOMOS.splitlines()[:13]) and "(12 of 12 expectations met, 12 registered)" in shown)
 import tempfile, subprocess
 with tempfile.TemporaryDirectory(prefix="tsunagi-pin-test-") as td:
     src = os.path.join(td, "src")
