@@ -15,7 +15,10 @@ commit pinned in octa_vlc.py and checked by sha256, and runs the row on that day
   - both front doors pair one to one,
   - the author's own pairing (tools/reconcile_pairs_day.py and reconcile_day.py, at the commit pinned for step 9 and
     checked by sha256) agrees with the reader at both doors, and writes the same bytes as octa_vlc_test.py's stand-in
-    wrote for the made-up day (so the stand-in the offline test uses pairs as the author's tool does).
+    wrote for the made-up day (so the stand-in the offline test uses pairs as the author's tool does),
+  - on one of the author's own days (2026-12-19, the first he paired and committed), the whole row is ok, and his
+    committed pairs.json and site-pairs.json are the bytes read when this test was written, agree with the reader,
+    and are what the pinned pairing tool writes on that day's anchored logs, byte for byte (step 10 on real files).
 conformance.py and the pairing tool are code this project did not write. They run only inside GitHub Actions (GITHUB_ACTIONS=true), with the
 row's own fetcher (GET only, fixed hosts, no redirects), never on a maintainer's computer.
 """
@@ -32,6 +35,11 @@ import octa_vlc as ov  # noqa: E402
 
 LV = ov.LV
 FAILS = []
+
+# step 10 on the author's own files: the first day he paired and committed, as read on 2026-12-21
+REAL_DAY = "2026-12-19"
+REAL_PAIRS = {"office": "179b37043ad047533e86abf07b0648d018bb2f621d3fc225532cebe8379b4691",
+              "site": "1ad54ee5a11465817895a602161518fec80c01f407b1d6a4c379769beaf7a4a3"}
 
 # the editions the author grades chain-v2 days with (as on 2026-12-18 and 12-19), each one of the pinned adapters
 CURRENT = {
@@ -133,6 +141,17 @@ def main():
         check("%s: the author's pairing, run here, agrees with the reader (verdict, paired, clock)" % door,
               bool(Pr.get("agrees_with_reader")), json.dumps({k: Pr.get(k) for k in ("exit", "verdict", "paired", "clock", "stderr_tail")}))
         check("%s: and writes the same bytes as the offline test's stand-in" % door, Pr.get("stated_agrees") is True, str(Pr.get("sha256")))
+
+    # step 10 on the author's own day: the row as the board runs it, every byte from vlc-1
+    rr = ov.run(day=REAL_DAY, pin=pin)
+    check("%s: the row runs on the author's own day and is ok" % REAL_DAY, rr["status"] == "ran" and rr["ok"],
+          str(rr.get("reason") or ov.summary(rr))[:600])
+    for door, D in (rr.get("doors") or {}).items():
+        q = (D.get("pairs") or {}).get("published") or {}
+        check("%s %s: his committed %s is the file read on 2026-12-21" % (REAL_DAY, door, ov.PAIRS_STATED[door]),
+              q.get("sha256") == REAL_PAIRS[door], str(q.get("sha256")))
+        check("%s %s: it agrees with the reader, and is what the pinned tool writes here, byte for byte" % (REAL_DAY, door),
+              bool(q.get("agrees_with_reader") and q.get("agrees_with_tool") and q.get("same_bytes")), json.dumps(q)[:400])
 
     # the first run's mistake, under the real checker: N passed as the records before END
     with tempfile.TemporaryDirectory(prefix="tsunagi-octa-outside-") as td:
