@@ -48,6 +48,16 @@ directory (and --out).
               required: his workflow runs the tool of his main, which may later write more fields. A day he has not
               paired yet is written down as not stated, not as a fault.
 
+ 11 beacon    when a journal's EPOCH_START carries a drand beacon (octa-chain.v2 roots the chain in that record, so
+              the beacon is bound by the chain), drand_beacon.py (byte for byte nenrin-verify's, sha256 pinned below) checks
+              the round offline: the chain hash of drand's default network, pinned here, must be the one the beacon
+              carries, so the public key is the record's; round_time, randomness and the BLS signature (py_ecc, installed
+              from requirements/drand.txt by sha256), and two controls. The previous round's signature is the beacon's own
+              previous_signature when it has one; otherwise it is read from api.drand.sh and kept in the row, so anyone can
+              check the round again with no network. It needs no trust: the signature verifies under one previous
+              signature only. The answer is kept in the row's "beacon"; it does not change ok, the levels or any other
+              step. A day without a beacon has no "beacon" in its row.
+
 ok is true only when every step held, every log graded at least L1 structural and L1 attested, and nothing the author
 stated disagrees with what was recomputed here. A disagreement is kept in the row as found; nothing is rewritten.
 
@@ -70,6 +80,7 @@ def _load(name, file):
 
 LV = _load("tsunagi_ledger_vlc", "ledger_vlc.py")    # http_get (GET only, fixed hosts, no redirects), sha, levels
 OR = _load("tsunagi_octa_read", "octa_read.py")
+DB = _load("tsunagi_drand_beacon", "drand_beacon.py")  # step 11, byte for byte nenrin-verify's drand_beacon.py
 
 SCHEMA = "hs-tsunagi-octa-vlc-v1"
 RAW = "https://raw.githubusercontent.com/MattyIceMatrix/vlc-1/"
@@ -108,6 +119,17 @@ PIN["pairs"] = {
             "sha256": "92e2ad936f2285ff03c9a8198cdc6032962d20e21b6888626c08c30d84eac3a1"},
 }
 PAIRS_STATED = {"office": "pairs.json", "site": "site-pairs.json"}
+# step 11: drand's default network (League of Entropy), its information as https://api.drand.sh/info served it. Not
+# trusted: drand_beacon recomputes the chain hash from it and requires the beacon's own chain_hash.
+DRAND_BEACON_SHA256 = "037832b72bb4943a19c33e649d853f82d2340435400f19bc5d2b250aac403316"   # drand_beacon.py beside this file (octa_beacon_test.py holds it to this)
+DRAND_INFO_JSON = ('{"public_key":"868f005eb8e6e4ca0a47c8a77ceaa5309a47978a7c71bc5cce96366b5d7a569937c529eeda66c7293784a9402801af31",'  # gitleaks:allow (drand's public BLS key)
+                   '"period":30,"genesis_time":1595431050,"hash":"8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce",'
+                   '"groupHash":"176f93498eac9ca337150b46d21dd58673ea4e3581185f869672e59fa4cb390a","schemeID":"pedersen-bls-chained",'
+                   '"metadata":{"beaconID":"default"}}')
+DRAND_CHAIN = "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce"
+DRAND_RELAY = "https://api.drand.sh/public/%d"
+DRAND_VERIFY = "py_ecc"    # the tests put an oracle here
+JOURNALS = ("journal", "site-journal")
 PAIRS_EXIT = {"consistent": 0, "divergent": 1}    # the exit his tool gives with each verdict (his workflow commits 0 and 1 only)
 
 
@@ -273,6 +295,81 @@ def n_checked(records_before_end, kind):
     return records_before_end - 1 if kind in FIRST_RECORD_ROOTS else records_before_end
 
 
+def beacon_of(raw):
+    """the drand beacon in a journal's first record (EPOCH_START), or None"""
+    first = raw.split(b"\n", 1)[0]
+    try:
+        r = json.loads(first.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
+        return None
+    if isinstance(r, dict) and r.get("class") == "EPOCH_START" and isinstance(r.get("beacon"), dict):
+        return r["beacon"]
+    return None
+
+
+def beacon_step(raw, get, verify=None):
+    """step 11 for one journal: None when it carries no beacon, else what was checked and how it came out"""
+    b = beacon_of(raw)
+    if b is None:
+        return None
+    verify = DRAND_VERIFY if verify is None else verify
+    rnd = b.get("round") if type(b.get("round")) is int else None
+    out = {"round": rnd, "chain_hash": b.get("chain_hash") if _hex64(b.get("chain_hash")) else None,
+           "previous_signature": None, "previous_signature_from": None, "relay_answer_sha256": None,
+           "problems": [], "check": None}
+    if out["chain_hash"] != DRAND_CHAIN:
+        out["problems"].append("not drand's default network: no chain information is pinned here for this chain hash")
+        return out
+    prev = None
+    if "previous_signature" in b:
+        prev, out["previous_signature_from"] = b.get("previous_signature"), "the beacon itself"
+    elif rnd is None or rnd < 2:
+        out["problems"].append("no previous round to read")
+    else:
+        try:
+            st, body = get(DRAND_RELAY % (rnd - 1), LIMITS["json"])
+        except LV.NetError as x:
+            st, body = None, None
+            out["problems"].append("the drand relay could not be read: %s" % str(x)[:200])
+        if st is not None and st != 200:
+            out["problems"].append("the drand relay answered HTTP %s" % st)
+        elif body is not None:
+            out["relay_answer_sha256"] = LV.sha(body)
+            try:
+                a = json.loads(body.decode("utf-8"))
+            except (ValueError, UnicodeDecodeError):
+                a = None
+            if (isinstance(a, dict) and a.get("round") == rnd - 1 and isinstance(a.get("signature"), str)
+                    and len(a["signature"]) == 192 and set(a["signature"]) <= HEX64):
+                prev = a["signature"]
+                out["previous_signature_from"] = "the drand relay api.drand.sh, round %d" % (rnd - 1)
+            else:
+                out["problems"].append("the drand relay's answer is not round %d with a signature" % (rnd - 1))
+    if isinstance(prev, str) and len(prev) == 192 and set(prev) <= HEX64:
+        out["previous_signature"] = prev
+    rep = DB.check(b, json.loads(DRAND_INFO_JSON), prev, verify)
+    out["check"] = {"ok": rep["ok"], "problems": rep["problems"], "signature_checked": rep["signature_checked"],
+                    "signature_valid": rep["signature_valid"], "chain_hash_matches": rep["chain_hash"]["matches"],
+                    "round_time_matches": rep["round_time"]["matches"],
+                    "randomness_is_sha256_of_signature": rep["randomness_is_sha256_of_signature"],
+                    "next_round_rejected": rep["controls"]["next_round_rejected"],
+                    "altered_previous_rejected": rep["controls"]["altered_previous_rejected"]}
+    return out
+
+
+def _beacon_word(row):
+    bs = row.get("beacon") or {}
+    if not bs:
+        return None
+    w = []
+    for log, B in sorted(bs.items()):
+        c = B.get("check") or {}
+        w.append("%s beacon round %s: %s" % (log, B.get("round"), "held (BLS checked offline)" if c.get("ok") else
+                 "signature not checked (%s)" % "; ".join((c.get("problems") or []) + B.get("problems", []))[:200]
+                 if not c.get("signature_checked") else "NOT held (%s)" % "; ".join((c.get("problems") or []) + B.get("problems", []))[:200]))
+    return "; ".join(w)
+
+
 def _yesterday():
     return (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)).isoformat()
 
@@ -415,6 +512,13 @@ def _run(row, t, day, get, python, pin, out_dir):
         L["controls"] = ctl
         L["controls_ok"] = all(v["exit"] == 0 and v["structural_level"] == 0 and v["attested_level"] == 0 for v in ctl.values())
     row["logs"] = logs
+    beacons = {}
+    for log in JOURNALS:
+        B = beacon_step(raw_of[log], get)
+        if B is not None:
+            beacons[log] = B
+    if beacons:
+        row["beacon"] = beacons
     doors = {}
     for door, jl, wl, rec in DOORS:
         r = OR.read(raw_of[jl], raw_of[wl], door=door, day=day)
@@ -507,6 +611,9 @@ def summary(row):
         parts.append("%s: %d decisions, %d answered, %s, reconcile %s%s" % (
             door, D["decisions"], D["requests_answered_200"], "paired one to one" if D["consistent"] else "NOT consistent",
             "agrees" if D["reconcile_agrees"] else "DISAGREES", pairs))
+    bw = _beacon_word(row)
+    if bw:
+        parts.append(bw)
     return "OCTA (VLC-1) %s at vlc-1 %s: %s; %s" % (row["day"], row["pin"]["commit"][:7], "; ".join(parts),
                                                   "ok" if row["ok"] else "NOT ok")
 
@@ -601,6 +708,10 @@ def to_md(row, hist=None, show=7):
                 "" if pw is None else "; the author's pairing (`reconcile_pairs_day.py`, vlc-1 `%s`) %s" % (
                     ((row.get("pin") or {}).get("pairs") or {}).get("commit", "")[:8],
                     pw if _pairs_fine(D.get("pairs")) else "**%s**" % pw)))
+    bw = _beacon_word(row) if row.get("status") == "ran" else None
+    if bw:
+        L.append("")
+        L.append("- drand beacon (step 11, apart from ok and the levels): %s." % bw)
     if hist:
         L.append("")
         L.append("Last nights: " + ", ".join("%s %s" % (h.get("day") or h.get("at"), "ok" if h.get("ok") else

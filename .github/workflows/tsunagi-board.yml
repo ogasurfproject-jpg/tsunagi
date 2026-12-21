@@ -254,6 +254,9 @@ jobs:
           python-version: "3.11"
       - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
         run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: py_ecc for step 11 of the OCTA row (a drand beacon in a journal), pinned by sha256
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r tools/tsunagi/requirements/drand.txt
       - name: OCTA's previous UTC day, graded by its author's checker and adapters (pinned by sha256 in octa_vlc.py)
         id: o
         run: |

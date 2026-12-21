@@ -82,7 +82,7 @@ ADAPTER = {"repo": "https://github.com/MattyIceMatrix/vlc-1", "commit": "dada2c9
            "path": "adapters/jidec-ledger-chained.json",
            "url": "https://raw.githubusercontent.com/MattyIceMatrix/vlc-1/dada2c991fe34358cb5022fef08784ca438fc827/adapters/jidec-ledger-chained.json",
            "sha256": "5c6d1c9c7ffb746af4d99d1ceb0a23ba413e50f55eb9910ce0232f5181eee5e3"}
-HOSTS = ("ledger.horizonshield.dev", "files.pythonhosted.org", "raw.githubusercontent.com")
+HOSTS = ("ledger.horizonshield.dev", "files.pythonhosted.org", "raw.githubusercontent.com", "api.drand.sh")
 UA = "hs-tsunagi-ledger-vlc/1 (+https://github.com/ogasurfproject-jpg/horizon-shield/tree/main/tools/tsunagi)"
 LIMITS = {"wheel": 1 << 20, "adapter": 1 << 18, "export": 64 << 20, "entry": 4 << 20, "ots": 1 << 16}
 LOOK_BACK = 40          # entries looked at, from the export's last one down, for a confirmed checkpoint and their heads

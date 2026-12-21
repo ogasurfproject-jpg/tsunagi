@@ -12,6 +12,8 @@ on:
     paths:
       - "tools/tsunagi/octa_*.py"
       - "tools/tsunagi/ledger_vlc.py"
+      - "tools/tsunagi/drand_beacon.py"
+      - "tools/tsunagi/requirements/drand.txt"
       - ".github/workflows/tsunagi-octa-outside.yml"
   workflow_dispatch:
 
@@ -37,6 +39,10 @@ jobs:
         run: python3 -I tools/tsunagi/fetch_hs.py
       - name: How the OCTA row grades a made-up day with the stand-in, offline
         run: python3 -I tools/tsunagi/octa_vlc_test.py
+      - name: Step 11, the drand beacon, with py_ecc pinned by sha256 (requirements/drand.txt)
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r tools/tsunagi/requirements/drand.txt
+          TSUNAGI_DRAND_REQUIRED=1 python3 -I tools/tsunagi/octa_beacon_test.py
       - name: The same made-up day graded by the author's conformance.py and adapters (pinned), with both controls
         run: |
           set -o pipefail
