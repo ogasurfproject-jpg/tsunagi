@@ -67,6 +67,8 @@ jobs:
         run: python3 -I tools/tsunagi/rederive_test.py
       - name: How re-derivations are counted (REDERIVATION_RULES.md), offline
         run: python3 -I tools/tsunagi/test_tally_rederivations.py
+      - name: GOVERNANCE.md agrees with the repository (reviewers, scoring rule files, workflows that write), offline
+        run: python3 -I tools/tsunagi/governance_test.py
       - name: Which tapes the nightly score job replays, offline
         run: python3 -I tools/tsunagi/tape_gate_test.py
       - name: Each implementation recorded in its own run, the board scored where none runs, offline

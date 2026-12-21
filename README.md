@@ -28,6 +28,7 @@ repository with its history. Some rows run that project's reference implementati
 vectors; they stay in that repository under its own license and are fetched at a pinned commit
 (`tools/tsunagi/fetch_hs.py`, `tools/tsunagi/hs_pin.json`).
 
-Governance: [GOVERNANCE.md](GOVERNANCE.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security:
+Governance: [GOVERNANCE.md](GOVERNANCE.md), with the reviewers in [REVIEWERS.md](REVIEWERS.md) and statements by row
+owners in [OWNER_STATEMENTS.md](OWNER_STATEMENTS.md). Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). Security:
 [SECURITY.md](SECURITY.md). License: MIT ([LICENSE](LICENSE)); third-party test vectors copied into
 `tools/tsunagi/expected/` keep their own licenses, listed in [DEPENDENCIES.md](DEPENDENCIES.md).
