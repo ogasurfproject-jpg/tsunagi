@@ -74,6 +74,8 @@ jobs:
         run: python3 -I tools/tsunagi/test_tally_rederivations.py
       - name: Which tapes the nightly score job replays, offline
         run: python3 -I tools/tsunagi/tape_gate_test.py
+      - name: The nightly keep job's alarms (an anchor no calendar stamped, a row that could not fetch), offline
+        run: python3 -I tools/tsunagi/night_alarm_test.py
       - name: Each implementation recorded in its own run, the board scored where none runs, offline
         run: python3 -I tools/tsunagi/record_replay_test.py
       - name: How the board referees the receipt corpus, offline

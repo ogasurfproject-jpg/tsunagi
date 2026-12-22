@@ -158,6 +158,11 @@ The keep job, which writes, never runs outside code. It writes an anchor file on
 free, the `.txt` names the board it is keeping, the `.ots` is an OpenTimestamps proof of the sha256 of that `.txt`,
 and an `.upgraded` commits to the same digest as the `.ots` already on main (`board_anchor.py accept`).
 
+One calendar that answers is enough for the stamp (`ots stamp -m 1`). When none answers, or the seal job does not
+finish, the keep job still keeps the board, and then ends red (`night_alarm.py`, since 2026-12-22): a night's board
+can be stamped only that night, since a stamp made later proves only the later time, so a night without an anchor is
+never made good afterwards and is not left green.
+
 The keep job also attests the night's `board.json` and its board core (`board-core.json`, the canonical bytes whose
 sha256 is `board_core_sha256`) with `actions/attest`, so each kept board has a second outside clock, the public Rekor
 log, besides Bitcoin. To check it:
