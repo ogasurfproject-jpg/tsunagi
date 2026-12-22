@@ -9,7 +9,7 @@ every tool call of an AI office goes through. Two Workers keep two hash-chained 
 workflow commits the previous day's four logs to the live-anchors branch, with each file's sha256 in anchors.jsonl,
 his checker's grade of each (<log>.grade.json) and his reconcile of journal against witness (reconcile.json).
 
-This row does not trust any of that; it repeats it. For one day (yesterday, UTC, unless --day), in order. Every request
+This row does not trust any of that; it repeats it. For one day (--day, else day_to_read), in order. Every request
 is a GET to raw.githubusercontent.com with no redirects; nothing is sent, signed or written anywhere but a temporary
 directory (and --out).
   1 checker   conformance.py of vlc-1 at the pinned commit, sha256 pinned. It is run as python3 -I, nothing installed.
@@ -370,14 +370,19 @@ def _beacon_word(row):
     return "; ".join(w)
 
 
-def _yesterday():
-    return (datetime.datetime.now(datetime.timezone.utc).date() - datetime.timedelta(days=1)).isoformat()
+def day_to_read(now=None):
+    """The day before the UTC day it was twelve hours ago. The author anchors a day's four logs on the next one (between
+    00:45 and 06:44 UTC for 2026-12-16 to 20), and the board is meant to run in the evening, UTC. On 2026-12-22 GitHub
+    started the previous evening's board at 02:24, and the row asked for a day that was not anchored yet; twelve hours
+    keep such a run on the day it was meant to read."""
+    now = now or datetime.datetime.now(datetime.timezone.utc)
+    return ((now - datetime.timedelta(hours=12)).date() - datetime.timedelta(days=1)).isoformat()
 
 
 def run(day=None, get=LV.http_get, python=None, pin=None, out_dir=None):
     """-> the octa_vlc row. Nothing outside makes it raise: a step that could not be done is a not run row with the
     reason, and a fault in this file is reported the same way rather than stopping the board."""
-    pin, day = pin or PIN, day or _yesterday()
+    pin, day = pin or PIN, day or day_to_read()
     t0 = time.time()
     row = {"schema": SCHEMA, "status": "not_run", "ok": False, "reason": None, "day": day,
            "pin": {"repo": pin["repo"], "commit": pin["commit"], "checker_sha256": pin["checker"]["sha256"],
@@ -728,7 +733,7 @@ def to_md(row, hist=None, show=7):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out", required=True, help="writes octa_vlc.json, the four logs and the checker's reports")
-    ap.add_argument("--day", help="the UTC day to read (default: yesterday)")
+    ap.add_argument("--day", help="the UTC day to read (default: day_to_read)")
     a = ap.parse_args(argv)
     row = run(day=a.day, out_dir=a.out)
     os.makedirs(a.out, exist_ok=True)

@@ -4,7 +4,7 @@ day (office and site, journal and witness, octa-chain.v2) is built here with its
 stand-in for conformance.py recomputes the chain and compares its head the way VLC-1 does. Stand-ins for the author's
 tools/reconcile_pairs_day.py and the reconcile_day.py it imports pair the day the way the author's README and code say
 (step 9), and the files they write stand for the ones he commits (step 10). Each planted fault must be caught, and the clean day must come out ok."""
-import copy, hashlib, json, os, sys, tempfile
+import copy, datetime, hashlib, json, os, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import octa_vlc as ov
 import octa_read as rd
@@ -709,6 +709,17 @@ check("published on the board: not byte for byte is plain, a file that disagrees
       "vlc-1 `dddddddd`) agrees; his committed file agrees (not byte for byte)." in md
       and "**agrees; his committed file DISAGREES with the reader and is NOT what the pinned tool writes (paired)**" in md
       and h["doors"]["office"]["pairs"] == "agrees; his committed file agrees (not byte for byte)" and not h["ok"])
+
+# ---- which day a run reads when none is given ----
+def at(s):
+    return ov.day_to_read(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M").replace(tzinfo=datetime.timezone.utc))
+
+
+check("day: a run in the evening, at 18:53, 20:41 or 23:55 UTC, reads the day before",
+      [at("2026-12-21T" + h) for h in ("18:53", "20:41", "23:55")] == ["2026-12-20"] * 3)
+check("day: the same evening's run started late, at 02:24 or 11:59 UTC of the next day, reads the same day",
+      [at("2026-12-22T" + h) for h in ("02:24", "11:59")] == ["2026-12-20"] * 2)
+check("day: from 12:00 UTC on, the next day's", at("2026-12-22T12:00") == "2026-12-21" and at("2027-01-01T18:53") == "2026-12-31")
 
 print("%d checks failed" % len(FAILS))
 sys.exit(1 if FAILS else 0)
