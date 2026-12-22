@@ -78,8 +78,8 @@ jobs:
         run: python3 -I tools/tsunagi/record_replay_test.py
       - name: How the board referees the receipt corpus, offline
         run: python3 -I tools/tsunagi/receipt_corpus_test.py
-      - name: How the board referees the order corpus (a confirmation that did not come back), offline
-        run: python3 -I tools/tsunagi/lostack_corpus_test.py && python3 -I tools/order_lost_ack/selftest.py
+      - name: How the board referees the order corpora (a confirmation that did not come back, and the order after it), offline
+        run: python3 -I tools/tsunagi/lostack_corpus_test.py && python3 -I tools/order_lost_ack/selftest.py && python3 -I tools/order_second_approval/selftest.py
       - name: How the board referees the payment corpus, offline
         run: python3 -I tools/tsunagi/payment_corpus_test.py
       - name: How the board referees the MHW-0 corpus (built from the author's repository at the pinned commit, fetched from github.com) and this project's MHW-0 reader on it

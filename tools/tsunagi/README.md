@@ -61,7 +61,10 @@ answer (`result`) beside the expected value (`want`).
   board writes `[{"name", "case"}]`, your command writes `{"<name>": {"state", "orders", "may_send", "tell_customer"}}`,
   and the board compares all four with the corpus. The question each case asks: does the checker keep "no confirmation
   came back" apart from "no order exists"? Two readers of this project run on it (`reader.py`, `reader.mjs`); a reader by
-  anyone else is welcome as a row.
+  anyone else is welcome as a row. Since 2026-12-22 also `order-second-approval-v0`, eight cases of what comes next: the
+  customer approves an order again, and the checker says whether it is a new order or rests on a wrong or missing answer
+  about the first (`tools/order_second_approval/SPEC.md`; the answer is `{"first_state", "second", "orders"}`). Its first
+  two cases are Nathan Strickland's.
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in

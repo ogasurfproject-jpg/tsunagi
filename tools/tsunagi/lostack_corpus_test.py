@@ -1,4 +1,4 @@
-"""Offline checks of lostack_corpus.py, the board's referee for order-lost-ack-v0: python3 -I tools/tsunagi/lostack_corpus_test.py
+"""Offline checks of lostack_corpus.py, the board's referee for the two order corpora: python3 -I tools/tsunagi/lostack_corpus_test.py
 
 No network. The corpus is rebuilt by its builder and must match the pinned copy byte for byte; both readers of this project
 are run on every case; and the referee is given right answers, then answers broken one way at a time.
@@ -85,8 +85,41 @@ def main():
     check("no output file is reported", lc.score(NAME, cases, None, 10)["problem"].startswith("the implementation wrote no"))
     check("an output that is not an object is reported", "not a JSON object" in lc.score(NAME, cases, [], 10)["problem"])
 
+    second(lc)
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
+
+
+def second(lc):
+    """order-second-approval-v0, the customer's next approval (tools/order_second_approval)."""
+    name, total, where = "order-second-approval-v0", 8, os.path.join(ROOT, "tools", "order_second_approval")
+    cases, batch = lc.load(name)
+    check("second: the corpus loads with 8 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    check("second: the pinned corpus is what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("second: the %s reader reproduces 8 of 8" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    brother, failed = "NS-02-brother-came", "NS-01-thinks-it-failed"
+    s = lc.score(name, cases, dict(cases), total)
+    check("second: right answers score 8 of 8, and a cell reads first_state/second/orders",
+          s["reproduced"] == total and s["per_vector"][brother]["result"] == "placed/send/2")
+    for what, change, why in (
+            ("turning the brother away is a miss", {brother: dict(cases[failed])}, None),
+            ("one field wrong is a miss", {brother: dict(cases[brother], orders=1)}, None),
+            ("an answer in the shape of order-lost-ack-v0 is a miss",
+             {brother: {"state": "placed", "orders": 2, "may_send": "no", "tell_customer": "placed"}}, "not {first_state, second, orders}"),
+            ("a first_state that is a list is a miss, not an exception", {brother: dict(cases[brother], first_state=["placed"])}, "first_state is not"),
+            ("second that is an object is a miss", {brother: dict(cases[brother], second={"send": 1})}, "second is not a string")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][brother]
+        check("second: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
 
 
 if __name__ == "__main__":

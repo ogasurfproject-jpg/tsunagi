@@ -28,7 +28,8 @@ expected/, whose answers are an outside reader's (tools/x402_receipt), not the r
 Orders (parse "batch_lostack_referee"): order-lost-ack-v0, ten cases of one customer approval each, where the store's
 confirmation may not have come back (tools/order_lost_ack/SPEC.md). The board writes each case (@in), the implementation
 answers {state, orders, may_send, tell_customer} (@out), and the board compares all four with the corpus pinned in expected/
-(lostack_corpus.py).
+(lostack_corpus.py). Since 2026-12-22 also order-second-approval-v0, eight cases of the customer's next approval
+(tools/order_second_approval/SPEC.md), answered with {first_state, second, orders}.
 
 Payments (parse "batch_payment_referee"): check-payment-v1 and -v0, seven EIP-3009 payments on Base from
 babyblueviper1/invinoveritas (b2f7257 and d860b8dc; v1 reviews a verdict checked without bound args as UNSCOPED, and adds
@@ -637,7 +638,7 @@ RECEIPT = _receipt()
 
 
 def _lostack():
-    """lostack_corpus.py beside this file: the order corpus order-lost-ack-v0, pinned here and refereed by the board (parse
+    """lostack_corpus.py beside this file: the two order corpora, pinned here and refereed by the board (parse
     "batch_lostack_referee"). Loaded by path like the referee, before any outside code runs."""
     spec = importlib.util.spec_from_file_location("tsunagi_lostack_corpus", os.path.join(HERE, "lostack_corpus.py"))
     mod = importlib.util.module_from_spec(spec)

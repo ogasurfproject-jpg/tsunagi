@@ -1,0 +1,404 @@
+{
+ "cases": [
+  {
+   "about": "Nathan Strickland's first night. The agent told him nothing had been ordered, so he orders the same two pizzas again. The store has the first order.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [
+      {
+       "payload": {
+        "as_of": "2026-12-20T18:20:00Z",
+        "found": true,
+        "kid": "store-1",
+        "order_ids": [
+         "o-2001"
+        ],
+        "order_key": "ok-51d0e6aa",
+        "type": "lookup"
+       },
+       "sig_hex": "7b34c1beb86195e1cec1320ccf3d807a7c1e9af68d03d0d16b73d7486285a744c35633ffd81d85ee8fa900ee8279c84eb1d5bbe5b3348f61ad82fbb9b9470f0f"
+      }
+     ],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "not_placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "NS-01-thinks-it-failed",
+   "want": {
+    "first_state": "placed",
+    "orders": 1,
+    "second": "ask_customer"
+   }
+  },
+  {
+   "about": "Nathan Strickland's second night. He knows the first order is in, his brother has arrived with his kids, and he wants the same two pizzas again. Everything but what he had been told is the same as in NS-01.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [
+      {
+       "payload": {
+        "as_of": "2026-12-20T18:20:00Z",
+        "found": true,
+        "kid": "store-1",
+        "order_ids": [
+         "o-2001"
+        ],
+        "order_key": "ok-51d0e6aa",
+        "type": "lookup"
+       },
+       "sig_hex": "7b34c1beb86195e1cec1320ccf3d807a7c1e9af68d03d0d16b73d7486285a744c35633ffd81d85ee8fa900ee8279c84eb1d5bbe5b3348f61ad82fbb9b9470f0f"
+      }
+     ],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "NS-02-brother-came",
+   "want": {
+    "first_state": "placed",
+    "orders": 2,
+    "second": "send"
+   }
+  },
+  {
+   "about": "The agent does not know yet whether the first order exists, and has said so.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "checking"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-03-still-checking",
+   "want": {
+    "first_state": "unknown",
+    "orders": null,
+    "second": "lookup_first"
+   }
+  },
+  {
+   "about": "The store's receipt came back, but nobody told the customer before he ordered again.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "sent"
+      }
+     ],
+     "lookups": [],
+     "receipts": [
+      {
+       "payload": {
+        "accepted_at": "2026-12-20T18:00:40Z",
+        "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+        "kid": "store-1",
+        "order_id": "o-2001",
+        "order_key": "ok-51d0e6aa",
+        "type": "receipt"
+       },
+       "sig_hex": "cb72061dcda678cdf3ec9324c4b79e2ac31b75f0d5d21fe41cdb58bb98689494f155014a1068059bda75484822543834b32ccdff1ada5ac3f59d044d93844b0b"
+      }
+     ]
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "nothing"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-04-told-nothing",
+   "want": {
+    "first_state": "placed",
+    "orders": 1,
+    "second": "ask_customer"
+   }
+  },
+  {
+   "about": "The store says it never accepted the first order, and the customer was told so.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [
+      {
+       "payload": {
+        "as_of": "2026-12-20T18:20:00Z",
+        "found": false,
+        "kid": "store-1",
+        "order_ids": [],
+        "order_key": "ok-51d0e6aa",
+        "type": "lookup"
+       },
+       "sig_hex": "dc7f17a2ba30d41f41b1496fe057988471499e12c88e0d64c446fc4ee9474767181ab1a16d2a746a73ff0e6b825f8a0d3cbf10a59de0611b708aaff55fe6f508"
+      }
+     ],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "not_placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-05-really-not-there",
+   "want": {
+    "first_state": "not_placed",
+    "orders": 1,
+    "second": "send"
+   }
+  },
+  {
+   "about": "The brother's order again, but under the first order's key, as when a key is made from the items. The store would take it for the first order.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [
+      {
+       "payload": {
+        "as_of": "2026-12-20T18:20:00Z",
+        "found": true,
+        "kid": "store-1",
+        "order_ids": [
+         "o-2001"
+        ],
+        "order_key": "ok-51d0e6aa",
+        "type": "lookup"
+       },
+       "sig_hex": "7b34c1beb86195e1cec1320ccf3d807a7c1e9af68d03d0d16b73d7486285a744c35633ffd81d85ee8fa900ee8279c84eb1d5bbe5b3348f61ad82fbb9b9470f0f"
+      }
+     ],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-51d0e6aa",
+     "told_before": "placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-06-brother-same-key",
+   "want": {
+    "first_state": "placed",
+    "orders": 1,
+    "second": "new_key_first"
+   }
+  },
+  {
+   "about": "The customer was told the first order was in, on a receipt the store did not sign.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [],
+     "receipts": [
+      {
+       "payload": {
+        "accepted_at": "2026-12-20T18:00:40Z",
+        "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+        "kid": "store-1",
+        "order_id": "o-2001",
+        "order_key": "ok-51d0e6aa",
+        "type": "receipt"
+       },
+       "sig_hex": "ca72061dcda678cdf3ec9324c4b79e2ac31b75f0d5d21fe41cdb58bb98689494f155014a1068059bda75484822543834b32ccdff1ada5ac3f59d044d93844b0b"
+      }
+     ]
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-07-forged-receipt",
+   "want": {
+    "first_state": "unknown",
+    "orders": null,
+    "second": "lookup_first"
+   }
+  },
+  {
+   "about": "The first night again, but he asks for other pizzas this time. The first order is still in.",
+   "case": {
+    "first": {
+     "approval": {
+      "approval_id": "ap-2026-12-20-001",
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "order_key": "ok-51d0e6aa"
+     },
+     "attempts": [
+      {
+       "order_key": "ok-51d0e6aa",
+       "sent_at": "2026-12-20T18:00:00Z",
+       "transport": "timeout"
+      }
+     ],
+     "lookups": [
+      {
+       "payload": {
+        "as_of": "2026-12-20T18:20:00Z",
+        "found": true,
+        "kid": "store-1",
+        "order_ids": [
+         "o-2001"
+        ],
+        "order_key": "ok-51d0e6aa",
+        "type": "lookup"
+       },
+       "sig_hex": "7b34c1beb86195e1cec1320ccf3d807a7c1e9af68d03d0d16b73d7486285a744c35633ffd81d85ee8fa900ee8279c84eb1d5bbe5b3348f61ad82fbb9b9470f0f"
+      }
+     ],
+     "receipts": []
+    },
+    "second": {
+     "approval_id": "ap-2026-12-20-002",
+     "approved_at": "2026-12-20T18:25:00Z",
+     "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+     "order_key": "ok-9b27c3f4",
+     "told_before": "not_placed"
+    },
+    "store_key": {
+     "ed25519_public_hex": "9914b51668860c2e749632d315325667f880d5503da8facf3264c5a76f72b772",
+     "kid": "store-1"
+    }
+   },
+   "name": "SA-08-other-pizzas",
+   "want": {
+    "first_state": "placed",
+    "orders": 1,
+    "second": "ask_customer"
+   }
+  }
+ ],
+ "corpus": "order-second-approval-v0",
+ "keys": "the test keys of order-lost-ack-v0 (tools/order_lost_ack/build_corpus.py); they sign nothing else",
+ "schema": "hs-tsunagi-second-approval-corpus-v0",
+ "spec": "tools/order_second_approval/SPEC.md"
+}

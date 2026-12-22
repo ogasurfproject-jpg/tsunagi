@@ -1573,6 +1573,53 @@
       ]
     },
     {
+      "id": "hs-order-second-approval-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-second-approval-v0 (tools/order_second_approval/reader.py), written from SPEC.md beside it, over the same language's reader of order-lost-ack-v0. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-approval-v0",
+          "cwd": "@hs/tools/order_second_approval",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 8
+        }
+      ]
+    },
+    {
+      "id": "hs-order-second-approval-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-second-approval-v0 (tools/order_second_approval/reader.mjs), written from SPEC.md beside it, over the same language's reader of order-lost-ack-v0. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-approval-v0",
+          "cwd": "@hs/tools/order_second_approval",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 8
+        }
+      ]
+    },
+    {
       "id": "babyblueviper1-invinoveritas-receipt-check",
       "ours": false,
       "author": "babyblueviper1",
