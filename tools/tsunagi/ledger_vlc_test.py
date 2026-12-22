@@ -197,11 +197,17 @@ def getter(W, w, ck, ad, over=None):
     return get
 
 
-def hgetter(W, differ=False, down=False):
+def hgetter(W, differ=False, down=False, asked=None, silent=(), differ_as="blockstream", status=None):
     def get(url):
         if down:
             raise FD.NetError(url + ": connection refused")
         for name, base in FD.EXPLORERS:
+            if url.startswith(base + "/") and asked is not None:
+                asked.append(name)
+            if url.startswith(base + "/") and name in silent:
+                if status:
+                    return status, b"busy"
+                raise FD.NetError(url + ": [Errno 101] Network is unreachable")
             if url.startswith(base + "/block-height/"):
                 x = W["headers"].get(int(url.rsplit("/", 1)[1]))
                 return (200, x[1].encode()) if x else (404, b"")
@@ -209,13 +215,15 @@ def hgetter(W, differ=False, down=False):
                 bh = url[len(base + "/block/"):-len("/header")]
                 for hx, bhx in W["headers"].values():
                     if bhx == bh:
-                        return 200, (("0" if hx[0] != "0" else "1") + hx[1:] if differ and name == "blockstream" else hx).encode()
+                        return 200, (("0" if hx[0] != "0" else "1") + hx[1:] if differ and name == differ_as else hx).encode()
                 return 404, b""
         return 404, b""
     return get
 
 
 def run(t):
+    naps = []
+    lv.SLEEP[0] = naps.append
     W = world()
     w, ck, ad = pins(STANDIN)
 
@@ -461,6 +469,37 @@ def run(t):
     bad = go(h=hgetter(W, down=True))
     t("ledger: explorers that cannot be reached leave the header not checked, and the row not ok",
       not bad["ok"] and bad["anchor"]["bitcoin_header"].startswith("not checked") and bad["grade"]["grade"] == "structural L1, attested L1")
+
+    # 2026-12-22: the spare explorer (ledger_vlc.SPARE)
+    two = (FD.EXPLORERS, FD.EXPLORER_HOSTS)
+    asked, naps[:] = [], []
+    sp = go(h=hgetter(W, asked=asked, silent=("blockstream",)))
+    t("ledger: blockstream unreachable, the spare answers like mempool: the anchor is ok, and says which two served it",
+      sp["ok"] and sp["anchor"]["bitcoin_header"] == "ok" and sp["anchor"]["explorers"] == ["mempool.space", "mempool.emzy.de"]
+      and [x["explorer"] for x in sp["anchor"]["explorers_without_answer"]] == ["blockstream"] and naps == [])
+    t("ledger: the spare is asked only after blockstream gave no answer", asked.index("emzy") > asked.index("blockstream"))
+    asked[:] = []
+    sp = go(h=hgetter(W, asked=asked, silent=("mempool",), status=429))
+    t("ledger: mempool answering 429 after its tries gave no answer; blockstream and the spare serve the header",
+      sp["ok"] and sp["anchor"]["explorers"] == ["blockstream.info", "mempool.emzy.de"])
+    asked[:] = []
+    sp = go(h=hgetter(W, asked=asked))
+    t("ledger: with both answering the spare is not asked and nothing is listed",
+      sp["ok"] and "emzy" not in asked and "explorers_without_answer" not in sp["anchor"] and sp["anchor"]["explorers"] == ["mempool.space", "blockstream.info"])
+    asked[:] = []
+    sp = go(h=hgetter(W, differ=True, asked=asked))
+    t("ledger: two explorers that answer and differ are a difference; the spare is not asked",
+      not sp["ok"] and sp["anchor"]["bitcoin_header"] == "explorers_serve_different_headers" and "emzy" not in asked)
+    sp = go(h=hgetter(W, differ=True, differ_as="emzy", silent=("blockstream",)))
+    t("ledger: a spare that answers with another header is a difference, never outvoted",
+      not sp["ok"] and sp["anchor"]["bitcoin_header"] == "explorers_serve_different_headers")
+    naps[:] = []
+    sp = go(h=hgetter(W, silent=("blockstream", "emzy")))
+    t("ledger: with fewer than two answers the block is asked again after %d s, %d times, then the header is not checked"
+      % (lv.SOURCE_WAIT, lv.SOURCE_WAITS),
+      not sp["ok"] and sp["anchor"]["bitcoin_header"].startswith("not checked") and naps == [lv.SOURCE_WAIT] * lv.SOURCE_WAITS)
+    t("ledger: furui_day's own two explorers are as they were after every anchor", two == (FD.EXPLORERS, FD.EXPLORER_HOSTS)
+      and [n for n, _b in FD.EXPLORERS] == ["mempool", "blockstream"])
 
     B = world(bad_marker=True)
     bad = go(W=B, h=hgetter(B))

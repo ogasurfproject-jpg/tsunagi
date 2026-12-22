@@ -52,6 +52,8 @@ jobs:
         run: python3 -W error -m compileall -q -f -x '(^|/)(cll_signed_checkpoint_reader|erc8404|mhw0|nenrin_cll|peer_head|trace_anchor|x402_check_payment|x402_receipt)/|hs_approval_' tools
       - name: How the board reads each output, offline
         run: python3 tools/tsunagi/run_board_test.py
+      - name: How the ledger row grades a made-up ledger, the spare explorer included (ledger_vlc_test.py), offline
+        run: python3 -I tools/tsunagi/ledger_vlc_test.py
       - name: How the implementation report reads a board, offline
         run: python3 tools/tsunagi/implementation_report_test.py
       - name: What the keep job accepts from the run job, offline

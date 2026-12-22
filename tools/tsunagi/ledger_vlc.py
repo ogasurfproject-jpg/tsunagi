@@ -36,6 +36,7 @@ anywhere but a temporary directory (and --out).
                 two block explorers (mempool.space, blockstream.info) serve the same header at that height, whose hash
                 meets its own target and whose merkle root is the proof's: the code of nenrin-verify furui-day
                 --bitcoin-header, loaded from this repository's copy of the PyPI package before any outside code runs.
+                A third explorer (mempool.emzy.de) is asked only when one of the two gives no answer (see SPARE).
   7 cut         entries 1..n of the export, byte for byte, where n is the checkpoint's ledger_head.n, then the
                 jidec-head-v1 end marker for n made from the checkpoint's head (the line the export ends with when the
                 ledger has n entries). Its hash must be the checkpoint's marker_sha256. The board also recomputes the
@@ -153,6 +154,120 @@ def http_get(url, limit, timeout=30):
             last = str(getattr(e, "reason", None) or e)
         time.sleep(2 * (i + 1))
     raise NetError("%s: %s" % (url, last))
+
+
+# 2026-12-22. The anchor asked mempool.space and blockstream.info once each, and both had to answer, so one explorer that
+# answered 429 or could not be reached for a moment put "NOT ok" on the public board for the ledger, with the workflow
+# green. The rule stays that two explorers must serve the same block hash and the same 80 byte header, byte for byte, and
+# that the header must hash to it, meet its own bits and carry the proof's merkle root (furui_day.bitcoin_header,
+# unchanged). What is new: each explorer GET is tried three times on a network error, a 429 or a 5xx (as http_get does
+# for the ledger), and a third explorer run by another operator (the ledger's door already asks it) is asked only when
+# one of the first two gives no answer. "No answer" is a network error or an HTTP error after those tries, or a body that
+# is no block hash or no 80 byte header. Two explorers that answer and differ, or a header that is wrong, are what they
+# were: never replaced and never outvoted. With fewer than two answers the block is asked again after SOURCE_WAIT
+# seconds, at most SOURCE_WAITS times in one run, and then the header is not checked, as before.
+EXPLORERS_ALL = (("mempool", "https://mempool.space/api"), ("blockstream", "https://blockstream.info/api"),
+                 ("emzy", "https://mempool.emzy.de/api"))
+SPARE = EXPLORERS_ALL[2]
+SOURCE_WAITS, SOURCE_WAIT = 2, 60
+SLEEP = [time.sleep]                # the offline test puts its own here
+SOURCE_CODE = re.compile(r"(mempool|blockstream|emzy)_(height_http_[0-9]+|header_http_[0-9]+|hash_shape|header_shape)")
+
+
+def explorer_get(url, timeout=30):
+    """(status, body bytes) from one of EXPLORERS_ALL. GET only, no redirects, at most 4096 bytes. Up to three tries on a
+    network error, a 429 or a 5xx; anything else is answered as it came."""
+    hosts = tuple(base.split("/")[2] for _n, base in EXPLORERS_ALL)
+    try:
+        u = urllib.parse.urlsplit(url)
+        port = u.port
+    except ValueError:
+        raise FD.NetError("not an allowed URL: " + url)
+    if u.scheme != "https" or u.hostname not in hosts or port not in (None, 443):
+        raise FD.NetError("not an allowed URL: " + url)
+    op = urllib.request.build_opener(_NoRedirect)
+    req = urllib.request.Request(url, headers={"user-agent": UA, "accept": "text/plain"})
+    last = None
+    for i in range(3):
+        try:
+            with op.open(req, timeout=timeout) as r:
+                return r.status, r.read(4096)
+        except urllib.error.HTTPError as e:
+            if (e.code < 500 and e.code != 429) or i == 2:
+                return e.code, e.read(4096)
+            last = "HTTP %d" % e.code
+        except (urllib.error.URLError, OSError, ValueError) as e:
+            last = str(getattr(e, "reason", None) or e)
+        SLEEP[0](2 * (i + 1))
+    raise FD.NetError("%s: %s" % (url, last))
+
+
+class _Pair:
+    """Which two explorers FD.bitcoin_header asks, for one call. It reads FD.EXPLORERS and FD.EXPLORER_HOSTS when it is
+    called, and FD is this file's own copy of the module (loaded by path above), so they are set to the two chosen here
+    and put back after the call. Every check bitcoin_header makes on what the two serve is its own and unchanged."""
+
+    def __init__(self, pair):
+        self.pair = tuple(pair)
+
+    def __enter__(self):
+        self.keep = (FD.EXPLORERS, FD.EXPLORER_HOSTS)
+        FD.EXPLORERS = self.pair
+        FD.EXPLORER_HOSTS = tuple(base.split("/")[2] for _n, base in self.pair)
+        return self
+
+    def __exit__(self, *a):
+        FD.EXPLORERS, FD.EXPLORER_HOSTS = self.keep
+        return False
+
+
+class Sources:
+    """The explorers of one run: mempool.space and blockstream.info first, the spare after them, and an explorer that gave
+    no answer earlier in this run after the others."""
+
+    def __init__(self, sleep=time.sleep):
+        self.silent, self.waits_left, self.sleep, self.no_answer = [], SOURCE_WAITS, sleep, []
+
+    def order(self):
+        return sorted(EXPLORERS_ALL, key=lambda x: self.silent.count(x[0]))
+
+
+def header_two(src, height, merkle_root, header_get):
+    """FD.bitcoin_header(height, merkle_root) from the first two explorers that answer (see SPARE).
+    -> (state, code, facts, error text or None). When fewer than two answer after the waits, the result of the first two
+    asked, as before the spare."""
+    while True:
+        pool = list(src.order())
+        pair, rest, first = pool[:2], pool[2:], None
+        while True:
+            names, asked, err = [n for n, _b in pair], [], None
+
+            def get(url):
+                asked.append(next(n for n, b in pair if url.startswith(b + "/")))
+                return header_get(url)
+            try:
+                with _Pair(pair):
+                    st, code, facts = FD.bitcoin_header(height, merkle_root, get)
+                m = None if st == "ok" else SOURCE_CODE.fullmatch(code or "")
+                who = m.group(1) if m and m.group(1) in names else None
+            except FD.NetError as x:
+                st, code, facts, err = "fail", None, None, str(x)
+                who = asked[-1] if asked else names[0]
+            if first is None:
+                first = (st, code, facts, err)
+            if who is None:
+                return st, code, facts, err
+            if who not in src.silent:
+                src.silent.append(who)
+            src.no_answer.append({"block": height, "explorer": who, "code": code or "no answer: " + (err or "")[:120]})
+            if not rest:
+                break
+            pair = [p for p in pair if p[0] != who] + [rest.pop(0)]
+        if src.waits_left < 1:
+            return first
+        src.waits_left -= 1
+        print("ledger_vlc: fewer than two explorers answered for block %d; asking again in %d s" % (height, SOURCE_WAIT), file=sys.stderr)
+        src.sleep(SOURCE_WAIT)
 
 
 def sha(b):
@@ -408,10 +523,12 @@ def anchor(get, header_get, n, e):
         out["proof"] = "ots_height_is_not_the_entry_block"
         return out
     out["proof"], out["merkle_root"] = "ok", hit[0]
-    try:
-        state, code, facts = FD.bitcoin_header(e["bitcoin_block"], hit[0], header_get or FD.http_get_explorer)
-    except FD.NetError as x:
-        out["bitcoin_header"] = "not checked: " + str(x)[:120]
+    src = Sources(SLEEP[0])
+    state, code, facts, err = header_two(src, e["bitcoin_block"], hit[0], header_get or explorer_get)
+    if src.no_answer:
+        out["explorers_without_answer"] = src.no_answer[:6]
+    if err is not None:
+        out["bitcoin_header"] = "not checked: " + err[:120]
         return out
     out["bitcoin_header"] = "ok" if state == "ok" else code
     if facts:
