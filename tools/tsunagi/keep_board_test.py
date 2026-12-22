@@ -18,7 +18,10 @@ def t(name, ok):
 
 
 def reseal(b):
-    """What an attacker in the run job would do: recompute the board's own sha256 after changing it."""
+    """What an attacker in the run job would do: recompute the board's own digests after changing it (a board made before
+    2026-12-21 has no board_core_sha256)."""
+    if "board_core_sha256" in b:
+        b["board_core_sha256"] = RB.BOARD_CORE.core_sha256(b)
     b["board_sha256"] = hashlib.sha256(RB.canonical({k: v for k, v in b.items() if k != "board_sha256"}).encode()).hexdigest()
     return b
 
@@ -139,6 +142,12 @@ outside = next(r["implementation"] for r in board0["runs"] if not r["ours"])
 b = copy.deepcopy(board0); b["summary"]["passed"] -= 1   # not resealed
 code, lines, _ = run_keep(b)
 t("refuse: a board whose sha256 does not recompute", code == 1 and any("board_sha256" in x for x in lines))
+if "board_core_sha256" in board0:
+    b = copy.deepcopy(board0); b["board_core_sha256"] = "0" * 64
+    b["board_sha256"] = hashlib.sha256(RB.canonical({k: v for k, v in b.items() if k != "board_sha256"}).encode()).hexdigest()
+    code, lines, out = run_keep(b)
+    t("refuse: a board whose core digest does not recompute, with its own sha256 made to fit",
+      code == 1 and any("board_core_sha256 does not recompute" in x for x in lines))
 refused("an implementation that is not in the registry", lambda b: b["implementations"].update(
     {"evil-impl": dict(b["implementations"][first], id="evil-impl")}), "not a row of implementations.json")
 refused("a path in an implementation id", lambda b: b["implementations"].update(
