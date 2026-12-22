@@ -93,7 +93,10 @@ of them disagree. A disagreement is a finding about the spec, the reference or t
 triages it, never this script.
 
 History and badges: each run is added to history.json (consecutive passing runs, the commit each cell last moved to),
-and badges/<id>.json is a shields.io endpoint an author can put in their own README.
+and badges/<id>.json is a shields.io endpoint an author can put in their own README. A row whose setup could not fetch
+over the network (npm, PyPI, the Go module proxy, NuGet) is not run with a reason that says so; its history cell keeps
+the previous night's result and counts the days in a row (fetch_failed), and night_alarm.py ends the nightly keep job
+red after FETCH_RED_NIGHTS such days.
 
 The ledger, graded by an outside checker (ledger_vlc.py): each night this project's own JIDEC ledger is read by VLC-1's
 vlc-check 1.0.0 (Matthew Moore, MIT; wheel and adapter pinned by sha256) against the head in the newest checkpoint entry
@@ -764,6 +767,51 @@ def tails(err, out, cap=300):
     if e and o:
         return "stderr: %s ; stdout: %s" % (plain(err, cap // 2), plain(out, cap - cap // 2))
     return e or o
+
+
+# A setup step that could not fetch what it installs (npm, PyPI, the Go module proxy, NuGet, a download) because the
+# network or the registry failed, not because the implementation is wrong. Such a row is not run, as before, and its
+# reason starts with FETCH_REASON, so the history carries the previous night's result beside it and counts the UTC days
+# in a row (update_history), BOARD.md shows both, and night_alarm.py ends the keep job red once the same cell has failed
+# to fetch on FETCH_RED_NIGHTS days in a row (2026-12-22: until then such a row was not run and the workflow silently
+# green, night after night). A 404, a version that does not exist or a build error is the implementation's own finding,
+# never a fetch failure: only the network's and the registry's own failures are matched.
+FETCH_FAILED = "a fetch over the network failed"
+FETCH_REASON = re.compile(r"setup failed \(exit -?[0-9]+\), a fetch over the network failed \(")
+FETCH_RED_NIGHTS = 2
+FETCH_MARKERS = re.compile(
+    r"\b(?:ETIMEDOUT|ESOCKETTIMEDOUT|ECONNRESET|ECONNREFUSED|EAI_AGAIN|ENOTFOUND|ENETUNREACH|EHOSTUNREACH)\b"
+    r"|\bnpm (?:ERR!|error) code E(?:5[0-9][0-9]|429)\b"
+    r"|Max retries exceeded|ConnectTimeoutError|ReadTimeoutError|Read timed out|Temporary failure in name resolution"
+    r"|Name or service not known|Could not resolve host|No route to host|Connection refused|Connection reset by peer"
+    r"|Network is unreachable|TLS handshake timeout|i/o timeout|error sending request for url|Could not fetch URL"
+    r"|urlopen error|HTTP Error (?:5[0-9][0-9]|429)\b|\b(?:502 Bad Gateway|503 Service Unavailable|504 Gateway Time-?out)\b"
+    r"|\b429 Too Many Requests\b|\bNU1301\b|Unable to load the service index")
+FETCH_SCAN = 200000   # the last characters of each stream that are searched; a registry's error is near the end
+
+
+def fetch_failure(err, out):
+    """The first network or registry failure marker in what a failed setup step printed (stderr, then stdout), or None."""
+    for s in (err, out):
+        if isinstance(s, str) and s:
+            m = FETCH_MARKERS.search(s[-FETCH_SCAN:])
+            if m:
+                return plain(m.group(0), 40)
+    return None
+
+
+def setup_failed_reason(code, err, out):
+    """The reason of a row whose setup step failed: a fetch failure says so first (FETCH_REASON), anything else as before."""
+    net = fetch_failure(err, out)
+    if net:
+        return "setup failed (exit %d), %s (%s): %s" % (code, FETCH_FAILED, net, tails(err, out))
+    return "setup failed (exit %d): %s" % (code, tails(err, out))
+
+
+def is_fetch_failure(r):
+    """Whether a board row was not run because its setup could not fetch over the network (setup_failed_reason)."""
+    return (isinstance(r, dict) and r.get("status") == "not_run" and isinstance(r.get("reason"), str)
+            and FETCH_REASON.match(r["reason"]) is not None)
 
 
 def bounded(v, depth=0):
@@ -1513,7 +1561,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     code, out, err, secs = outside(impl["id"], skey,
                                                    lambda: sh([expand(x, impl_dir, HERE, vectors) for x in run["setup"]], cwd=cwd, env=env))
                     if code != 0:
-                        row.update({"status": "not_run", "reason": "setup failed (exit %d): %s" % (code, tails(err, out))})
+                        row.update({"status": "not_run", "reason": setup_failed_reason(code, err, out)})
                         tampered = after_outside(impl["id"], skey, snap)
                         if tampered:
                             row.update({"tampered_with": tampered[:20],
@@ -1791,6 +1839,21 @@ def update_history(prev, board):
         key = cell_key(r)
         c = hist["cells"].get(key) or {"first_seen": day, "first_pass": None, "streak": 0, "commit": None, "commit_since": day, "runs": []}
         passed = bool(r.get("passed"))
+        # A row whose setup could not fetch over the network (is_fetch_failure): the cell keeps the night before the
+        # first such night as previous_night ([day, passed, commit], as in runs) and counts the UTC days in a row in
+        # nights; any other night clears it. night_alarm.py reads nights; BOARD.md shows both beside the reason.
+        if is_fetch_failure(r):
+            ff = c.get("fetch_failed")
+            if not (isinstance(ff, dict) and isinstance(ff.get("last"), str) and isinstance(ff.get("nights"), int)):
+                ff = {"since": day, "last": day, "nights": 1,
+                      "previous_night": c["runs"][-1] if isinstance(c.get("runs"), list) and c["runs"] else None}
+            elif ff["last"][:10] != day[:10]:
+                ff = dict(ff, last=day, nights=ff["nights"] + 1)
+            else:
+                ff = dict(ff, last=day)
+            c["fetch_failed"] = ff
+        else:
+            c.pop("fetch_failed", None)
         c["streak"] = c["streak"] + 1 if passed else 0
         if passed and not c["first_pass"]:
             c["first_pass"] = day
@@ -1808,6 +1871,20 @@ def update_history(prev, board):
     if isinstance(board.get("octa_vlc"), dict):   # one row a night: OCTA's previous UTC day (octa_vlc.history_row)
         hist["octa_vlc"] = (hist.get("octa_vlc", []) + [OCTA_VLC.history_row(day, board["octa_vlc"])])[-HISTORY_KEEP:]
     return hist
+
+
+def fetch_alarm(hist, board, nights=FETCH_RED_NIGHTS):
+    """The cells of this board whose setup could not fetch over the network on `nights` UTC days in a row or more:
+    [(cell key, nights, since)]. Read after update_history has counted this board's night."""
+    cells = (hist or {}).get("cells") if isinstance(hist, dict) else None
+    out = []
+    for r in (board or {}).get("runs") or []:
+        if not is_fetch_failure(r):
+            continue
+        ff = (cells or {}).get(cell_key(r), {}).get("fetch_failed") if isinstance(cells, dict) else None
+        if isinstance(ff, dict) and isinstance(ff.get("nights"), int) and ff["nights"] >= nights:
+            out.append((cell_key(r), ff["nights"], str(ff.get("since"))[:10]))
+    return out
 
 
 def badges(board):
@@ -1851,12 +1928,19 @@ def to_md(board, hist=None):
     for r in board["runs"]:
         h = heads[r["implementation"]]
         who = h["author"] + (" (this project)" if r["ours"] else "")
+        c = cells.get(cell_key(r), {})
         if r["status"] != "ran":
             res = "not run: " + r["reason"]
+            ff = c.get("fetch_failed")
+            if is_fetch_failure(r) and isinstance(ff, dict):
+                pn = ff.get("previous_night")
+                prev_txt = ("%s, %s at %s" % (str(pn[0])[:10], "pass" if pn[1] else "not a pass", pn[2] or "no commit")
+                            if isinstance(pn, list) and len(pn) == 3 else "none recorded")
+                res += " (could not fetch on %s UTC day(s) in a row since %s; the previous night's result: %s)" % (
+                    ff.get("nights"), str(ff.get("since"))[:10], prev_txt)
         else:
             res = "%s %s/%s" % ("pass" if r["passed"] else "FAIL", r.get("reproduced"), r.get("expected_total"))
         link = r["implementation"] if not h["repo"] else "[%s](%s)" % (r["implementation"], h["repo"][:-4] if h["repo"].endswith(".git") else h["repo"])
-        c = cells.get(cell_key(r), {})
         streak = str(c.get("streak", "")) + ((" (since %s)" % c["first_pass"][:10]) if c.get("first_pass") and c.get("streak") else "")
         by = {"board": "board", "implementation": "self"}.get(r.get("scored_by"), "")
         corpus = r["corpus"] + ((" (%s)" % {"saved": "saved reports", "rerun": "checkers run again"}.get(r.get("mode"), r.get("mode")))

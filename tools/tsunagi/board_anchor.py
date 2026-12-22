@@ -146,6 +146,25 @@ def accept(files, board, board_raw, anchors_dir):
     return written, refused
 
 
+def anchored(board, board_raw, anchors_dir):
+    """The name (<day> or <day>.<n>) whose .board.txt names this board and whose .board.ots is an OpenTimestamps proof
+    of that .txt, in anchors_dir; None when the board has no anchor there. night_alarm.py reads it after accept(): a
+    night's board can only be stamped that night (a later stamp proves a later time), so a missing anchor is red."""
+    want = text_for(board, board_raw).encode("utf-8")
+    for n in range(1, 100):
+        base = board["measured_at"][:10] if n == 1 else "%s.%d" % (board["measured_at"][:10], n)
+        t = os.path.join(anchors_dir, base + ".board.txt")
+        if not os.path.exists(t):
+            return None
+        if open(t, "rb").read() != want:
+            continue
+        o = os.path.join(anchors_dir, base + ".board.ots")
+        if os.path.exists(o) and ots_digest(open(o, "rb").read()) == hashlib.sha256(want).hexdigest():
+            return base
+        return None
+    return None
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)

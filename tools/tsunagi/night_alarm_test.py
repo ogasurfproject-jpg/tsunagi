@@ -1,0 +1,187 @@
+#!/usr/bin/env python3
+"""Offline tests of the nightly keep job's alarms (night_alarm.py): a board no calendar stamped, and a row whose setup
+could not fetch over the network (run_board.py fetch_failure, update_history, to_md, fetch_alarm). No network."""
+import contextlib, hashlib, importlib.util, io, json, os, sys, tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+
+
+def load(name):
+    spec = importlib.util.spec_from_file_location("t_" + name, os.path.join(HERE, name + ".py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+RB, BA, NA, KB = load("run_board"), load("board_anchor"), load("night_alarm"), load("keep_board")
+FAILED = []
+
+
+def t(name, cond):
+    print(("ok   " if cond else "FAIL ") + name)
+    if not cond:
+        FAILED.append(name)
+
+
+# ---- which setup failures are the network's or the registry's (each from what the tool prints)
+NET = {
+    "npm, a timeout": ("npm error code ETIMEDOUT\nnpm error network request to https://registry.npmjs.org/x failed\n", ""),
+    "npm, the registry's 503": ("npm ERR! code E503\nnpm ERR! 503 Service Unavailable - GET https://registry.npmjs.org/x\n", ""),
+    "pip, retries": ("", "WARNING: Retrying ... ConnectTimeoutError\nERROR: Could not find a version ... Max retries exceeded with url\n"),
+    "pip, DNS": ("socket.gaierror: [Errno -3] Temporary failure in name resolution\n", ""),
+    "uv": ("error: Failed to download `cryptography==50.0.1`\n  Caused by: error sending request for url (https://files.pythonhosted.org/x)\n", ""),
+    "the Go proxy": ("go: github.com/a/b@v1.2.3: Get \"https://proxy.golang.org/github.com/a/b/@v/v1.2.3.mod\": dial tcp: lookup proxy.golang.org: i/o timeout\n", ""),
+    "NuGet": ("", "error NU1301: Unable to load the service index for source https://api.nuget.org/v3/index.json.\n"),
+    "a download (bun_setup.py)": ("urllib.error.URLError: <urlopen error [Errno 104] Connection reset by peer>\n", ""),
+    "git over https": ("fatal: unable to access 'https://github.com/a/b/': Could not resolve host: github.com\n", ""),
+}
+for what, (err, out) in NET.items():
+    t("fetch failure: %s is the network's" % what, RB.fetch_failure(err, out) is not None)
+OWN = {
+    "npm, no such package (404)": ("npm error code E404\nnpm error 404 Not Found - GET https://registry.npmjs.org/nope\n", ""),
+    "pip, no such version": ("", "ERROR: No matching distribution found for nope==9.9\n"),
+    "go, no such revision": ("go: github.com/a/b@v9.9.9: invalid version: unknown revision v9.9.9\n", ""),
+    "dotnet, a build error": ("", "Program.cs(3,1): error CS1002: ; expected\n"),
+    "a test that fails": ("AssertionError: 4 != 5\n", "1 failed, 4 passed\n"),
+    "a timeout of the step itself": ("timeout after 900s", ""),
+}
+for what, (err, out) in OWN.items():
+    t("fetch failure: %s is the implementation's own finding, not the network's" % what, RB.fetch_failure(err, out) is None)
+t("fetch failure: only the end of a very long output is read", RB.fetch_failure("ETIMEDOUT " + "x" * (RB.FETCH_SCAN + 10), "") is None)
+
+r_net = RB.setup_failed_reason(1, "npm error code ETIMEDOUT\n", "")
+r_own = RB.setup_failed_reason(1, "npm error code E404\n", "")
+t("reason: a fetch failure says so first, with the marker, and the tail after it",
+  r_net.startswith("setup failed (exit 1), a fetch over the network failed (ETIMEDOUT): ") and r_net.endswith("npm error code ETIMEDOUT"))
+t("reason: any other setup failure reads as before", r_own == "setup failed (exit 1): npm error code E404")
+t("reason: plain text the keep job accepts", KB.is_plain(r_net) and RB.plain(r_net, 1000) == r_net)
+row = lambda reason, status="not_run": {"implementation": "x", "corpus": "c", "scored_by": "implementation", "status": status,
+                                        "reason": reason, "commit": "c" * 40, "passed": False, "ours": False}
+t("is_fetch_failure: the fetch reason of a row not run", RB.is_fetch_failure(row(r_net)))
+t("is_fetch_failure: not another setup failure, nor a row that ran, nor words an implementation printed after the colon",
+  not RB.is_fetch_failure(row(r_own)) and not RB.is_fetch_failure(row(r_net, "ran"))
+  and not RB.is_fetch_failure(row("setup failed (exit 1): setup failed (exit 1), a fetch over the network failed (x): y"))
+  and not RB.is_fetch_failure(row("the repository could not be cloned: " + r_net)))
+
+# ---- through run_board itself: a setup step that cannot reach its registry, and one that is broken
+with tempfile.TemporaryDirectory(prefix="tsunagi-fetch-") as td:
+    setup_net = os.path.join(td, "setup_net.py")
+    open(setup_net, "w").write("import sys\nsys.stderr.write('npm error code EAI_AGAIN\\nnpm error request to https://registry.npmjs.org/x failed\\n')\nsys.exit(1)\n")
+    setup_own = os.path.join(td, "setup_own.py")
+    open(setup_own, "w").write("import sys\nsys.stderr.write('npm error code E404\\n')\nsys.exit(1)\n")
+    say = os.path.join(td, "say.py")
+    open(say, "w").write("print('5/5 verdict signatures reproduced')\n")
+    spec = {"implementations": [
+        {"id": "n", "ours": False, "author": "a", "repo": None, "language": "JavaScript",
+         "runs": [{"corpus": "nenrin-interop-v0", "cwd": td, "setup": [sys.executable, setup_net], "cmd": [sys.executable, say],
+                   "parse": "count_line", "total": 5}]},
+        {"id": "o", "ours": False, "author": "a", "repo": None, "language": "JavaScript",
+         "runs": [{"corpus": "nenrin-interop-v0", "cwd": td, "setup": [sys.executable, setup_own], "cmd": [sys.executable, say],
+                   "parse": "count_line", "total": 5}]}], "pairs": []}
+    with contextlib.redirect_stdout(io.StringIO()):
+        rows, _, _, _ = RB.run_board(spec, os.path.join(td, "ext"))
+    t("run_board: a setup that cannot reach its registry is not run, and its reason says the fetch failed",
+      rows[0]["status"] == "not_run" and RB.is_fetch_failure(rows[0]) and "(EAI_AGAIN)" in rows[0]["reason"])
+    t("run_board: a setup that fails on its own is not run, as before", rows[1]["status"] == "not_run" and not RB.is_fetch_failure(rows[1])
+      and rows[1]["reason"].startswith("setup failed (exit 1): "))
+
+# ---- history: the previous night's result, the days in a row, and the alarm
+def board(day, runs):
+    return {"measured_at": day + "T18:53:00Z", "runs": runs}
+
+
+ok_row = dict(row(None, "ran"), passed=True, reproduced=5, expected_total=5)
+ok_row.pop("reason")
+h = RB.update_history(None, board("2026-12-18", [ok_row]))
+h = RB.update_history(h, board("2026-12-19", [row(r_net)]))
+cell = h["cells"]["x | c"]
+t("history: the first night that cannot fetch keeps the night before as the previous night's result, and counts 1",
+  cell["fetch_failed"] == {"since": "2026-12-19T18:53:00Z", "last": "2026-12-19T18:53:00Z", "nights": 1,
+                           "previous_night": ["2026-12-18T18:53:00Z", True, "c" * 8]})
+t("alarm: one night that cannot fetch is not red", RB.fetch_alarm(h, board("2026-12-19", [row(r_net)])) == [])
+h_same = RB.update_history(json.loads(json.dumps(h)), board("2026-12-19", [row(r_net)]))
+t("history: a second run on the same UTC day (a person ran it again) is not a second night",
+  h_same["cells"]["x | c"]["fetch_failed"]["nights"] == 1)
+h = RB.update_history(h, board("2026-12-20", [row(r_net)]))
+cell = h["cells"]["x | c"]
+t("history: the next day it still cannot fetch counts 2 and keeps the same previous night's result",
+  cell["fetch_failed"]["nights"] == 2 and cell["fetch_failed"]["previous_night"] == ["2026-12-18T18:53:00Z", True, "c" * 8]
+  and cell["fetch_failed"]["since"].startswith("2026-12-19"))
+t("alarm: two UTC days in a row that cannot fetch is red, naming the cell, the days and since when",
+  RB.fetch_alarm(h, board("2026-12-20", [row(r_net)])) == [("x | c", 2, "2026-12-19")])
+hb = RB.update_history(json.loads(json.dumps(h)), board("2026-12-21", [ok_row]))
+t("history: a night that runs again clears the count", "fetch_failed" not in hb["cells"]["x | c"])
+hb = RB.update_history(json.loads(json.dumps(h)), board("2026-12-21", [row(r_own)]))
+t("history: a night not run for the implementation's own reason clears it too, and is no alarm",
+  "fetch_failed" not in hb["cells"]["x | c"] and RB.fetch_alarm(hb, board("2026-12-21", [row(r_own)])) == [])
+h0 = RB.update_history(None, board("2026-12-19", [row(r_net)]))
+t("history: a new cell that cannot fetch on its first night has no previous night's result",
+  h0["cells"]["x | c"]["fetch_failed"]["previous_night"] is None)
+t("history: an old history.json without the field is read as before", RB.update_history(
+    {"schema": "hs-tsunagi-history-v0", "cells": {"x | c": {"first_seen": "d", "first_pass": None, "streak": 0, "commit": None,
+                                                           "commit_since": "d", "runs": []}}}, board("2026-12-19", [ok_row]))["cells"]["x | c"]["streak"] == 1)
+
+# ---- BOARD.md: the reason, the days in a row and the previous night's result
+heads = {"x": {"author": "a", "repo": None}}
+b20 = dict(board("2026-12-20", [row(r_net)]), board_sha256="0" * 64, implementations=heads,
+           summary={"passed": 0, "runs": 1, "outside_passed": 0}, pairs=[])
+md = RB.to_md(b20, h)
+t("BOARD.md: the row says not run, the fetch failure, the days in a row and the previous night's result",
+  "not run: setup failed (exit 1), a fetch over the network failed (ETIMEDOUT)" in md
+  and "could not fetch on 2 UTC day(s) in a row since 2026-12-19; the previous night's result: 2026-12-18, pass at cccccccc" in md)
+md_own = RB.to_md(dict(b20, runs=[row(r_own)]), hb)
+t("BOARD.md: another reason reads as before", "not run: setup failed (exit 1): npm error code E404 |" in md_own
+  and "previous night" not in md_own)
+
+# ---- the anchor
+with tempfile.TemporaryDirectory(prefix="tsunagi-alarm-") as td:
+    an = os.path.join(td, "anchors"); os.makedirs(an)
+    kb = {"schema": "hs-tsunagi-board-v1", "measured_at": "2026-12-20T18:53:00Z", "repository_commit": "a" * 40,
+          "implementations": {}, "runs": [], "pairs": [], "summary": {}, "board_sha256": "b" * 64}
+    raw = json.dumps(kb, sort_keys=True).encode()
+    text = BA.text_for(kb, raw).encode()
+    ots = lambda d: BA.OTS_MAGIC + b"\x01\x08" + bytes.fromhex(d) + b"\xf0\x10calendar"
+    t("anchor: a board with no anchor at all is red", NA.alarms(kb, raw, {"cells": {}}, an) != [])
+    BA.accept({"2026-12-20.board.txt": text}, kb, raw, an)
+    t("anchor: a .txt the keep job wrote without its .ots (no calendar stamped it) is red",
+      os.path.exists(os.path.join(an, "2026-12-20.board.txt")) and len(NA.alarms(kb, raw, {"cells": {}}, an)) == 1)
+    open(os.path.join(an, "2026-12-20.board.ots"), "wb").write(ots(hashlib.sha256(text).hexdigest()))
+    t("anchor: the board's .txt and an .ots of its sha256 is no alarm", NA.alarms(kb, raw, {"cells": {}}, an) == []
+      and BA.anchored(kb, raw, an) == "2026-12-20")
+    kb2 = dict(kb, board_sha256="c" * 64)
+    raw2 = json.dumps(kb2, sort_keys=True).encode()
+    t("anchor: a second board of the same day is not covered by the first one's anchor", BA.anchored(kb2, raw2, an) is None)
+    text2 = BA.text_for(kb2, raw2).encode()
+    open(os.path.join(an, "2026-12-20.2.board.txt"), "wb").write(text2)
+    open(os.path.join(an, "2026-12-20.2.board.ots"), "wb").write(ots("0" * 64))
+    t("anchor: an .ots that is not a proof of its .txt is red", BA.anchored(kb2, raw2, an) is None)
+    open(os.path.join(an, "2026-12-20.2.board.ots"), "wb").write(ots(hashlib.sha256(text2).hexdigest()))
+    t("anchor: the second board with its own .txt and .ots is anchored as <day>.2", BA.anchored(kb2, raw2, an) == "2026-12-20.2")
+
+    # the command the keep job runs, and its exit code
+    bp = os.path.join(td, "board.json"); open(bp, "wb").write(raw)
+    hp = os.path.join(td, "history.json"); open(hp, "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+    def cli(*a):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = NA.main(list(a))
+        return code, buf.getvalue()
+    code, outp = cli("--board", bp, "--history", hp, "--anchors", an)
+    t("cli: an anchored board and no fetch alarm exits 0", code == 0 and "none" in outp)
+    empty = os.path.join(td, "empty"); os.makedirs(empty)
+    code, outp = cli("--board", bp, "--history", hp, "--anchors", empty)
+    t("cli: no anchor exits 1 and says so", code == 1 and outp.startswith("RED anchor: "))
+    fb = dict(kb, runs=[row(r_net)])
+    fbp = os.path.join(td, "fboard.json"); open(fbp, "w").write(json.dumps(fb))
+    hp2 = os.path.join(td, "history2.json"); open(hp2, "w").write(json.dumps(h))
+    code, outp = cli("--board", fbp, "--history", hp2)
+    t("cli: a row that could not fetch two days in a row exits 1 and names it (anchor not checked without --anchors)",
+      code == 1 and "RED fetch: x | c could not fetch over the network on 2 UTC days in a row (since 2026-12-19)" in outp
+      and "anchor" not in outp)
+    code, outp = cli("--board", os.path.join(td, "none.json"), "--history", hp)
+    t("cli: a board that cannot be read exits 2", code == 2)
+
+if FAILED:
+    print("\nFAILED: %d" % len(FAILED))
+    sys.exit(1)
+print("\nALL PASS (tsunagi: night alarms)")

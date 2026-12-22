@@ -27,7 +27,9 @@
 # implementation not run, with the reason, on the board.
 #
 # A run of someone else's code that fails is written on the board as a failure, never hidden, and the workflow stays
-# green: the board is the finding. Only a broken board tool (an offline test fails, python crashes) is red.
+# green: the board is the finding. Only a broken board tool (an offline test fails, python crashes) is red, and, after
+# the board is kept, the night's alarms (tools/tsunagi/night_alarm.py, 2026-12-22): a night whose board no calendar
+# stamped, and a row whose setup could not fetch over the network (npm, PyPI, the Go proxy, NuGet) two UTC days in a row.
 #
 # When: hs-cron-dispatch starts this workflow at 18:53 UTC (03:53 JST, 0.3.4), because GitHub starts schedules hours
 # late (12-02 at 15:17 UTC, 12-03 at 19:57 UTC, 12-04 not four hours after its time). GitHub's own schedule stays as a
@@ -133,6 +135,8 @@ jobs:
         run: python3 -I tools/tsunagi/test_tally_rederivations.py
       - name: Which tapes the score job replays, offline
         run: python3 -I tools/tsunagi/tape_gate_test.py
+      - name: The night's alarms (an anchor no calendar stamped, a row that could not fetch), offline
+        run: python3 -I tools/tsunagi/night_alarm_test.py
       - name: Each implementation recorded in its own run, the board scored where none runs, offline
         run: python3 -I tools/tsunagi/record_replay_test.py
       - name: What every job of this run shares (implementations, the commit each runs, fresh bundles)
@@ -370,7 +374,9 @@ jobs:
   # OpenTimestamps client (pinned by hash, requirements/ots.txt) and reads other repositories' attestations (gh). It
   # hands the keep job, as job outputs, the night's anchor files and the re-derivation receipts; the keep job writes only
   # what board_anchor.py accept and rederive_receipts.py render let through (tools/tsunagi/REDERIVE.md). A calendar or
-  # the API being down costs that night's anchor or receipts, never the board.
+  # the API being down costs that night's anchor or receipts, never the board. One calendar that answers is enough
+  # (ots stamp -m 1); when none does, the keep job keeps the board and then ends red (night_alarm.py): that night's board
+  # can never be stamped later.
   seal:
     needs: score
     if: ${{ !cancelled() && needs.score.result == 'success' }}
@@ -423,7 +429,7 @@ jobs:
           name=$(python3 -I tools/tsunagi/board_anchor.py text --board "$RUNNER_TEMP/board.json" --anchors ops/tsunagi/anchors --out "$out")
           echo "anchor: $name" | tee -a "$GITHUB_STEP_SUMMARY"
           case "$name" in
-            *.board.txt) if ots stamp "$out/$name"; then mv "$out/$name.ots" "$out/${name%.txt}.ots"; else rm -f "$out/$name"; echo "the calendars did not stamp tonight's board" | tee -a "$GITHUB_STEP_SUMMARY"; fi ;;
+            *.board.txt) if ots stamp -m 1 "$out/$name"; then mv "$out/$name.ots" "$out/${name%.txt}.ots"; else rm -f "$out/$name"; echo "no calendar stamped tonight's board; the keep job will end red after keeping it" | tee -a "$GITHUB_STEP_SUMMARY"; fi ;;
           esac
           for f in $(python3 -I tools/tsunagi/board_anchor.py todo --anchors ops/tsunagi/anchors); do
             cp "ops/tsunagi/anchors/$f" "$RUNNER_TEMP/up.ots"
@@ -570,3 +576,13 @@ jobs:
           subject-path: |
             ${{ runner.temp }}/attest/board.json
             ${{ runner.temp }}/attest/board-core.json
+      # After the board is kept and attested, so neither alarm can cost it (tools/tsunagi/night_alarm.py). Red when the
+      # board just kept has no OpenTimestamps anchor (no calendar answered, or the seal job did not finish: that night
+      # can never be stamped later, so one night is red), or when a row's setup could not fetch over the network on two
+      # UTC days in a row (one such day stays green, and BOARD.md shows that row's previous night's result).
+      - name: The night's alarms (the board's anchor, the rows that could not fetch)
+        if: ${{ !cancelled() && steps.k.outputs.kept == '1' }}
+        run: |
+          set -o pipefail
+          python3 -I tools/tsunagi/night_alarm.py --board ops/tsunagi/board.json --history ops/tsunagi/history.json \
+            --anchors ops/tsunagi/anchors | tee -a "$GITHUB_STEP_SUMMARY"
