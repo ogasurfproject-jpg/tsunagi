@@ -45,10 +45,15 @@ jobs:
           cache: false
       - name: What the implementations need (pinned)
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: Every workflow file parses (GitHub runs none of a file that does not, the nightly board included)
+        run: |
+          ruby -ryaml -e 'Dir[".github/workflows/*.yml"].sort.each { |f| d = YAML.load_file(f); abort "#{f}: no jobs" unless d.is_a?(Hash) && d["jobs"].is_a?(Hash) && !d["jobs"].empty?; puts "ok   #{f}" }'
       - name: This repository's own Python compiles with warnings treated as errors
         run: python3 -W error -m compileall -q -f -x '(^|/)(cll_signed_checkpoint_reader|erc8404|mhw0|nenrin_cll|peer_head|trace_anchor|x402_check_payment|x402_receipt)/|hs_approval_' tools
       - name: How the board reads each output, offline
         run: python3 tools/tsunagi/run_board_test.py
+      - name: How the ledger row grades a made-up ledger, the spare explorer included (ledger_vlc_test.py), offline
+        run: python3 -I tools/tsunagi/ledger_vlc_test.py
       - name: How the implementation report reads a board, offline
         run: python3 tools/tsunagi/implementation_report_test.py
       - name: What the keep job accepts from the run job, offline
@@ -93,6 +98,10 @@ jobs:
         run: python3 -I tools/trace_anchor/hs_trace_policy_test.py
       - name: How the OCTA row grades a made-up day and reads it a second time (octa_vlc.py, octa_read.py), offline
         run: python3 -I tools/tsunagi/octa_vlc_test.py
+      - name: Step 11 of the OCTA row, the drand beacon (octa_beacon_test.py), with py_ecc pinned by sha256 (requirements/drand.txt)
+        run: |
+          python3 -m pip install --disable-pip-version-check --require-hashes --only-binary=:all: -r tools/tsunagi/requirements/drand.txt
+          TSUNAGI_DRAND_REQUIRED=1 python3 -I tools/tsunagi/octa_beacon_test.py
       - name: How tsunagi-conformance-outside fetches an outside repository at one commit, offline
         run: python3 -I tools/tsunagi/selftest/fetch_at_test.py
       - name: How the Go adapter is built inside the SDK's checkout, offline

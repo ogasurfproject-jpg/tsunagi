@@ -277,8 +277,10 @@ inside `board_sha256`), one line a night in `history.json`, and a section of BOA
   `dada2c99`, sha256 `5c6d1c9c...`.
 - The head is not read from the export. It is the end-marker hash in the newest `nenrin-head-checkpoint-v1` entry whose
   OpenTimestamps proof is confirmed. The board checks that the proof commits the entry's claim to the block the entry
-  names, and that mempool.space and blockstream.info serve the same header for that block (the code of
-  `nenrin-verify furui-day --bitcoin-header`).
+  names, and that two block explorers serve the same header for that block (the code of
+  `nenrin-verify furui-day --bitcoin-header`): mempool.space and blockstream.info, and mempool.emzy.de only when one
+  of those two gives no answer after three tries. Two that answer and differ are never outvoted; the row's `anchor`
+  names the two that served the header and lists any explorer that gave no answer.
 - The log graded is entries 1..n of the export as served, n being the checkpoint's `ledger_head.n`, then the
   `jidec-head-v1` marker for n: byte for byte the export the ledger serves when it has n entries. Entries after n wait
   for the next checkpoint.
