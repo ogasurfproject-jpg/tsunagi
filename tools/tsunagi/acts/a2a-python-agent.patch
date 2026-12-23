@@ -79,10 +79,10 @@ index eead94c..41640e3 100644
      said = _first_text(context.message).strip().lower()
 diff --git a/itk/acts_card_verify.py b/itk/acts_card_verify.py
 new file mode 100644
-index 0000000..1dcac7c
+index 0000000..4ad393e
 --- /dev/null
 +++ b/itk/acts_card_verify.py
-@@ -0,0 +1,73 @@
+@@ -0,0 +1,81 @@
 +"""The `tck-card-verify` behaviour: does this SDK's client accept a signed card?
 +
 +The runner sends `{agentCard, keys}` in a data part: a signed Agent Card as an
@@ -91,8 +91,9 @@ index 0000000..1dcac7c
 +SDK's own signature verifier, and answers `{verified: true}` or
 +`{verified: false}`.
 +
-+Only a `SignatureVerificationError` is an answer of `false`. Any other error is
-+raised, so a card the SDK could not read never looks like a card it refused.
++Only a `SignatureVerificationError` is an answer of `false`, and only when every
++key the signatures name was in the test. A missing key, like a card the SDK could
++not read, is raised, so it never looks like a card the SDK refused.
 +"""
 +
 +from __future__ import annotations
@@ -101,7 +102,7 @@ index 0000000..1dcac7c
 +
 +import httpx
 +
-+from jwt import PyJWK
++from jwt import PyJWK, PyJWTError
 +
 +from a2a.client.card_resolver import A2ACardResolver
 +from a2a.utils.signing import (
@@ -133,12 +134,17 @@ index 0000000..1dcac7c
 +) -> dict[str, Any]:
 +    """Resolve ``card`` as the SDK's client would and report the verdict."""
 +
++    missing: list[str | None] = []
++
 +    def key_provider(kid: str | None, jku: str | None) -> PyJWK:  # noqa: ARG001
 +        # Only the keys of the test are trusted; a `jku` is never fetched.
 +        for key in keys:
 +            if key.get('kid') == kid:
 +                return PyJWK(key)
-+        raise ValueError(f'no key {kid!r} in the test')
++        # The verifier takes a `PyJWTError` as one more invalid signature and
++        # goes on to the next one, so the miss is noted here.
++        missing.append(kid)
++        raise PyJWTError(f'no key {kid!r} in the test')
 +
 +    algorithms = sorted({key['alg'] for key in keys})
 +    transport = httpx.MockTransport(lambda _: httpx.Response(200, json=card))
@@ -151,6 +157,8 @@ index 0000000..1dcac7c
 +                )
 +            )
 +        except SignatureVerificationError as exc:
++            if missing:
++                raise ValueError(f'no key {missing[0]!r} in the test') from exc
 +            return {'verified': False, 'refusal': type(exc).__name__}
 +    return {'verified': True}
 +

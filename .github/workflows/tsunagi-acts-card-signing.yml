@@ -1,16 +1,16 @@
 # TSUNAGI ACTS card signing, a proposal: a client-side Agent Card signature test for ACTS, the A2A conformance suite
 # (a2aproject/A2A#2602), run with the official ACTS runner on three official SDKs, before anyone is asked to merge it.
 #
-# tools/tsunagi/acts/card-signing.acts.yaml holds five tests (CLIENT-SIGN-001 to 005): four signed cards the client must
-# accept and one changed after signing that it must refuse. None depends on the open reading of section 8.4.1
-# (a2aproject/A2A#2122). For each SDK, tools/tsunagi/acts/a2a-<sdk>-agent.patch gives the SDK's ITK agent the behavior the
+# tools/tsunagi/acts/card-signing.acts.yaml holds six tests (CLIENT-SIGN-001 to 006): four signed cards the client must
+# accept, one changed after signing that it must refuse, and one whose key it is not given, where no verdict is the right
+# answer. None depends on the open reading of section 8.4.1 (a2aproject/A2A#2122). For each SDK, tools/tsunagi/acts/a2a-<sdk>-agent.patch gives the SDK's ITK agent the behavior the
 # tests ask for (tck-card-verify): it resolves the card with the SDK's own resolver and verifier, and nothing is dialed.
 #
 # The runner (a2aproject/a2a-itk) and the SDKs (a2aproject/a2a-python, a2a-js, a2a-go) are fetched at the commits pinned
-# below and in acts_card_sign.py; not one file of a2a-itk is changed. For each SDK the runner runs five times: the patched
-# agent at A2A 1.0 and 1.1, then three agents at 1.0 that show the tests tell a working verifier from a broken one (one
-# that always says verified, one that always says not verified, and the SDK as it is, which does not declare the
-# behavior). acts_card_sign.py judge reads every test result in the runner's reports and makes the job red unless all of
+# below and in acts_card_sign.py; not one file of a2a-itk is changed. For each SDK the runner runs six times: the patched
+# agent at A2A 1.0 and 1.1, then four agents at 1.0 that show the tests tell a working verifier from a broken one (one
+# that always says verified, one that always says not verified, one that answers a missing key as a refusal, and the SDK as
+# it is, which does not declare the behavior). acts_card_sign.py judge reads every test result in the runner's reports and makes the job red unless all of
 # that held. The tables are the job summaries; the reports are the artifacts tsunagi-acts-card-signing-<sdk>.
 #
 # Code from those four repositories runs in these jobs only: a read-only token, no secrets, nothing written back.
@@ -140,18 +140,19 @@ jobs:
                       print(text.decode("utf-8", "replace")[-6000:])
               raise
           PY
-      - name: Four agents from the one SDK checkout (patched, always-true, always-false, bare)
+      - name: Five agents from the one SDK checkout (patched, always-true, always-false, no-key, bare)
         run: |
           set -eu
           mkdir agents
-          for a in patched always-true always-false bare; do cp -a sdk "agents/$a"; done
-          for a in patched always-true always-false; do git -C "agents/$a" apply --whitespace=nowarn "$GITHUB_WORKSPACE/board/tools/tsunagi/acts/a2a-$SDK-agent.patch"; done
+          for a in patched always-true always-false no-key bare; do cp -a sdk "agents/$a"; done
+          for a in patched always-true always-false no-key; do git -C "agents/$a" apply --whitespace=nowarn "$GITHUB_WORKSPACE/board/tools/tsunagi/acts/a2a-$SDK-agent.patch"; done
           python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate "$SDK" agents/always-true true
           python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate "$SDK" agents/always-false false
-          if [ "$SDK" = go ]; then for a in patched always-true always-false bare; do (cd "agents/$a/itk" && go build -mod=readonly -o /dev/null .); done; fi
+          python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate "$SDK" agents/no-key no-key
+          if [ "$SDK" = go ]; then for a in patched always-true always-false no-key bare; do (cd "agents/$a/itk" && go build -mod=readonly -o /dev/null .); done; fi
           {
             echo ""
-            echo "agents: patched = the SDK with the patch; always-true and always-false = the same, with a verifier that answers one fixed verdict; bare = the SDK as it is"
+            echo "agents: patched = the SDK with the patch; always-true and always-false = the same, with a verifier that answers one fixed verdict; no-key = the same, answering a missing key as a refusal; bare = the SDK as it is"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The patched lock file is the one uv would write (uv lock --check), and uv's own when it is not
         if: matrix.sdk == 'python'
@@ -161,7 +162,7 @@ jobs:
             echo "uv.lock: the patch's two lines are what uv writes (uv lock --check passed)" | tee -a "$GITHUB_STEP_SUMMARY"
           else
             cat lock.txt
-            for a in patched always-true always-false; do (cd "agents/$a" && uv lock -q); done
+            for a in patched always-true always-false no-key; do (cd "agents/$a" && uv lock -q); done
             {
               echo "uv.lock: the patch's lines are NOT what uv writes; the runs below use the lock uv wrote. The difference:"
               echo '```'
@@ -193,6 +194,7 @@ jobs:
           run_one patched 1.1
           run_one always-true 1.0
           run_one always-false 1.0
+          run_one no-key 1.0
           run_one bare 1.0
       - name: What the runs show (every test result read from the reports)
         run: |

@@ -6,9 +6,9 @@ metadata:
   description: >
     The verifier of the SDK under test on five signed Agent Cards. All five are
     independent of the open question about section 8.4.1 (a2aproject/A2A#2122):
-    every reading of it gives the same bytes for them. Signing is optional in A2A,
-    so every test here is `may`. The key set is a test key and must never be
-    trusted.
+    every reading of it gives the same bytes for them. The sixth test sends the
+    first card again without its key. Signing is optional in A2A, so every test here
+    is `may`. The key set is a test key and must never be trusted.
 
 suites:
   - id: card-signing
@@ -319,3 +319,61 @@ suites:
                   match:
                     data:
                       verified: false
+
+      - id: CLIENT-SIGN-006
+        name: "A card whose key is not known gets no verdict"
+        description: >
+          The card of CLIENT-SIGN-001 with a key set that does not hold its
+          key. Some verifiers report a missing key and a refused signature as
+          the same error. The agent has to tell them apart: without the key
+          there is no verdict, and the task fails. An agent that answers
+          `verified: false` here would report a set-up without keys as a
+          refusal.
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsImprdSI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYTJhLWNhcmQtc2lnbi12MDEvdGVzdGtleV9qd2tzLmpzb24iLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJ0eXAiOiJKT1NFIn0"
+                            signature: "jkAX98oJc4IUm6400xBQWnk5_dN33PH6KSz3KYVh6mA6gvdaroVnSVxSkzT5NoNLVIN3IoAaxvHK4etXsDMelQ"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU"
+                          y: "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0"
+                          kid: "not-the-key-of-this-card"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_FAILED
