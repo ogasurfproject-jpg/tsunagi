@@ -1,0 +1,66 @@
+# Common form: an Agent Card that every reading of section 8.4.1 signs the same way
+
+The official A2A SDKs do not agree on the bytes a card signature covers
+([a2aproject/A2A#2122](https://github.com/a2aproject/A2A/issues/2122)). They differ on three things: a member the
+specification does not define, an empty or default value, and an absent REQUIRED field. Whichever way that is settled,
+someone's signed cards stop verifying somewhere.
+
+A signer does not have to wait for it. A card that holds none of those three things gives a reader nothing to decide, so
+every reading gives the same bytes. We call that common form. The signed bytes of such a card are the RFC 8785 form of the
+card itself without `signatures`. Any JCS library and any JWS library can check it, with no schema and no A2A SDK, and
+every member of the card is covered.
+
+    python3 common_form.py CARD.json            # before signing: common form, or each reason with its place
+    python3 common_form.py --bytes CARD.json    # the bytes to sign
+    python3 common_form.py --guard CARD.json    # on a card received, before the SDK's verifier is asked
+    node common_form.mjs CARD.json              # the same answers
+
+Both programs are one file each, need nothing installed beyond Python 3.9 or Node 20, and never use the network. The
+JavaScript one also runs in a browser. Neither changes the card.
+
+## What the check asks of a card
+
+| Reason | What it means | What to do |
+|---|---|---|
+| `undefined` | A2A 1.0 does not define this member here | move it into the `params` of an extension, or leave it out |
+| `empty` | an empty string, list or object, or null, anywhere | leave the member out, or give it a value |
+| `default` | `false` in `required` or `pkceRequired`, where absence already means false | leave it out |
+| `absent` | a REQUIRED field is missing | add it |
+| `type`, `one-of` | not the type the specification gives, or not exactly one scheme or flow | correct it |
+| `duplicate`, `text`, `name`, `number`, `depth` | JSON that readers do not all read alike | correct it |
+
+`"capabilities": {}` is empty. `"capabilities": {"streaming": false}` says the same to a client and is not.
+
+With `--guard` the signature entries are checked too: `protected` and `signature` only, and a protected header with `alg`
+ES256, `kid` and `typ`, which is what all the SDKs measured here accept.
+
+## What it gives, and what it does not
+
+- For a signer: one signature that does not depend on how the open question is settled.
+- For a verifier: run the guard first and refuse what it refuses. On the cards it passes, a valid signature covers every
+  member. Without it, some SDKs accept a card to which a member they leave out was added after signing.
+- Not every card can be written this way. A security requirement without scopes holds an empty list, and a card that also
+  carries the 0.3 fields holds undefined members. Such a card can carry one signature per distinct byte string, at most
+  one per reading. Then each SDK finds one it accepts, but the members some of them leave out stay uncovered there.
+- It says nothing about who holds the key, or whether what the card says is true.
+- It is written for the fields of A2A 1.0. A field added later is undefined to this version of the check.
+- Restricting input so that all readers agree is an old idea. RFC 7493 (I-JSON) does it for JSON itself.
+
+## How it is tested
+
+`common_form_test.py` (offline, in the workflow `tsunagi-common-form`):
+
+- Random well-typed cards. A card is in common form exactly when a reading that answers each open question at each place at
+  random is never asked one. Then every such reading and the functions of all five SDK versions (`readings.py`) give the
+  card's own RFC 8785 bytes.
+- The two programs give the same reasons in the same order, and the same bytes, on those cards and on the same texts broken
+  at random.
+
+`measure.py` (in GitHub Actions only) asks the SDKs themselves. `make_cards.py` makes 644 cards from 40 in common form:
+signed, written differently, changed after signing, and signed once per reading. `prediction.json` holds what the guard
+says and what each SDK is expected to answer. It was committed before any SDK was asked about these cards. The SDKs are
+a2a-python, a2a-js, a2a-go and a2a-dotnet at the commits in `measure.py`, and a2a-python with the change proposed in
+[a2aproject/a2a-python#1615](https://github.com/a2aproject/a2a-python/pull/1615). The job is red when one answer differs.
+
+The cards were made for this purpose, so the counts are not rates of anything in use. The test key is published and
+protects nothing.
