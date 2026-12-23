@@ -176,6 +176,30 @@ def card_and_crosswalk():
                                     "--command", "python3 cw.py good.json {out}", "--out", os.path.join(t, "cw-setup")])
         check("--setup gets {board} too (the crosswalk's rerun setup is one of the board's adapters)",
               code == 1 and open(os.path.join(cw, "setup-saw")).read() == "True", out + err)
+        # A failed setup: all it printed in the job's log, its first error line in the summary (2026-12-23: the summary
+        # kept the last 300 characters, "0 Warning(s) 14 Error(s)", and not the error).
+        open(os.path.join(cw, "bad_setup.py"), "w").write(
+            "import sys\nprint('progress to stderr', file=sys.stderr)\nprint('X.csproj : error NU1301: Unable to load the service index')\n"
+            "for i in range(40):\n    print('  restore progress line %02d of the setup' % i)\nprint('::warning::from the setup')\n"
+            "print('Build FAILED.')\nprint('    0 Warning(s)')\nprint('    14 Error(s)')\nsys.exit(1)\n")
+        summary = os.path.join(t, "bad-setup-summary.md")
+        code, out, err = ci(base + ["--mode", "saved", "--setup", "python3 bad_setup.py", "--command", "python3 cw.py good.json {out}",
+                                    "--out", os.path.join(t, "cw-bad-setup")], env={"GITHUB_ACTIONS": "true", "GITHUB_STEP_SUMMARY": summary})
+        lines = out.splitlines()
+        tok = [x[len("::stop-commands::"):] for x in lines if x.startswith("::stop-commands::")]
+        inside = lines[lines.index("::stop-commands::" + tok[0]) + 1:lines.index("::%s::" % tok[0])] if len(tok) == 1 and "::%s::" % tok[0] in lines else []
+        md = open(summary).read() if os.path.exists(summary) else ""
+        check("a failed setup: not a pass, all it printed in the job's log between stop-commands markers, both streams",
+              code == 1 and "**not a pass**" in out and "progress to stderr" in inside and "::warning::from the setup" in inside
+              and "restore progress line 00 of the setup" in inside and "restore progress line 39 of the setup" in inside
+              and "14 Error(s)" in inside, out + err)
+        check("a failed setup: the summary says the end and the first error line, which the end lost (NuGet's NU1301 is the network's)",
+              "Not run: setup failed (exit 1), a fetch over the network failed (NU1301): stderr: progress to stderr ; stdout: " in md
+              and "14 Error(s)" in md
+              and md.count("error NU1301") == 1 and " ; first error line: X.csproj : error NU1301: Unable to load the service index" in md,
+              md)
+        check("a setup that passes prints no setup log", "::stop-commands::" not in ci(base + ["--mode", "saved", "--setup", "python3 mark.py {board}/ci_run.py",
+              "--command", "python3 cw.py good.json {out}", "--out", os.path.join(t, "cw-setup2")], env={"GITHUB_ACTIONS": "true"})[1])
         code, out, err = ci(["--corpus", "vate-nenrin-s3-crosswalk-v0", "--impl-dir", cw, "--records", "records",
                              "--command", "python3 cw.py good.json {out}"])
         check("crosswalk without --mode is refused (exit 2)", code == 2 and "--mode saved or --mode rerun" in err, out + err)
