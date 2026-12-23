@@ -1,0 +1,260 @@
+#!/usr/bin/env python3
+"""For .github/workflows/tsunagi-acts-card-signing.yml, a proposal: run a client-side Agent Card signature test
+(card-signing.acts.yaml, five tests) with the official ACTS runner (a2aproject/a2a-itk) against the official Python
+SDK's ITK agent (a2aproject/a2a-python), and show in the same run that the five tests tell a working verifier from a
+broken one.
+
+    acts_card_sign.py pins ITK_DIR PYTHON_DIR          the two checkouts are at the pinned commits, the two files are
+                                                       the pinned bytes; prints them
+    acts_card_sign.py mutate PATH true|false           make the agent's tck-card-verify answer one fixed verdict
+    acts_card_sign.py judge RUNS_DIR [--json OUT] [--itk-dir ITK_DIR]
+                                                       read the runner's reports, print the table, exit 0 only when
+                                                       every expectation below held
+
+RUNS_DIR holds one directory per run, named <agent>-<A2A version> (patched-1.0, always-true-1.0, ...), each with the
+runner's report files (acts-report-*.json, one per binding), console.txt and exit_code. The expectations, all at A2A
+1.0 and on each of the three bindings (jsonrpc, grpc, rest):
+
+    patched       the SDK's own resolver and verifier       CLIENT-SIGN-001 to 005 pass
+    always-true   tck-card-verify always says verified      001 to 004 pass, 005 fails
+    always-false  tck-card-verify always says not verified  001 to 004 fail, 005 passes
+    bare          the SDK as it is, no tck-card-verify      all five fail because the behavior is not declared
+
+A run at A2A 1.1 (patched-1.1) is reported beside them and does not decide the exit code: whether the agent serves
+1.1 is the agent's question, not the tests'. The runner's own exit code says nothing here (all five tests are `may`,
+and the runner's verdict counts `must` only), so this script reads every test result itself. Nothing is sent anywhere.
+"""
+import glob
+import hashlib
+import json
+import os
+import subprocess
+import sys
+
+ITK_SHA = "04aed595bbcf5eeb445507e2363a4724948b7b5f"
+PYTHON_SHA = "b0a9bde5d50840d72147b729830fc09628fb84a7"
+HERE = os.path.dirname(os.path.abspath(__file__))
+PINNED = {
+    "card-signing.acts.yaml": "a49a7538aa7681a675bc07900886d507285fab30dc2ad710f1976123975cf88e",
+    "a2a-python-agent.patch": "6a11a5ebd4483b829a2346c9e17afc8e819487c77c3577709f8e396d9ba8a9e2",
+}
+TESTS = ["CLIENT-SIGN-001", "CLIENT-SIGN-002", "CLIENT-SIGN-003", "CLIENT-SIGN-004", "CLIENT-SIGN-005"]
+BINDINGS = ["jsonrpc", "grpc", "rest"]
+BEHAVIOR = "tck-card-verify"
+NOT_DECLARED = "does not declare behavior"
+EXPECT = {
+    "patched": ("the SDK's own resolver and verifier", ["pass"] * 5),
+    "always-true": ("tck-card-verify always says verified", ["pass"] * 4 + ["fail"]),
+    "always-false": ("tck-card-verify always says not verified", ["fail"] * 4 + ["pass"]),
+    "bare": ("the SDK as it is, with no tck-card-verify", ["fail"] * 5),
+}
+DECIDING_VERSION = "1.0"
+SIDE_RUNS = ["patched-1.1"]
+MUTANT = '''
+
+# tsunagi-acts-card-signing: a mutant agent, to show the tests tell a working verifier from a broken one.
+# This definition replaces verify() above; acts_behaviors looks it up when each step arrives.
+async def verify(card, keys):  # noqa: ARG001
+    return {'verified': %s}
+'''
+
+
+def sha256(path):
+    with open(path, "rb") as f:
+        return hashlib.sha256(f.read()).hexdigest()
+
+
+def head(repo_dir):
+    return subprocess.run(["git", "-C", repo_dir, "rev-parse", "HEAD"], capture_output=True, text=True,
+                          check=True).stdout.strip()
+
+
+def pins(itk_dir, python_dir):
+    """[(what, ok, said)] for the two commits and the two pinned files."""
+    out = []
+    for what, d, want in (("a2a-itk", itk_dir, ITK_SHA), ("a2a-python", python_dir, PYTHON_SHA)):
+        try:
+            got = head(d)
+        except (OSError, subprocess.CalledProcessError) as exc:
+            got = "unreadable (%s)" % exc
+        out.append((what, got == want, "%s at %s" % (what, got)))
+    for name, want in sorted(PINNED.items()):
+        got = sha256(os.path.join(HERE, name))
+        out.append((name, got == want, "%s sha256 %s" % (name, got)))
+    return out
+
+
+def mutate(path, verdict):
+    """Append a verify() that always answers `verdict` to the agent's acts_card_verify.py."""
+    if verdict not in ("true", "false"):
+        raise ValueError("the mutant answers true or false, not %r" % verdict)
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    if "BEHAVIOR = '%s'" % BEHAVIOR not in text or "async def verify(" not in text:
+        raise ValueError("%s is not the patched agent's tck-card-verify module" % path)
+    if "tsunagi-acts-card-signing: a mutant" in text:
+        raise ValueError("%s is a mutant already" % path)
+    with open(path, "a", encoding="utf-8") as f:
+        f.write(MUTANT % ("True" if verdict == "true" else "False"))
+
+
+def read_run(run_dir):
+    """{"exit_code", "bindings": {binding: {test: {"result", "message"}}}, "problems": [...], "tail": [...]}."""
+    run = {"exit_code": None, "bindings": {}, "problems": [], "tail": []}
+    try:
+        with open(os.path.join(run_dir, "exit_code"), encoding="utf-8") as f:
+            run["exit_code"] = int(f.read().strip())
+    except (OSError, ValueError):
+        run["problems"].append("no exit code")
+    try:
+        with open(os.path.join(run_dir, "console.txt"), encoding="utf-8", errors="replace") as f:
+            run["tail"] = [line.rstrip() for line in f.read().splitlines() if line.strip()][-8:]
+    except OSError:
+        pass
+    for p in sorted(glob.glob(os.path.join(run_dir, "acts-report-*.json"))):
+        try:
+            with open(p, encoding="utf-8") as f:
+                rep = json.load(f)
+            binding = rep["transport"]
+            tests = [t for s in rep["suites"] for t in s["tests"]]
+        except (OSError, ValueError, KeyError, TypeError) as exc:
+            run["problems"].append("%s unreadable (%s)" % (os.path.basename(p), exc))
+            continue
+        if binding in run["bindings"]:
+            run["problems"].append("two reports for %s" % binding)
+            continue
+        got = {}
+        for t in tests:
+            tid = t.get("id")
+            if tid in got:
+                run["problems"].append("%s twice on %s" % (tid, binding))
+            msg = ((t.get("failure") or {}).get("message") or t.get("skip_reason") or "")
+            got[tid] = {"result": t.get("result"), "message": str(msg)[:300]}
+        run["bindings"][binding] = got
+        run.setdefault("spec_version", {})[binding] = rep.get("spec_version")
+    return run
+
+
+def check(label, version, run):
+    """(held, [what did not]) for one deciding run."""
+    why, want = EXPECT[label]
+    bad = list(run["problems"])
+    if run["exit_code"] not in (0, 1):
+        bad.append("the runner exited %s (0 or 1 means it ran; the verdict is read per test)" % run["exit_code"])
+    for b in BINDINGS:
+        got = run["bindings"].get(b)
+        if got is None:
+            bad.append("no report for %s" % b)
+            continue
+        if (run.get("spec_version") or {}).get(b) != version:
+            bad.append("%s: the report says A2A %s, not %s" % (b, (run.get("spec_version") or {}).get(b), version))
+        extra = sorted(set(got) - set(TESTS))
+        if extra:
+            bad.append("%s: tests that are not the five: %s" % (b, ", ".join(extra)))
+        for tid, w in zip(TESTS, want):
+            r = got.get(tid)
+            if r is None:
+                bad.append("%s %s: no result" % (b, tid))
+            elif r["result"] != w:
+                bad.append("%s %s: %s, expected %s (%s)" % (b, tid, r["result"], w, r["message"][:120]))
+            elif label == "bare" and (NOT_DECLARED not in r["message"] or BEHAVIOR not in r["message"]):
+                bad.append("%s %s: failed, but not because %s is undeclared (%s)" % (b, tid, BEHAVIOR, r["message"][:120]))
+    extra_b = sorted(set(run["bindings"]) - set(BINDINGS))
+    if extra_b:
+        bad.append("reports for bindings that were not asked for: %s" % ", ".join(extra_b))
+    return not bad, bad
+
+
+def side_state(run):
+    """A side run in one word and a reason: passed, differs, or not run."""
+    if run["bindings"] and all(b in run["bindings"] for b in BINDINGS) and all(
+            run["bindings"][b].get(t, {}).get("result") == "pass" for b in BINDINGS for t in TESTS):
+        return "passed", "all five on all three bindings"
+    if not run["bindings"]:
+        reason = next((l for l in reversed(run["tail"]) if l.startswith(("error (", "skipped (", "nothing ran"))), None)
+        return "not run", reason or ("exit code %s; see console.txt" % run["exit_code"])
+    return "differs", "see the table"
+
+
+def cell(run, b, t):
+    r = run["bindings"].get(b, {}).get(t)
+    return r["result"] if r else "-"
+
+
+def judge(runs_dir, itk_dir=None):
+    """(exit code, markdown lines, result object)."""
+    lines = ["## ACTS card signing (proposal): five tests, the official runner, the official Python SDK", ""]
+    result = {"itk": ITK_SHA, "python": PYTHON_SHA, "files": dict(sorted(PINNED.items())), "runs": {}, "checks": []}
+    lines += ["| agent | A2A | binding | " + " | ".join(t[-3:] for t in TESTS) + " |",
+              "|---|---|---|" + "---|" * len(TESTS)]
+    ok = True
+    order = ["%s-%s" % (k, DECIDING_VERSION) for k in EXPECT] + SIDE_RUNS
+    for name in order:
+        label, version = name.rsplit("-", 1)
+        run = read_run(os.path.join(runs_dir, name))
+        result["runs"][name] = run
+        for b in BINDINGS:
+            lines.append("| %s | %s | %s | %s |" % (label, version, b, " | ".join(cell(run, b, t) for t in TESTS)))
+    lines.append("")
+    for label in EXPECT:
+        name = "%s-%s" % (label, DECIDING_VERSION)
+        held, bad = check(label, DECIDING_VERSION, result["runs"][name])
+        ok = ok and held
+        why, want = EXPECT[label]
+        said = "001-004 %s, 005 %s" % (want[0], want[4]) if want[0] != want[4] else "all five %s" % want[0]
+        result["checks"].append({"run": name, "expected": said, "held": held, "problems": bad})
+        lines.append("- %s (%s), A2A %s: expected %s on every binding: **%s**" % (
+            label, why, DECIDING_VERSION, said, "held" if held else "NOT held"))
+        lines += ["  - " + x for x in bad[:12]]
+    for name in SIDE_RUNS:
+        st, reason = side_state(result["runs"][name])
+        result["checks"].append({"run": name, "state": st, "reason": reason, "decides": False})
+        lines.append("- %s, beside the others (does not decide the result): **%s** (%s)" % (name, st, reason))
+    if itk_dir:
+        changed = subprocess.run(["git", "-C", itk_dir, "status", "--porcelain", "--untracked-files=no"],
+                                 capture_output=True, text=True).stdout.splitlines()
+        result["itk_tracked_files_changed"] = changed
+        if changed:
+            ok = False
+        lines.append("- a2a-itk's own files after the runs: **%s**" % (
+            "unchanged" if not changed else "CHANGED: " + ", ".join(changed[:5])))
+    result["verdict"] = "shown" if ok else "not shown"
+    lines += ["", "**%s**: %s" % (result["verdict"].upper(), "the five tests pass on the SDK's verifier and tell it apart "
+              "from an agent that always accepts, one that always refuses, and one that does not declare the behavior"
+              if ok else "at least one expectation above did not hold; the table and the reports say which")]
+    return (0 if ok else 1), lines, result
+
+
+def main(argv):
+    if len(argv) >= 3 and argv[0] == "pins":
+        rows = pins(argv[1], argv[2])
+        for what, good, said in rows:
+            print("%s %s" % ("ok  " if good else "BAD ", said))
+        return 0 if all(g for _, g, _ in rows) else 1
+    if len(argv) == 3 and argv[0] == "mutate":
+        mutate(argv[1], argv[2])
+        print("mutant: %s now always answers verified=%s" % (argv[1], argv[2]))
+        return 0
+    if len(argv) >= 2 and argv[0] == "judge":
+        rest, out, itk = argv[2:], None, None
+        while rest:
+            if rest[0] == "--json" and len(rest) > 1:
+                out, rest = rest[1], rest[2:]
+            elif rest[0] == "--itk-dir" and len(rest) > 1:
+                itk, rest = rest[1], rest[2:]
+            else:
+                print("unknown argument %r" % rest[0], file=sys.stderr)
+                return 2
+        code, lines, result = judge(argv[1], itk)
+        print("\n".join(lines))
+        if out:
+            with open(out, "w", encoding="utf-8") as f:
+                json.dump(result, f, indent=2, sort_keys=True)
+                f.write("\n")
+        return code
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))
