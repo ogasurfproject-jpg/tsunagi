@@ -2827,6 +2827,78 @@
           "total": 12
         }
       ]
+    },
+    {
+      "id": "pipavlo82-receiptos-v1-control",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/erc8373-independent-review.git",
+      "language": "Python and JavaScript (Node)",
+      "license": "CC0-1.0",
+      "pin": "1691f0d0c8f945a222712d52d5bf03c1f001c54a",
+      "note": "A repeated exercise: ReceiptOS's answers to the NOSAI KVRM receipt exercise (folder nosai-kvrm-receiptos-v1-20261220), with the question whether the author's program gives, tonight, the answers its author published. This is the control row: the author's check.py and audit.mjs and the inputs, all at the pinned commit 1691f0d0c8f9, which shows that the job itself still works. The board runs check.py --emit into a new folder and audit.mjs, and compares the nine canonical files byte for byte, the four check states and the outcome of each run (01 VERIFIED, 02 UNVERIFIABLE, 03 REFUTED) and what audit.mjs prints. Run 02's selector_scores is never_ran by design, and the board shows it every night. A pass does not show that the answers are right; the row detects changes, and it is not an independent assessment, a certification or a ranking. Agreed with the author in NOSAI-Federation/community#17.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-receiptos-v1-1691f0d0",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/receiptos_batch.py",
+            "setup",
+            "@board/expected/nosai-kvrm-receiptos-v1-1691f0d0.json"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/receiptos_batch.py",
+            "run",
+            "@board/expected/nosai-kvrm-receiptos-v1-1691f0d0.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receiptos_referee",
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "pipavlo82-receiptos-v1-current",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/erc8373-independent-review.git",
+      "language": "Python and JavaScript (Node)",
+      "license": "CC0-1.0",
+      "control": "pipavlo82-receiptos-v1-control",
+      "note": "The current row of the same repeated exercise: check.py and audit.mjs from the author's newest commit, laid over a copy of the inputs at the pinned commit 1691f0d0c8f9, so a change in the author's own answer shows here. It is read only on a night the control row pipavlo82-receiptos-v1-control passed; on any other night it is not checked and says nothing about the project. A pass does not show that the answers are right, and it is not a certification or a ranking.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-receiptos-v1-1691f0d0",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/receiptos_batch.py",
+            "setup",
+            "@board/expected/nosai-kvrm-receiptos-v1-1691f0d0.json"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/receiptos_batch.py",
+            "run",
+            "@board/expected/nosai-kvrm-receiptos-v1-1691f0d0.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_receiptos_referee",
+          "total": 3
+        }
+      ]
     }
   ],
   "pairs": [

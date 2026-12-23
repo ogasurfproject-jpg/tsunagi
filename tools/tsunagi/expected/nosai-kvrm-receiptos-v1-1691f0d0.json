@@ -1,0 +1,101 @@
+{
+ "schema": "hs-tsunagi-receiptos-corpus-v0",
+ "corpus": "nosai-kvrm-receiptos-v1-1691f0d0",
+ "what": "The answers the author of ReceiptOS published for the NOSAI KVRM receipt exercise of 2026-12-20, at the pinned commit: three runs, the four check states and the outcome of each, and the nine canonical files byte for byte (sha256 and length, from the folder's own SHA256SUMS).",
+ "source": {
+  "repo": "https://github.com/pipavlo82/erc8373-independent-review.git",
+  "commit": "1691f0d0c8f945a222712d52d5bf03c1f001c54a",
+  "folder": "nosai-kvrm-receiptos-v1-20261220",
+  "evaluators": {
+   "check.py": "b0813749f38abef2988419042f5db219746cc6c7353e5c78136cbe155afc7556",
+   "audit.mjs": "858cf3071ae4f23765eaea676180040986f33f555d70b649f99c7d77c3c93f45"
+  }
+ },
+ "check_names": [
+  "receipt_digest",
+  "registry_binding",
+  "gate_trace",
+  "selector_scores"
+ ],
+ "audit_summary": "9/9 canonical files match. Selector invoked once.",
+ "cases": [
+  {
+   "name": "01",
+   "files": {
+    "evidence.json": {
+     "sha256": "a434f3ef308d2f7e5b9e45d8dde1fcece3b1ad2f687f509da3d10e631fc785fc",
+     "bytes": 692
+    },
+    "receipt.json": {
+     "sha256": "6dee58e09abea864d8619bbd0034ab3819600f388e5d64677a1cc4ed37d1349d",
+     "bytes": 398
+    },
+    "result.json": {
+     "sha256": "8196d6e815250a2adcafdfd67804509514f9c12cc24b8697769b476feba41509",
+     "bytes": 552
+    }
+   },
+   "checks": {
+    "receipt_digest": "passed",
+    "registry_binding": "passed",
+    "gate_trace": "passed",
+    "selector_scores": "passed"
+   },
+   "outcome": "VERIFIED",
+   "reasonCode": "ALL_FOUR_PASSED",
+   "selectorInvoked": true
+  },
+  {
+   "name": "02",
+   "files": {
+    "evidence.json": {
+     "sha256": "300e5abd314bfa2834600acdb9e38af7c6c4c76c35aba6a194f4c5ab36944261",
+     "bytes": 609
+    },
+    "receipt.json": {
+     "sha256": "0bf9fbe2cfcf9824697441861e1e599aaf0a0f14e872a939f05ebad97d5c13ba",
+     "bytes": 403
+    },
+    "result.json": {
+     "sha256": "4d8dac841587009846a5eed67fca21e81cfafb26f0b5769183aa6f90bba15118",
+     "bytes": 561
+    }
+   },
+   "checks": {
+    "receipt_digest": "passed",
+    "registry_binding": "passed",
+    "gate_trace": "passed",
+    "selector_scores": "never_ran"
+   },
+   "outcome": "UNVERIFIABLE",
+   "reasonCode": "RUNTIME_WITHHELD",
+   "selectorInvoked": false
+  },
+  {
+   "name": "03",
+   "files": {
+    "evidence.json": {
+     "sha256": "fca026d2dbc799781765f25f8e6d6ac1637a261b42f231493198ea9c950df993",
+     "bytes": 692
+    },
+    "receipt.json": {
+     "sha256": "68acb2b69ddfa9dec9aa70082ffab8334045172566ecee2e9cd1c301d0e7cf24",
+     "bytes": 399
+    },
+    "result.json": {
+     "sha256": "051880cb310c977dc959562c7b11d85cfb50adb7301aa9ab7a99d4ee051e0029",
+     "bytes": 560
+    }
+   },
+   "checks": {
+    "receipt_digest": "passed",
+    "registry_binding": "failed",
+    "gate_trace": "never_ran",
+    "selector_scores": "never_ran"
+   },
+   "outcome": "REFUTED",
+   "reasonCode": "REGISTRY_MISMATCH",
+   "selectorInvoked": false
+  }
+ ]
+}

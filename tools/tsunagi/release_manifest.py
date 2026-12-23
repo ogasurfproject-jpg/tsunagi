@@ -73,7 +73,8 @@ def _loaders(rb):
         out.append((name, "batch_approval_referee", lambda n=name: rb.load_approval_corpus(n)[0]))
     for label, mod in (("batch_receipt_referee", rb.RECEIPT), ("batch_lostack_referee", rb.LOSTACK),
                        ("batch_payment_referee", rb.PAYMENT), ("batch_v4lab_referee", rb.V4LAB),
-                       ("batch_trace_referee", rb.TRACE), ("batch_cll_referee", rb.CLL)):
+                       ("batch_trace_referee", rb.TRACE), ("batch_cll_referee", rb.CLL),
+                       ("batch_receiptos_referee", rb.RECEIPTOS)):
         for name in mod.CORPORA:
             out.append((name, label, lambda n=name, m=mod: m.load(n)[0]))
     return out
