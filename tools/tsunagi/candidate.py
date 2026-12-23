@@ -38,7 +38,6 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import run_board as RB  # noqa: E402  the board's corpus loader and its reading of a verdict
 
 SCHEMA = "tsunagi-candidate-v1"
 SDKS = {
@@ -57,6 +56,13 @@ OTHERS = {"repo": "https://github.com/ogasurfproject-jpg/horizon-shield.git",
           "sha256": "28a1b4836a7733c490ada213f7f735a8288691eae85417fd71bad8c30fac670e"}
 HEX40 = re.compile(r"[0-9a-f]{40}")
 GIT_ENV = {"GIT_TERMINAL_PROMPT": "0", "GIT_CONFIG_NOSYSTEM": "1", "GIT_LFS_SKIP_SMUDGE": "1"}
+
+
+def load_board():
+    """run_board.py: the board's corpus loader and its reading of a verdict. It is imported here and not at the top of this
+    file, because it reads files that fetch_hs.py brings, and --check-inputs runs before anything is fetched."""
+    import run_board
+    return run_board
 
 
 def check_inputs(sdk, commit):
@@ -89,13 +95,14 @@ def row_spec(spec, sdk, commit):
 
 def corpus():
     """{group: {card id: case}} from this checkout's copy of the groups, each checked against its pin by run_board."""
-    return {g: RB.load_a2a_card_corpus("a2a-card-sign-v01/" + g)[0] for g in GROUPS}
+    return {g: load_board().load_a2a_card_corpus("a2a-card-sign-v01/" + g)[0] for g in GROUPS}
 
 
 def answers_from(tape, board, spec):
     """What one measure answered: {"commit", "cards": {card id: "admitted" | "refused" | None}, "called", "problems"}.
     Read from the tape (the SDK's own printed report) and the board run made with it; a card is None when there is no
     verdict for it (missing, an error, the run did not happen)."""
+    rb = load_board()
     impl = spec["implementations"][0]
     iid = impl["id"]
     problems, cards, called = [], {}, None
@@ -111,7 +118,7 @@ def answers_from(tape, board, spec):
     rows = {r.get("corpus"): r for r in (board or {}).get("runs") or [] if r.get("implementation") == iid}
     for ri, run in enumerate(impl["runs"]):
         g = run["corpus"].split("/", 1)[1]
-        cases = sorted(RB.load_a2a_card_corpus(run["corpus"])[0])
+        cases = sorted(rb.load_a2a_card_corpus(run["corpus"])[0])
         for cid in cases:
             cards[cid] = None
         row = rows.get(run["corpus"]) or {}
@@ -139,7 +146,7 @@ def answers_from(tape, board, spec):
                 cards[r["id"]] = None
                 continue
             seen.add(r["id"])
-            a = RB._a2a_card_got(r, run["readings"][0], True)
+            a = rb._a2a_card_got(r, run["readings"][0], True)
             if a is None:
                 problems.append("%s: %s has no verdict: %s" % (g, r["id"], str(r.get("error") or "no admitted")[:200]))
             cards[r["id"]] = None if a is None else ("admitted" if a else "refused")
@@ -163,7 +170,7 @@ def readings(cases_by_group, cards):
         names = sorted({n for c in cases.values() for n in c["accept_under"] + c["reject_under"]})
         if g == "s0-control":
             names = ["*"] + names
-        out[g] = [n for n in names if all(RB.a2a_card_want(c, n) == cards[cid] for cid, c in cases.items())]
+        out[g] = [n for n in names if all(load_board().a2a_card_want(c, n) == cards[cid] for cid, c in cases.items())]
     return out
 
 
