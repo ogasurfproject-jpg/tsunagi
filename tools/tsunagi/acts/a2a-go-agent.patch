@@ -1,0 +1,154 @@
+diff --git a/acts/sut-behaviors.yaml b/acts/sut-behaviors.yaml
+index fc7e04d..989889d 100644
+--- a/acts/sut-behaviors.yaml
++++ b/acts/sut-behaviors.yaml
+@@ -104,3 +104,10 @@ behaviors:
+     streaming: true
+     artifacts:
+       - text: "chunk one chunk two chunk three"
++
++  - prefix: "tck-card-verify"
++    description: "Verify the signed Agent Card in the message with the SDK's own client and verifier"
++    response_type: task
++    terminal_state: TASK_STATE_COMPLETED
++    artifacts:
++      - data: {verified: true}
+diff --git a/itk/acts_behaviors.go b/itk/acts_behaviors.go
+index ef0e53a..41de0d0 100644
+--- a/itk/acts_behaviors.go
++++ b/itk/acts_behaviors.go
+@@ -149,6 +149,10 @@ func actsDispatch(ctx context.Context, execCtx *a2asrv.ExecutorContext, behavior
+ 		actsClientParse(ctx, execCtx, yield)
+ 		return
+ 	}
++	if behavior == actsCardVerifyBehavior {
++		actsCardVerify(ctx, execCtx, yield)
++		return
++	}
+ 
+ 	if strings.HasPrefix(behavior, "tck-artifact-") {
+ 		parts := actsArtifactParts(behavior)
+diff --git a/itk/acts_card_verify.go b/itk/acts_card_verify.go
+new file mode 100644
+index 0000000..2269ca9
+--- /dev/null
++++ b/itk/acts_card_verify.go
+@@ -0,0 +1,118 @@
++// The tck-card-verify behaviour: does this SDK's client accept a signed card?
++//
++// The runner sends {agentCard, keys} in a data part: a signed Agent Card as an
++// agent would serve it, and the public keys the client trusts (JWKs). The agent
++// fetches that card with the SDK's own agentcard.Resolver over a fake transport,
++// with the SDK's own signature verifier, and answers {verified: true} or
++// {verified: false}.
++//
++// Only a refusal by the verifier is an answer of false. A card the client could
++// not read, or a signature whose key the test did not send, fails the task, so
++// it never looks like a card the SDK refused.
++
++package main
++
++import (
++	"context"
++	"crypto"
++	"encoding/json"
++	"errors"
++	"fmt"
++
++	"github.com/a2aproject/a2a-go/v2/a2a"
++	"github.com/a2aproject/a2a-go/v2/a2aclient/agentcard"
++	"github.com/a2aproject/a2a-go/v2/a2acrypto"
++	"github.com/a2aproject/a2a-go/v2/a2asrv"
++)
++
++const actsCardVerifyBehavior = "tck-card-verify"
++
++// Nothing dials these: the fake transport answers before a socket is opened.
++const (
++	actsVerifyBaseURL = "http://acts-card-verify.invalid"
++	actsVerifyKeysURL = actsVerifyBaseURL + "/jwks.json"
++)
++
++// actsTestKeys trusts the keys the test sent and nothing else: the signer's jku
++// is never fetched. The verifier reports a key it could not get as one more
++// failed verification, so the miss is noted here.
++type actsTestKeys struct {
++	jwks    *a2acrypto.JWKSKeyResolver
++	missing error
++}
++
++func (k *actsTestKeys) ResolveKey(ctx context.Context, kid, _ string) (crypto.PublicKey, error) {
++	key, err := k.jwks.ResolveKey(ctx, kid, actsVerifyKeysURL)
++	if err != nil {
++		k.missing = err
++	}
++	return key, err
++}
++
++// actsVerifyCard resolves the card as the SDK's client would and returns the
++// verdict, or an error when there is none.
++func actsVerifyCard(ctx context.Context, card, jwks []byte) (map[string]any, error) {
++	keys := &actsTestKeys{
++		jwks: a2acrypto.NewJWKSKeyResolver(actsFixedClient(jwks), []string{actsVerifyKeysURL}),
++	}
++	resolver := &agentcard.Resolver{
++		Client:   actsFixedClient(card),
++		Verifier: a2acrypto.NewVerifier(a2acrypto.VerifierConfig{KeyResolver: keys}),
++	}
++
++	resolved, err := resolver.Resolve(ctx, actsVerifyBaseURL)
++	switch {
++	case keys.missing != nil && err != nil:
++		return nil, fmt.Errorf("no key in the test: %w", keys.missing)
++	case errors.Is(err, a2acrypto.ErrVerificationFailed):
++		return map[string]any{"verified": false, "refusal": err.Error()}, nil
++	case err != nil:
++		return nil, err
++	case len(resolved.Signatures) == 0:
++		// The resolver hands over a card without signatures unchecked.
++		return map[string]any{"verified": false, "refusal": "the card carries no signature"}, nil
++	}
++	return map[string]any{"verified": true}, nil
++}
++
++func actsCardVerifyRequest(msg *a2a.Message) (card, jwks []byte, ok bool) {
++	if msg == nil {
++		return nil, nil, false
++	}
++	for _, part := range msg.Parts {
++		data, isMap := part.Data().(map[string]any)
++		if !isMap {
++			continue
++		}
++		agentCard, hasCard := data["agentCard"].(map[string]any)
++		keys, hasKeys := data["keys"].([]any)
++		if !hasCard || !hasKeys {
++			continue
++		}
++		card, cardErr := json.Marshal(agentCard)
++		jwks, keysErr := json.Marshal(map[string]any{"keys": keys})
++		if cardErr != nil || keysErr != nil {
++			return nil, nil, false
++		}
++		return card, jwks, true
++	}
++	return nil, nil, false
++}
++
++func actsCardVerify(ctx context.Context, execCtx *a2asrv.ExecutorContext, yield func(a2a.Event, error) bool) {
++	card, jwks, ok := actsCardVerifyRequest(execCtx.Message)
++	if !ok {
++		yield(actsStatus(execCtx, a2a.TaskStateFailed, actsCardVerifyBehavior+" needs {agentCard, keys}"), nil)
++		return
++	}
++
++	verdict, err := actsVerifyCard(ctx, card, jwks)
++	if err != nil {
++		yield(actsStatus(execCtx, a2a.TaskStateFailed, "no verdict: "+err.Error()), nil)
++		return
++	}
++	if !yield(actsArtifact(execCtx, actsCardVerifyBehavior, a2a.NewDataPart(verdict)), nil) {
++		return
++	}
++	yield(actsStatus(execCtx, a2a.TaskStateCompleted, "card checked"), nil)
++}

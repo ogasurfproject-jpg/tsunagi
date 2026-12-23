@@ -1,0 +1,157 @@
+diff --git a/acts/sut-behaviors.yaml b/acts/sut-behaviors.yaml
+index 1702b75..8b9f452 100644
+--- a/acts/sut-behaviors.yaml
++++ b/acts/sut-behaviors.yaml
+@@ -104,3 +104,10 @@ behaviors:
+     streaming: true
+     artifacts:
+       - text: "chunk one chunk two chunk three"
++
++  - prefix: "tck-card-verify"
++    description: "Verify the signed Agent Card in the message with the SDK's own client and verifier"
++    response_type: task
++    terminal_state: TASK_STATE_COMPLETED
++    artifacts:
++      - data: {verified: true}
+diff --git a/itk/acts_behaviors.ts b/itk/acts_behaviors.ts
+index 73cc48f..543710d 100644
+--- a/itk/acts_behaviors.ts
++++ b/itk/acts_behaviors.ts
+@@ -32,6 +32,7 @@
+ 
+ import { Message, Part, TaskState, Role, Task } from '../src/index.js';
+ import { RequestContext, ExecutionEventBus, AgentEvent } from '../src/server/index.js';
++import * as cardVerify from './acts_card_verify.js';
+ import * as clientParse from './acts_client_parse.js';
+ 
+ /** A behaviour name: `tck-` plus one or more hyphen-joined lowercase words. */
+@@ -298,6 +299,45 @@ async function clientParseBehavior(
+   publishStatus(eventBus, context, TaskState.TASK_STATE_COMPLETED, `${request.operation} parsed`);
+ }
+ 
++/**
++ * Verify a signed card with this SDK's own client and verifier.
++ *
++ * The request carries `{agentCard, keys}` in a data part; the reply carries the
++ * verdict in the same data-part shape. Without a verdict the task fails.
++ */
++async function cardVerifyBehavior(
++  context: RequestContext,
++  eventBus: ExecutionEventBus
++): Promise<void> {
++  let request: ReturnType<typeof cardVerify.requestFrom>;
++  for (const part of context.userMessage?.parts ?? []) {
++    if (part.content?.$case === 'data') {
++      request = cardVerify.requestFrom(part.content.value);
++      if (request) break;
++    }
++  }
++
++  if (!request) {
++    publishStatus(
++      eventBus,
++      context,
++      TaskState.TASK_STATE_FAILED,
++      'tck-card-verify needs {agentCard, keys}'
++    );
++    return;
++  }
++
++  let verdict: cardVerify.CardVerdict;
++  try {
++    verdict = await cardVerify.verify(request.card, request.keys);
++  } catch (err) {
++    publishStatus(eventBus, context, TaskState.TASK_STATE_FAILED, `no verdict: ${err}`);
++    return;
++  }
++  publishArtifact(eventBus, context, [dataPart(verdict)], cardVerify.BEHAVIOR);
++  publishStatus(eventBus, context, TaskState.TASK_STATE_COMPLETED, 'card checked');
++}
++
+ /**
+  * Take an already-working task to wherever the behaviour ends.
+  *
+@@ -314,6 +354,10 @@ async function dispatch(
+       await clientParseBehavior(context, eventBus);
+       return;
+ 
++    case cardVerify.BEHAVIOR:
++      await cardVerifyBehavior(context, eventBus);
++      return;
++
+     case 'tck-multi-turn': {
+       // INPUT_REQUIRED until the user says `done`.
+       const said = firstText(context.userMessage).trim().toLowerCase();
+diff --git a/itk/acts_card_verify.ts b/itk/acts_card_verify.ts
+new file mode 100644
+index 0000000..60a7ca5
+--- /dev/null
++++ b/itk/acts_card_verify.ts
+@@ -0,0 +1,67 @@
++/**
++ * The `tck-card-verify` behaviour: does this SDK's client accept a signed card?
++ *
++ * The runner sends `{agentCard, keys}` in a data part: a signed Agent Card as an
++ * agent would serve it, and the public keys the client trusts (JWKs). This
++ * fetches that card with the SDK's own `DefaultAgentCardResolver` over an
++ * injected `fetch`, checks it with the verifier that `Client.getAgentCard` takes
++ * as `verifySignature`, and answers `{verified: true}` or `{verified: false}`.
++ *
++ * Only a refusal by the verifier is an answer of `false`. A card the resolver
++ * could not read, or a signature whose key the test did not send, is raised, so
++ * it never looks like a card the SDK refused.
++ */
++
++import type { JWK } from 'jose';
++
++import { verifyAgentCardSignature } from '../src/index.js';
++import { DefaultAgentCardResolver } from '../src/client/index.js';
++
++export const BEHAVIOR = 'tck-card-verify';
++
++/** Nothing dials it: the injected `fetch` answers before a socket is opened. */
++const BASE_URL = 'http://acts-card-verify.invalid';
++
++export interface CardVerdict {
++  verified: boolean;
++  refusal?: string;
++}
++
++/** Read `{agentCard, keys}` out of the step's data part. */
++export function requestFrom(data: unknown): { card: unknown; keys: JWK[] } | undefined {
++  if (typeof data !== 'object' || data === null) return undefined;
++  const { agentCard, keys } = data as Record<string, unknown>;
++  if (typeof agentCard !== 'object' || agentCard === null || !Array.isArray(keys)) return undefined;
++  return { card: agentCard, keys: keys as JWK[] };
++}
++
++/** Resolve `card` as the SDK's client would and report the verdict. */
++export async function verify(card: unknown, keys: JWK[]): Promise<CardVerdict> {
++  const served = (async () =>
++    new Response(JSON.stringify(card), {
++      status: 200,
++      headers: { 'content-type': 'application/json' },
++    })) as typeof fetch;
++  const resolved = await new DefaultAgentCardResolver({ fetchImpl: served }).resolve(BASE_URL);
++
++  // The verifier reports a key it could not get as one more invalid signature,
++  // so the miss is noted here. Only the keys of the test are trusted; a `jku`
++  // is never fetched.
++  let missing: string | undefined;
++  const verifySignature = verifyAgentCardSignature(async (kid) => {
++    const key = keys.find((candidate) => candidate.kid === kid);
++    if (!key) {
++      missing = kid;
++      throw new Error(`no key '${kid}' in the test`);
++    }
++    return key;
++  });
++
++  try {
++    await verifySignature(resolved);
++  } catch (err) {
++    if (missing !== undefined) throw new Error(`no key '${missing}' in the test`, { cause: err });
++    return { verified: false, refusal: err instanceof Error ? err.message : String(err) };
++  }
++  return { verified: true };
++}

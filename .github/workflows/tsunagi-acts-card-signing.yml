@@ -1,19 +1,19 @@
 # TSUNAGI ACTS card signing, a proposal: a client-side Agent Card signature test for ACTS, the A2A conformance suite
-# (a2aproject/A2A#2602), run with the official ACTS runner on the official Python SDK, before anyone is asked to merge it.
+# (a2aproject/A2A#2602), run with the official ACTS runner on three official SDKs, before anyone is asked to merge it.
 #
 # tools/tsunagi/acts/card-signing.acts.yaml holds five tests (CLIENT-SIGN-001 to 005): four signed cards the client must
 # accept and one changed after signing that it must refuse. None depends on the open reading of section 8.4.1
-# (a2aproject/A2A#2122). tools/tsunagi/acts/a2a-python-agent.patch gives the SDK's ITK agent the behavior the tests ask for
-# (tck-card-verify): it resolves the card with the SDK's own A2ACardResolver and signature verifier, over a mock transport.
+# (a2aproject/A2A#2122). For each SDK, tools/tsunagi/acts/a2a-<sdk>-agent.patch gives the SDK's ITK agent the behavior the
+# tests ask for (tck-card-verify): it resolves the card with the SDK's own resolver and verifier, and nothing is dialed.
 #
-# The runner (a2aproject/a2a-itk) and the SDK (a2aproject/a2a-python) are fetched at the commits pinned below and in
-# acts_card_sign.py; not one file of a2a-itk is changed. The runner runs five times: the patched agent at A2A 1.0 and 1.1,
-# then three agents at 1.0 that show the tests tell a working verifier from a broken one (one that always says verified,
-# one that always says not verified, and the SDK as it is, which does not declare the behavior). acts_card_sign.py judge
-# reads every test result in the runner's reports and makes the job red unless all of that held. The table is the job
-# summary; the reports are the artifact tsunagi-acts-card-signing.
+# The runner (a2aproject/a2a-itk) and the SDKs (a2aproject/a2a-python, a2a-js, a2a-go) are fetched at the commits pinned
+# below and in acts_card_sign.py; not one file of a2a-itk is changed. For each SDK the runner runs five times: the patched
+# agent at A2A 1.0 and 1.1, then three agents at 1.0 that show the tests tell a working verifier from a broken one (one
+# that always says verified, one that always says not verified, and the SDK as it is, which does not declare the
+# behavior). acts_card_sign.py judge reads every test result in the runner's reports and makes the job red unless all of
+# that held. The tables are the job summaries; the reports are the artifacts tsunagi-acts-card-signing-<sdk>.
 #
-# Code from those two repositories runs in this job only: a read-only token, no secrets, nothing written back.
+# Code from those four repositories runs in these jobs only: a read-only token, no secrets, nothing written back.
 name: tsunagi-acts-card-signing (proposal)
 
 on:
@@ -45,10 +45,35 @@ jobs:
 
   acts:
     needs: offline
+    name: acts (${{ matrix.sdk }})
     runs-on: ubuntu-24.04
     timeout-minutes: 75
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - sdk: python
+            repository: a2aproject/a2a-python
+            ref: b0a9bde5d50840d72147b729830fc09628fb84a7
+            language: python
+          - sdk: js
+            repository: a2aproject/a2a-js
+            ref: e324a1c57ebedc0eda1d66871883cb9959ed1dc4
+            language: typescript
+          - sdk: go
+            repository: a2aproject/a2a-go
+            ref: 1f826801fc882c45a65dc83cc4f0e1253dfb8206
+            language: go
+    env:
+      SDK: ${{ matrix.sdk }}
+      SDK_REPOSITORY: ${{ matrix.repository }}
+      SDK_REF: ${{ matrix.ref }}
+      SDK_LANGUAGE: ${{ matrix.language }}
+      ITK_READINESS_TIMEOUT: "180"
+      ITK_BUILD_TIMEOUT: "900"
+      GOLANG_PROTOBUF_REGISTRATION_CONFLICT: warn   # what a2a-go's own run_itk.sh sets: its v2 and v0 modules register the same names
     steps:
-      - name: This repository (the tests, the patch, the judge)
+      - name: This repository (the tests, the patches, the judge)
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           path: board
@@ -60,35 +85,76 @@ jobs:
           ref: 04aed595bbcf5eeb445507e2363a4724948b7b5f
           path: a2a-itk
           persist-credentials: false
-      - name: The official Python SDK, a2aproject/a2a-python at a pinned commit
+      - name: The official SDK at a pinned commit
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          repository: a2aproject/a2a-python
-          ref: b0a9bde5d50840d72147b729830fc09628fb84a7
-          path: a2a-python
+          repository: ${{ matrix.repository }}
+          ref: ${{ matrix.ref }}
+          path: sdk
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.11"
       - name: uv, pinned by sha256 (tools/tsunagi/acts/requirements-uv.txt)
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r board/tools/tsunagi/acts/requirements-uv.txt
-      - name: The two commits and the two files are the pinned ones
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        if: matrix.sdk == 'js'
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        if: matrix.sdk == 'go'
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: protoc and its two Go plugins, at the versions a2a-itk's Dockerfile names (Go only)
+        if: matrix.sdk == 'go'
+        run: |
+          set -eu
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends protobuf-compiler
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.36.11
+          go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@v1.6.2
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: The two commits, the suite and the patch are the pinned ones
         run: |
           set -o pipefail
-          python3 -I board/tools/tsunagi/acts/acts_card_sign.py pins a2a-itk a2a-python | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I board/tools/tsunagi/acts/acts_card_sign.py pins "$SDK" a2a-itk sdk | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The SDK's agent, built by the runner's own builder (JavaScript and Go)
+        if: matrix.sdk != 'python'
+        working-directory: a2a-itk
+        run: |
+          set -eu
+          uv run --frozen python - "$SDK_REPOSITORY" "$SDK_REF" "$GITHUB_WORKSPACE/sdk/itk" <<'PY'
+          import sys
+          from pathlib import Path
+          from test_suite.launcher.builders import build_in_place
+          try:
+              print("built:", build_in_place(sys.argv[1], sys.argv[2], Path(sys.argv[3])).value)
+          except Exception as exc:
+              cause = exc.__cause__
+              for name in ("stdout", "stderr"):
+                  text = getattr(cause, name, None)
+                  if text:
+                      print("--- %s of the build" % name)
+                      print(text.decode("utf-8", "replace")[-6000:])
+              raise
+          PY
       - name: Four agents from the one SDK checkout (patched, always-true, always-false, bare)
         run: |
           set -eu
           mkdir agents
-          for a in patched always-true always-false bare; do cp -a a2a-python "agents/$a"; done
-          for a in patched always-true always-false; do git -C "agents/$a" apply --whitespace=nowarn "$GITHUB_WORKSPACE/board/tools/tsunagi/acts/a2a-python-agent.patch"; done
-          python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate agents/always-true/itk/acts_card_verify.py true
-          python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate agents/always-false/itk/acts_card_verify.py false
+          for a in patched always-true always-false bare; do cp -a sdk "agents/$a"; done
+          for a in patched always-true always-false; do git -C "agents/$a" apply --whitespace=nowarn "$GITHUB_WORKSPACE/board/tools/tsunagi/acts/a2a-$SDK-agent.patch"; done
+          python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate "$SDK" agents/always-true true
+          python3 -I board/tools/tsunagi/acts/acts_card_sign.py mutate "$SDK" agents/always-false false
+          if [ "$SDK" = go ]; then for a in patched always-true always-false bare; do (cd "agents/$a/itk" && go build -mod=readonly -o /dev/null .); done; fi
           {
             echo ""
-            echo "agents: patched = a2a-python with the patch; always-true and always-false = the same, with a verify() that answers one fixed verdict; bare = a2a-python as it is"
+            echo "agents: patched = the SDK with the patch; always-true and always-false = the same, with a verifier that answers one fixed verdict; bare = the SDK as it is"
           } | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The patched lock file is the one uv would write (uv lock --check), and uv's own when it is not
+        if: matrix.sdk == 'python'
         run: |
           set -u
           if (cd agents/patched && uv lock --check) > lock.txt 2>&1; then
@@ -114,8 +180,8 @@ jobs:
             mkdir -p "$out"
             echo "::group::$1 at A2A $2"
             rc=0
-            uv run --frozen run_acts.py --mount "$GITHUB_WORKSPACE/agents/$1/itk" --sdk a2a-python --language python \
-              --repository https://github.com/a2aproject/a2a-python \
+            uv run --frozen run_acts.py --mount "$GITHUB_WORKSPACE/agents/$1/itk" --sdk "a2a-$SDK" --language "$SDK_LANGUAGE" \
+              --repository "https://github.com/$SDK_REPOSITORY" \
               --suite "$GITHUB_WORKSPACE/board/tools/tsunagi/acts/card-signing.acts.yaml" \
               --transport all --spec-version "$2" --out "$out" > "$out/console.txt" 2>&1 || rc=$?
             echo "$rc" > "$out/exit_code"
@@ -131,11 +197,11 @@ jobs:
       - name: What the runs show (every test result read from the reports)
         run: |
           set -o pipefail
-          python3 -I board/tools/tsunagi/acts/acts_card_sign.py judge "$RUNNER_TEMP/acts" --json "$RUNNER_TEMP/acts/result.json" --itk-dir a2a-itk | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 -I board/tools/tsunagi/acts/acts_card_sign.py judge "$SDK" "$RUNNER_TEMP/acts" --json "$RUNNER_TEMP/acts/result.json" --itk-dir a2a-itk | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
-          name: tsunagi-acts-card-signing
+          name: tsunagi-acts-card-signing-${{ matrix.sdk }}
           path: ${{ runner.temp }}/acts
           if-no-files-found: warn
           retention-days: 90
