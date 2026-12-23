@@ -23,7 +23,7 @@ import os
 import sys
 
 
-def report(group, keys, parse, new_card, signing, jwk, parse_name="ParseDict"):
+def report(group, keys, parse, new_card, signing, jwk, parse_name="ParseDict", called=None):
     """The report for one group: parse is json_format.ParseDict (or the resolver's reader, under parse_name), new_card
     AgentCard, signing the SDK's a2a.utils.signing and jwk PyJWK."""
 
@@ -65,6 +65,8 @@ def report(group, keys, parse, new_card, signing, jwk, parse_name="ParseDict"):
            "results": results}
     if parse_name != "ParseDict":
         out["parse"] = parse_name
+    if called:
+        out["called"] = called
     return out
 
 
@@ -78,18 +80,34 @@ def main(group, jwks_path, mode=None):
     if mode not in (None, "resolver"):
         sys.stderr.write("the third argument is the word resolver or nothing, not %r\n" % (mode,))
         return 2
-    from a2a.types import AgentCard
+    # candidate.py also runs this at commits that are not on main yet: where AgentCard is not exported from a2a.types it
+    # is taken from the generated module, and the report says which names were used and the SDK's version.
+    called = {"verifier": "a2a.utils.signing.create_signature_verifier",
+              "canonical": "a2a.utils.signing._canonicalize_agent_card"}
+    try:
+        from a2a.types import AgentCard
+        called["card"] = "a2a.types.AgentCard"
+    except ImportError:
+        from a2a.types.a2a_pb2 import AgentCard
+        called["card"] = "a2a.types.a2a_pb2.AgentCard"
     from a2a.utils import signing
     from google.protobuf import json_format
     from jwt import PyJWK
+    try:
+        from importlib.metadata import version
+        called["a2a-sdk"] = version("a2a-sdk")
+    except Exception as e:   # a checkout whose version cannot be read still runs
+        called["a2a-sdk"] = "unknown: %s" % type(e).__name__
 
     with open(jwks_path, encoding="utf-8") as fh:
         keys = json.load(fh)["keys"]
     if mode == "resolver":
         from a2a.client.card_resolver import parse_agent_card
-        rep = report(group, keys, resolver_parse(parse_agent_card), AgentCard, signing, PyJWK, "parse_agent_card")
+        called["parse"] = "a2a.client.card_resolver.parse_agent_card"
+        rep = report(group, keys, resolver_parse(parse_agent_card), AgentCard, signing, PyJWK, "parse_agent_card", called)
     else:
-        rep = report(group, keys, json_format.ParseDict, AgentCard, signing, PyJWK)
+        called["parse"] = "google.protobuf.json_format.ParseDict"
+        rep = report(group, keys, json_format.ParseDict, AgentCard, signing, PyJWK, called=called)
     print(json.dumps(rep, indent=1, sort_keys=True))
     return 0
 

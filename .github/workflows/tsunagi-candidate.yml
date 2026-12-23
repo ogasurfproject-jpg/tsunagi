@@ -1,0 +1,75 @@
+# TSUNAGI candidate: point at one commit of an official A2A SDK and get its answers on the 63 signed Agent Cards of
+# a2a-card-sign-v01, compared with the SDK's main branch, before that commit reaches main.
+#
+# Started by hand only (workflow_dispatch), with the SDK (python, js, go, dotnet: the four official repositories under
+# a2aproject, and no other) and a full 40-hex commit in it. tools/tsunagi/candidate.py runs the board's own row for that
+# SDK (its adapter and setup in implementations.json) at that commit and at the head of main, and compares the answers
+# card by card with main, with the other three SDKs as recorded in horizon-shield's verdicts_20261223/four_sdks.json, and
+# with the readings of section 8.4.1 the corpus names. The result is the job summary and the artifact tsunagi-candidate
+# (candidate.json).
+#
+# The SDK's code runs in this job only: a read-only token, no secrets, nothing written back (no board, no history, no
+# commit, no comment). A commit that could not be fetched, set up or run, or a card with no answer, makes the run red
+# with "could not measure"; a run with no answers is never green.
+name: tsunagi-candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      sdk:
+        description: "Which official SDK (a2aproject/a2a-<sdk>)"
+        type: choice
+        options: [python, js, go, dotnet]
+        required: true
+      commit:
+        description: "A full 40-hex commit sha in that SDK's repository"
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  measure:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90   # two measures; each command has its own 15 minutes (run_board.py TIMEOUT)
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The inputs (one of the four SDKs, a full 40-hex commit), before anything is fetched
+        env:
+          SDK: ${{ inputs.sdk }}
+          COMMIT: ${{ inputs.commit }}
+        run: python3 -I tools/tsunagi/candidate.py --check-inputs --sdk "$SDK" --commit "$COMMIT"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the implementations need (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: The commit and main, card by card, and how they compare
+        env:
+          SDK: ${{ inputs.sdk }}
+          COMMIT: ${{ inputs.commit }}
+        run: |
+          set -o pipefail
+          python3 tools/tsunagi/candidate.py --sdk "$SDK" --commit "$COMMIT" --out "$RUNNER_TEMP/candidate" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsunagi-candidate
+          path: ${{ runner.temp }}/candidate/candidate.json
+          if-no-files-found: warn
