@@ -8,6 +8,8 @@ import io
 import json
 import os
 import re
+import shutil
+import subprocess
 import sys
 import tempfile
 from contextlib import redirect_stdout
@@ -236,6 +238,16 @@ C.measure = saved
 t("main: bad inputs exit 2 with could not measure, good ones checked without measuring",
   (r1, r2, r3) == (2, 0, 2) and buf.getvalue().count("could not measure") == 2)
 
+# The workflow checks the inputs before fetch_hs.py has run, so candidate.py alone, with none of the board's files beside
+# it, must answer (2026-12-23: the first run stopped here, because the import of run_board.py reads fetched files).
+alone = os.path.join(W, "alone")
+os.makedirs(alone)
+shutil.copy(os.path.join(HERE, "candidate.py"), alone)
+runs = [subprocess.run([sys.executable, "-I", os.path.join(alone, "candidate.py"), "--check-inputs", "--sdk", s, "--commit", c],
+                       capture_output=True, text=True, timeout=60) for s, c in (("python", "b" * 40), ("python", "b" * 39), ("rust", "b" * 40))]
+t("the inputs are checked with nothing fetched: candidate.py on its own answers 0, 2, 2",
+  [r.returncode for r in runs] == [0, 2, 2] and runs[0].stdout == "inputs: python %s\n" % ("b" * 40) and not runs[0].stderr)
+
 # run_board.py itself, with a stand-in for the SDK: the tape and board candidate.py reads are the ones it writes.
 standin = os.path.join(W, "standin.py")
 with open(standin, "w") as f:
@@ -298,7 +310,6 @@ t("workflow: the inputs are checked before anything is fetched",
 t("workflow: every action pinned by sha", all(re.fullmatch(r"[0-9a-f]{40}", u.split("@")[1]) for u in re.findall(r"uses: (\S+)", wf)))
 t("workflow: no cache restored", "cache: false" in wf and "package-manager-cache: false" in wf)
 
-import shutil  # noqa: E402
 shutil.rmtree(W, ignore_errors=True)
 print("%d failed: %s" % (len(FAILED), "; ".join(FAILED)) if FAILED else "ALL PASS")
 sys.exit(1 if FAILED else 0)
