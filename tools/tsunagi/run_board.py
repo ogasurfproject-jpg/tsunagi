@@ -105,8 +105,10 @@ stamped inside the entries it reads. The row is in board.json (ledger_vlc), hist
 network; it is skipped with --only or --no-ledger-vlc.
 
 OCTA, graded by its author's checker (octa_vlc.py): each night the previous UTC day of OCTA (VLC-1, Matthew Moore, MIT) is
-graded by the author's conformance.py and OCTA adapters, pinned at one vlc-1 commit by sha256 (PIN in octa_vlc.py, the one
-place to change), and read a second time by octa_read.py. It runs in its own job, like the ledger's row, and the row is in
+graded by the author's conformance.py and OCTA adapters, pinned by sha256 at one vlc-1 commit (editions he added later at
+their own; PIN in octa_vlc.py, the one place to change), and read a second time by octa_read.py. A front door his own
+absent.jsonl records as having no log that day is not graded, and is said to be his record. It runs in its own job, like
+the ledger's row, and the row is in
 board.json (octa_vlc, without the checker's full requirements, which stay in the job's artifact), history.json and BOARD.md.
 It needs the network; it is skipped with --only or --no-octa-vlc.
 
@@ -1119,7 +1121,7 @@ def octa_not_run(reason):
     p = OCTA_VLC.PIN
     return {"schema": OCTA_VLC.SCHEMA, "status": "not_run", "ok": False, "reason": reason, "day": None,
             "pin": {"repo": p["repo"], "commit": p["commit"], "checker_sha256": p["checker"]["sha256"], "spec": p["checker"]["spec"]},
-            "anchors": None, "logs": None, "doors": None, "seconds": 0.0}
+            "anchors": None, "absent": None, "doors_absent": None, "logs": None, "doors": None, "seconds": 0.0}
 
 
 def _no_constant(name):

@@ -10,7 +10,9 @@ later hash is sha256 of the previous hash, as hex text, followed by the record's
 the END record (head = the hash before it, records = the event records, lost_total = the DROP records' sum) and that the
 decision numbers run 0, 1, 2, ... Then it pairs the two logs: each witness REQUEST answered 200 names the decision it
 carried (decision_seq), so the pairing is one to one, not a multiset, and every field both records carry is compared.
-The clock ("at") is each Worker's own and is counted apart, as witness minus journal in seconds.
+The clock ("at") is each Worker's own and is counted apart, as witness minus journal in seconds. The loss a door
+declares in DROP records (its "lost" counts, an upper bound) is read from both logs and must be declared in both, with
+the same total; "drop" says what was found, apart from the pairing.
 
 Given the front door (office or site) and the day, it also holds each log to the shapes the published logs have: every
 event record of the journal is of the door's one class (the office's decision, the site's request) and every event of
@@ -76,7 +78,7 @@ def chain(raw, name):
             events = sum(1 for x in recs[:-1] if x.get("class") not in NON_EVENT)
             if r.get("records") != events:
                 probs.append("%s: END says %r records, the log has %d" % (name, r.get("records"), events))
-            if r.get("lost_total") != sum(int(x.get("lost", 0)) for x in recs if x.get("class") == "DROP"):
+            if r.get("lost_total") != sum(x["lost"] for x in recs if x.get("class") == "DROP" and _int(x.get("lost"))):
                 probs.append("%s: END lost_total is not the sum of DROP records" % name)
         prev = r["hash"]
     if recs[-1].get("class") != "END":
@@ -105,6 +107,32 @@ def shape(recs, name, event, producer, day):
         if event == "REQUEST" and c == event and r.get("status") == 200 and not _int(r.get("decision_seq")):
             probs.append("%s line %d: decision_seq is not an integer" % (name, i))
     return probs
+
+
+def drops(J, W):
+    """The loss a door declares in DROP records (from 2026-12-22 the site writes one into both its logs when an ask could
+    not be confirmed; the count, "lost", is an upper bound). Both logs must declare it, and the same total; a DROP in one
+    log only, totals that differ, or a count that is not a positive integer are problems. "lost" is None on a day with
+    no DROP record."""
+    out, probs = {"journal_records": 0, "witness_records": 0, "journal_lost": 0, "witness_lost": 0}, []
+    for name, recs in (("journal", J), ("witness", W)):
+        for i, r in enumerate(recs, 1):
+            if r.get("class") != "DROP":
+                continue
+            out[name + "_records"] += 1
+            n = r.get("lost")
+            if _int(n) and n > 0:
+                out[name + "_lost"] += n
+            else:
+                probs.append("%s line %d: a DROP whose lost is not a positive integer (%r)" % (name, i, n))
+    if bool(out["journal_records"]) != bool(out["witness_records"]):
+        probs.append("a DROP record in the %s only" % ("journal" if out["journal_records"] else "witness"))
+    elif out["journal_lost"] != out["witness_lost"]:
+        probs.append("the journal declares %d lost, the witness %d" % (out["journal_lost"], out["witness_lost"]))
+    out["lost"] = (max(out["journal_lost"], out["witness_lost"])
+                   if out["journal_records"] or out["witness_records"] else None)
+    out["problems"] = probs
+    return out
 
 
 def read(jraw, wraw, door=None, day=None):
@@ -160,6 +188,7 @@ def read(jraw, wraw, door=None, day=None):
     cj, cw = collections.Counter(map(key, dec)), collections.Counter(map(key, answered))
     out["multiset_claimed_not_witnessed"] = sum((cj - cw).values())
     out["multiset_witnessed_not_claimed"] = sum((cw - cj).values())
+    out["drop"] = drops(J, W)
     out["journal_end_hash"] = J[-1]["hash"] if J and J[-1].get("class") == "END" else None
     out["witness_end_hash"] = W[-1]["hash"] if W and W[-1].get("class") == "END" else None
     out["consistent"] = not (pj or pw or unknown or out["decisions_not_witnessed"] or differs
