@@ -66,8 +66,18 @@ directory (and --out).
               from requirements/drand.txt by sha256), and two controls. The previous round's signature is the beacon's own
               previous_signature when it has one; otherwise it is read from api.drand.sh and kept in the row, so anyone can
               check the round again with no network. It needs no trust: the signature verifies under one previous
-              signature only. The answer is kept in the row's "beacon"; it does not change ok, the levels or any other
-              step. A day without a beacon has no "beacon" in its row.
+              signature only. From 2026-12-22, the first day OCTA's logs carry a beacon, all four logs are read (the
+              journal and the witness of each front door), and each is said in one of five ways: held; NOT held, when
+              what was checked does not hold; not checked, when it could not be checked (the relay could not be read
+              for a v1 beacon, py_ecc is not installed, or the beacon names another drand network), with the reason;
+              the log says no beacon (its EPOCH_START carries beacon_unavailable; its reason is copied, shortened); or
+              no beacon written. A v2 beacon (octa.beacon.drand.v2, from 2026-12-28) must carry its own previous_signature,
+              192 lowercase hex characters and not the signature: without it, or with another shape, it is NOT held and
+              nothing is read from the relay. From 2026-12-28 a log with neither a v2 beacon nor beacon_unavailable is
+              said to have neither. When a door's journal and witness carry different rounds, both rounds are said; the
+              two logs start apart, so it is not a fault. The answer is kept in the row's "beacon" (and the rounds in
+              "beacon_doors"); it does not change ok, the levels or any other step. A day before 2026-12-22 whose logs
+              carry no beacon has no "beacon" in its row.
 
 ok is true only when every step held, every log graded at least L1 structural and L1 attested, and nothing the author
 stated disagrees with what was recomputed here. A disagreement is kept in the row as found; nothing is rewritten.
@@ -156,6 +166,18 @@ DRAND_CHAIN = "8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce"
 DRAND_RELAY = "https://api.drand.sh/public/%d"
 DRAND_VERIFY = "py_ecc"    # the tests put an oracle here
 JOURNALS = ("journal", "site-journal")
+BEACON_LOGS = ("journal", "witness", "site-journal", "site-witness")   # step 11 reads all four from BEACON_FIRST_DAY
+BEACON_FIRST_DAY = "2026-12-22"   # the first day OCTA's logs carry a beacon (v1); before it a log without one is silent
+BEACON_V2_FROM = "2026-12-28"     # from this UTC day each log carries a v2 beacon, or beacon_unavailable when the relay failed
+BEACON_V1, BEACON_V2 = "octa.beacon.drand.v1", "octa.beacon.drand.v2"
+# step 11 says each log's beacon in one of these five ways, in the same words in the summary, board.json, history.json and
+# BOARD.md. One place to change. NOT held is only for a check that found something that does not hold; a beacon that could
+# not be checked (BEACON_UNCHECKED) is not checked: a night the relay was down is not a finding about the author's log.
+BEACON_SAYS = {"held": "held", "not_held": "NOT held", "not_checked": "not checked", "unavailable": "the log says no beacon",
+               "none": "no beacon written"}
+BEACON_UNCHECKED = ("the drand relay could not be read", "the drand relay answered HTTP", "the drand relay's answer is not round",
+                    "no previous round to read", "not drand's default network", "no_previous_signature",
+                    "signature_not_checked:")
 PAIRS_EXIT = {"consistent": 0, "divergent": 1}    # the exit his tool gives with each verdict (his workflow commits 0 and 1 only)
 
 
@@ -384,21 +406,81 @@ def beacon_of(raw):
     return None
 
 
-def beacon_step(raw, get, verify=None):
-    """step 11 for one journal: None when it carries no beacon, else what was checked and how it came out"""
-    b = beacon_of(raw)
-    if b is None:
+def epoch_start(raw):
+    """a log's first record when it is an EPOCH_START object, else None"""
+    first = raw.split(b"\n", 1)[0]
+    try:
+        r = json.loads(first.decode("utf-8"))
+    except (ValueError, UnicodeDecodeError):
         return None
-    verify = DRAND_VERIFY if verify is None else verify
-    rnd = b.get("round") if type(b.get("round")) is int else None
-    out = {"round": rnd, "chain_hash": b.get("chain_hash") if _hex64(b.get("chain_hash")) else None,
+    return r if isinstance(r, dict) and r.get("class") == "EPOCH_START" else None
+
+
+def _short(why):
+    """the reason a log gives for having no beacon, as the board may hold it: plain letters, at most 80"""
+    return "".join(c if c.isascii() and (c.isalnum() or c in " .,;()'-") else "?" for c in why.strip())[:80]
+
+
+def beacon_step(raw, get, verify=None, day=None):
+    """step 11 for one log: what its EPOCH_START says of a beacon and, for a beacon, what was checked and how it came
+    out. None only for a log without any beacon word on a day before BEACON_FIRST_DAY (or with no day given)."""
+    first = epoch_start(raw)
+    has_b = first is not None and "beacon" in first
+    has_u = first is not None and "beacon_unavailable" in first
+    out = {"says": None, "version": None, "round": None, "unavailable": None, "expected": None, "chain_hash": None,
            "previous_signature": None, "previous_signature_from": None, "relay_answer_sha256": None,
            "problems": [], "check": None}
+    late = day is not None and day >= BEACON_V2_FROM
+    if not has_b and not has_u:
+        if day is None or day < BEACON_FIRST_DAY:
+            return None
+        out["says"] = BEACON_SAYS["none"]
+        if late:
+            out["expected"] = "neither a v2 beacon nor beacon_unavailable, which every log carries from %s" % BEACON_V2_FROM
+        return out
+    if has_u and not has_b:
+        u = first.get("beacon_unavailable")
+        if isinstance(u, str) and u.strip():
+            out["says"], out["unavailable"] = BEACON_SAYS["unavailable"], _short(u)
+        else:
+            out["says"] = BEACON_SAYS["not_held"]
+            out["problems"].append("beacon_unavailable is not a reason in words")
+        return out
+    if has_u:
+        out["problems"].append("the EPOCH_START carries both a beacon and beacon_unavailable")
+    b = first.get("beacon")
+    if not isinstance(b, dict):
+        out["says"] = BEACON_SAYS["not_held"]
+        out["problems"].append("the beacon is not an object")
+        return out
+    verify = DRAND_VERIFY if verify is None else verify
+    v = b.get("v")
+    out["version"] = v if v in (BEACON_V1, BEACON_V2) else None
+    if late and v != BEACON_V2:
+        out["expected"] = "a beacon that is not v2 on a day from %s, when v2 is expected" % BEACON_V2_FROM
+    rnd = b.get("round") if type(b.get("round")) is int else None
+    out["round"] = rnd
+    out["chain_hash"] = b.get("chain_hash") if _hex64(b.get("chain_hash")) else None
+    if out["chain_hash"] is None:
+        out["problems"].append("the beacon carries no chain_hash of 64 lowercase hex characters")
+        out["says"] = BEACON_SAYS["not_held"]
+        return out
     if out["chain_hash"] != DRAND_CHAIN:
         out["problems"].append("not drand's default network: no chain information is pinned here for this chain hash")
+        out["says"] = BEACON_SAYS["not_checked"] if not out["problems"][:-1] else BEACON_SAYS["not_held"]
         return out
     prev = None
-    if "previous_signature" in b:
+    if v == BEACON_V2:      # v2 carries the previous signature itself: never read from the relay
+        p = b.get("previous_signature")
+        if "previous_signature" not in b:
+            out["problems"].append("a v2 beacon without previous_signature")
+        elif not (isinstance(p, str) and len(p) == 192 and set(p) <= HEX64):
+            out["problems"].append("a v2 beacon whose previous_signature is not 192 lowercase hex characters")
+        elif p == b.get("signature"):
+            out["problems"].append("a v2 beacon whose previous_signature is its own signature")
+        else:
+            prev, out["previous_signature_from"] = p, "the beacon itself"
+    elif "previous_signature" in b:
         prev, out["previous_signature_from"] = b.get("previous_signature"), "the beacon itself"
     elif rnd is None or rnd < 2:
         out["problems"].append("no previous round to read")
@@ -424,6 +506,9 @@ def beacon_step(raw, get, verify=None):
                 out["problems"].append("the drand relay's answer is not round %d with a signature" % (rnd - 1))
     if isinstance(prev, str) and len(prev) == 192 and set(prev) <= HEX64:
         out["previous_signature"] = prev
+    if v == BEACON_V2 and prev is None:
+        out["says"] = BEACON_SAYS["not_held"]
+        return out
     rep = DB.check(b, json.loads(DRAND_INFO_JSON), prev, verify)
     out["check"] = {"ok": rep["ok"], "problems": rep["problems"], "signature_checked": rep["signature_checked"],
                     "signature_valid": rep["signature_valid"], "chain_hash_matches": rep["chain_hash"]["matches"],
@@ -431,19 +516,61 @@ def beacon_step(raw, get, verify=None):
                     "randomness_is_sha256_of_signature": rep["randomness_is_sha256_of_signature"],
                     "next_round_rejected": rep["controls"]["next_round_rejected"],
                     "altered_previous_rejected": rep["controls"]["altered_previous_rejected"]}
+    if rep["ok"] and not out["problems"]:
+        out["says"] = BEACON_SAYS["held"]
+    else:   # NOT held only when something checked does not hold; else not checked, with the reason
+        found = [p for p in rep["problems"] + out["problems"] if not p.startswith(BEACON_UNCHECKED)]
+        out["says"] = BEACON_SAYS["not_held"] if found else BEACON_SAYS["not_checked"]
     return out
+
+
+def beacon_rows(raw_of, day, get, verify=None):
+    """step 11 over the logs read on the night (a door the author's absent.jsonl names is not): -> (beacon, beacon_doors)"""
+    beacons = {}
+    for log in BEACON_LOGS:
+        if log not in raw_of:
+            continue
+        B = beacon_step(raw_of[log], get, verify, day)
+        if B is not None:
+            beacons[log] = B
+    doors = {}
+    for door, jl, wl, _ in DOORS:
+        rj, rw = (beacons.get(jl) or {}).get("round"), (beacons.get(wl) or {}).get("round")
+        if rj is not None and rw is not None:
+            doors[door] = {"journal_round": rj, "witness_round": rw, "same_round": rj == rw}
+    return beacons, doors
+
+
+def beacon_log_word(log, B):
+    """one log's step 11 in words: the same words wherever the board says it"""
+    says = B.get("says")
+    c = B.get("check") or {}
+    why = "; ".join((c.get("problems") or []) + (B.get("problems") or []))[:200]
+    head = "%s beacon%s%s" % (log, " " + {BEACON_V1: "v1", BEACON_V2: "v2"}[B["version"]] if B.get("version") else "",
+                              " round %s" % B["round"] if B.get("round") is not None else "")
+    if says == BEACON_SAYS["held"]:
+        tail = says + " (BLS checked offline)"
+    elif says == BEACON_SAYS["unavailable"]:
+        tail = "%s (%s)" % (says, B.get("unavailable"))
+    elif says == BEACON_SAYS["none"]:
+        tail = says
+    elif says == BEACON_SAYS["not_checked"]:
+        tail = "%s (%s)" % (says, why or "no reason given")
+    else:
+        tail = "%s (%s%s)" % (says, "signature not checked: " if c and not c.get("signature_checked") else "", why or "not checked")
+    return "%s: %s%s" % (head, tail, "; %s" % B["expected"] if B.get("expected") else "")
 
 
 def _beacon_word(row):
     bs = row.get("beacon") or {}
     if not bs:
         return None
-    w = []
-    for log, B in sorted(bs.items()):
-        c = B.get("check") or {}
-        w.append("%s beacon round %s: %s" % (log, B.get("round"), "held (BLS checked offline)" if c.get("ok") else
-                 "signature not checked (%s)" % "; ".join((c.get("problems") or []) + B.get("problems", []))[:200]
-                 if not c.get("signature_checked") else "NOT held (%s)" % "; ".join((c.get("problems") or []) + B.get("problems", []))[:200]))
+    w = [beacon_log_word(log, bs[log]) for log in BEACON_LOGS if log in bs]
+    w += [beacon_log_word(log, B) for log, B in sorted(bs.items()) if log not in BEACON_LOGS]
+    for door, R in sorted((row.get("beacon_doors") or {}).items()):
+        if not R.get("same_round"):
+            w.append("%s: the journal's beacon is round %s and the witness's round %s (the two logs start apart; not a fault)"
+                     % (door, R.get("journal_round"), R.get("witness_round")))
     return "; ".join(w)
 
 
@@ -616,15 +743,11 @@ def _run(row, t, day, get, python, pin, out_dir):
         L["controls"] = ctl
         L["controls_ok"] = all(v["exit"] == 0 and v["structural_level"] == 0 and v["attested_level"] == 0 for v in ctl.values())
     row["logs"] = logs
-    beacons = {}
-    for log in JOURNALS:
-        if log not in raw_of:   # a door the author's absent.jsonl names
-            continue
-        B = beacon_step(raw_of[log], get)
-        if B is not None:
-            beacons[log] = B
+    beacons, bdoors = beacon_rows(raw_of, day, get)     # step 11 (a door the author's absent.jsonl names is not read)
     if beacons:
         row["beacon"] = beacons
+    if bdoors:
+        row["beacon_doors"] = bdoors
     doors = {}
     for door, jl, wl, rec in DOORS:
         if door in gone:
@@ -819,6 +942,7 @@ def history_row(day, row):
                       for d, D in doors.items()} if ran else None,
             "doors_absent": sorted((row.get("doors_absent") or {}).keys()) or None,
             "absent_problems": len((row.get("absent") or {}).get("problems") or []) or None,
+            "beacon": {log: B.get("says") for log, B in (row.get("beacon") or {}).items()} or None if ran else None,
             "reason": None if ran else row.get("reason")}
 
 
