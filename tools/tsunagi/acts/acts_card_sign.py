@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """For .github/workflows/tsunagi-acts-card-signing.yml, a proposal: run a client-side Agent Card signature test
-(card-signing.acts.yaml, five tests) with the official ACTS runner (a2aproject/a2a-itk) against the official Python
-SDK's ITK agent (a2aproject/a2a-python), and show in the same run that the five tests tell a working verifier from a
-broken one.
+(card-signing.acts.yaml, five tests) with the official ACTS runner (a2aproject/a2a-itk) against the ITK agents of three
+official SDKs (a2aproject/a2a-python, a2a-js, a2a-go), one SDK at a time, and show in the same run that the five tests
+tell a working verifier from a broken one. SDK below is python, js or go.
 
-    acts_card_sign.py pins ITK_DIR PYTHON_DIR          the two checkouts are at the pinned commits, the two files are
-                                                       the pinned bytes; prints them
-    acts_card_sign.py mutate PATH true|false           make the agent's tck-card-verify answer one fixed verdict
-    acts_card_sign.py judge RUNS_DIR [--json OUT] [--itk-dir ITK_DIR]
+    acts_card_sign.py pins SDK ITK_DIR SDK_DIR         the two checkouts are at the pinned commits, the suite and the
+                                                       SDK's patch are the pinned bytes; prints them
+    acts_card_sign.py mutate SDK AGENT_DIR true|false  make the agent's tck-card-verify answer one fixed verdict
+    acts_card_sign.py judge SDK RUNS_DIR [--json OUT] [--itk-dir ITK_DIR]
                                                        read the runner's reports, print the table, exit 0 only when
                                                        every expectation below held
 
@@ -32,11 +32,31 @@ import subprocess
 import sys
 
 ITK_SHA = "04aed595bbcf5eeb445507e2363a4724948b7b5f"
-PYTHON_SHA = "b0a9bde5d50840d72147b729830fc09628fb84a7"
 HERE = os.path.dirname(os.path.abspath(__file__))
+SUITE = "card-signing.acts.yaml"
 PINNED = {
-    "card-signing.acts.yaml": "a49a7538aa7681a675bc07900886d507285fab30dc2ad710f1976123975cf88e",
+    SUITE: "a49a7538aa7681a675bc07900886d507285fab30dc2ad710f1976123975cf88e",
     "a2a-python-agent.patch": "6a11a5ebd4483b829a2346c9e17afc8e819487c77c3577709f8e396d9ba8a9e2",
+    "a2a-js-agent.patch": "e3106b3af08f0b1e8580d33302aad714b3fda602e313d44e648c9fe3532a0404",
+    "a2a-go-agent.patch": "6e144107b5370e31d928b78567f5203e298e227b685089675a1c2e957971b812",
+}
+# For each SDK: its repository and pinned commit, the patch, the file the patch adds, and how a mutant answers. "entry" is
+# the first line of the function that gives the verdict; the fixed answer is put right after it. Python has no entry: a
+# second definition of verify() at the end of the module replaces the first.
+SDKS = {
+    "python": {"repo": "a2aproject/a2a-python", "name": "the official Python SDK",
+               "sha": "b0a9bde5d50840d72147b729830fc09628fb84a7", "patch": "a2a-python-agent.patch",
+               "file": "itk/acts_card_verify.py", "entry": None},
+    "js": {"repo": "a2aproject/a2a-js", "name": "the official JavaScript SDK",
+           "sha": "e324a1c57ebedc0eda1d66871883cb9959ed1dc4", "patch": "a2a-js-agent.patch",
+           "file": "itk/acts_card_verify.ts",
+           "entry": "export async function verify(card: unknown, keys: JWK[]): Promise<CardVerdict> {\n",
+           "answer": "  return { verified: %s }; // tsunagi-acts-card-signing: a mutant agent, one fixed verdict\n"},
+    "go": {"repo": "a2aproject/a2a-go", "name": "the official Go SDK",
+           "sha": "1f826801fc882c45a65dc83cc4f0e1253dfb8206", "patch": "a2a-go-agent.patch",
+           "file": "itk/acts_card_verify.go",
+           "entry": "func actsVerifyCard(ctx context.Context, card, jwks []byte) (map[string]any, error) {\n",
+           "answer": "\treturn map[string]any{\"verified\": %s}, nil // tsunagi-acts-card-signing: a mutant agent, one fixed verdict\n"},
 }
 TESTS = ["CLIENT-SIGN-001", "CLIENT-SIGN-002", "CLIENT-SIGN-003", "CLIENT-SIGN-004", "CLIENT-SIGN-005"]
 BINDINGS = ["jsonrpc", "grpc", "rest"]
@@ -69,33 +89,42 @@ def head(repo_dir):
                           check=True).stdout.strip()
 
 
-def pins(itk_dir, python_dir):
-    """[(what, ok, said)] for the two commits and the two pinned files."""
-    out = []
-    for what, d, want in (("a2a-itk", itk_dir, ITK_SHA), ("a2a-python", python_dir, PYTHON_SHA)):
+def pins(sdk, itk_dir, sdk_dir):
+    """[(what, ok, said)] for the two commits, the suite and the SDK's patch."""
+    out, s = [], SDKS[sdk]
+    for what, d, want in (("a2a-itk", itk_dir, ITK_SHA), (s["repo"].split("/")[1], sdk_dir, s["sha"])):
         try:
             got = head(d)
         except (OSError, subprocess.CalledProcessError) as exc:
             got = "unreadable (%s)" % exc
         out.append((what, got == want, "%s at %s" % (what, got)))
-    for name, want in sorted(PINNED.items()):
+    for name in (SUITE, s["patch"]):
+        want = PINNED[name]
         got = sha256(os.path.join(HERE, name))
         out.append((name, got == want, "%s sha256 %s" % (name, got)))
     return out
 
 
-def mutate(path, verdict):
-    """Append a verify() that always answers `verdict` to the agent's acts_card_verify.py."""
+def mutate(sdk, agent_dir, verdict):
+    """Make the patched agent in agent_dir always answer `verdict`. Returns the file changed."""
     if verdict not in ("true", "false"):
         raise ValueError("the mutant answers true or false, not %r" % verdict)
+    s = SDKS[sdk]
+    path = os.path.join(agent_dir, *s["file"].split("/"))
     with open(path, encoding="utf-8") as f:
         text = f.read()
-    if "BEHAVIOR = '%s'" % BEHAVIOR not in text or "async def verify(" not in text:
-        raise ValueError("%s is not the patched agent's tck-card-verify module" % path)
     if "tsunagi-acts-card-signing: a mutant" in text:
         raise ValueError("%s is a mutant already" % path)
-    with open(path, "a", encoding="utf-8") as f:
-        f.write(MUTANT % ("True" if verdict == "true" else "False"))
+    entry = s["entry"] or "async def verify("
+    if BEHAVIOR not in text or text.count(entry) != 1:
+        raise ValueError("%s is not the patched agent's tck-card-verify module" % path)
+    if s["entry"] is None:
+        text += MUTANT % ("True" if verdict == "true" else "False")
+    else:
+        text = text.replace(entry, entry + s["answer"] % verdict)
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return path
 
 
 def read_run(run_dir):
@@ -181,10 +210,12 @@ def cell(run, b, t):
     return r["result"] if r else "-"
 
 
-def judge(runs_dir, itk_dir=None):
+def judge(sdk, runs_dir, itk_dir=None):
     """(exit code, markdown lines, result object)."""
-    lines = ["## ACTS card signing (proposal): five tests, the official runner, the official Python SDK", ""]
-    result = {"itk": ITK_SHA, "python": PYTHON_SHA, "files": dict(sorted(PINNED.items())), "runs": {}, "checks": []}
+    s = SDKS[sdk]
+    lines = ["## ACTS card signing (proposal): five tests, the official runner, %s" % s["name"], ""]
+    result = {"itk": ITK_SHA, "sdk": s["repo"], "sdk_commit": s["sha"], "files": {n: PINNED[n] for n in (SUITE, s["patch"])},
+              "runs": {}, "checks": []}
     lines += ["| agent | A2A | binding | " + " | ".join(t[-3:] for t in TESTS) + " |",
               "|---|---|---|" + "---|" * len(TESTS)]
     ok = True
@@ -226,17 +257,16 @@ def judge(runs_dir, itk_dir=None):
 
 
 def main(argv):
-    if len(argv) >= 3 and argv[0] == "pins":
-        rows = pins(argv[1], argv[2])
+    if len(argv) == 4 and argv[0] == "pins" and argv[1] in SDKS:
+        rows = pins(argv[1], argv[2], argv[3])
         for what, good, said in rows:
             print("%s %s" % ("ok  " if good else "BAD ", said))
         return 0 if all(g for _, g, _ in rows) else 1
-    if len(argv) == 3 and argv[0] == "mutate":
-        mutate(argv[1], argv[2])
-        print("mutant: %s now always answers verified=%s" % (argv[1], argv[2]))
+    if len(argv) == 4 and argv[0] == "mutate" and argv[1] in SDKS:
+        print("mutant: %s now always answers verified=%s" % (mutate(argv[1], argv[2], argv[3]), argv[3]))
         return 0
-    if len(argv) >= 2 and argv[0] == "judge":
-        rest, out, itk = argv[2:], None, None
+    if len(argv) >= 3 and argv[0] == "judge" and argv[1] in SDKS:
+        rest, out, itk = argv[3:], None, None
         while rest:
             if rest[0] == "--json" and len(rest) > 1:
                 out, rest = rest[1], rest[2:]
@@ -245,7 +275,7 @@ def main(argv):
             else:
                 print("unknown argument %r" % rest[0], file=sys.stderr)
                 return 2
-        code, lines, result = judge(argv[1], itk)
+        code, lines, result = judge(argv[1], argv[2], itk)
         print("\n".join(lines))
         if out:
             with open(out, "w", encoding="utf-8") as f:

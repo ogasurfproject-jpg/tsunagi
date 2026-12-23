@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Offline tests of acts_card_sign.py: how it judges made-up runner reports, how it makes a mutant agent, and that the
-two files it runs are the pinned bytes. Nothing is fetched or run."""
+"""Offline tests of acts_card_sign.py: how it judges made-up runner reports, how it makes a mutant agent of each SDK, and
+that the suite and the three patches are the pinned bytes. Nothing is fetched or run."""
 import asyncio
 import importlib.util
 import json
@@ -66,11 +66,11 @@ def good_world(root, side="pass"):
                   console="INFO x\nerror (jsonrpc): the agent card has no interface for A2A 1.1\n")
 
 
-def run_judge(mk):
+def run_judge(mk, sdk="python"):
     root = tempfile.mkdtemp()
     try:
         mk(root)
-        return A.judge(root)
+        return A.judge(sdk, root)
     finally:
         shutil.rmtree(root)
 
@@ -97,6 +97,15 @@ def broken(change):
         change(root)
     return run_judge(mk)
 
+
+# the other two SDKs are judged by the same rules, under their own names and commits
+for sdk in ("js", "go"):
+    code, lines, res = run_judge(lambda r: good_world(r), sdk)
+    ok(code == 0 and res["sdk"] == A.SDKS[sdk]["repo"] and res["sdk_commit"] == A.SDKS[sdk]["sha"]
+       and A.SDKS[sdk]["name"] in lines[0] and list(res["files"]) == [A.SUITE, A.SDKS[sdk]["patch"]],
+       "%s: shown, and the result names its repository, commit and patch" % sdk)
+    code, lines, res = run_judge(lambda r: (good_world(r), write_run(r, "patched-1.0", ["pass", "fail", "pass", "pass", "pass"])), sdk)
+    ok(code == 1, "%s: not shown when its verifier refuses 002" % sdk)
 
 # 4. each way the evidence can be wrong makes the exit code 1
 cases = [
@@ -125,48 +134,73 @@ for what, change in cases:
     code, lines, res = broken(change)
     ok(code == 1 and res["verdict"] == "not shown", "not shown when " + what)
 
-# 5. the mutant
+# 5. the mutants. The agent files come out of the patches, so what is mutated here is what the workflow mutates.
+def added_file(sdk):
+    """The text of the file the SDK's patch adds."""
+    want, out, on = "+++ b/" + A.SDKS[sdk]["file"], [], False
+    for line in open(os.path.join(HERE, A.SDKS[sdk]["patch"]), encoding="utf-8").read().split("\n"):
+        if line.startswith("diff --git "):
+            on = False
+        elif line == want:
+            on = True
+        elif on and line.startswith("+"):
+            out.append(line[1:])
+    return "\n".join(out) + "\n"
+
+
+def agent_dir(root, name, sdk, text):
+    path = os.path.join(root, name, *A.SDKS[sdk]["file"].split("/"))
+    os.makedirs(os.path.dirname(path))
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+    return os.path.join(root, name), path
+
+
 tmp = tempfile.mkdtemp()
 try:
-    src = os.path.join(tmp, "acts_card_verify.py")
-    with open(src, "w") as f:
-        f.write("BEHAVIOR = 'tck-card-verify'\n\nasync def verify(card, keys):\n    return {'verified': 'real'}\n")
-    A.mutate(src, "true")
-    spec = importlib.util.spec_from_file_location("m_true", src)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    ok(asyncio.run(m.verify({}, [])) == {"verified": True}, "the always-true mutant answers verified true")
-    try:
-        A.mutate(src, "false")
-        ok(False, "a mutant is not mutated twice")
-    except ValueError:
-        ok(True, "a mutant is not mutated twice")
-    src2 = os.path.join(tmp, "v2.py")
-    with open(src2, "w") as f:
-        f.write("BEHAVIOR = 'tck-card-verify'\n\nasync def verify(card, keys):\n    return {'verified': 'real'}\n")
-    A.mutate(src2, "false")
-    spec = importlib.util.spec_from_file_location("m_false", src2)
-    m = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(m)
-    ok(asyncio.run(m.verify({}, [])) == {"verified": False}, "the always-false mutant answers verified false")
-    other = os.path.join(tmp, "other.py")
-    with open(other, "w") as f:
-        f.write("x = 1\n")
-    for bad, verdict in ((other, "true"), (src2 + ".none", "true"), (src, "maybe")):
-        try:
-            A.mutate(bad, verdict)
-            ok(False, "mutate refuses %s %s" % (os.path.basename(bad), verdict))
-        except (ValueError, OSError):
-            ok(True, "mutate refuses %s %s" % (os.path.basename(bad), verdict))
+    small = "BEHAVIOR = 'tck-card-verify'\n\nasync def verify(card, keys):\n    return {'verified': 'real'}\n"
+    for verdict, want in (("true", True), ("false", False)):
+        d, src = agent_dir(tmp, "py-" + verdict, "python", small)
+        A.mutate("python", d, verdict)
+        spec = importlib.util.spec_from_file_location("m_" + verdict, src)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        ok(asyncio.run(m.verify({}, [])) == {"verified": want}, "python: the always-%s mutant answers verified %s" % (verdict, verdict))
+    for sdk in sorted(A.SDKS):
+        real = added_file(sdk)
+        ok(A.BEHAVIOR in real, "%s: the patch adds %s, which names %s" % (sdk, A.SDKS[sdk]["file"], A.BEHAVIOR))
+        for verdict in ("true", "false"):
+            d, src = agent_dir(tmp, sdk + "-real-" + verdict, sdk, real)
+            ok(A.mutate(sdk, d, verdict) == src, "%s: the file of the patch can be made always-%s" % (sdk, verdict))
+            got = open(src, encoding="utf-8").read()
+            ok(got != real and len(got.split("\n")) > len(real.split("\n")), "%s: only lines were added (%s)" % (sdk, verdict))
+            if A.SDKS[sdk]["entry"]:
+                after = got.split(A.SDKS[sdk]["entry"], 1)[1].split("\n", 1)[0]
+                ok("return" in after and verdict in after, "%s: the fixed answer %s is the first line of the function" % (sdk, verdict))
+            try:
+                A.mutate(sdk, d, "false")
+                ok(False, "%s: a mutant is not mutated twice" % sdk)
+            except ValueError:
+                ok(True, "%s: a mutant is not mutated twice" % sdk)
+        d, src = agent_dir(tmp, sdk + "-other", sdk, "x = 1\n")
+        for what, args in (("another file", (sdk, d, "true")), ("a missing file", (sdk, d + ".none", "true")),
+                           ("a verdict that is neither", (sdk, d, "maybe"))):
+            try:
+                A.mutate(*args)
+                ok(False, "%s: mutate refuses %s" % (sdk, what))
+            except (ValueError, OSError):
+                ok(True, "%s: mutate refuses %s" % (sdk, what))
 finally:
     shutil.rmtree(tmp)
 
-# 6. the two files are the pinned bytes, and the patch adds the behavior the tests require
+# 6. the files are the pinned bytes, and each patch adds the behavior the tests require
 for name, want in A.PINNED.items():
     ok(A.sha256(os.path.join(HERE, name)) == want, "%s is the pinned bytes" % name)
-patch = open(os.path.join(HERE, "a2a-python-agent.patch"), encoding="utf-8").read()
 suite = open(os.path.join(HERE, "card-signing.acts.yaml"), encoding="utf-8").read()
-ok("+  - prefix: \"tck-card-verify\"" in patch, "the patch declares tck-card-verify in acts/sut-behaviors.yaml")
+for sdk in sorted(A.SDKS):
+    patch = open(os.path.join(HERE, A.SDKS[sdk]["patch"]), encoding="utf-8").read()
+    ok("+  - prefix: \"tck-card-verify\"" in patch, "%s: the patch declares tck-card-verify in acts/sut-behaviors.yaml" % sdk)
+ok(sorted(A.PINNED) == sorted([A.SUITE] + [v["patch"] for v in A.SDKS.values()]), "the pinned files are the suite and one patch per SDK")
 ok(suite.count('requires_behaviors: ["tck-card-verify"]') == 5, "all five tests require tck-card-verify")
 ok([l.split("id: ")[1] for l in suite.splitlines() if l.strip().startswith("- id: CLIENT-SIGN-")] == A.TESTS,
    "the suite holds exactly CLIENT-SIGN-001 to 005, in order")
@@ -174,7 +208,11 @@ ok(suite.count("level: may") == 5, "all five tests are `may`")
 
 # 7. the workflow runs what this script judges
 wf = open(os.path.join(HERE, "..", "..", "..", ".github", "workflows", "tsunagi-acts-card-signing.yml"), encoding="utf-8").read()
-ok(A.ITK_SHA in wf and A.PYTHON_SHA in wf, "the workflow fetches the two pinned commits")
+ok(A.ITK_SHA in wf, "the workflow fetches the pinned runner")
+for sdk, v in sorted(A.SDKS.items()):
+    ok("- sdk: %s\n            repository: %s\n            ref: %s\n" % (sdk, v["repo"], v["sha"]) in wf,
+       "the workflow has a job for %s at the pinned commit" % sdk)
+ok(wf.count("          - sdk: ") == len(A.SDKS), "and no other SDK")
 for name in ["patched 1.0", "patched 1.1", "always-true 1.0", "always-false 1.0", "bare 1.0"]:
     ok(("run_one " + name) in wf, "the workflow runs " + name)
 ok("persist-credentials: false" in wf and "contents: read" in wf and "secrets." not in wf,
