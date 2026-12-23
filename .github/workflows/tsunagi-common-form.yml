@@ -77,10 +77,10 @@ jobs:
         run: python3 -I tools/tsunagi/common_form/make_cards.py --cards "$RUNNER_TEMP/cards"
       - name: What this SDK answers, card by card, against the prediction
         env:
-          VERSION: ${{ matrix.version }}
+          ASK: ${{ matrix.version }}   # not VERSION: MSBuild reads that name as the version of the project it builds
         run: |
           set -o pipefail
-          python3 tools/tsunagi/common_form/measure.py --version "$VERSION" --cards "$RUNNER_TEMP/cards" --out "$RUNNER_TEMP/$VERSION.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          python3 tools/tsunagi/common_form/measure.py --version "$ASK" --cards "$RUNNER_TEMP/cards" --out "$RUNNER_TEMP/$ASK.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with:
