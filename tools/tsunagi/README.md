@@ -212,6 +212,10 @@ answer (`result`) beside the expected value (`want`).
   tests, so they have only the run the board scores: the JS SDK built in its own checkout (`npm ci`, `npm run build`)
   and read through `adapters/a2a_js_card.mjs`, and `adapters/a2a_go_card/main.go` copied into the Go SDK's checkout and
   built there with the SDK's own `go.mod`. Both read this repository's copy of s0 and are paired with the Python SDK.
+  From 2026-12-23 the four SDKs stand on the same groups: each also runs on s1-default-valued, s2-absent-required and
+  s5-rule1-seven-inputs, and the JS SDK on the two s3 groups as well. Each run declares one reading, and the board
+  compares the SDK's verdicts with what the group says under it; the board does not say which reading is right
+  (a2aproject/A2A#2122 is open).
   The official Java SDK carries the signature type but no signer or verifier yet, so it has no row.
 - **Self-reported** (`count_line`, `all_pass`, `approval_lines`, `json_results`, `pytest`, `dotnet_test`,
   `expectation_lines`). The board reads the count your command prints (`dotnet_test`: the summary line of
@@ -375,10 +379,11 @@ A2A Task Evidence corpora, the
 a2a-approval-v2 vectors, the x402 delivered-resource receipt, the CLL signed checkpoint groups, the A2A Agent Card signature groups and
 the VATE and NENRIN S3 crosswalk. To be on the board every night, and in IMPLEMENTATIONS.md, add your row (below).
 
-**A2A Agent Card signatures** (`a2a-card-sign-v01/s0-control`, `.../s3-unknown-fields`, `.../s3-unknown-isolated`, `.../s4-dual-name`): your command
+**A2A Agent Card signatures** (`a2a-card-sign-v01/s0-control`, `.../s1-default-valued`, `.../s2-absent-required`, `.../s3-unknown-fields`,
+`.../s3-unknown-isolated`, `.../s4-dual-name`, `.../s5-rule1-seven-inputs`): your command
 reads the group's cards from `{vectors}` and the test key from `{key}` (this repository's pinned copies) and prints one
 JSON report on standard output; it takes no `{in}` or `{out}`. Name the readings your code follows with `--readings`
-(`readings:` in the workflow) for the two s3 groups and s4; s0 and a group named with its reading take theirs by themselves. A verifier
+(`readings:` in the workflow) for s1, s2, the two s3 groups, s4 and s5; s0 and a group named with its reading take theirs by themselves. A verifier
 that reads its own frozen copy of a group names it with `--upstream`, and the board checks that copy byte for byte. The
 official A2A SDKs' rows on the board are each one such call, and each SDK's own CI can make it on the commit under test
 (`tsunagi-conformance-outside.yml` makes all three on a fixed commit of each SDK whenever the reusable workflow,

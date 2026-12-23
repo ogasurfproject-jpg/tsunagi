@@ -409,6 +409,12 @@ A2A_CARD_DIR = os.path.join(ROOT, "workers", "a2a-card-sign", "interop-matrix", 
 A2A_CARD_KEY = "testkey_jwks.json"
 A2A_CARD_CORPORA = {
     "a2a-card-sign-v01/s0-control": ("s0-control", "6e7ba79f9334786497ef8ffffd100ee30727f1aabf0f133f51104d95ee662708"),
+    # One field at its default value (10 cards, each case a pair, one vector per canonical form), and one required field
+    # absent with the section's worked example as printed (11 cards): the official SDKs on these from 2026-12-23.
+    "a2a-card-sign-v01/s1-default-valued":
+        ("s1-default-valued", "f5959a7a470dc84ca7a8c8acec34ac11042b05ace7da5e6686a604083586f699"),
+    "a2a-card-sign-v01/s2-absent-required":
+        ("s2-absent-required", "78a789a50ea08001c415b6c8dcaf22da6409802aa8b8f00222ab03f864d9cb14"),
     "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)":
         ("s3-unknown-fields", "638cc27537cc514f58600d3377e2f7d2afdb18ea23af4b2f888decb6e0dc53b6"),
     # The same group under a name that holds no reading, for runs that declare their own (the official SDKs differ).

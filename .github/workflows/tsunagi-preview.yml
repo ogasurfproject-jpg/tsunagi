@@ -133,6 +133,14 @@ jobs:
           ( set -o pipefail; python3 tools/tsunagi/run_board.py --out preview-out --only "$IDS" | tee -a "$GITHUB_STEP_SUMMARY" )
           echo "" >> "$GITHUB_STEP_SUMMARY"
           sed -n '/^| implementation/,/^$/p' preview-out/BOARD.md >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: steps.rows.outputs.ids != ''
+        continue-on-error: true   # the rows' answers case by case, kept for reading later; the preview's result is the summary above
+        with:
+          name: tsunagi-preview-out
+          path: preview-out/board.json
+          retention-days: 30
+          if-no-files-found: warn
       - name: Nothing to run
         if: steps.rows.outputs.ids == ''
         run: echo "No row in implementations.json was added or changed; the offline checks above are the whole preview." | tee -a "$GITHUB_STEP_SUMMARY"
