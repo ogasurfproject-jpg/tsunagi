@@ -215,6 +215,12 @@ def pair_with(tool, lib, door, jb, wb):
         return code, b
 
 
+# lines of absent.jsonl for other days, as the author writes them (two of his real lines for 2026-12-14 and 12-15)
+ABSENT_OTHER_DAYS = (
+    b'{"checked_at": 1797421053, "day": "2026-12-15", "log": "site-journal", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/journal/site/2026-12-15.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797425985, "day": "2026-12-14", "log": "journal", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/journal/2026-12-14.jsonl", "witness_http": 404}\n')
+
+
 def world():
     files, anchors = {}, []
     for door, jl, wl, rec in ov.DOORS:
@@ -235,6 +241,7 @@ def world():
              "witnessed_answered_200": sum(1 for x in W if x["class"] == "REQUEST" and x.get("status") == 200), "claimed_not_witnessed": [], "witnessed_not_claimed": []}).encode()
         _, files["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])] = pair_with(PAIRS_TOOL.encode(), PAIRS_LIB.encode(), door, dump(J), dump(W))
     files["anchors.jsonl"] = ("\n".join(json.dumps(a, sort_keys=True) for a in anchors) + "\n").encode()
+    files["absent.jsonl"] = ABSENT_OTHER_DAYS   # the author's record of days a log did not exist: none on this day
     return files
 
 
@@ -709,6 +716,277 @@ check("published on the board: not byte for byte is plain, a file that disagrees
       "vlc-1 `dddddddd`) agrees; his committed file agrees (not byte for byte)." in md
       and "**agrees; his committed file DISAGREES with the reader and is NOT what the pinned tool writes (paired)**" in md
       and h["doors"]["office"]["pairs"] == "agrees; his committed file agrees (not byte for byte)" and not h["ok"])
+
+# ---- step 2b: the author's own record of days a log did not exist (absent.jsonl) ----
+# His real lines, as read from live-anchors on 2026-12-23 (absent.jsonl whole, and anchors.jsonl's lines for 2026-12-20 and
+# 2026-12-21): on 12-20 the site door's two logs are absent and the office's are anchored; on 12-21 all four are anchored.
+REAL_ABSENT = (
+    b'{"checked_at": 1797421053, "day": "2026-12-15", "log": "site-journal", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/journal/site/2026-12-15.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797421053, "day": "2026-12-15", "log": "site-witness", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/witness/site/2026-12-15.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797425985, "day": "2026-12-14", "log": "journal", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/journal/2026-12-14.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797425985, "day": "2026-12-14", "log": "witness", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/witness/2026-12-14.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797837248, "day": "2026-12-20", "log": "site-journal", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/journal/site/2026-12-20.jsonl", "witness_http": 404}\n'
+    b'{"checked_at": 1797837248, "day": "2026-12-20", "log": "site-witness", "meaning": "the witness reported no such day at checked_at; not signed by the witness", "url": "https://octa-witness.moorematthew131.workers.dev/v1/witness/site/2026-12-20.jsonl", "witness_http": 404}\n'
+)
+REAL_ANCHORS_1220 = (
+    b'{"attested": 5, "day": "2026-12-20", "events": 10, "export_sha256": "d9d5f07a3818760a63d981ddf85abe6ca1e9b886ae0561fab4ee836a9c61ab2f", "head": "8c1993006820cade6c9f47ff036b7e59f6c93b82c5bb4e61374f89bb3afdfbf2", "log": "journal", "records_before_end": 12, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-20", "events": 10, "export_sha256": "789d57b6ce7253739dc99222c6dd12b6814a16b6a01d856d51a67c39d8d6460b", "head": "2c5444359ac5ee29de1f810803f74e716a8166f6a6dab39fb1d5a5e40e218bc9", "log": "witness", "records_before_end": 12, "structural": 4}\n'
+    b'{"attested": 3, "day": "2026-12-20", "events": 4, "export_sha256": "23ec90669f1c2e990f657a78b4aadbee8eba0f7854a2668fe02b76d924b14ece", "head": "b93fc43e0dc51def23a63f188dd986ec93a9906725314a8f2f440124268f048b", "log": "egress", "records_before_end": 6, "structural": 4}\n'
+    b'{"attested": 3, "day": "2026-12-20", "events": 1, "export_sha256": "15f11d9798b4ecea599fe5ff652e7b2056bf4a9bbc412d0f79a3ce39773cd608", "head": "d33346596126f2cbbe214e5b5f16d3dd9a26904c747940c6c763ffb747ffede6", "log": "botgate", "records_before_end": 3, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-20", "events": 4, "export_sha256": "67bb402eb2592419b1ee55785d50ebedfb5b9e2b1e648ea21f1add9cdc33d06c", "head": "2120d3c0ba2828939ef49d8210e1f974e38ba21043dc6ebb131a60f82c0a4391", "log": "egress-witness", "reconcile": "consistent", "records_before_end": 6, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-20", "events": 1, "export_sha256": "c63dd5d58beeef2e4ca9fb94e3740b637e18b091f27b2447209b9e62c3a93e73", "head": "87907196bae7d10c15215c0aaecd250559706d4490c797ba62e0af182e64f060", "log": "notary-botgate", "reconcile": "consistent", "records_before_end": 3, "structural": 4}\n'
+)
+REAL_ANCHORS_1221 = (
+    b'{"attested": 5, "day": "2026-12-21", "events": 43, "export_sha256": "5714df7b755807efe36d826b48d36b846411c7f5593ddc3d5d78d8f6bb1105e5", "head": "e2ace63077b262ffa3fe6ef993c70a77334e40e92947d5632ce933ab9d0750ac", "log": "journal", "records_before_end": 45, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-21", "events": 43, "export_sha256": "cbd5674de0cce790f50b15177645449ea867b56d89bcfb99015d9b5dac721300", "head": "a1f0ba70626c662dd4cc3f71813d815d210a812774b3606b108907e910edae5c", "log": "witness", "records_before_end": 45, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-21", "events": 4, "export_sha256": "f2f54b10d8aff57005c7e55deec58e7630e29351487544251943e137f8ff83b0", "head": "ab66cb3c23c464f49c1aa0ccc872b780cff497949216ac82fb9dfef07e0aafd9", "log": "site-journal", "records_before_end": 6, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-21", "events": 4, "export_sha256": "dd0d58a4780fd4557a7defe72b5200508523c45a5621a41adab24c661e404d16", "head": "05ee27d18800c5538df81508709d33581ca1367316d3b6bb56fb3fdec1508d88", "log": "site-witness", "records_before_end": 6, "structural": 4}\n'
+    b'{"attested": 3, "day": "2026-12-21", "events": 8, "export_sha256": "3206d5e708508420df5334db524893236e69c817bf6aa22e9bbe6c5d03d203da", "head": "635462d4281cf03cbb0c0a73bffc1d2e88aaf63bf26be3d9cf05e4f1deb43bc7", "log": "egress", "records_before_end": 10, "structural": 4}\n'
+    b'{"attested": 3, "day": "2026-12-21", "events": 2, "export_sha256": "b8ab52347ed8d4253d43610c4825dd4c507813f55fb08ecc0cddcdbda238f04f", "head": "64b965616d96e12cdad816e9b4345d3d72066af7213291cba742b824eae96e59", "log": "botgate", "records_before_end": 4, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-21", "events": 8, "export_sha256": "7060930b53f5dd7582839f799cb3b9fcc9fa4594a76ecafa34e86a216800e0bd", "head": "f43a87ea0570ba2645c7ba960839d86aebaf78df606e7ae9b855edd97712c018", "log": "egress-witness", "reconcile": "consistent", "records_before_end": 10, "structural": 4}\n'
+    b'{"attested": 5, "day": "2026-12-21", "events": 2, "export_sha256": "d7558ec6d26ef99a0682e913dac3a0da8baeeb10ba0a64d73745f00ef6ccf78e", "head": "44c5d7df3c2d109ea86b63d97ce83660d32e908b218f743895d380fabfdccbde", "log": "notary-botgate", "reconcile": "consistent", "records_before_end": 4, "structural": 4}\n'
+)
+
+ab, probs = ov.absent_lines(REAL_ABSENT, "2026-12-20")
+check("absent, his real lines: on 2026-12-20 the site journal and witness, each with the sha256 of its own line, and nothing else",
+      sorted(ab) == ["site-journal", "site-witness"] and not probs
+      and ab["site-journal"][1] == "d8ac0b54ae146275d1b259b753eb6126946bd3f015d24af3e0a327cc7405fcf0"
+      and ab["site-witness"][1] == "accf7abc4862ae1a7a21fba5d14f03cb77f4d5470465643ffa040d5033bbb048")
+gone, probs = ov.absent_doors(ab, ov.anchored(REAL_ANCHORS_1220, "2026-12-20")[0], "2026-12-20")
+check("absent, his real lines: 2026-12-20 leaves the site door ungraded with both lines, 404 and checked_at 1797837248, and no finding",
+      list(gone) == ["site"] and gone["site"]["both"] and not probs
+      and all(x["witness_http"] == 404 and x["checked_at"] == 1797837248 for x in gone["site"]["logs"].values()))
+ab21 = ov.absent_lines(REAL_ABSENT, "2026-12-21")[0]
+check("absent, his real lines: 2026-12-21 names no log, and all four logs are anchored",
+      ab21 == {} and ov.absent_doors(ab21, ov.anchored(REAL_ANCHORS_1221, "2026-12-21")[0], "2026-12-21") == ({}, [])
+      and sorted(set(ov.anchored(REAL_ANCHORS_1221, "2026-12-21")[0]) & {"journal", "witness", "site-journal", "site-witness"})
+      == ["journal", "site-journal", "site-witness", "witness"])
+ab14, probs = ov.absent_lines(REAL_ABSENT, "2026-12-14")
+check("absent, his real lines: on 2026-12-14 it was the office door", sorted(ab14) == ["journal", "witness"] and not probs)
+
+
+def absent_line(log, day=DAY, **over):
+    """a line in the author's form (as his real ones), for a log of the made-up day"""
+    a = {"checked_at": 1797700000, "day": day, "log": log,
+         "meaning": "the witness reported no such day at checked_at; not signed by the witness",
+         "url": "https://octa-witness.example/v1/%s/%s.jsonl" % (log, day), "witness_http": 404}
+    a.update(over)
+    return (json.dumps(a, sort_keys=True) + "\n").encode()
+
+
+def set_absent(W, *lines):
+    W["absent.jsonl"] = ABSENT_OTHER_DAYS + b"".join(lines)
+
+
+def drop_door(W, door, anchors=True, files=True):
+    """a door whose logs did not exist that day: neither anchored nor committed (each can be kept, to plant a fault)"""
+    jl, wl, rec = {d[0]: d[1:] for d in ov.DOORS}[door]
+    if files:
+        for log in (jl, wl):
+            del W["live/%s/%s.jsonl" % (DAY, log)], W["live/%s/%s.grade.json" % (DAY, log)]
+        del W["live/%s/%s" % (DAY, rec)], W["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])]
+    if anchors:
+        W["anchors.jsonl"] = b"".join(l + b"\n" for l in W["anchors.jsonl"].split(b"\n")
+                                      if l and json.loads(l)["log"] not in (jl, wl))
+
+
+W = copy.deepcopy(W0); drop_door(W, "site"); set_absent(W, absent_line("site-journal"), absent_line("site-witness"))
+r = run(W); br = ov.board_row(r); h = ov.history_row(DAY, br); md = "\n".join(ov.to_md(br, [h]))
+check("absent: a site door the author records as absent is not graded, and the office door is, and is ok",
+      r["status"] == "ran" and r["ok"] and list(r["doors"]) == ["office"] and sorted(r["logs"]) == ["journal", "witness"]
+      and list(r["doors_absent"]) == ["site"] and r["doors_absent"]["site"]["both"] and not r["absent"]["problems"])
+check("absent: the row keeps each line's sha256 and checked_at, and the sha256 of absent.jsonl",
+      r["doors_absent"]["site"]["logs"]["site-journal"]["line_sha256"] == sha(absent_line("site-journal").rstrip(b"\n"))
+      and r["doors_absent"]["site"]["logs"]["site-witness"]["checked_at"] == 1797700000
+      and r["absent"]["sha256"] == sha(W["absent.jsonl"]))
+check("absent: the summary says it as the author's record, and never a plain ok",
+      "site: %s, by the author's own record (absent.jsonl, checked_at 1797700000); not graded and not counted" % ov.ABSENT_SAYS in ov.summary(r)
+      and ov.summary(r).endswith("; ok at the office door only; site not graded"))
+check("absent: BOARD.md says every step held at the office door, the site door not graded, in the author's words, and history too",
+      "**every step held at the office door; the site door was not graded**" in md
+      and "- site: the witness reported no such day, by the author's own record" in md
+      and "%s ok at the office door only (site: the witness reported no such day)" % DAY in md
+      and h["doors_absent"] == ["site"] and list(h["doors"]) == ["office"] and h["ok"])
+check("absent: the row is plain JSON that keep_board can hold (no link, a finite number)", bool(json.dumps(br, allow_nan=False))
+      and "https://" not in json.dumps(br["doors_absent"]))
+
+W = copy.deepcopy(W0); drop_door(W, "office"); set_absent(W, absent_line("journal"), absent_line("witness"))
+r = run(W)
+check("absent: the office door absent and the site graded: ok at the site door only, no beacon asked of a journal not read",
+      r["ok"] and list(r["doors"]) == ["site"] and ov.summary(r).endswith("ok at the site door only; office not graded")
+      and "beacon" not in r)
+
+W = copy.deepcopy(W0); drop_door(W, "site"); set_absent(W, absent_line("site-journal"))
+r = run(W)
+check("absent: only one log of a door named (the site journal, not its witness) is a finding, and the door is not graded",
+      r["status"] == "ran" and not r["ok"] and list(r["doors"]) == ["office"] and not r["doors_absent"]["site"]["both"]
+      and any("not site-witness: one log of the site door absent" in p for p in r["absent"]["problems"])
+      and "only site-journal is in the author's absent.jsonl (a finding)" in ov.summary(r) and ov.summary(r).endswith("NOT ok"))
+
+W = copy.deepcopy(W0); set_absent(W, absent_line("site-journal"), absent_line("site-witness"))
+r = run(W)
+check("absent: a door named absent that is also anchored and committed is a finding, twice for each log",
+      r["status"] == "ran" and not r["ok"] and sum("in absent.jsonl and in anchors.jsonl" in p for p in r["absent"]["problems"]) == 2
+      and sum("is committed" in p for p in r["absent"]["problems"]) == 2)
+
+W = copy.deepcopy(W0); drop_door(W, "site", files=False); set_absent(W, absent_line("site-journal"), absent_line("site-witness"))
+r = run(W)
+check("absent: named absent and not anchored, but its files committed under live/<day>/: a finding",
+      not r["ok"] and sum("is committed" in p for p in r["absent"]["problems"]) == 2
+      and not any("anchors.jsonl" in p for p in r["absent"]["problems"]))
+
+W = copy.deepcopy(W0); drop_door(W, "site")
+set_absent(W, absent_line("site-journal"), absent_line("site-witness"), absent_line("site-witness", checked_at=1797700999))
+r = run(W)
+check("absent: two different lines for one log on the day are a finding",
+      not r["ok"] and any("two different lines for site-witness" in p for p in r["absent"]["problems"]))
+
+W = copy.deepcopy(W0); drop_door(W, "site")
+set_absent(W, absent_line("site-journal"), absent_line("site-witness"), absent_line("site-witness"))
+check("absent: the same line twice is one line, not a finding", run(W)["ok"])
+
+for http in (500, 200, None):
+    W = copy.deepcopy(W0); drop_door(W, "site")
+    set_absent(W, absent_line("site-journal"), absent_line("site-witness", witness_http=http))
+    r = run(W)
+    check("absent: a line whose witness_http is %r, not 404, is a finding" % http,
+          not r["ok"] and any("witness_http %r, not 404" % http in p for p in r["absent"]["problems"]))
+
+W = copy.deepcopy(W0); drop_door(W, "site"); set_absent(W, absent_line("site-journal"), absent_line("site-witness", checked_at="soon"))
+check("absent: a line with no checked_at time is a finding", any("no checked_at" in p for p in run(W)["absent"]["problems"]))
+
+W = copy.deepcopy(W0); drop_door(W, "site"); drop_door(W, "office")
+set_absent(W, *[absent_line(x) for x in ("journal", "witness", "site-journal", "site-witness")])
+r = run(W)
+check("absent: both doors absent is a row not run, said as the author's record, and the row keeps what he said",
+      r["status"] == "not_run" and "absent.jsonl names both front doors" in r["reason"] and ov.ABSENT_SAYS in r["reason"]
+      and sorted(r["doors_absent"]) == ["office", "site"])
+
+W = copy.deepcopy(W0); del W["absent.jsonl"]
+r = run(W)
+check("absent: an absent.jsonl that cannot be read is a row not run, not a day without absences",
+      r["status"] == "not_run" and "absent.jsonl answered HTTP 404" in r["reason"])
+
+
+def down_only(files, url_down):
+    g = getter(files)
+    def get(url, limit):
+        if url == url_down:
+            raise LV.NetError("down")
+        return g(url, limit)
+    return get
+
+
+r = ov.run(day=DAY, get=down_only(W0, ov.ABSENT_URL), pin=PIN)
+check("absent: absent.jsonl not reachable is a row not run", r["status"] == "not_run" and "absent.jsonl could not be fetched" in r["reason"])
+W = copy.deepcopy(W0); drop_door(W, "site"); set_absent(W, absent_line("site-journal"), absent_line("site-witness"))
+r = ov.run(day=DAY, get=down_only(W, ov.RAW + "live-anchors/live/%s/site-witness.jsonl" % DAY), pin=PIN)
+check("absent: when it cannot be asked whether a named log is committed, the row is not run", r["status"] == "not_run"
+      and "site-witness.jsonl could not be asked for" in r["reason"])
+
+W = copy.deepcopy(W0); W["absent.jsonl"] = ABSENT_OTHER_DAYS + b"{not json\n"
+r = run(W)
+check("absent: a line of absent.jsonl that is not JSON is a finding (it could hide a door)", r["status"] == "ran" and not r["ok"]
+      and r["absent"]["problems"] == ["absent.jsonl line 3 is not JSON"] and "absent.jsonl: absent.jsonl line 3 is not JSON" in ov.summary(r))
+
+W = copy.deepcopy(W0); drop_door(W, "site")
+r = run(W)
+check("absent: a door neither anchored nor named in absent.jsonl is still not anchored yet, as before",
+      r["status"] == "not_run" and "site-journal, site-witness is not anchored yet" in r["reason"])
+
+W = copy.deepcopy(W0); set_absent(W, absent_line("site-journal", day="2026-12-17"), absent_line("site-witness", day="2026-12-17"))
+check("absent: lines for another day change nothing", run(W)["ok"] and run(W)["doors_absent"] == {})
+
+nr = ov.history_row(DAY, {"status": "ran", "ok": False, "doors_absent": {"site": {}}, "doors": {"office": {}}})
+check("absent in history: a night not ok with a door absent reads NOT ok at the office door only",
+      ov._night_word(nr) == "NOT ok at the office door only (site: the witness reported no such day)")
+
+
+# ---- DROP: the loss a door declares (from 2026-12-22, the site writes a DROP record into both its logs) ----
+def with_drop(W, door, lost_j, lost_w):
+    """a DROP record before END in the door's journal and witness (None: none in that log), re-chained and re-anchored"""
+    jl, wl, rec = {d[0]: d[1:] for d in ov.DOORS}[door]
+    for log, n in ((jl, lost_j), (wl, lost_w)):
+        recs = logrecs(W, log)
+        if n is not None:
+            recs.insert(len(recs) - 1, {"class": "DROP", "lost": n, "at": 1797650000})
+            recs[-1]["lost_total"] = n if type(n) is int else 0
+        publish(W, log, recs)
+    restate(W, door)
+    for d in ov.DOORS:
+        if d[0] == door:
+            J, Wt = W["live/%s/%s.jsonl" % (DAY, jl)], W["live/%s/%s.jsonl" % (DAY, wl)]
+            _, W["live/%s/%s" % (DAY, ov.PAIRS_STATED[door])] = pair_with(PAIRS_TOOL.encode(), PAIRS_LIB.encode(), door, J, Wt)
+
+
+W = copy.deepcopy(W0); with_drop(W, "site", 3, 3)
+r = run(W); br = ov.board_row(r); h = ov.history_row(DAY, br); md = "\n".join(ov.to_md(br, [h]))
+check("DROP: a site day that declares 3 lost in both logs is ok, and says so, unlike a day without",
+      r["ok"] and r["doors"]["site"]["drop"]["lost"] == 3 and not r["doors"]["site"]["drop"]["problems"]
+      and "the site declared up to 3 lost requests" in ov.summary(r) and "  - the site declared up to 3 lost requests." in md
+      and h["doors"]["site"]["lost"] == 3 and h["doors"]["office"]["lost"] is None)
+r0 = run(W0)
+check("DROP: a day without one has no loss in its row and no such words", r0["doors"]["site"]["drop"]["lost"] is None
+      and "declared up to" not in ov.summary(r0) and "declared up to" not in "\n".join(ov.to_md(ov.board_row(r0))))
+
+W = copy.deepcopy(W0); with_drop(W, "site", 3, None)
+r = run(W)
+check("DROP: a DROP in the journal only is a finding", not r["ok"] and r["doors"]["site"]["drop"]["problems"] == ["a DROP record in the journal only"]
+      and "**DROP records that do not agree (a DROP record in the journal only)**" in "\n".join(ov.to_md(ov.board_row(r))))
+W = copy.deepcopy(W0); with_drop(W, "site", None, 2)
+check("DROP: a DROP in the witness only is a finding", run(W)["doors"]["site"]["drop"]["problems"] == ["a DROP record in the witness only"])
+W = copy.deepcopy(W0); with_drop(W, "site", 3, 2)
+r = run(W)
+check("DROP: counts that do not agree (3 and 2) are a finding", not r["ok"]
+      and r["doors"]["site"]["drop"]["problems"] == ["the journal declares 3 lost, the witness 2"] and r["doors"]["site"]["drop"]["lost"] == 3)
+for bad in (0, -1, "3", True, 1.0):
+    W = copy.deepcopy(W0); with_drop(W, "site", bad, bad)
+    r = run(W)
+    check("DROP: a count of %r is not a positive integer, a finding (and the row runs)" % (bad,), r["status"] == "ran" and not r["ok"]
+          and any("lost is not a positive integer" in p for p in r["doors"]["site"]["drop"]["problems"]))
+
+jr, wr = dump(chained(day_logs(2, "site")[0])), dump(chained(day_logs(2, "site")[1]))
+check("DROP: octa_read alone reads a day without DROP as no loss", rd.read(jr, wr, door="site", day=DAY)["drop"]
+      == {"journal_records": 0, "witness_records": 0, "journal_lost": 0, "witness_lost": 0, "lost": None, "problems": []})
+
+
+# ---- an adapter edition added after the pinned commit, read at the commit it names ----
+NEWER = "e" * 40
+ADAPTER_V5 = made_adapter("made-up site journal, later edition")
+PIN5 = copy.deepcopy(PIN)
+PIN5["adapters"][sha(ADAPTER_V5)] = ("site-journal-v5.json", "journal", "site", NEWER)
+
+
+def getter5(files, at=NEWER):
+    g = getter(files)
+    def get(url, limit):
+        if url == ov.RAW + at + "/registry/live/adapters/site-journal-v5.json":
+            return 200, ADAPTER_V5
+        return g(url, limit)
+    return get
+
+
+W = copy.deepcopy(W0); with_drop(W, "site", 4, 4)
+k = "live/%s/site-journal.grade.json" % DAY
+g = json.loads(W[k]); g["adapter_sha256"] = sha(ADAPTER_V5); W[k] = json.dumps(g).encode()
+r = ov.run(day=DAY, get=getter5(W), pin=PIN5)
+check("pin: a DROP day graded with an edition added later is read at that edition's own commit, and is ok",
+      r["ok"] and r["logs"]["site-journal"]["adapter"] == "site-journal-v5.json"
+      and r["pin"]["adapters_at"] == {"site-journal-v5.json": NEWER})
+check("pin: BOARD.md names the edition and the commit it is read at, beside the pinned commit",
+      "both pinned at vlc-1 `cccccccc` (`site-journal-v5.json` at `eeeeeeee`), against" in "\n".join(ov.to_md(ov.board_row(r)))
+      and "both pinned at vlc-1 `cccccccc`, against" in "\n".join(ov.to_md(ov.board_row(run(W0)))))
+r = ov.run(day=DAY, get=getter5(W, at=PIN["commit"]), pin=PIN5)
+check("pin: the same edition offered only at the pinned commit is not read from there (a row not run)",
+      r["status"] == "not_run" and "site-journal-v5.json answered HTTP 404" in r["reason"])
+check("pin: the real pin adds octa-edge-site v5 and octa-witness-site v3 at vlc-1 e528eda, and keeps the 1.4.20-draft checker",
+      ov.PIN["adapters"]["51b9d86dc1a63b4586fa661096ed5fa4d7a39fccfcb2ba7587c026a8551c35b2"]
+      == ("octa-edge-site.vlc1-adapter.v5.json", "journal", "site", "e528edaa4c74cb9556c452e951c92e78079a8859")
+      and ov.PIN["adapters"]["5c4b290a3f50c7d26e2f7afabd028cd99e9c34ae33e8ac82c99dcfc1c04de2f3"]
+      == ("octa-witness-site.vlc1-adapter.v3.json", "witness", "site", "e528edaa4c74cb9556c452e951c92e78079a8859")
+      and len(ov.PIN["adapters"]) == 12 and ov.PIN["commit"].startswith("ee50625d")
+      and ov.PIN["checker"]["sha256"].startswith("8374c95a") and ov.PIN["checker"]["spec"] == "VLC-1 1.4.20-draft")
+
 
 # ---- which day a run reads when none is given ----
 def at(s):

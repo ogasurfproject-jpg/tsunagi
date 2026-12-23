@@ -15,9 +15,18 @@ directory (and --out).
   1 checker   conformance.py of vlc-1 at the pinned commit, sha256 pinned. It is run as python3 -I, nothing installed.
   2 anchors   anchors.jsonl on live-anchors: the day's line for each of the four logs. A day not anchored yet (or a
               log missing from it) is a row not run, with the reason; two different lines for one log are a finding.
+  2b absent   absent.jsonl on live-anchors: the author's own record of days a log did not exist (the witness answered 404;
+              his claim, not signed by the witness). A front door whose journal and witness it both names for the day, with
+              witness_http 404, neither in anchors.jsonl and neither committed under live/<day>/, is not graded and not
+              counted either way; the row keeps each line's sha256 and checked_at (doors_absent), the board says
+              ABSENT_SAYS of it as the author's record, and the other door is graded as on any day. One log of a door named
+              and not the other, a named log that is anchored or committed, a status other than 404, two different lines
+              for one log, or a line that is not JSON is a finding. Both doors named is a row not run, and so is an
+              absent.jsonl that cannot be read. A log neither anchored nor named is "not anchored yet", as before.
   3 logs      each log as committed under live/<day>/, whose sha256 must be the anchored export_sha256.
   4 adapter   the adapter the author graded that log with (named by its sha256 in <log>.grade.json) must be one of the
-              OCTA adapters at the pinned commit, byte for byte, and one for that kind of log (journal or witness) at
+              OCTA adapters pinned below, byte for byte (at the pinned commit, or at the commit an edition added later
+              names), and one for that kind of log (journal or witness) at
               that front door (office or site). The grade.json must not be of a mutated log, its head must be END's
               hash, and the anchor's record count, event count and levels must be the log's and the grade's.
   5 grade     conformance.py --log <log> --adapter <adapter> --expect-prefix-head <anchored head>@<N> --json, as the
@@ -33,7 +42,9 @@ directory (and --out).
               every answered request paired one to one with the decision it names, every shared field compared, and
               each log held to its door's shape (event class, producer, the day, integer sequence numbers, a witness
               record carrying every field of its decision). The head each END record carries (the hash before it)
-              must be the anchored head.
+              must be the anchored head. The loss a door declares in DROP records (from 2026-12-22 the site writes one into
+              both its logs when an ask could not be confirmed) must be declared in both logs with the same total, and the
+              board says DROP_SAYS of it, so a day with declared loss does not read like a day without.
   8 reconcile the author's reconcile.json for that front door must say what the reader found: the same end hashes,
               the same number of decisions and of answered requests, and nothing claimed but not witnessed or
               witnessed but not claimed.
@@ -102,10 +113,25 @@ PIN = {
         "eb9aacb864f6448a9ee4f09a3016dc10f9d9ff629fb0da3577d4d7bf7fc5089c": ("octa-edge-witness.vlc1-adapter.v2.json", "witness", "office"),
         "49b5bfca635d8ed2b8344bcbc94fcb9553575d4a736c4e6612b650aef73d196d": ("octa-witness-site.vlc1-adapter.v1.json", "witness", "site"),
         "3a5ecaf521596a2463382d363cb9d94e84bd04774f40998ca5884f8e9816bdd9": ("octa-witness-site.vlc1-adapter.v2.json", "witness", "site"),
+        # the editions for site days that hold a DROP record (vlc-1 e528eda, 2026-12-22, flood-audit finding E-1). They
+        # are not at the commit above, so each names the commit it is read at. The checker stays the pinned 1.4.20-draft:
+        # e528eda adds an opt-in reader, and its revision history (SPEC.md Annex F) says a report without that option is
+        # unchanged apart from spec. 1.4.20-draft already reads overflow_behaviour drop_counted and loss.interval
+        # "position", which these editions use in place of block and interval_fields.
+        "51b9d86dc1a63b4586fa661096ed5fa4d7a39fccfcb2ba7587c026a8551c35b2": ("octa-edge-site.vlc1-adapter.v5.json", "journal", "site",
+                                                                             "e528edaa4c74cb9556c452e951c92e78079a8859"),
+        "5c4b290a3f50c7d26e2f7afabd028cd99e9c34ae33e8ac82c99dcfc1c04de2f3": ("octa-witness-site.vlc1-adapter.v3.json", "witness", "site",
+                                                                             "e528edaa4c74cb9556c452e951c92e78079a8859"),
     },
 }
+ABSENT_URL = RAW + "live-anchors/absent.jsonl"
+# What the board says of a front door whose two logs the author's own absent.jsonl names for the day. It is the author's
+# claim (not signed by the witness), so it is said as his, in the words agreed with him on 2026-12-23. One place to change.
+ABSENT_SAYS = "the witness reported no such day"
+# What the board says of a door whose logs declare loss in DROP records (the count is the author's upper bound).
+DROP_SAYS = "the %s declared up to %d lost requests"
 DOORS = (("office", "journal", "witness", "reconcile.json"), ("site", "site-journal", "site-witness", "site-reconcile.json"))
-LIMITS = {"checker": 1 << 21, "anchors": 4 << 20, "log": 32 << 20, "json": 1 << 20, "adapter": 1 << 18, "tool": 1 << 18}
+LIMITS = {"checker": 1 << 21, "anchors": 4 << 20, "absent": 1 << 20, "log": 32 << 20, "json": 1 << 20, "adapter": 1 << 18, "tool": 1 << 18}
 CONTROLS = ("truncate-tail", "flip-byte")
 # root kinds under which conformance.py takes the first record as the chain's root and leaves it out of the counted body
 FIRST_RECORD_ROOTS = ("canonical_first_record", "field_of_first_record")
@@ -170,6 +196,57 @@ def anchored(raw, day):
         out.setdefault(log, a)
     return out, probs
 
+
+def absent_lines(raw, day):
+    """{log: (line, sha256 of the line's bytes)} for the day from absent.jsonl, and the problems (a line not JSON or not an
+    object, two different lines for one log on the day)."""
+    out, probs = {}, []
+    for i, lb in enumerate(raw.split(b"\n"), 1):
+        lb = lb[:-1] if lb.endswith(b"\r") else lb
+        if not lb.strip():
+            continue
+        try:
+            a = json.loads(lb.decode("utf-8"))
+        except (ValueError, UnicodeDecodeError):
+            probs.append("absent.jsonl line %d is not JSON" % i)
+            continue
+        if not isinstance(a, dict):
+            probs.append("absent.jsonl line %d is not an object" % i)
+            continue
+        if a.get("day") != day:
+            continue
+        log = a.get("log")
+        if log in out and out[log][0] != a:
+            probs.append("absent.jsonl has two different lines for %s on %s" % (log, day))
+        out.setdefault(log, (a, LV.sha(lb)))
+    return out, probs
+
+
+def absent_doors(absent, anc, day):
+    """{door: what the author's absent.jsonl says of it} for the doors it names on the day, and the problems. A door is
+    left ungraded only when both its logs are named, each with witness_http 404 and neither anchored; one log named, or
+    a line that says otherwise, is a finding."""
+    doors, probs = {}, []
+    for door, jl, wl, _ in DOORS:
+        here = [log for log in (jl, wl) if log in absent]
+        if not here:
+            continue
+        E = {"both": len(here) == 2, "logs": {}}
+        for log in here:
+            a, h = absent[log]
+            E["logs"][log] = {"line_sha256": h, "checked_at": a.get("checked_at"), "witness_http": a.get("witness_http"),
+                              "meaning": a.get("meaning")}
+            if a.get("witness_http") != 404:
+                probs.append("absent.jsonl says %s on %s is absent with witness_http %r, not 404" % (log, day, a.get("witness_http")))
+            if type(a.get("checked_at")) is not int:
+                probs.append("absent.jsonl names %s on %s with no checked_at time" % (log, day))
+            if log in anc:
+                probs.append("%s on %s is in absent.jsonl and in anchors.jsonl" % (log, day))
+        if len(here) == 1:
+            other = wl if here[0] == jl else jl
+            probs.append("absent.jsonl names %s on %s but not %s: one log of the %s door absent" % (here[0], day, other, door))
+        doors[door] = E
+    return doors, probs
 
 def check(python, checker, adapter, log, prefix, mutation=None, timeout=LV.CHECK_TIMEOUT):
     """ledger_vlc.check, with the anchor given as --expect-prefix-head HEX@N instead of --expect-head."""
@@ -388,8 +465,9 @@ def run(day=None, get=LV.http_get, python=None, pin=None, out_dir=None):
            "pin": {"repo": pin["repo"], "commit": pin["commit"], "checker_sha256": pin["checker"]["sha256"],
                    "spec": pin["checker"]["spec"],
                    "pairs": ({"commit": pin["pairs"]["commit"], "tool_sha256": pin["pairs"]["tool"]["sha256"],
-                              "lib_sha256": pin["pairs"]["lib"]["sha256"]} if pin.get("pairs") else None)},
-           "anchors": None, "logs": None, "doors": None}
+                              "lib_sha256": pin["pairs"]["lib"]["sha256"]} if pin.get("pairs") else None),
+                   "adapters_at": {ad[0]: ad[3] for ad in pin["adapters"].values() if len(ad) > 3} or None},
+           "anchors": None, "absent": None, "doors_absent": None, "logs": None, "doors": None}
     try:
         with tempfile.TemporaryDirectory(prefix="tsunagi-octa-") as t:
             _run(row, t, day, get, python or sys.executable, pin, out_dir)
@@ -424,11 +502,31 @@ def _run(row, t, day, get, python, pin, out_dir):
     anc_raw = _get(get, ANCHORS_URL, LIMITS["anchors"], "anchors.jsonl")
     anc, aprobs = anchored(anc_raw, day)
     row["anchors"] = {"sha256": LV.sha(anc_raw), "problems": aprobs}
-    want = [log for d in DOORS for log in d[1:3]]
+    base = RAW + "live-anchors/live/%s/" % day
+    # step 2b: the author's own record of days a log did not exist. A door it names is not graded and not counted either
+    # way; the other door is still graded. Anything short of both logs named, 404, unanchored and uncommitted is a finding.
+    ab_raw = _get(get, ABSENT_URL, LIMITS["absent"], "absent.jsonl")
+    absent, abprobs = absent_lines(ab_raw, day)
+    gone, dprobs = absent_doors(absent, anc, day)
+    abprobs += dprobs
+    row["absent"] = {"sha256": LV.sha(ab_raw), "problems": abprobs}
+    row["doors_absent"] = gone
+    for door, E in gone.items():
+        for log in E["logs"]:
+            try:
+                st, _ = get(base + log + ".jsonl", LIMITS["log"])
+            except LV.NetError as x:
+                raise _Stop("live/%s/%s.jsonl could not be asked for: %s" % (day, log, x))
+            if st == 200:
+                abprobs.append("absent.jsonl names %s on %s, and live/%s/%s.jsonl is committed" % (log, day, day, log))
+            elif st != 404:
+                raise _Stop("live/%s/%s.jsonl answered HTTP %s" % (day, log, st))
+    if len(gone) == len(DOORS):
+        raise _Stop("absent.jsonl names both front doors on %s (%s, by the author's own record); nothing to grade" % (day, ABSENT_SAYS))
+    want = [log for d in DOORS if d[0] not in gone for log in d[1:3]]
     missing = [log for log in want if log not in anc]
     if missing:
         raise _Stop("%s is not anchored yet for %s" % (", ".join(missing), day))
-    base = RAW + "live-anchors/live/%s/" % day
     logs, raw_of, adapters, root_kinds = {}, {}, {}, {}
     for log in want:
         a = anc[log]
@@ -477,7 +575,8 @@ def _run(row, t, day, get, python, pin, out_dir):
             continue
         L["adapter"] = ad[0]
         if ad[0] not in adapters:
-            ab = _get(get, RAW + pin["commit"] + "/registry/live/adapters/" + ad[0], LIMITS["adapter"], ad[0])
+            at = ad[3] if len(ad) > 3 else pin["commit"]   # an edition added after the pinned commit is read at its own
+            ab = _get(get, RAW + at + "/registry/live/adapters/" + ad[0], LIMITS["adapter"], ad[0])
             if LV.sha(ab) != gj.get("adapter_sha256"):
                 raise _Stop("%s at the pinned commit is not the pinned one" % ad[0])
             root_kinds[ad[0]] = root_kind(ab)
@@ -519,6 +618,8 @@ def _run(row, t, day, get, python, pin, out_dir):
     row["logs"] = logs
     beacons = {}
     for log in JOURNALS:
+        if log not in raw_of:   # a door the author's absent.jsonl names
+            continue
         B = beacon_step(raw_of[log], get)
         if B is not None:
             beacons[log] = B
@@ -526,6 +627,8 @@ def _run(row, t, day, get, python, pin, out_dir):
         row["beacon"] = beacons
     doors = {}
     for door, jl, wl, rec in DOORS:
+        if door in gone:
+            continue
         r = OR.read(raw_of[jl], raw_of[wl], door=door, day=day)
         D = {"chain": r["chain"], "consistent": r["consistent"], "decisions": r["decisions"],
              "requests_answered_200": r["requests_answered_200"], "problems": r["journal_problems"] + r["witness_problems"],
@@ -533,7 +636,7 @@ def _run(row, t, day, get, python, pin, out_dir):
              "witnessed_naming_no_decision": r["witnessed_naming_no_decision"][:20],
              "field_differences": r["field_differences"][:20], "at_witness_minus_journal": r["at_witness_minus_journal"],
              "journal_end_hash": r["journal_end_hash"], "witness_end_hash": r["witness_end_hash"],
-             "day_bound_by_chain": r["day_bound_by_chain"]}
+             "day_bound_by_chain": r["day_bound_by_chain"], "drop": r["drop"]}
         D["end_heads_are_the_anchored_heads"] = (logs[jl]["end_head"] == logs[jl]["head"] and logs[wl]["end_head"] == logs[wl]["head"]
                                                  and r["journal_end_hash"] == logs[jl]["end_hash"]
                                                  and r["witness_end_hash"] == logs[wl]["end_hash"])
@@ -583,13 +686,13 @@ def _run(row, t, day, get, python, pin, out_dir):
         doors[door] = D
     row["doors"] = doors
     row["status"] = "ran"
-    row["ok"] = bool(not aprobs
+    row["ok"] = bool(not aprobs and not abprobs
                      and all(not L["problems"] and (L.get("grade") or {}).get("exit") == 0
                              and L["grade"]["structural_level"] and L["grade"]["attested_level"]
                              and L["grade"]["head_reported"] == L["end_hash"] and L["agrees_with_stated"] and L["controls_ok"]
                              for L in logs.values())
                      and all(D["consistent"] and D["end_heads_are_the_anchored_heads"] and D["reconcile_agrees"]
-                             and _pairs_fine(D["pairs"])
+                             and _pairs_fine(D["pairs"]) and not D["drop"]["problems"]
                              for D in doors.values()))
     if out_dir:
         os.makedirs(out_dir, exist_ok=True)
@@ -613,14 +716,16 @@ def summary(row):
         pairs = "" if Pr is None else ", the author's pairing %s; %s" % (
             "agrees" if Pr["agrees_with_reader"] else "DISAGREES (%s, exit %s)" % (Pr.get("verdict"), Pr.get("exit")),
             _published_word(Pr))
-        parts.append("%s: %d decisions, %d answered, %s, reconcile %s%s" % (
+        dw = _drop_word(door, D)
+        parts.append("%s: %d decisions, %d answered, %s, reconcile %s%s%s" % (
             door, D["decisions"], D["requests_answered_200"], "paired one to one" if D["consistent"] else "NOT consistent",
-            "agrees" if D["reconcile_agrees"] else "DISAGREES", pairs))
+            "agrees" if D["reconcile_agrees"] else "DISAGREES", pairs, "" if dw is None else ", " + dw))
+    parts += [_absent_word(door, E) for door, E in sorted((row.get("doors_absent") or {}).items())]
+    parts += ["absent.jsonl: %s" % p for p in (row.get("absent") or {}).get("problems") or []]
     bw = _beacon_word(row)
     if bw:
         parts.append(bw)
-    return "OCTA (VLC-1) %s at vlc-1 %s: %s; %s" % (row["day"], row["pin"]["commit"][:7], "; ".join(parts),
-                                                  "ok" if row["ok"] else "NOT ok")
+    return "OCTA (VLC-1) %s at vlc-1 %s: %s; %s" % (row["day"], row["pin"]["commit"][:7], "; ".join(parts), _verdict(row))
 
 
 def board_row(row):
@@ -633,6 +738,38 @@ def board_row(row):
             g.pop("requirements", None)
             g.pop("stderr_tail", None)
     return r
+
+
+def _graded(row):
+    """the doors graded on the night (a door the author's absent.jsonl names is not)"""
+    return sorted((row.get("doors") or {}).keys())
+
+
+def _verdict(row):
+    """ok / NOT ok, and never a plain ok when a door was not graded: a missing door must not read as a green one"""
+    if not row.get("ok"):
+        return "NOT ok"
+    gone = sorted((row.get("doors_absent") or {}).keys())
+    return "ok" if not gone else "ok at the %s door only; %s not graded" % (" and ".join(_graded(row)), " and ".join(gone))
+
+
+def _absent_word(door, E):
+    """what the board says of a door the author's absent.jsonl names: his claim, said as his"""
+    if E.get("both"):
+        at = sorted({x.get("checked_at") for x in (E.get("logs") or {}).values() if type(x.get("checked_at")) is int})
+        return "%s: %s, by the author's own record (absent.jsonl%s); not graded and not counted" % (
+            door, ABSENT_SAYS, ", checked_at %s" % ", ".join(str(x) for x in at) if at else "")
+    return "%s: only %s is in the author's absent.jsonl (a finding); not graded" % (door, ", ".join(sorted(E.get("logs") or {})))
+
+
+def _drop_word(door, D):
+    """the loss a graded door declares in DROP records, or None on a day with none"""
+    d = D.get("drop") or {}
+    if d.get("problems"):
+        return "DROP records that do not agree (%s)" % "; ".join(d["problems"])[:300]
+    if d.get("lost"):
+        return DROP_SAYS % (door, d["lost"])
+    return None
 
 
 def _pairs_fine(P):
@@ -676,24 +813,52 @@ def history_row(day, row):
                        for k, L in logs.items()} if ran else None,
             "doors": {d: {"decisions": D.get("decisions"), "answered": D.get("requests_answered_200"),
                           "consistent": bool(D.get("consistent")), "reconcile_agrees": bool(D.get("reconcile_agrees")),
-                          "pairs": _pairs_word(D.get("pairs"))}
+                          "pairs": _pairs_word(D.get("pairs")),
+                          "lost": (D.get("drop") or {}).get("lost"),
+                          "drop_agrees": not (D.get("drop") or {}).get("problems")}
                       for d, D in doors.items()} if ran else None,
+            "doors_absent": sorted((row.get("doors_absent") or {}).keys()) or None,
+            "absent_problems": len((row.get("absent") or {}).get("problems") or []) or None,
             "reason": None if ran else row.get("reason")}
+
+
+def _later_word(at):
+    """the adapter editions pinned at a later commit than the checker's, in a few words"""
+    if not isinstance(at, dict) or not at:
+        return ""
+    by = {}
+    for name, c in sorted(at.items()):
+        by.setdefault(str(c)[:8], []).append("`%s`" % name)
+    return " (%s)" % "; ".join("%s at `%s`" % (", ".join(v), c) for c, v in sorted(by.items()))
+
+
+def _night_word(h):
+    """one night of history in a word or two; a night with a door not graded never reads as a plain ok"""
+    if h.get("status") != "ran":
+        return "not run"
+    gone = h.get("doors_absent") or []
+    word = "ok" if h.get("ok") else "NOT ok"
+    if not gone:
+        return word
+    return "%s at the %s door only (%s: %s)" % (word, " and ".join(sorted(h.get("doors") or {})), " and ".join(gone), ABSENT_SAYS)
 
 
 def to_md(row, hist=None, show=7):
     pin = row.get("pin") or {}
     L = ["OCTA, the decision point an AI office's every tool call goes through ([vlc-1](%s), registry/live), graded every "
          "night on the previous UTC day by the author's own checker (`conformance.py` %s, sha256 `%s...`) and the author's own "
-         "adapters, both pinned at vlc-1 `%s`, against the head the author anchored for each log; then read a second time by "
+         "adapters, both pinned at vlc-1 `%s`%s, against the head the author anchored for each log; then read a second time by "
          "`octa_read.py`, written here from the published bytes, which pairs every answered request with the decision it names. "
          "Generated by `tools/tsunagi/octa_vlc.py`."
          % (pin.get("repo", PIN["repo"]), pin.get("spec", PIN["checker"]["spec"]), (pin.get("checker_sha256") or "")[:16],
-            (pin.get("commit") or "")[:8]), ""]
+            (pin.get("commit") or "")[:8], _later_word(pin.get("adapters_at"))), ""]
     if row.get("status") != "ran":
         L.append("Tonight (%s): not run: %s" % (row.get("day"), row.get("reason")))
     else:
-        L.append("Tonight (%s): **%s**." % (row.get("day"), "every step held" if row.get("ok") else "not every step held; board.json has each one"))
+        gone = sorted((row.get("doors_absent") or {}).keys())
+        L.append("Tonight (%s): **%s**." % (row.get("day"), (
+            "every step held" if not gone else "every step held at the %s door; the %s door was not graded" % (
+                " and ".join(_graded(row)), " and ".join(gone))) if row.get("ok") else "not every step held; board.json has each one"))
         L.append("")
         L.append("| log | grade | N checked | controls at L0 | the author's grade.json |")
         L.append("|---|---|---|---|---|")
@@ -713,15 +878,20 @@ def to_md(row, hist=None, show=7):
                 "" if pw is None else "; the author's pairing (`reconcile_pairs_day.py`, vlc-1 `%s`) %s" % (
                     ((row.get("pin") or {}).get("pairs") or {}).get("commit", "")[:8],
                     pw if _pairs_fine(D.get("pairs")) else "**%s**" % pw)))
+            dw = _drop_word(d, D)
+            if dw:
+                L.append("  - %s." % (dw if not (D.get("drop") or {}).get("problems") else "**%s**" % dw))
+        for d, E in sorted((row.get("doors_absent") or {}).items()):
+            L.append("- %s." % (_absent_word(d, E) if E.get("both") else "**%s**" % _absent_word(d, E)))
+        for p in (row.get("absent") or {}).get("problems") or []:
+            L.append("- absent.jsonl: **%s**." % p)
     bw = _beacon_word(row) if row.get("status") == "ran" else None
     if bw:
         L.append("")
         L.append("- drand beacon (step 11, apart from ok and the levels): %s." % bw)
     if hist:
         L.append("")
-        L.append("Last nights: " + ", ".join("%s %s" % (h.get("day") or h.get("at"), "ok" if h.get("ok") else
-                                                        ("not run" if h.get("status") != "ran" else "NOT ok"))
-                                            for h in hist[-show:]))
+        L.append("Last nights: " + ", ".join("%s %s" % (h.get("day") or h.get("at"), _night_word(h)) for h in hist[-show:]))
     L.append("")
     L.append("What a row establishes: that the day's logs, as anchored, recompute, grade as stated under the author's own "
              "checker and adapters, and that each decision in a journal was witnessed exactly once with the same content. "
