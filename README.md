@@ -19,6 +19,8 @@ compared vector by vector, so a corpus is not only checked against frozen answer
   [`tools/tsunagi/README.md`](tools/tsunagi/README.md).
 - Run your own implementation against one corpus in your own CI with the reusable workflow
   [`.github/workflows/tsunagi-conformance.yml`](.github/workflows/tsunagi-conformance.yml).
+- Write an A2A Agent Card so that the four official SDKs that verify signatures read the same signed bytes, whichever way
+  the open question of the specification is settled: [`tools/tsunagi/common_form/`](tools/tsunagi/common_form/README.md).
 - Releases: each tag fixes the corpora, their cases and the workflows in a manifest anyone can regenerate
   ([`releases/`](releases/), [CHANGELOG.md](CHANGELOG.md), [RELEASING.md](RELEASING.md)).
 
