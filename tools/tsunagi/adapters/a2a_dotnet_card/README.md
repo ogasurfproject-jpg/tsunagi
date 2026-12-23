@@ -13,6 +13,8 @@ The board builds it inside the board's run, against the SDK checked out from its
 `ImplDir` is the SDK's checkout. The SDK is built from that checkout (`src/A2A/A2A.csproj`), not taken from NuGet, so
 the night's result is the default branch's code. Nothing of the build is written beside these files:
 `Directory.Build.props` puts the intermediate files into the SDK's checkout with the output.
+It also restores this project with the SDK's own `nuget.config`, so that the two projects of one restore name the package
+source the same way; its comment says what happened without that.
 
 For each case the adapter passes the served card, as served, to `AgentCardSigning.VerifyAsync` (the overload that takes
 the card's JSON, which the SDK documents for verifying a card exactly as it was served), with ES256 allowed and the key

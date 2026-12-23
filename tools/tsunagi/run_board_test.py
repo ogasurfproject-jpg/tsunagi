@@ -1175,6 +1175,8 @@ _proj = open(os.path.join(rb.HERE, "adapters", "a2a_dotnet_card", "A2aDotnetCard
 t("a2a card: nothing of the .NET build is written beside the adapter (the board guards tools/tsunagi)",
   "<BaseIntermediateOutputPath>$([MSBuild]::EnsureTrailingSlash('$(ImplDir)'))" in _props
   and '<ProjectReference Include="$(ImplDir)/src/A2A/A2A.csproj" />' in _proj and "PackageReference" not in _proj)
+t("a2a card: the .NET adapter and the SDK are restored with one nuget.config, the SDK's own, so one address has one name",
+  "<RestoreConfigFile>$(ImplDir)/nuget.config</RestoreConfigFile>" in _props and "Exists('$(ImplDir)/nuget.config')" in _props)
 _prog = open(os.path.join(rb.HERE, "adapters", "a2a_dotnet_card", "Program.cs"), encoding="utf-8").read()
 t("a2a card: the .NET adapter verifies the card as served with ES256 only and keeps errors apart from verdicts",
   "AgentCardSigning.VerifyAsync(served, resolve, options)" in _prog and 'AllowedAlgorithms = ["ES256"]' in _prog
