@@ -1,0 +1,321 @@
+acts_version: "1.0"
+spec_version: "1.1"
+
+metadata:
+  title: "Agent Card Signature Verification"
+  description: >
+    The verifier of the SDK under test on five signed Agent Cards. All five are
+    independent of the open question about section 8.4.1 (a2aproject/A2A#2122):
+    every reading of it gives the same bytes for them. Signing is optional in A2A,
+    so every test here is `may`. The key set is a test key and must never be
+    trusted.
+
+suites:
+  - id: card-signing
+    name: "Agent Card Signature Verification"
+    tests:
+      - id: CLIENT-SIGN-001
+        name: "A signed card is accepted"
+        description: >
+          The baseline. Every REQUIRED field of the card is present and
+          non-default, no value is empty, and no field is unknown, so the
+          bytes to sign do not depend on how section 8.4.1 is read. The
+          signature is ES256 with a deterministic nonce (RFC 6979).
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsImprdSI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYTJhLWNhcmQtc2lnbi12MDEvdGVzdGtleV9qd2tzLmpzb24iLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJ0eXAiOiJKT1NFIn0"
+                            signature: "jkAX98oJc4IUm6400xBQWnk5_dN33PH6KSz3KYVh6mA6gvdaroVnSVxSkzT5NoNLVIN3IoAaxvHK4etXsDMelQ"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_COMPLETED
+            assertions:
+              - source: "{{verify.response}}"
+                any:
+                  path: "task.artifacts[*].parts[*]"
+                  match:
+                    data:
+                      verified: true
+
+      - id: CLIENT-SIGN-002
+        name: "A card signed by a2a-python is accepted"
+        description: >
+          The same card, signed by the Python SDK (a2a-sdk 1.2.1).
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsImprdSI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYTJhLWNhcmQtc2lnbi12MDEvdGVzdGtleV9qd2tzLmpzb24iLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJ0eXAiOiJKT1NFIn0"
+                            signature: "nw-32J6gLi6LsENaVDE6Qjz1oiagGEGtY6hYEc-LLXD3hmMLSYZ6cIZH7U9YHja3Hkqk-Uh4CUq2EtZY_TnjDg"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_COMPLETED
+            assertions:
+              - source: "{{verify.response}}"
+                any:
+                  path: "task.artifacts[*].parts[*]"
+                  match:
+                    data:
+                      verified: true
+
+      - id: CLIENT-SIGN-003
+        name: "A card signed by a2a-js is accepted"
+        description: >
+          The same card, signed by the JavaScript SDK (@a2a-js/sdk 1.3.0). The
+          members of its protected header are in another order.
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsInR5cCI6IkpPU0UiLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJqa3UiOiJodHRwczovL2V4YW1wbGUuY29tL2EyYS1jYXJkLXNpZ24tdjAxL3Rlc3RrZXlfandrcy5qc29uIn0"
+                            signature: "aJbacfQKkE_YmVBGBCqwVtLZR9HOIPLlbzhVkF27T6ISnYiSJPeXX9xcVl9EhhRu-bk8P2iRQGtBmMd_eWR1oQ"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_COMPLETED
+            assertions:
+              - source: "{{verify.response}}"
+                any:
+                  path: "task.artifacts[*].parts[*]"
+                  match:
+                    data:
+                      verified: true
+
+      - id: CLIENT-SIGN-004
+        name: "A card signed by a2a-go is accepted"
+        description: >
+          The same card, signed by the Go SDK (main at 534a60fc).
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsImprdSI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYTJhLWNhcmQtc2lnbi12MDEvdGVzdGtleV9qd2tzLmpzb24iLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJ0eXAiOiJKT1NFIn0"
+                            signature: "Sm8gkamh8mcy5OsA5q84-GHO_hL5hyGrkyB8k4qJ1gm_4M64eMB6Av_m3sZSVNzgvygKXTTpeWM_wL22COXTww"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_COMPLETED
+            assertions:
+              - source: "{{verify.response}}"
+                any:
+                  path: "task.artifacts[*].parts[*]"
+                  match:
+                    data:
+                      verified: true
+
+      - id: CLIENT-SIGN-005
+        name: "A card changed after signing is refused"
+        description: >
+          The signature of CLIENT-SIGN-001 on a card whose description gained
+          one character after it was signed. A verifier that accepts it does
+          not cover the card.
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks."
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJFUzI1NiIsImprdSI6Imh0dHBzOi8vZXhhbXBsZS5jb20vYTJhLWNhcmQtc2lnbi12MDEvdGVzdGtleV9qd2tzLmpzb24iLCJraWQiOiJocy1pbnRlcm9wLXRlc3QtdjEiLCJ0eXAiOiJKT1NFIn0"
+                            signature: "jkAX98oJc4IUm6400xBQWnk5_dN33PH6KSz3KYVh6mA6gvdaroVnSVxSkzT5NoNLVIN3IoAaxvHK4etXsDMelQ"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_COMPLETED
+            assertions:
+              - source: "{{verify.response}}"
+                any:
+                  path: "task.artifacts[*].parts[*]"
+                  match:
+                    data:
+                      verified: false

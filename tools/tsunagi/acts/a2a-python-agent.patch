@@ -1,0 +1,193 @@
+diff --git a/acts/sut-behaviors.yaml b/acts/sut-behaviors.yaml
+index 15971b9..5c31244 100644
+--- a/acts/sut-behaviors.yaml
++++ b/acts/sut-behaviors.yaml
+@@ -104,3 +104,10 @@ behaviors:
+     streaming: true
+     artifacts:
+       - text: "chunk one chunk two chunk three"
++
++  - prefix: "tck-card-verify"
++    description: "Verify the signed Agent Card in the message with the SDK's own client and verifier"
++    response_type: task
++    terminal_state: TASK_STATE_COMPLETED
++    artifacts:
++      - data: {verified: true}
+diff --git a/itk/acts_behaviors.py b/itk/acts_behaviors.py
+index eead94c..41640e3 100644
+--- a/itk/acts_behaviors.py
++++ b/itk/acts_behaviors.py
+@@ -40,6 +40,7 @@ import uuid
+ 
+ from typing import TYPE_CHECKING, Any
+ 
++import acts_card_verify
+ import acts_client_parse
+ 
+ from google.protobuf import json_format
+@@ -189,6 +190,8 @@ async def _dispatch(
+     """
+     if behavior == acts_client_parse.BEHAVIOR:
+         await _client_parse(context, updater)
++    elif behavior == acts_card_verify.BEHAVIOR:
++        await _card_verify(context, updater)
+     elif behavior == 'tck-multi-turn':
+         await _multi_turn(context, updater)
+     elif behavior == 'tck-cancel':
+@@ -294,6 +297,42 @@ async def _client_parse(context: RequestContext, updater: TaskUpdater) -> None:
+     )
+ 
+ 
++async def _card_verify(context: RequestContext, updater: TaskUpdater) -> None:
++    """Verify a signed card with this SDK's own client and verifier."""
++    request = None
++    for part in context.message.parts if context.message else ():
++        if part.HasField('data'):
++            request = acts_card_verify.request_from(
++                json_format.MessageToDict(part.data)
++            )
++            if request is not None:
++                break
++
++    if request is None:
++        await updater.failed(
++            updater.new_agent_message(
++                [Part(text='tck-card-verify needs {agentCard, keys}')]
++            )
++        )
++        return
++
++    try:
++        verdict = await acts_card_verify.verify(*request)
++    except Exception as exc:  # noqa: BLE001 - no verdict, so the task fails
++        await updater.failed(
++            updater.new_agent_message(
++                [Part(text=f'no verdict: {type(exc).__name__}: {exc}')]
++            )
++        )
++        return
++    await updater.add_artifact(
++        [_data_part(verdict)], name=acts_card_verify.BEHAVIOR, last_chunk=True
++    )
++    await updater.complete(
++        updater.new_agent_message([Part(text='card checked')])
++    )
++
++
+ async def _multi_turn(context: RequestContext, updater: TaskUpdater) -> None:
+     """INPUT_REQUIRED until the user says `done`, then COMPLETED."""
+     said = _first_text(context.message).strip().lower()
+diff --git a/itk/acts_card_verify.py b/itk/acts_card_verify.py
+new file mode 100644
+index 0000000..1dcac7c
+--- /dev/null
++++ b/itk/acts_card_verify.py
+@@ -0,0 +1,73 @@
++"""The `tck-card-verify` behaviour: does this SDK's client accept a signed card?
++
++The runner sends `{agentCard, keys}` in a data part: a signed Agent Card as an
++agent would serve it, and the public keys the client trusts (JWKs). The agent
++fetches that card with its own `A2ACardResolver` over a mock transport, with the
++SDK's own signature verifier, and answers `{verified: true}` or
++`{verified: false}`.
++
++Only a `SignatureVerificationError` is an answer of `false`. Any other error is
++raised, so a card the SDK could not read never looks like a card it refused.
++"""
++
++from __future__ import annotations
++
++from typing import Any
++
++import httpx
++
++from jwt import PyJWK
++
++from a2a.client.card_resolver import A2ACardResolver
++from a2a.utils.signing import (
++    SignatureVerificationError,
++    create_signature_verifier,
++)
++
++
++BEHAVIOR = 'tck-card-verify'
++
++#: Nothing dials it: the mock transport answers before a socket is opened.
++_BASE_URL = 'http://acts-card-verify.invalid'
++
++
++def request_from(
++    part_data: Any,
++) -> tuple[dict[str, Any], list[dict[str, Any]]] | None:
++    """Read `{agentCard, keys}` out of the step's data part."""
++    if not isinstance(part_data, dict):
++        return None
++    card, keys = part_data.get('agentCard'), part_data.get('keys')
++    if not isinstance(card, dict) or not isinstance(keys, list):
++        return None
++    return card, keys
++
++
++async def verify(
++    card: dict[str, Any], keys: list[dict[str, Any]]
++) -> dict[str, Any]:
++    """Resolve ``card`` as the SDK's client would and report the verdict."""
++
++    def key_provider(kid: str | None, jku: str | None) -> PyJWK:  # noqa: ARG001
++        # Only the keys of the test are trusted; a `jku` is never fetched.
++        for key in keys:
++            if key.get('kid') == kid:
++                return PyJWK(key)
++        raise ValueError(f'no key {kid!r} in the test')
++
++    algorithms = sorted({key['alg'] for key in keys})
++    transport = httpx.MockTransport(lambda _: httpx.Response(200, json=card))
++    async with httpx.AsyncClient(transport=transport) as http:
++        resolver = A2ACardResolver(httpx_client=http, base_url=_BASE_URL)
++        try:
++            await resolver.get_agent_card(
++                signature_verifier=create_signature_verifier(
++                    key_provider, algorithms
++                )
++            )
++        except SignatureVerificationError as exc:
++            return {'verified': False, 'refusal': type(exc).__name__}
++    return {'verified': True}
++
++
++__all__ = ['BEHAVIOR', 'request_from', 'verify']
+diff --git a/itk/pyproject.toml b/itk/pyproject.toml
+index f8dfa8e..4728155 100644
+--- a/itk/pyproject.toml
++++ b/itk/pyproject.toml
+@@ -3,7 +3,7 @@ name = "itk-python-v10-agent"
+ version = "0.1.0"
+ description = "ITK Python v1.0 Agent"
+ dependencies = [
+-    "a2a-sdk[sqlite,grpc,http-server]",
++    "a2a-sdk[sqlite,grpc,http-server,signing]",
+     "fastapi",
+     "uvicorn",
+     "grpcio",
+diff --git a/uv.lock b/uv.lock
+index 8bc05fc..c82921b 100644
+--- a/uv.lock
++++ b/uv.lock
+@@ -1249,7 +1249,7 @@ name = "itk-python-v10-agent"
+ version = "0.1.0"
+ source = { virtual = "itk" }
+ dependencies = [
+-    { name = "a2a-sdk", extra = ["grpc", "http-server", "sqlite"] },
++    { name = "a2a-sdk", extra = ["grpc", "http-server", "signing", "sqlite"] },
+     { name = "fastapi" },
+     { name = "grpcio" },
+     { name = "grpcio-tools" },
+@@ -1262,7 +1262,7 @@ dependencies = [
+ 
+ [package.metadata]
+ requires-dist = [
+-    { name = "a2a-sdk", extras = ["sqlite", "grpc", "http-server"], editable = "." },
++    { name = "a2a-sdk", extras = ["sqlite", "grpc", "http-server", "signing"], editable = "." },
+     { name = "fastapi" },
+     { name = "grpcio" },
+     { name = "grpcio-tools" },
