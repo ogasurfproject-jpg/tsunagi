@@ -79,6 +79,15 @@ bytes, so it is not kept here: each run takes the author's repository at the pin
 tools/mhw0/build_corpus.py and uses it only when its sha256 is the pinned one. The board hands each case's window whole,
 without its expected answer, and compares the set of failed check ids with the vectors' (mhw_corpus.py).
 
+A repeated exercise (parse "batch_receiptos_referee"): nosai-kvrm-receiptos-v1-1691f0d0, the answers ReceiptOS
+(pipavlo82/erc8373-independent-review) published for the NOSAI KVRM receipt exercise, pinned in expected/. The question
+is whether the author's program gave, tonight, the answers its author published. adapters/receiptos_batch.py runs the
+author's check.py with --emit and audit.mjs over a copy of the pinned folder; the board compares the three files of each
+run byte for byte (sha256 and length), its four check states, its outcome, its reason code, whether the selector was
+invoked and what audit.mjs printed (receiptos_corpus.py). Two rows run it: a control at the pinned commit, and the
+author's newest program over the same pinned inputs. A row that names a control is read only on a night its control
+passed (control_gate): otherwise that night says nothing about the project.
+
 A2A Agent Card signatures (parse "a2a_card_readings"): the groups of a2a-card-sign-v01 in workers/a2a-card-sign. The
 implementation prints one report with a verdict per case under each reading its run declares; the board compares every
 verdict with this repository's pinned copy of the group, checks the frozen copy the run reads (if the row names one)
@@ -715,6 +724,18 @@ def _v4lab():
 
 
 V4LAB = _v4lab()
+
+
+def _receiptos():
+    """receiptos_corpus.py beside this file: a repeated exercise, the answers ReceiptOS published, pinned here and refereed
+    by the board (parse "batch_receiptos_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_receiptos_corpus", os.path.join(HERE, "receiptos_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+RECEIPTOS = _receiptos()
 
 
 def _board_core():
@@ -1550,6 +1571,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
             except ValueError as e:
                 mhw[n] = "the MHW-0 corpus could not be built: " + str(e)[:200]
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
+    receiptos = {n: RECEIPTOS.load(n) for n in RECEIPTOS.CORPORA}
     # only the groups a row here uses: a run for one row in someone else's CI (ci_run.py, the reusable conformance
     # workflow) checks out the board without workers/a2a-card-sign
     a2a_card = {n: load_a2a_card_corpus(n) for n in A2A_CARD_CORPORA
@@ -1670,7 +1692,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     continue
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
                                     "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
-                                    "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee"):
+                                    "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1706,6 +1728,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_v4lab_referee":
                             cases, batch = v4lab[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: V4LAB.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_receiptos_referee":
+                            cases, batch = receiptos[run["corpus"]]
+                            score = lambda c, r, t, name=run["corpus"]: RECEIPTOS.score(name, c, r, t)  # noqa: E731
                         else:
                             cases, batch = canon[run["corpus"]]
                             score = score_canonical
@@ -1757,6 +1782,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 if rows and rows[-1] is row:
                     continue
                 rows.append(row)
+    control_gate(spec, rows)
     pairs = []
     by = {(r["implementation"], r["corpus"], r["scored_by"]): r for r in rows}
     for p in spec.get("pairs", []):
@@ -1781,6 +1807,32 @@ def run_board(spec, ext_dir, local=None, providers=None):
         pairs.append(out)
     diff = differential(spec, heads, dirs, vectors, snap)
     return rows, pairs, heads, diff
+
+
+CONTROL_FAILED = ("not checked: the control row %s, the same program and inputs at the pinned commit, did not pass "
+                  "tonight, so tonight says nothing about the project")
+ROW_KEYS = ("implementation", "ours", "corpus", "commit", "pinned", "mode", "scored_by", "expected_total", "mode_declared")
+
+
+def control_gate(spec, rows):
+    """A row whose registry entry names a control ("control": the id of a pinned row of the same program and corpus) is
+    read only on a night its control passed. On any other night the control shows that the job itself did not work, so
+    the row keeps its place on the board as not run, with the reason, and none of its answers: a failure there says
+    nothing about the project (2026-12-23, the repeated exercises proposed in NOSAI-Federation/community#17)."""
+    ctl = {i["id"]: i["control"] for i in spec["implementations"] if i.get("control")}
+    by = {(r["implementation"], r["corpus"]): r for r in rows}
+    for r in rows:
+        c = ctl.get(r["implementation"])
+        if c is None:
+            continue
+        cr = by.get((c, r["corpus"]))
+        if cr is not None and cr.get("status") == "ran" and cr.get("passed") is True:
+            continue
+        keep = {k: r[k] for k in ROW_KEYS if k in r}
+        r.clear()
+        r.update(keep)
+        r.update({"status": "not_run", "reason": CONTROL_FAILED % c})
+    return rows
 
 
 def _cell(v):
@@ -1871,7 +1923,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
-                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings")
+                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee")
 
 
 def cell_key(r):
@@ -1991,6 +2043,8 @@ def to_md(board, hist=None):
                     ff.get("nights"), str(ff.get("since"))[:10], prev_txt)
         else:
             res = "%s %s/%s" % ("pass" if r["passed"] else "FAIL", r.get("reproduced"), r.get("expected_total"))
+            if isinstance(r.get("watch"), dict):   # a value the authors asked to keep in view, as the program answered it tonight
+                res += " (" + "; ".join("%s: %s" % (plain(k, 60), plain(v, 40)) for k, v in sorted(r["watch"].items())[:4]) + ")"
         link = r["implementation"] if not h["repo"] else "[%s](%s)" % (r["implementation"], h["repo"][:-4] if h["repo"].endswith(".git") else h["repo"])
         streak = str(c.get("streak", "")) + ((" (since %s)" % c["first_pass"][:10]) if c.get("first_pass") and c.get("streak") else "")
         by = {"board": "board", "implementation": "self"}.get(r.get("scored_by"), "")

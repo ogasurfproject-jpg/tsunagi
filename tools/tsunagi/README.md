@@ -190,6 +190,24 @@ answer (`result`) beside the expected value (`want`).
   where it differs in principle from the reading the candidate's author is writing down (it treats every embedded
   resource as applicable, follows no reference, and lets two equal declarations of one identifier stand); none of the
   109 rows shows those differences.
+- **Refereed by the board, a repeated exercise** (`"parse": "batch_receiptos_referee"`):
+  `nosai-kvrm-receiptos-v1-1691f0d0`. The question is whether the author's program gave, tonight, the answers its author
+  published. The corpus is what ReceiptOS (pipavlo82/erc8373-independent-review, folder
+  `nosai-kvrm-receiptos-v1-20261220` at commit 1691f0d0) published for the NOSAI KVRM receipt exercise: three runs, 01
+  `VERIFIED`, 02 `UNVERIFIABLE` and 03 `REFUTED`, the four check states of each, its reason code, whether the selector was
+  invoked, and the nine canonical files by sha256 and length as the folder's `SHA256SUMS` lists them (pinned in
+  `tools/tsunagi/expected/`, sha256 in `receiptos_corpus.py`). `adapters/receiptos_batch.py` copies the folder at the
+  pinned commit, lays the row's own `check.py` and `audit.mjs` over the copy, runs `python3 -I -B -S check.py --emit` into
+  a new folder and then `node audit.mjs`, and hands back what they wrote and printed; the board compares every finding.
+  Run 02's `selector_scores` is `never_ran` by design, and BOARD.md shows its value beside the result every night, so a
+  change shows even when the outcome does not move. Two rows run it, as proposed in NOSAI-Federation/community#17: a
+  control, `pipavlo82-receiptos-v1-control`, with the program and the inputs at the pinned commit, which shows that the job
+  itself still works; and `pipavlo82-receiptos-v1-current`, the program from the author's newest commit over the same
+  pinned inputs, which shows whether the author's own answer has moved. A row whose registry entry names a `"control"` is
+  read only on a night its control passed. On any other night it is `not run`, with a reason that begins `not checked`,
+  and none of its answers are kept: that night says nothing about the project. A pinned commit or folder that cannot be
+  fetched, or whose files are not the ones the corpus names, is `not checked` too. A pass does not show that the answers
+  are right; the rows detect changes. They are not an independent assessment, a certification or a ranking.
 - **Refereed by the board, A2A Agent Card signatures** (`"parse": "a2a_card_readings"`, the groups of
   `a2a-card-sign-v01` in `workers/a2a-card-sign/interop-matrix/vectors`). Your command reads every signed card of one
   group and prints one JSON report, `{"results": [{"id": "<case>", "admitted": true}]}` for a run that declares one
