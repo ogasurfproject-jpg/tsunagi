@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Offline tests of the nightly keep job's alarms (night_alarm.py): a board no calendar stamped, and a row whose setup
-could not fetch over the network (run_board.py fetch_failure, update_history, to_md, fetch_alarm). No network."""
+could not fetch over the network (run_board.py fetch_failure, update_history, to_md, fetch_alarm), and what the board
+keeps of a failed setup (first_error_line, setup_failed_reason, setup_log_text) with ci_run.py's log of all of it
+(print_setup_log). No network."""
 import contextlib, hashlib, importlib.util, io, json, os, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,12 +15,12 @@ def load(name):
     return mod
 
 
-RB, BA, NA, KB = load("run_board"), load("board_anchor"), load("night_alarm"), load("keep_board")
+RB, BA, NA, KB, CI = load("run_board"), load("board_anchor"), load("night_alarm"), load("keep_board"), load("ci_run")
 FAILED = []
 
 
-def t(name, cond):
-    print(("ok   " if cond else "FAIL ") + name)
+def t(name, cond, detail=""):
+    print(("ok   " if cond else "FAIL ") + name + ("" if cond or detail == "" else ": " + str(detail)[-1500:]))
     if not cond:
         FAILED.append(name)
 
@@ -180,6 +182,98 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-alarm-") as td:
       and "anchor" not in outp)
     code, outp = cli("--board", os.path.join(td, "none.json"), "--history", hp)
     t("cli: a board that cannot be read exits 2", code == 2)
+
+# ---- the first line that says error, when the end of the output does not hold it
+NU = ("/home/runner/work/x/a2a-dotnet/src/A2A/A2A.csproj : error NU1301: Unable to load the service index for source "
+      "https://api.nuget.org/v3/index.json.")
+FILL = "".join("  Determining projects to restore, line %02d of the build's progress\n" % i for i in range(30))
+BUILD = NU + "\n" + FILL + "\nBuild FAILED.\n\n    0 Warning(s)\n    14 Error(s)\n\nTime Elapsed 00:00:04.21\n"
+r = RB.setup_failed_reason(1, "fetch_at: exit 1 from the setup command; running it once more in 45 seconds\n", BUILD)
+t("an error line before the last 300 characters: the reason adds it, in plain() form, after the end kept",
+  " ; first error line: ?home?runner?work?x?a2a-dotnet?src?A2A?A2A.csproj : error NU1301: Unable to load the service index"
+  in r.replace("/", "?") and "api.nuget.org?v3" not in r and "first error line: " in r
+  and r.index("14 Error(s)") < r.index("first error line: "), r)
+t("the reason is still plain text the keep job accepts", KB.is_plain(r) if hasattr(KB, "is_plain") else RB.plain(r, 10 ** 6) == r, r)
+t("a count of errors is never the first error line",
+  RB.first_error_line("", "Build FAILED.\n    0 Warning(s)\n    14 Error(s)\n") is None)
+t("the first run's cause before the second run's", RB.first_error_line("fetch_at: exit 1 from the setup command\n",
+  NU + "\nerror MSB4018: from the run before\n") == NU)
+t("stderr is read first, then stdout", RB.first_error_line("warning: x\nnpm error code E1\n", "error CS1: y\n") == "npm error code E1")
+t("error is a word: a line that only says errors-free or terror is not one",
+  RB.first_error_line("", "terror\nno errors_here\n") is None)
+t("ERROR and Error count", RB.first_error_line("", "ok\nERROR: Could not install packages\n") == "ERROR: Could not install packages")
+
+r_short = RB.setup_failed_reason(1, "npm error code E404\n", "")
+t("an error line the end holds already is not said twice: the reason reads as before",
+  r_short == "setup failed (exit 1): npm error code E404", r_short)
+r_none = RB.setup_failed_reason(2, "", "something went wrong\n")
+t("no line says error: the reason reads as before", r_none == "setup failed (exit 2): something went wrong", r_none)
+
+long_line = "error CS0246: " + "x" * 700 + " THE-END"
+r_long = RB.setup_failed_reason(1, "", long_line + "\n" + FILL)
+got = r_long.split(" ; first error line: ", 1)[1] if " ; first error line: " in r_long else ""
+t("a long error line: its first 300 characters", got.startswith("error CS0246: xxx") and len(got) == 300 and "THE-END" not in got, got)
+
+nasty = "error X1: see [the fix](https://evil.example/a) <b>|`\\\u202e\u200b\x07 www.evil.example"
+r_n = RB.setup_failed_reason(1, "", nasty + "\n" + FILL)
+line = r_n.split(" ; first error line: ", 1)[1] if " ; first error line: " in r_n else ""
+t("an error line's hidden and unsafe characters as everywhere else (plain): no link, tag, code, control or invisible character",
+  line.startswith("error X1: see ?the fix?(https:??evil.example/a) ?b?") and "://" not in line and "www." not in line
+  and not any(c in line for c in "[]<>|`\\\u202e\u200b\x07"), line)
+
+NET = ("npm error code ETIMEDOUT\nnpm error network request to https://registry.npmjs.org/x failed\n" + "npm http fetch\n" * 40)
+r_net = RB.setup_failed_reason(1, NET, "")
+t("a fetch failure still says so first (the history's streak), with the first error line after the end",
+  RB.FETCH_REASON.match(r_net) is not None and r_net.endswith(" ; first error line: npm error code ETIMEDOUT"), r_net)
+
+# ---- all of it, for the job's log
+very_long = "error CS0247: " + "y" * 2500
+STDOUT = BUILD + "::warning::x\n" + very_long + "\n" + nasty + "\n"
+log = RB.setup_log_text("a2a-dotnet", 1, "fetch_at: exit 1\n", STDOUT)
+L = log.splitlines()
+t("the log text: both streams, every line, in order",
+  L[0] == "setup of a2a-dotnet failed (exit 1). All it printed, each line as the board keeps outside text:"
+  and L[1] == "--- stderr ---" and L[2] == "fetch_at: exit 1" and L[3] == "--- stdout ---"
+  and L[4].endswith("error NU1301: Unable to load the service index for source https:??api.nuget.org/v3/index.json.")
+  and "14 Error(s)" in L and "::warning::x" in L and "Time Elapsed 00:00:04.21" in L and L[-1] == "--- end ---"
+  and len(L) == 4 + len(STDOUT.splitlines()) + 1, "\n".join(L[:6]))
+t("the log text: a line past 2000 characters keeps its start and says the cut",
+  any(x.startswith("error CS0247: yyy") and x.endswith("y ...(%d characters)" % len(very_long)) and len(x) == 2000 + len(" ...(%d characters)" % len(very_long)) for x in L))
+t("the log text: hidden and unsafe characters as in the reason",
+  not any(c in log for c in "[]<>|`\\\u202e\u200b\x07") and "://" not in log)
+t("the log text: a stream that wrote nothing says so", RB.setup_log_text("r", 2, "", "x\n").splitlines()[2] == "(nothing)")
+
+# ---- ci_run.py prints it in the job's log, where no line of it is read as a workflow command
+with tempfile.TemporaryDirectory(prefix="setup-output-test-") as d:
+    p = os.path.join(d, "setup-output.txt")
+    open(p, "w").write(log)
+
+    def printed(env):
+        old = {k: os.environ.get(k) for k in env}
+        os.environ.update({k: v for k, v in env.items() if v is not None})
+        for k, v in env.items():
+            if v is None:
+                os.environ.pop(k, None)
+        buf = io.StringIO()
+        try:
+            with contextlib.redirect_stdout(buf):
+                CI.print_setup_log(p)
+        finally:
+            for k, v in old.items():
+                if v is None:
+                    os.environ.pop(k, None)
+                else:
+                    os.environ[k] = v
+        return buf.getvalue()
+    gh = printed({"GITHUB_ACTIONS": "true"}).splitlines()
+    tok = gh[0][len("::stop-commands::"):] if gh and gh[0].startswith("::stop-commands::") else ""
+    t("in GitHub Actions: between stop-commands markers with a fresh 32-hex token, and every line of the file inside",
+      len(tok) == 32 and all(c in "0123456789abcdef" for c in tok) and gh[-1] == "::%s::" % tok and gh[1:-1] == L
+      and "::warning::x" in gh[1:-1], gh[:2] + gh[-2:])
+    t("each run makes its own token", printed({"GITHUB_ACTIONS": "true"}).splitlines()[0] != gh[0])
+    t("elsewhere: the file as it is, no markers", printed({"GITHUB_ACTIONS": None}).splitlines() == L)
+    os.remove(p)
+    t("no setup failed: nothing printed", printed({"GITHUB_ACTIONS": "true"}) == "")
 
 if FAILED:
     print("\nFAILED: %d" % len(FAILED))

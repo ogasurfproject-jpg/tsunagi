@@ -808,12 +808,51 @@ def fetch_failure(err, out):
     return None
 
 
+# The first line of a setup's output that reports an error, for the reason (first_error_line). A tool's count of its
+# errors ("14 Error(s)") is not one.
+ERROR_LINE = re.compile(r"\berror\b", re.I)
+ERROR_COUNT = re.compile(r"^\s*[0-9]+ (?:warning|error)\(s\)\s*$", re.I)
+
+
+def first_error_line(err, out):
+    """The first line that says error, in stderr and then in stdout, or None. The end of the output often holds only
+    the tool's last words about it (2026-12-23: dotnet build's 300 characters kept "0 Warning(s) 14 Error(s)" and cut
+    the error's number and text), and a setup run twice (fetch_at.py) says the first run's cause first."""
+    for text in (err or "", out or ""):
+        for line in text.splitlines():
+            if ERROR_LINE.search(line) and not ERROR_COUNT.match(line) and plain(line):
+                return line
+    return None
+
+
 def setup_failed_reason(code, err, out):
-    """The reason of a row whose setup step failed: a fetch failure says so first (FETCH_REASON), anything else as before."""
+    """The reason of a row whose setup step failed: a fetch failure says so first (FETCH_REASON), anything else as before,
+    and then the first line that says error (first_error_line), in plain() form and at most 300 characters from its
+    start, when the end of the output kept does not hold it already."""
     net = fetch_failure(err, out)
+    tl = tails(err, out)
+    first = first_error_line(err, out)
+    more = ""
+    if first is not None:
+        line = plain_head(first, 300)
+        if line and line not in tl:
+            more = " ; first error line: " + line
     if net:
-        return "setup failed (exit %d), %s (%s): %s" % (code, FETCH_FAILED, net, tails(err, out))
-    return "setup failed (exit %d): %s" % (code, tails(err, out))
+        return "setup failed (exit %d), %s (%s): %s%s" % (code, FETCH_FAILED, net, tl, more)
+    return "setup failed (exit %d): %s%s" % (code, tl, more)
+
+
+def setup_log_text(impl_id, code, err, out):
+    """All a failed setup printed, for the job's log (--setup-log): each line in plain() form, the start of a line longer
+    than 2000 characters kept and the cut said."""
+    def lines(text):
+        got = []
+        for line in (text or "").splitlines():
+            p = plain_head(line, 2000)
+            got.append(p + (" ...(%d characters)" % len(line) if len(plain(line, 10 ** 9)) > 2000 else ""))
+        return got or ["(nothing)"]
+    return "\n".join(["setup of %s failed (exit %d). All it printed, each line as the board keeps outside text:" % (plain(impl_id), code),
+                      "--- stderr ---"] + lines(err) + ["--- stdout ---"] + lines(out) + ["--- end ---", ""])
 
 
 def is_fetch_failure(r):
@@ -987,6 +1026,7 @@ TAPE_MODE = None
 RECORDING = None
 TAPES = {}
 GEN_PATH = None
+SETUP_LOG = None  # --setup-log: where every failed setup's whole output goes (ci_run.py prints it in the job's log)
 HEADS = None      # --heads: the commit of every row with a repository, resolved once by the run's plan job
 REFUSED = {}      # why a tape was left out (tape_gate.py's _refused.json, or load_tapes)
 REPLAY_REASON = set()   # rows whose clone_error is replay's own reason (no tape, another commit), not git's
@@ -1570,6 +1610,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                                                    lambda: sh([expand(x, impl_dir, HERE, vectors) for x in run["setup"]], cwd=cwd, env=env))
                     if code != 0:
                         row.update({"status": "not_run", "reason": setup_failed_reason(code, err, out)})
+                        if SETUP_LOG:
+                            with open(SETUP_LOG, "a", encoding="utf-8") as f:
+                                f.write(setup_log_text(impl["id"], code, err, out))
                         tampered = after_outside(impl["id"], skey, snap)
                         if tampered:
                             row.update({"tampered_with": tampered[:20],
@@ -2042,7 +2085,11 @@ def main():
     ap.add_argument("--heads", metavar="FILE",
                     help="the commit of every row with a repository, resolved once by the run's plan (plan_board.py): "
                          "a row is cloned at that commit, and replay refuses a tape that ran another")
+    ap.add_argument("--setup-log", metavar="FILE",
+                    help="append all that a failed setup printed to FILE (setup_log_text); ci_run.py prints it in the job's log")
     a = ap.parse_args()
+    global SETUP_LOG
+    SETUP_LOG = os.path.abspath(a.setup_log) if a.setup_log else None
     global KEEP_REPORTS, TAPE_MODE, RECORDING, TAPES, GEN_PATH, HEADS, REFUSED, REPLAY_DEADLINE
     KEEP_REPORTS = os.path.abspath(a.keep_reports) if a.keep_reports else None
     GEN_PATH = os.path.abspath(a.gen) if a.gen else None

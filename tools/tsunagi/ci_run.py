@@ -35,7 +35,7 @@ What a pass establishes and what it does not are the same as for a cell of the b
 reproduced these cases on this run. Not that the cases cover the specification, nor that the code is correct elsewhere.
 Nothing is sent anywhere; the result stays in your CI unless you publish it.
 """
-import argparse, json, os, shlex, subprocess, sys, tempfile
+import argparse, json, os, secrets, shlex, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROW_ID = "under-test"
@@ -191,6 +191,22 @@ def _summary_lines(corpus, row, impl, board):
     return lines
 
 
+def print_setup_log(path):
+    """All that a failed setup printed (run_board.py --setup-log), in the job's log, where the summary keeps only its end
+    and its first error line. Its lines are in plain() form already; in GitHub Actions they are printed between
+    stop-commands markers with a token made here, so no line of it is read as a workflow command."""
+    if not os.path.exists(path):
+        return
+    text = open(path, encoding="utf-8", errors="replace").read()
+    token = secrets.token_hex(16) if os.environ.get("GITHUB_ACTIONS") == "true" else None
+    if token:
+        print("::stop-commands::%s" % token)
+    print(text, end="" if text.endswith("\n") else "\n")
+    if token:
+        print("::%s::" % token)
+    sys.stdout.flush()
+
+
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
     rb = board_module()
@@ -251,9 +267,14 @@ def main(argv=None):
     spec_path = os.path.join(out, "implementations-under-test.json")
     with open(spec_path, "w", encoding="utf-8") as f:
         json.dump({"schema": "hs-tsunagi-implementations-v1", "implementations": [row], "pairs": []}, f, indent=2)
+    setup_log = os.path.join(out, "setup-output.txt")
+    if os.path.lexists(setup_log):
+        os.remove(setup_log)
     p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ROW_ID,
-                        "--local", ROW_ID + "=" + impl, "--no-differential", "--implementations", spec_path],
+                        "--local", ROW_ID + "=" + impl, "--no-differential", "--implementations", spec_path,
+                        "--setup-log", setup_log],
                        capture_output=True, text=True)
+    print_setup_log(setup_log)
     if p.returncode != 0:
         print("the board could not run (exit %d):\n%s" % (p.returncode, (p.stderr or p.stdout)[-2000:]), file=sys.stderr)
         return 2
