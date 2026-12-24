@@ -99,9 +99,20 @@ each it works out the bytes every SDK would have signed, makes one copy per dist
 and asks the SDKs about every copy. Where each SDK admits one copy and no copy is admitted by all four, no single signature
 on that card can be. The signatures the cards came with are checked against the same bytes, with the key their header names.
 
-The workflow `tsunagi-card-census` runs it when started by hand. Its summary and its artifact hold counts and the sha256 of
-the whole frame, never a name, an address or a card. `census_test.py` tries it offline on a small registry made for the
-purpose.
+The workflow `tsunagi-card-census` runs it every Monday at 22:41 UTC, with the SDKs at the commits in `measure.py`, and
+under each heading the summary says in one line which counts moved since the previous week, whether the frame is the
+same, and whether an SDK's commit moved. No card is fetched twice in six days, whoever starts the run, and only this
+repository's own runs are believed about it; a pull request runs the offline test alone. A week when the registry cannot
+be read is written as not counted. Its summary and its artifact hold counts and the sha256 of the whole frame, never a
+name, an address or a card. `census_test.py` tries it offline on a small registry made for the purpose.
+
+The same counts are made each week on the fixed lists of addresses in `fixed_lists.json`, beside the registry's: for now
+the list of 812 addresses that kuangmi-bit published for their census of 2026-12-21
+([a2aproject/A2A#2122](https://github.com/a2aproject/A2A/issues/2122)). A list is not copied here. It is fetched at a
+fixed revision and counted only when its sha256 is the one named; every address is fetched once, whichever part lists
+it, and each part is counted on its own. The addresses of a fixed list do not move, so its line on the previous week
+shows what the cards did. Under it the summary sets the counts the list's makers published for that day beside the
+same cuts here, and each side counts by its own rule.
 
 - A registry is not the whole of the cards in use, and a card listed there need not be in use.
 - The counts say what the cards allow, not why they were written so. Cards that serve clients of versions 0.3 and 1.0 from
