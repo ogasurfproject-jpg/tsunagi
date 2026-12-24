@@ -93,6 +93,8 @@ def corpora(rb):
         out[name] = ("batch_avow_referee", len(cases))
     for name in rb.MHW.CORPORA:   # counted from the pin: the corpus is built from the author's repository only in a run
         out[name] = ("batch_mhw_referee", rb.MHW.CORPORA[name])
+    for name in rb.VR.CORPORA:   # counted from the pin, as MHW-0
+        out[name] = ("batch_vr_referee", rb.VR.CORPORA[name])
     return out
 
 

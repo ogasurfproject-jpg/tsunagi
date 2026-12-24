@@ -2807,6 +2807,57 @@
       ]
     },
     {
+      "id": "hs-vr03-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of draft-wright-verdict-record-03 (tools/vr03/vr_check_03.py, standard library only, through tools/vr03/vr_batch.py), on the -03 test vectors of Sencor AI, S.L. A green cell says this reader gave the vectors' state, steps and named step on every case. One case is a known difference and stays red: c03, where this reader follows Section 2.1 and refuses the record before any step, and the -03 vectors expect a FAIL at step 2; draft-wright-verdict-record-04, Appendix C, changes that answer. The expected answers are the -03 ones, unchanged. Where the -03 text leaves a choice, the reader states its reading in READINGS.",
+      "written_from": "the -03 text and lines 1-136 of the vectors' README at a867a23 (the file format, the held modules by name, the test-only formats and rules). The reference checker and the held/ modules were not read. Its answers were frozen before they were compared with the expected answers",
+      "runs": [
+        {
+          "corpus": "verdict-record-03-a867a23",
+          "cwd": "@hs/tools/vr03",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "vr_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_vr_referee",
+          "total": 91
+        }
+      ]
+    },
+    {
+      "id": "diggertydog-vrcheck",
+      "ours": false,
+      "author": "diggertydog",
+      "repo": "https://github.com/diggertydog/verdict-record-test-vectors.git",
+      "language": "Python",
+      "license": "BSD-3-Clause",
+      "pin": "a867a23bbaf88df942f6c09f7e002b7ddda5814d",
+      "note": "The reference checker of the test vectors (vrcheck.py, Sencor AI, S.L.), at the commit the tag draft-wright-verdict-record-03 names, run on the board's copy of its own vectors. The board's adapter (tools/tsunagi/adapters/vr_check_batch.py) calls the checker's run_vector unchanged on each case's inputs and reads the state, the steps and the named step from its report as the repository's run_all.py does. A green cell says this code, at this commit, gave its own vectors' answers on every case. It runs only in the board's GitHub Actions jobs.",
+      "runs": [
+        {
+          "corpus": "verdict-record-03-a867a23",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/vr_check_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_vr_referee",
+          "total": 91
+        }
+      ]
+    },
+    {
       "id": "agentnomos-nomos-trust-chain-verifier",
       "ours": false,
       "author": "AgentNOMOS",
