@@ -1,0 +1,195 @@
+{
+ "attribution": "AgentAvow, AgentAvow/nosai-attestation-fixtures release v2.0.0-reveal: the signature, correspondence and claim results of expected-results.json and the file counts of manifest.json, CC BY 4.0. Copied without change into cases[]; the explanations and alternatives are left in the release.",
+ "cases": [
+  {
+   "artifact_correspondence": {
+    "outcome": "not_evaluated",
+    "reason_codes": [
+     "signature_not_accepted"
+    ]
+   },
+   "claims": [
+    {
+     "claim_id": "AV-01.c1",
+     "outcome": "not_evaluated",
+     "reason_codes": [
+      "key_not_in_trusted_set"
+     ]
+    }
+   ],
+   "inputs": 6,
+   "name": "AV-01",
+   "signature": {
+    "cryptographic": "valid",
+    "key_status": "key_not_in_trusted_set",
+    "key_thumbprint": "F_3BEM7ZbAFmBChqpKdCu2MNSoERLlN023IjoFnj5Ro"
+   }
+  },
+  {
+   "artifact_correspondence": {
+    "outcome": "established",
+    "reason_codes": []
+   },
+   "claims": [
+    {
+     "claim_id": "AV-02.c1",
+     "outcome": "supported",
+     "reason_codes": []
+    },
+    {
+     "claim_id": "AV-02.c2",
+     "outcome": "supported",
+     "reason_codes": []
+    }
+   ],
+   "inputs": 13,
+   "name": "AV-02",
+   "signature": {
+    "cryptographic": "valid",
+    "key_status": "trusted",
+    "key_thumbprint": "6U8Zqv4KpmzaI_MMt0-72wwKx7p72zvQdULYhS3uUWQ"
+   }
+  },
+  {
+   "artifact_correspondence": {
+    "outcome": "established",
+    "reason_codes": []
+   },
+   "claims": [
+    {
+     "claim_id": "AV-03.c1",
+     "outcome": "supported",
+     "reason_codes": [
+      "issuance_rules_reproduce_signed_decision"
+     ]
+    },
+    {
+     "claim_id": "AV-03.c2",
+     "outcome": "contradicted",
+     "reason_codes": [
+      "current_rules_produce_different_decision"
+     ]
+    },
+    {
+     "claim_id": "AV-03.c3",
+     "outcome": "contradicted",
+     "reason_codes": [
+      "scoring_rules_version_not_accepted"
+     ]
+    }
+   ],
+   "inputs": 8,
+   "name": "AV-03",
+   "signature": {
+    "cryptographic": "valid",
+    "key_status": "trusted",
+    "key_thumbprint": "1VZvHIHQi22-QE0R_ZqJsd5NYWk1E92ceUURU8WR7Bc"
+   }
+  },
+  {
+   "artifact_correspondence": {
+    "outcome": "not_evaluated",
+    "reason_codes": [
+     "signature_not_accepted"
+    ]
+   },
+   "claims": [
+    {
+     "claim_id": "AV-04.c1",
+     "outcome": "not_evaluated",
+     "reason_codes": [
+      "key_revoked"
+     ]
+    }
+   ],
+   "inputs": 6,
+   "name": "AV-04",
+   "signature": {
+    "cryptographic": "valid",
+    "key_status": "key_revoked",
+    "key_thumbprint": "dalmGLKlCDYkVaWajQEzVB5sGZo8YJtjwmWdrhGr_hc"
+   }
+  },
+  {
+   "artifact_correspondence": {
+    "outcome": "contradicted",
+    "reason_codes": [
+     "artifact_digest_mismatch",
+     "subject_mismatch"
+    ]
+   },
+   "claims": [
+    {
+     "claim_id": "AV-05.c1",
+     "outcome": "contradicted",
+     "reason_codes": [
+      "artifact_digest_mismatch",
+      "subject_mismatch"
+     ]
+    },
+    {
+     "claim_id": "AV-05.c2",
+     "outcome": "insufficient_evidence",
+     "reason_codes": [
+      "attestation_covers_other_artifact"
+     ]
+    }
+   ],
+   "inputs": 13,
+   "name": "AV-05",
+   "signature": {
+    "cryptographic": "valid",
+    "key_status": "trusted",
+    "key_thumbprint": "6U8Zqv4KpmzaI_MMt0-72wwKx7p72zvQdULYhS3uUWQ"
+   }
+  },
+  {
+   "artifact_correspondence": {
+    "outcome": "not_evaluated",
+    "reason_codes": [
+     "signature_not_accepted"
+    ]
+   },
+   "claims": [
+    {
+     "claim_id": "AV-06.c1",
+     "outcome": "not_evaluated",
+     "reason_codes": [
+      "key_unavailable"
+     ]
+    }
+   ],
+   "inputs": 6,
+   "name": "AV-06",
+   "signature": {
+    "cryptographic": "not_checked",
+    "key_status": "key_unavailable",
+    "key_thumbprint": null
+   }
+  }
+ ],
+ "corpus": "nosai-agentavow-2026-12-reveal",
+ "result_line": "RESULT: PASS",
+ "schema": "hs-tsunagi-avow-corpus-v0",
+ "source": {
+  "commitment": "0147cf2a8a46018d022cae07277e9a997b1e84915d015950fb18af2cac2fc82e",
+  "expected_results_sha256": "2de810eefcc80b92c715dec3e636074458c6f0c030d8135ad60478cb0f5bfce4",
+  "license": "the round's files CC-BY-4.0, verify.mjs MIT (the repository's LICENSE)",
+  "manifest_sha256": "372dce4ba987515c68f7d6929d1bad3deddde456314d5411fc39be50227ac785",
+  "release": "v2.0.0-reveal",
+  "release_commit": "7777f60e7da608598b2776216c4befbe304daa34",
+  "release_verify_mjs": {
+   "bytes_at_pin": 18528,
+   "sha256_at_pin": "6ad391b143df168306a76976e8db2c4e82726aa5caab9d9916d1efbc1a58d924",
+   "url": "https://github.com/AgentAvow/nosai-attestation-fixtures/releases/download/v2.0.0-reveal/verify.mjs"
+  },
+  "repository": "https://github.com/AgentAvow/nosai-attestation-fixtures",
+  "zip": {
+   "bytes": 144726,
+   "name": "nosai-blind-round-2026-12-reveal.zip",
+   "sha256": "77cead1197e68615093735a97b61cffffc4bd2600393afc00a559e7c206b5e26",
+   "url": "https://github.com/AgentAvow/nosai-attestation-fixtures/releases/download/v2.0.0-reveal/nosai-blind-round-2026-12-reveal.zip"
+  }
+ },
+ "what": "AgentAvow's six cases for the NOSAI blind round of December 2026 and the results it published at the reveal (release v2.0.0-reveal), for the question whether the author's program gives them again."
+}

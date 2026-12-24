@@ -208,6 +208,25 @@ answer (`result`) beside the expected value (`want`).
   and none of its answers are kept: that night says nothing about the project. A pinned commit or folder that cannot be
   fetched, or whose files are not the ones the corpus names, is `not checked` too. A pass does not show that the answers
   are right; the rows detect changes. They are not an independent assessment, a certification or a ranking.
+- **Refereed by the board, a repeated exercise** (`"parse": "batch_avow_referee"`): `nosai-agentavow-2026-12-reveal`.
+  The question is again whether the author's program gave, tonight, the answers its author published. The corpus is what
+  AgentAvow (AgentAvow/nosai-attestation-fixtures) published at the reveal of its six cases for the NOSAI blind round of
+  December 2026, release `v2.0.0-reveal`: for AV-01 to AV-06, the signature's cryptographic result, key status and key
+  thumbprint, the artifact correspondence and each claim with their reason codes, copied from the release's
+  `expected-results.json`, and the number of input files of each case from its `manifest.json` (pinned in
+  `tools/tsunagi/expected/`, sha256 in `avow_corpus.py`). `adapters/avow_batch.py` fetches the release's zip
+  `nosai-blind-round-2026-12-reveal.zip`, goes on only if it has the pinned sha256, unpacks it with
+  `adapters/zip_unpack.py`, runs `node verify.mjs` as the release says over a copy of its folder, and hands back what the
+  verifier printed: the input files against the manifest, the results it computed from the inputs alone, its own
+  comparison with `expected-results.json`, the commitment it recomputed and its last line. The board compares every
+  finding, reason codes as a set. Two rows run it, as proposed in NOSAI-Federation/community#17: a control,
+  `agentavow-nosai-2026-12-control`, with the `verify.mjs` inside the pinned zip; and `agentavow-nosai-2026-12-current`,
+  the `verify.mjs` attached to the same release tonight over the same pinned inputs, which shows a change the author makes
+  to this round's verifier. The current row follows neither the default branch, whose `verify.mjs` belongs to the v1.0.0
+  fixtures, nor the newest release: the author's next round has other inputs, answers and a verifier of its own, and would
+  be another row, so it never shows as a change in this one. The control gate is the same as above. A pass does not show
+  that the answers are right; the rows detect changes. They are not an independent assessment, a certification or a
+  ranking.
 - **Refereed by the board, A2A Agent Card signatures** (`"parse": "a2a_card_readings"`, the groups of
   `a2a-card-sign-v01` in `workers/a2a-card-sign/interop-matrix/vectors`). Your command reads every signed card of one
   group and prints one JSON report, `{"results": [{"id": "<case>", "admitted": true}]}` for a run that declares one
