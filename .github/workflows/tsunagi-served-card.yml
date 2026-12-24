@@ -1,0 +1,220 @@
+# TSUNAGI served card: signed Agent Cards as the official A2A servers serve them, and whether the official A2A clients
+# accept them (tools/tsunagi/served_card/README.md).
+#
+# offline: served_test.py, with stand-ins for every SDK. No outside code.
+# plan:    the versions to measure. On a pull request or by hand: the commits in model.py (prediction.json was committed
+#          for them before any SDK was asked) and the open changes a2aproject/a2a-python#1711, a2aproject/a2a-js#857
+#          and #866. On the schedule: the head of each SDK's default branch.
+# serve:   one job per server. The SDK is fetched at its commit, built, and its own server signs and serves each card on
+#          127.0.0.1; the bytes it writes are kept as they came (artifact tsunagi-served-card-served-<name>).
+# receive: one job per client. Every kept card goes to the board's own adapter for that SDK (artifact
+#          tsunagi-served-card-answers-<name>).
+# table:   runs no SDK. The table is the job summary and the artifact tsunagi-served-card-table; on the schedule it
+#          also says in one line which cells moved since the previous night's table.
+# The SDKs' code runs only in serve and receive: a read-only token, no secrets, nothing written back. A server or a
+# client that could not be set up, a cell without an answer and a cell that differs from the prediction are results:
+# the table shows them, with the reason, and the run's page carries a warning. The run is red when the tool itself
+# fails or not one cell has an answer.
+#
+# When: 21:23 UTC (06:23 JST), after the board's night (18:53 UTC) and apart from it. GitHub may start it late; the
+# line compares with the previous scheduled table, whenever that ran.
+name: tsunagi-served-card
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "23 21 * * *"     # 21:23 UTC (06:23 JST)
+  pull_request:
+    paths:
+      - "tools/tsunagi/served_card/**"
+      - ".github/workflows/tsunagi-served-card.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-served-card-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: What the test key needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: The corpus whose test key the adapters read, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: The prediction, the programs and the whole path with stand-ins
+        run: python3 -I tools/tsunagi/served_card/served_test.py
+
+  plan:
+    needs: offline
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      issuers: ${{ steps.plan.outputs.issuers }}
+      receivers: ${{ steps.plan.outputs.receivers }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - id: plan
+        name: The versions to measure
+        env:
+          TSUNAGI_SC_EVENT: ${{ github.event_name }}
+        run: |
+          set -o pipefail
+          python3 tools/tsunagi/served_card/served.py plan --event "$TSUNAGI_SC_EVENT" > "$RUNNER_TEMP/plan.json"
+          cat "$RUNNER_TEMP/plan.json"
+          python3 -I -c 'import json, sys; p = json.load(open(sys.argv[1])); print("issuers=" + json.dumps(p["issuers"])); print("receivers=" + json.dumps(p["receivers"]))' "$RUNNER_TEMP/plan.json" >> "$GITHUB_OUTPUT"
+
+  serve:
+    needs: plan
+    name: serve (${{ matrix.issuer.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        issuer: ${{ fromJSON(needs.plan.outputs.issuers) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the board needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: What run_board.py imports (served.py uses its clone and its process group), at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: The SDK's own server signs and serves each card
+        env:
+          TSUNAGI_SC_ISSUER: ${{ matrix.issuer.name }}
+          TSUNAGI_SC_COMMIT: ${{ matrix.issuer.commit }}
+        run: python3 tools/tsunagi/served_card/served.py serve --issuer "$TSUNAGI_SC_ISSUER" --commit "$TSUNAGI_SC_COMMIT" --out "$RUNNER_TEMP/served"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsunagi-served-card-served-${{ matrix.issuer.name }}
+          path: ${{ runner.temp }}/served
+          if-no-files-found: warn
+
+  receive:
+    needs: [plan, serve]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    name: receive (${{ matrix.receiver.name }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        receiver: ${{ fromJSON(needs.plan.outputs.receivers) }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The corpus whose test key the adapters read, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the board needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tsunagi-served-card-served-*
+          path: ${{ runner.temp }}/served
+          merge-multiple: true
+      - name: The SDK's client, through the board's adapter, on every card served
+        env:
+          TSUNAGI_SC_RECEIVER: ${{ matrix.receiver.name }}
+          TSUNAGI_SC_COMMIT: ${{ matrix.receiver.commit }}
+        run: python3 tools/tsunagi/served_card/served.py receive --receiver "$TSUNAGI_SC_RECEIVER" --commit "$TSUNAGI_SC_COMMIT" --served "$RUNNER_TEMP/served" --out "$RUNNER_TEMP/answers-$TSUNAGI_SC_RECEIVER.json"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsunagi-served-card-answers-${{ matrix.receiver.name }}
+          path: ${{ runner.temp }}/answers-${{ matrix.receiver.name }}.json
+          if-no-files-found: warn
+
+  table:
+    needs: [plan, serve, receive]
+    if: ${{ always() && needs.plan.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      actions: read   # to read the previous night's table; nothing here can write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tsunagi-served-card-served-*
+          path: ${{ runner.temp }}/served
+          merge-multiple: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: tsunagi-served-card-answers-*
+          path: ${{ runner.temp }}/answers
+          merge-multiple: true
+      - name: The previous night's table, if there is one
+        if: ${{ github.event_name == 'schedule' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          prev=$(gh run list -R "$GITHUB_REPOSITORY" --workflow tsunagi-served-card.yml --event schedule --status success --limit 10 \
+                   --json databaseId --jq "[.[] | select(.databaseId != $GITHUB_RUN_ID)][0].databaseId // empty" || true)
+          echo "previous scheduled run: ${prev:-none}"
+          if [ -n "$prev" ]; then
+            gh run download "$prev" -R "$GITHUB_REPOSITORY" -n tsunagi-served-card-table -D "$RUNNER_TEMP/previous" || true
+          fi
+      - name: The table
+        run: |
+          set -o pipefail
+          prev=()
+          if [ -f "$RUNNER_TEMP/previous/table.json" ]; then prev=(--previous "$RUNNER_TEMP/previous/table.json"); fi
+          python3 tools/tsunagi/served_card/served.py table --served "$RUNNER_TEMP/served" --answers "$RUNNER_TEMP/answers" --out "$RUNNER_TEMP/table/table.json" "${prev[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsunagi-served-card-table
+          path: ${{ runner.temp }}/table/table.json
+          if-no-files-found: warn
