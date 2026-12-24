@@ -218,6 +218,12 @@ def correct(label, cases):
         return {k: {"files": w["files"], "checks": w["checks"], "outcome": w["outcome"], "reasonCode": w["reasonCode"],
                     "selectorInvoked": w["selectorInvoked"], "audit": {"outcome": w["outcome"], "result_digest_matches": True},
                     "audit_summary": w["audit_summary"]} for k, w in cases.items()}
+    if label == "avow":
+        return {k: {"inputs": {"matched": w["inputs"], "failed": 0}, "signature": dict(w["signature"]),
+                    "artifact_correspondence": dict(w["artifact_correspondence"]),
+                    "claims": {x["claim_id"]: {"outcome": x["outcome"], "reason_codes": x["reason_codes"]} for x in w["claims"]},
+                    "own_comparison": {"pass": 2 + len(w["claims"]), "fail": 0}, "commitment": w["commitment"],
+                    "result": w["result_line"], "exits": {"verify.mjs": 0}} for k, w in cases.items()}
     if label == "approval":
         return {k: {"result": w["result"], "reason": w["reason"]} for k, w in cases.items()}
     return {k: ({"rejected": True, "why": "x"} if "rejected" in w else {"canonical_hex": w["canonical_hex"]}) for k, w in cases.items()}
@@ -225,7 +231,8 @@ def correct(label, cases):
 
 SCORED = 0
 for label, mod in (("receipt", rb.RECEIPT), ("lostack", rb.LOSTACK), ("payment", rb.PAYMENT), ("cll", rb.CLL),
-                   ("trace", rb.TRACE), ("v4lab", rb.V4LAB), ("receiptos", rb.RECEIPTOS)):
+                   ("trace", rb.TRACE), ("v4lab", rb.V4LAB), ("receiptos", rb.RECEIPTOS),
+                   ("avow", rb.AVOW)):
     for name in list(mod.CORPORA)[:2]:
         cases = mod.load(name)[0]
         check_score("%s.score(%s)" % (label, name), lambda res, m=mod, n=name, c=cases: m.score(n, c, res, len(c)), cases,

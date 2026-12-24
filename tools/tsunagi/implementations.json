@@ -2899,6 +2899,80 @@
           "total": 3
         }
       ]
+    },
+    {
+      "id": "agentavow-nosai-2026-12-control",
+      "ours": false,
+      "author": "AgentAvow",
+      "repo": "https://github.com/AgentAvow/nosai-attestation-fixtures.git",
+      "language": "JavaScript (Node)",
+      "license": "MIT (verify.mjs) and CC-BY-4.0 (the round's files)",
+      "pin": "7777f60e7da608598b2776216c4befbe304daa34",
+      "note": "A repeated exercise: AgentAvow's six cases for the NOSAI blind round of December 2026 (AV-01 to AV-06, release v2.0.0-reveal), with the question whether the author's program gives, tonight, the answers its author published. This is the control row: the verify.mjs and the inputs inside the release's zip nosai-blind-round-2026-12-reveal.zip, pinned by its sha256 77cead1197e6, which shows that the job itself still works. The board runs node verify.mjs, as the release says, over a copy of the zip's folder, and compares for each case the input files against the manifest, the signature's cryptographic result, key status and key thumbprint, the artifact correspondence and each claim with their reason codes, the verifier's own comparison with expected-results.json, the commitment it recomputes and its last line (AV-01: signature valid, key key_not_in_trusted_set, claim not_evaluated; AV-06: signature not_checked, key key_unavailable, claim not_evaluated). A pass does not show that the answers are right; the row detects changes, and it is not an independent assessment, a certification or a ranking. Agreed with the author in NOSAI-Federation/community#17. The author's next round is another exercise and would be another row.",
+      "runs": [
+        {
+          "corpus": "nosai-agentavow-2026-12-reveal",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/avow_batch.py",
+            "setup",
+            "@board/expected/nosai-agentavow-2026-12-reveal.json",
+            "zip"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/avow_batch.py",
+            "run",
+            "@board/expected/nosai-agentavow-2026-12-reveal.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_avow_referee",
+          "total": 6
+        }
+      ]
+    },
+    {
+      "id": "agentavow-nosai-2026-12-current",
+      "ours": false,
+      "author": "AgentAvow",
+      "repo": "https://github.com/AgentAvow/nosai-attestation-fixtures.git",
+      "language": "JavaScript (Node)",
+      "license": "MIT (verify.mjs) and CC-BY-4.0 (the round's files)",
+      "control": "agentavow-nosai-2026-12-control",
+      "note": "The current row of the same repeated exercise: the verify.mjs attached tonight to the same release v2.0.0-reveal, laid over a copy of the inputs in the pinned zip, so a change the author makes to this round's verifier shows here. It follows neither the default branch, whose verify.mjs belongs to the v1.0.0 fixtures, nor the newest release, which would be another round. It is read only on a night the control row agentavow-nosai-2026-12-control passed; on any other night it is not checked and says nothing about the project. The commit shown is the default branch's, which this row does not evaluate. A pass does not show that the answers are right, and it is not a certification or a ranking.",
+      "runs": [
+        {
+          "corpus": "nosai-agentavow-2026-12-reveal",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/avow_batch.py",
+            "setup",
+            "@board/expected/nosai-agentavow-2026-12-reveal.json",
+            "release"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/avow_batch.py",
+            "run",
+            "@board/expected/nosai-agentavow-2026-12-reveal.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_avow_referee",
+          "total": 6
+        }
+      ]
     }
   ],
   "pairs": [

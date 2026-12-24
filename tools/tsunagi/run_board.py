@@ -88,6 +88,15 @@ invoked and what audit.mjs printed (receiptos_corpus.py). Two rows run it: a con
 author's newest program over the same pinned inputs. A row that names a control is read only on a night its control
 passed (control_gate): otherwise that night says nothing about the project.
 
+A repeated exercise (parse "batch_avow_referee"): nosai-agentavow-2026-12-reveal, the results AgentAvow
+(AgentAvow/nosai-attestation-fixtures) published at the reveal of its six cases for the NOSAI blind round (release
+v2.0.0-reveal), pinned in expected/. adapters/avow_batch.py unpacks the release's zip (pinned by its sha256) and runs
+`node verify.mjs` over a copy of its folder; the board compares, for each case, the input files against the manifest, the
+signature's three results, the artifact correspondence and each claim with their reason codes, the verifier's own
+comparison, the commitment it recomputed and its last line (avow_corpus.py). Two rows run it: a control with the zip's
+verify.mjs, and the verify.mjs attached to the same release tonight, over the same pinned inputs; the current row is read
+only on a night its control passed (control_gate).
+
 A2A Agent Card signatures (parse "a2a_card_readings"): the groups of a2a-card-sign-v01 in workers/a2a-card-sign. The
 implementation prints one report with a verdict per case under each reading its run declares; the board compares every
 verdict with this repository's pinned copy of the group, checks the frozen copy the run reads (if the row names one)
@@ -736,6 +745,18 @@ def _receiptos():
 
 
 RECEIPTOS = _receiptos()
+
+
+def _avow():
+    """avow_corpus.py beside this file: a repeated exercise, the results AgentAvow published at its reveal, pinned here and
+    refereed by the board (parse "batch_avow_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_avow_corpus", os.path.join(HERE, "avow_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+AVOW = _avow()
 
 
 def _board_core():
@@ -1572,6 +1593,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 mhw[n] = "the MHW-0 corpus could not be built: " + str(e)[:200]
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
     receiptos = {n: RECEIPTOS.load(n) for n in RECEIPTOS.CORPORA}
+    avow = {n: AVOW.load(n) for n in AVOW.CORPORA}
     # only the groups a row here uses: a run for one row in someone else's CI (ci_run.py, the reusable conformance
     # workflow) checks out the board without workers/a2a-card-sign
     a2a_card = {n: load_a2a_card_corpus(n) for n in A2A_CARD_CORPORA
@@ -1692,7 +1714,8 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     continue
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
                                     "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
-                                    "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee"):
+                                    "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee",
+                                    "batch_avow_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1731,6 +1754,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_receiptos_referee":
                             cases, batch = receiptos[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: RECEIPTOS.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_avow_referee":
+                            cases, batch = avow[run["corpus"]]
+                            score = lambda c, r, t, name=run["corpus"]: AVOW.score(name, c, r, t)  # noqa: E731
                         else:
                             cases, batch = canon[run["corpus"]]
                             score = score_canonical
@@ -1923,7 +1949,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
-                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee")
+                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee")
 
 
 def cell_key(r):
