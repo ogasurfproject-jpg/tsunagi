@@ -21,7 +21,8 @@ JavaScript one also runs in a browser. Neither changes the file it reads.
 
 In a browser, with nothing to install: <https://ogasurfproject-jpg.github.io/tsunagi/agent-card/>. Paste a card, and the
 page names each place, writes the card in common form and shows the bytes to sign. It holds `common_form.mjs` byte for
-byte, and its own policy forbids it to send anything anywhere. Saved as a file, it works with the network off.
+byte and makes no request of its own. Every text of the card is marked so that a browser that translates pages leaves it
+out. Downloaded as one file, it works with the network off.
 
 ## Writing a card in common form
 
