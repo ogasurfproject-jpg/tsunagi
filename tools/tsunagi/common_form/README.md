@@ -77,6 +77,11 @@ guard, cards that cannot be read or are one byte too large, several cards at onc
 Japanese, and member names that try to write workflow commands. Every answer is written out in the test, and no text from
 a card may become a line of its own in the step's log.
 
+`packages/build.py` builds the packages a2a-common-form for PyPI and npm from `common_form.py` and `common_form.mjs` of
+the commit checked out, byte for byte, and `packages/check.py` (in the workflow `tsunagi-common-form-packages`) installs
+them without an index or a registry and compares their answers on every card with those of the two files themselves.
+Publishing is a separate step, from a tag, by the maintainer.
+
 `measure.py` (in GitHub Actions only) asks the SDKs themselves. `make_cards.py` makes 644 cards from 40 in common form:
 signed, written differently, changed after signing, and signed once per reading. `prediction.json` holds what the guard
 says and what each SDK is expected to answer. It was committed before any SDK was asked about these cards. The SDKs are

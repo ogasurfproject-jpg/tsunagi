@@ -1,0 +1,73 @@
+# Publishes the package a2a-common-form to npm with trusted publishing (GitHub OIDC, no token) and provenance.
+# Run only by the maintainer: gh workflow run tsunagi-common-form-publish-npm.yml -f version=0.1.0 [-f publish=false]. It
+# builds from the tag a2a-common-form-v<version>, which must exist; the job waits for the approval of the environment npm.
+# npm trusts a workflow only for a package that already exists. For the first version, run it with publish=false: it
+# keeps the packed tarball as the artifact a2a-common-form-npm, which the maintainer publishes once by hand
+# (npm publish <tarball> --access public). Then set this workflow as the package's trusted publisher on npmjs.com
+# (repository ogasurfproject-jpg/tsunagi, workflow tsunagi-common-form-publish-npm.yml, environment npm).
+name: tsunagi-common-form-publish-npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: The version to publish; must equal VERSION in tools/tsunagi/common_form/packages/build.py at the tag
+        required: true
+      publish:
+        description: Publish (false only packs the tarball and keeps it as an artifact)
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-common-form-publish-npm
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: npm
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: a2a-common-form-v${{ inputs.version }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: The version asked for is the version in the package, and it is not on npm yet
+        env:
+          WANT: ${{ inputs.version }}   # not VERSION
+        run: |
+          got=$(python -I -c 'import runpy; print(runpy.run_path("tools/tsunagi/common_form/packages/build.py")["VERSION"])')
+          test "$got" = "$WANT" || { echo "::error::build.py says $got, asked for $WANT"; exit 1; }
+          if npm view "a2a-common-form@$WANT" version >/dev/null 2>&1; then echo "::error::a2a-common-form@$WANT is already on npm"; exit 1; fi
+      - name: The check itself, offline
+        run: python -I tools/tsunagi/common_form/action_test.py
+      - name: The packages, built twice from the tagged files, installed offline and asked about every card
+        run: python -I tools/tsunagi/common_form/packages/check.py
+      - name: The tarball
+        run: |
+          python -I tools/tsunagi/common_form/packages/build.py --out "$RUNNER_TEMP/out"
+          mkdir -p "$RUNNER_TEMP/packed" && cd "$RUNNER_TEMP/out/npm" && npm pack --pack-destination "$RUNNER_TEMP/packed"
+          sha256sum "$RUNNER_TEMP"/packed/*.tgz
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: a2a-common-form-npm
+          path: ${{ runner.temp }}/packed/
+          if-no-files-found: error
+      - name: Publish with provenance (npm 11.5.1 or later speaks OIDC)
+        if: inputs.publish
+        working-directory: ${{ runner.temp }}/out/npm
+        run: |
+          npm install -g npm@11.5.1
+          npm publish --provenance --access public
