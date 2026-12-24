@@ -1,0 +1,21 @@
+{
+ "what": "The content of the cards each issuer signs and serves (served.py). plain is the card itself; scheme adds an API key scheme and a requirement with a scope; dual adds an interface for A2A 0.3. typed is the content of plain written in each SDK's own types, in its program. broken is plain, its name changed after signing.",
+ "plain": {
+  "name": "Served card",
+  "description": "A card served by an official A2A server",
+  "version": "1.0.0",
+  "supportedInterfaces": [{"url": "https://example.com/a2a/v1", "protocolBinding": "JSONRPC", "protocolVersion": "1.0"}],
+  "capabilities": {"streaming": true},
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [{"id": "probe", "name": "Probe", "description": "Answers a probe", "tags": ["probe"]}]
+ },
+ "scheme": {
+  "securitySchemes": {"apiKey": {"apiKeySecurityScheme": {"location": "header", "name": "X-API-Key"}}},
+  "securityRequirements": [{"schemes": {"apiKey": {"list": ["read"]}}}]
+ },
+ "dual": {
+  "supportedInterfaces": [{"url": "https://example.com/a2a/v03", "protocolBinding": "JSONRPC", "protocolVersion": "0.3"}]
+ },
+ "broken_name": "Served card, renamed after signing"
+}

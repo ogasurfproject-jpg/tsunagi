@@ -1,0 +1,17 @@
+<Project>
+
+  <!-- The board guards tools/tsunagi byte for byte, so nothing of a build is written beside this file: the
+       intermediate files go into the SDK's checkout with the output (dotnet build -o). -->
+  <PropertyGroup Condition="'$(ImplDir)' != ''">
+    <BaseIntermediateOutputPath>$([MSBuild]::EnsureTrailingSlash('$(ImplDir)')).tsunagi/served_dotnet/obj/</BaseIntermediateOutputPath>
+  </PropertyGroup>
+
+  <!-- Restore this project with the SDK's own nuget.config. Without it one restore reads two configurations that name the
+       same address differently ("nuget.org" in the runner's, "nuget" in the SDK's). NuGet keeps one source per address,
+       under the name it met first, and the SDK's packageSourceMapping knows only its own name, so whether the build
+       passed (or failed with NU1100) depended on which project was read first. -->
+  <PropertyGroup Condition="'$(ImplDir)' != '' and Exists('$(ImplDir)/nuget.config')">
+    <RestoreConfigFile>$(ImplDir)/nuget.config</RestoreConfigFile>
+  </PropertyGroup>
+
+</Project>

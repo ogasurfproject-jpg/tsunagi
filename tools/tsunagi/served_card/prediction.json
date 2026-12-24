@@ -1,0 +1,458 @@
+{
+ "what": "What each official A2A client is expected to answer about each card each official A2A server serves, written before any SDK was asked (model.py). y admits, n refuses. guard: common_form.py --guard on the card served without A2A-Version (bare) and with A2A-Version: 1.0 (v1), y passes.",
+ "issuers": {
+  "python": {
+   "sdk": "python",
+   "commit": "b0a9bde5d50840d72147b729830fc09628fb84a7",
+   "stage": 1
+  },
+  "js": {
+   "sdk": "js",
+   "commit": "e324a1c57ebedc0eda1d66871883cb9959ed1dc4",
+   "stage": 1
+  },
+  "go": {
+   "sdk": "go",
+   "commit": "1f826801fc882c45a65dc83cc4f0e1253dfb8206",
+   "stage": 1
+  },
+  "dotnet": {
+   "sdk": "dotnet",
+   "commit": "de125120119e4a2ef70a6df0f58d5f87d00e2968",
+   "stage": 1
+  },
+  "python_pr_1711": {
+   "sdk": "python",
+   "commit": "c2fb5f3631137a8556324659f31bd424a56ba503",
+   "stage": 2
+  },
+  "js_pr_857": {
+   "sdk": "js",
+   "commit": "844f10a2862377e75cba41a5d09892a52b43aabd",
+   "stage": 2
+  },
+  "js_pr_866": {
+   "sdk": "js",
+   "commit": "523e9f66c053345a389668b2a603a8091d0b7ff4",
+   "stage": 2
+  }
+ },
+ "receivers": {
+  "python": "b0a9bde5d50840d72147b729830fc09628fb84a7",
+  "js": "e324a1c57ebedc0eda1d66871883cb9959ed1dc4",
+  "go": "1f826801fc882c45a65dc83cc4f0e1253dfb8206",
+  "dotnet": "de125120119e4a2ef70a6df0f58d5f87d00e2968"
+ },
+ "fetches": {
+  "python": "bare",
+  "js": "v1",
+  "go": "bare",
+  "dotnet": "bare"
+ },
+ "answers": {
+  "python": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   }
+  },
+  "js": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "scheme_typed": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   }
+  },
+  "go": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "dual_json": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "y",
+    "dotnet": "y"
+   }
+  },
+  "dotnet": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   }
+  },
+  "python_pr_1711": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "dual": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   }
+  },
+  "js_pr_857": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "scheme_typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   }
+  },
+  "js_pr_866": {
+   "plain": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "y",
+    "dotnet": "y"
+   },
+   "scheme": {
+    "guard": {
+     "bare": "n",
+     "v1": "n"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "dual": {
+    "guard": {
+     "bare": "n",
+     "v1": "y"
+    },
+    "python": "y",
+    "js": "y",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "broken": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   },
+   "scheme_typed": {
+    "guard": {
+     "bare": "y",
+     "v1": "y"
+    },
+    "python": "n",
+    "js": "n",
+    "go": "n",
+    "dotnet": "n"
+   }
+  }
+ }
+}

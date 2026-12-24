@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <!-- TSUNAGI served card: the official A2A .NET SDK's own server (../README.md). ImplDir is a checkout of
+       a2aproject/a2a-dotnet; the SDK is built from that checkout, not taken from NuGet. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AssemblyName>ServedDotnet</AssemblyName>
+    <RootNamespace>Tsunagi.ServedDotnet</RootNamespace>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="$(ImplDir)/src/A2A/A2A.csproj" />
+    <ProjectReference Include="$(ImplDir)/src/A2A.AspNetCore/A2A.AspNetCore.csproj" />
+    <ProjectReference Include="$(ImplDir)/src/A2A.V0_3Compat/A2A.V0_3Compat.csproj" />
+  </ItemGroup>
+
+</Project>
