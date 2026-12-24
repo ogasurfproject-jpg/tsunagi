@@ -61,9 +61,59 @@ def _through_the_message(v, kind="AgentCard"):
     return out
 
 
-def python(v):
-    """Through the message type, then every empty value left out. a2a-js does the same."""
+def js(v):
+    """Through the message type, then every empty value left out."""
     return _strip(_through_the_message(v))
+
+
+OLD_SCHEMES = {"apiKey": "apiKeySecurityScheme", "http": "httpAuthSecurityScheme", "oauth2": "oauth2SecurityScheme",
+               "openIdConnect": "openIdConnectSecurityScheme", "mutualTLS": "mtlsSecurityScheme"}
+OLD_FLOWS = ("authorizationCode", "clientCredentials", "implicit", "password")
+
+
+def _requirements(old):
+    return [{"schemes": {k: {"list": x} for k, x in r.items()}} for r in old]
+
+
+def _scheme(old):
+    out = {k: x for k, x in old.items() if k != "type"}
+    if old.get("type") not in OLD_SCHEMES or any(isinstance(out.get(k), dict) for k in OLD_SCHEMES.values()):
+        return out
+    if old["type"] == "apiKey" and "in" in out:
+        out["location"] = out.pop("in")
+    flows = out.get("flows")
+    if old["type"] == "oauth2" and isinstance(flows, dict):
+        present = [k for k in OLD_FLOWS if flows.get(k) is not None]
+        if len(present) > 1:
+            out["flows"] = {present[0]: flows[present[0]]}
+    return {OLD_SCHEMES[old["type"]]: out}
+
+
+def _from_0_3(v):
+    """What the client of a2a-python writes into a received card before its signature is checked: three members of version
+    0.3 become their 1.0 forms. Raises AttributeError or TypeError where the client refuses the card."""
+    v = go(v)
+    if v.pop("supportsAuthenticatedExtendedCard", None):
+        v["capabilities"] = dict({"extendedAgentCard": True}, **v.get("capabilities", {}))
+    for name in ("url", "preferredTransport", "protocolVersion", "additionalInterfaces"):
+        v.pop(name, None)   # they become supportedInterfaces only in a card that has none; not modelled here
+    old = v.pop("security", None)
+    if old is not None and "securityRequirements" not in v:
+        v["securityRequirements"] = _requirements(old)
+    if "skills" in v:
+        v["skills"] = [dict(x) for x in v["skills"]]
+        for x in v["skills"]:
+            old = x.pop("security", None)
+            if old is not None and "securityRequirements" not in x:
+                x["securityRequirements"] = _requirements(old)
+    if v.get("securitySchemes"):
+        v["securitySchemes"] = {k: _scheme(x) for k, x in v["securitySchemes"].items()}
+    return v
+
+
+def python(v):
+    """The same as js, after the members of version 0.3 have been read as their 1.0 forms."""
+    return js(_from_0_3(v))
 
 
 def python_pr_1615(v, kind="AgentCard"):
@@ -79,7 +129,15 @@ def python_pr_1615(v, kind="AgentCard"):
     return out
 
 
-SDKS = {"python": python, "js": python, "go": go, "dotnet": dotnet, "python_pr_1615": python_pr_1615}
+def signed_bytes(read, v, canonical):
+    """The bytes that the reading gives for the card, or None where that SDK's client refuses to read the card at all."""
+    try:
+        return canonical(read(v))
+    except (AttributeError, TypeError):
+        return None
+
+
+SDKS = {"python": python, "js": js, "go": go, "dotnet": dotnet, "python_pr_1615": python_pr_1615}
 
 
 def mixture(v, decide, kind="AgentCard"):

@@ -186,7 +186,7 @@ def main(count):
         asked = []
         plain = mk.canonical(card)
         mixed = [mk.canonical(readings.mixture(card, lambda q: asked.append(q) or draw.chance(50))) for _ in range(4)]
-        sdks = {mk.canonical(f(card)) for f in readings.SDKS.values()}
+        sdks = {readings.signed_bytes(f, card, mk.canonical) for f in readings.SDKS.values()}
         ok = not [w for w in cf.findings(raw) if w[1] != "one-of"]
         in_form += ok
         wrong["exactly"] += ok != (not asked)
