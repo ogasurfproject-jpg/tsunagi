@@ -1,0 +1,36 @@
+# a2a-common-form
+
+An independent tool, not part of the A2A project or its SDKs.
+
+It checks whether an A2A 1.0 Agent Card is in common form: written so that every reading of section 8.4.1 of the A2A
+specification gives the same signed bytes. The official SDKs do not agree on those bytes today
+([a2aproject/A2A#2122](https://github.com/a2aproject/A2A/issues/2122)). A card in common form gives them nothing to
+disagree about, and its signed bytes are the RFC 8785 form of the card itself without `signatures`.
+
+    pip install a2a-common-form              # or: npm install a2a-common-form
+    a2a-common-form CARD.json                # exit 0: common form; 1: not, with each reason and its place; 2: unreadable
+    a2a-common-form --bytes CARD.json        # the bytes to sign, for a card in common form
+    a2a-common-form --guard CARD.json        # a signed card received, before an SDK's verifier is asked
+
+From code, on the card's bytes as received:
+
+    import common_form                                   # Python 3.9 or later
+    common_form.findings(raw)    # [(place, reason)], empty for common form
+    common_form.covered(raw)     # the signed bytes
+
+    import { findings, covered } from 'a2a-common-form'; // Node 20 or later, raw a Uint8Array
+
+No dependency, no network, and the card is never changed. In GitHub Actions the same check is one step:
+`uses: ogasurfproject-jpg/tsunagi/tools/tsunagi/common_form@<commit>`.
+
+## What it does not say
+
+It says nothing about who holds the key, or whether what the card says is true. A card that carries the A2A 0.3 fields,
+or a security requirement without scopes, cannot be in common form. It is written for the fields of A2A 1.0.
+
+## Where it comes from
+
+The package carries `common_form.py` and `common_form.mjs` from
+[ogasurfproject-jpg/tsunagi](https://github.com/ogasurfproject-jpg/tsunagi/tree/main/tools/tsunagi/common_form)
+unchanged, with the reasons, the tests and how the official SDKs were asked. `VENDORED.json` names the commit and the
+SHA-256 of every file copied. MIT License.
