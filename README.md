@@ -21,6 +21,9 @@ compared vector by vector, so a corpus is not only checked against frozen answer
   [`.github/workflows/tsunagi-conformance.yml`](.github/workflows/tsunagi-conformance.yml).
 - Write an A2A Agent Card so that the four official SDKs that verify signatures read the same signed bytes, whichever way
   the open question of the specification is settled: [`tools/tsunagi/common_form/`](tools/tsunagi/common_form/README.md).
+- Check your own cards for that form in your CI with one step,
+  `uses: ogasurfproject-jpg/tsunagi/tools/tsunagi/common_form@<commit>`
+  ([how](tools/tsunagi/common_form/README.md#in-your-own-ci)).
 - Releases: each tag fixes the corpora, their cases and the workflows in a manifest anyone can regenerate
   ([`releases/`](releases/), [CHANGELOG.md](CHANGELOG.md), [RELEASING.md](RELEASING.md)).
 
