@@ -102,7 +102,7 @@ def main():
     serve("no-key", under="go", head={"jku": base + "/nowhere"})
     serve("both-versions", old, under="python")                              # two byte strings: python and js, go and .NET
     serve("both-versions-go", old, under="go")
-    serve("extended", lambda c: c.update(supportsAuthenticatedExtendedCard=True), under="js")   # three: python writes a member in
+    serve("extended", lambda c: c.update(supportsAuthenticatedExtendedCard=True, security=[{"k": ["a"]}]), under="js")   # three: python writes a member in
     serve("empty-optional", lambda c: c["skills"][0].update(examples=[]), under="go")           # two: go alone keeps it
     serve("empty-required", lambda c: c.update(description=""))              # .NET and go keep it
     serve("wrong-type", lambda c: c.update(version=1))
@@ -181,6 +181,8 @@ def main():
     t("byte strings among the four", b["byte_strings"] == {"1": 8, "2": 3, "3": 1})
     t("one signature serves all four", (a["one_signature_serves_all_four"], b["one_signature_serves_all_four"]) == (10, 8))
     t("in common form", (a["in_common_form"], b["in_common_form"], a["in_common_form_and_not_served_by_one"]) == (10, 8, 0))
+    t("what --write gives in common form, and with --drop-undefined", [x[k] for x in (a, b) for k in (
+        "written_in_common_form", "written_without_undefined_members", "written_with_security_only_under_its_0_3_name")] == [11, 13, 1, 9, 11, 1] and "`common_form.py --write` gives the card in common form | 11 | 9 |" in text)
     t("reasons", b["reasons"] == {"undefined": 3, "empty": 1} and a["reasons"]["type"] == 1)
     t("a key was found for all but one", s["cards_with_a_key"] == 11)
     t("the signatures as served", s["fit_under"] == {"python": 7, "js": 8, "go": 8, "dotnet": 7} and s["fit_under_all_four"] == 6 and s["fit_under_none"] == 1)
@@ -200,6 +202,7 @@ def main():
     old["sdks"]["go"]["commit"] = "d" * 40
     old["frame_sha256"] = "0" * 64
     old["lists"]["one"]["version_1_0"]["cards"] -= 1
+    del old["version_1_0"]["written_in_common_form"]   # a report from before this was counted: not a count that moved
     prev = os.path.join(os.path.dirname(folder), "previous.json")
     census.save(prev, old)
     with contextlib.redirect_stdout(said):

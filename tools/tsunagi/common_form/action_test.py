@@ -83,6 +83,7 @@ def cards():
     put("duplicate.json", raw[:-1] + b',"name":"Again"}', [["/name", "duplicate"]], [["/name", "duplicate"]] + unsigned)
     put("text.json", raw[:-1] + b',"iconUrl":"\\ud800"}',
         [["/iconUrl", "text"]], [["/iconUrl", "text"]] + unsigned)
+    put("root.json", raw[:-1] + b',"\\ud800":1}', [["", "text"]], [["", "text"]] + unsigned)
     put("name.json", raw[:-1] + b',"__proto__":{"a":"b"}}', [["/__proto__", "name"]], [["/__proto__", "name"]] + unsigned)
     ext = lambda params: with_(capabilities={"streaming": True, "extensions": [{"uri": "urn:x", "params": params}]})
     put("number.json", text(ext({"n": 1})).replace(b'"n": 1', b'"n": 9007199254740993'),
@@ -92,6 +93,10 @@ def cards():
         deep = {"d": deep}
     where = "/capabilities/extensions/0/params" + "/d" * 28
     put("depth.json", text(ext(deep)), [[where, "depth"]], [[where, "depth"]] + unsigned)
+    c = with_(security=[{"k": ["a"]}])
+    c["skills"][0]["security"] = [{"k": ["a"]}]
+    old = [["/skills/0/security", "undefined"], ["/security", "undefined"]]
+    put("old-name.json", text(c), old, old + unsigned)
     head = b64(json.dumps({"alg": "ES256", "kid": "test-key", "typ": "JOSE"}).encode())
     sig = b64(bytes(range(64)))
     put("signed.json", text(with_(signatures=[{"protected": head, "signature": sig}])), [], [])
@@ -111,7 +116,7 @@ def cards():
 
 
 REASONS = ["undefined.json", "empty.json", "default.json", "absent.json", "type.json", "one-of.json", "duplicate.json",
-           "text.json", "name.json", "number.json", "depth.json"]
+           "text.json", "root.json", "name.json", "number.json", "depth.json", "old-name.json"]
 # The steps of the workflow, and what each is fed and must answer: (cards, guard, outcome, result).
 STEPS = {
     "good": (["good.json"], "false", "success", "common-form"),

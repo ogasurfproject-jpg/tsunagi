@@ -432,7 +432,10 @@ def tally(folder, part="registry"):
             continue
         found = cf.findings(raw)
         said = [{s: answers[s]["answers"].get(c, "-") for s in SDKS} for c in copies[n]]
+        to_1_0, _, left = cf.written(raw, drop_undefined=True)
         row = {"signed": bool(entries(v)), "reasons": sorted({w for _, w in found}), "forms": len(copies[n]),
+               "written": cf.written(raw)[0] is not None, "written_1_0": to_1_0 is not None,
+               "old_security": any(p.endswith("/security") and cf.because(p, w) != cf.SAY[w] for p, w in left),
                "one": any(all(x[s] == "y" for s in SDKS) for x in said),
                "unread": sorted({s for x in said for s in SDKS if x[s] in "?-"}),
                "missing": [s for s in SDKS if not any(x[s] == "y" for x in said)],
@@ -456,7 +459,9 @@ def share(rows):
             "reasons": {w: c(lambda r: w in r["reasons"]) for w in cf.SAY if c(lambda r: w in r["reasons"])},
             "only_undefined_members": c(lambda r: r["reasons"] == ["undefined"]),
             "only_empty_or_default": c(lambda r: bool(r["reasons"]) and set(r["reasons"]) <= {"empty", "default"}),
-            "in_common_form_once_such_members_are_left_out": c(lambda r: set(r["reasons"]) <= small)}
+            "in_common_form_once_such_members_are_left_out": c(lambda r: set(r["reasons"]) <= small),
+            "written_in_common_form": c(lambda r: r["written"]), "written_without_undefined_members": c(lambda r: r["written_1_0"]),
+            "written_with_security_only_under_its_0_3_name": c(lambda r: r["old_security"])}
 
 
 def numbers(doc, at=""):
@@ -488,6 +493,7 @@ def since(previous, doc, part=None):
         return "no previous week to compare with"
     now, frames = numbers(cur), (was.get("frame_sha256"), cur.get("frame_sha256"))
     keys = list(now) + [k for k in before if k not in now and re.fullmatch(r"[A-Za-z0-9_.]{1,80}", k)]
+    keys = [k for k in keys if k in before or ".written_" not in k]   # a report from before these were counted has none to compare
     moved = ["%s %d->%d" % (k, before.get(k, 0), now.get(k, 0)) for k in keys if before.get(k, 0) != now.get(k, 0)]
     hexed = lambda x: x if re.fullmatch(r"[0-9a-f]{8}", x) else "?"
     commit = lambda d, s: hexed(str(((d.get("sdks") or {}).get(s) or {}).get("commit") or "?")[:8])
@@ -537,7 +543,10 @@ def show(d):
     for label, key in (("cards", "cards"), ("**one signature can be admitted by all four SDKs**", "one_signature_serves_all_four"),
                        ("in common form as served", "in_common_form"), ("in common form, and still not admitted by all four", "in_common_form_and_not_served_by_one"),
                        ("an SDK cannot read the card", "an_sdk_cannot_read_it"),
-                       ("an SDK admitted no copy, so its bytes are not known", "an_sdk_admitted_no_copy"), ("in common form once undefined, empty and default members are left out", "in_common_form_once_such_members_are_left_out")):
+                       ("an SDK admitted no copy, so its bytes are not known", "an_sdk_admitted_no_copy"), ("in common form once undefined, empty and default members are left out", "in_common_form_once_such_members_are_left_out"),
+                       ("`common_form.py --write` gives the card in common form", "written_in_common_form"),
+                       ("the same with `--drop-undefined`", "written_without_undefined_members"),
+                       ("asking for security only under its 0.3 name, which 1.0 does not define", "written_with_security_only_under_its_0_3_name")):
         print("| %s | %d | %d |" % (label, a[key], b[key]))
     for k in sorted(set(a["byte_strings"]) | set(b["byte_strings"])):
         print("| %s byte string(s) among the four | %d | %d |" % (k, a["byte_strings"].get(k, 0), b["byte_strings"].get(k, 0)))

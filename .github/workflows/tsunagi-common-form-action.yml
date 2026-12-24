@@ -2,6 +2,9 @@
 # repository on Linux, macOS and Windows runners, once with Python and once with Node, on cards made for each answer
 # (tools/tsunagi/common_form/action_test.py). Every step must give the answer written out in that file: green on a card in
 # common form, red with each reason, red as unreadable. Offline, no outside code, no token, nothing written back.
+#
+# The macOS jobs run when this is started by hand, and not on every pull request: GitHub often has no free macOS runner for
+# a long time, and then cancels the job. Before each release of the packages, action_test.py runs on macOS.
 name: tsunagi-common-form-action
 
 on:
@@ -9,6 +12,11 @@ on:
   pull_request:
     paths:
       - "tools/tsunagi/common_form/**"
+      - "!tools/tsunagi/common_form/README.md"        # not part of the action
+      - "!tools/tsunagi/common_form/census*.py"
+      - "!tools/tsunagi/common_form/fixed_lists.json"
+      - "!tools/tsunagi/common_form/measure.py"
+      - "!tools/tsunagi/common_form/prediction.json"
       - ".github/workflows/tsunagi-common-form-action.yml"
 
 permissions:
@@ -26,7 +34,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04"]' || '["ubuntu-24.04", "macos-15"]') }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -41,7 +49,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-24.04, macos-15, windows-2025]
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04", "windows-2025"]' || '["ubuntu-24.04", "windows-2025", "macos-15"]') }}
         program: [python, node]
     defaults:
       run:
@@ -86,9 +94,11 @@ jobs:
             ${{ runner.temp }}/cards/one-of.json
             ${{ runner.temp }}/cards/duplicate.json
             ${{ runner.temp }}/cards/text.json
+            ${{ runner.temp }}/cards/root.json
             ${{ runner.temp }}/cards/name.json
             ${{ runner.temp }}/cards/number.json
             ${{ runner.temp }}/cards/depth.json
+            ${{ runner.temp }}/cards/old-name.json
             ${{ runner.temp }}/cards/inject.json
       - id: signed
         continue-on-error: true

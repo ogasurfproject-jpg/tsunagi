@@ -1,9 +1,10 @@
 // Is this A2A 1.0 Agent Card written so that every reading of section 8.4.1 gives the same signed bytes?
 // The same check as common_form.py beside it, with the same answers; that file says what common form is and what it does
-// not say. No dependency and no network: findings() and covered() run in Node 20 or later and in a browser, on the
-// card's bytes as received (a Uint8Array).
+// not say. No dependency and no network: findings(), covered() and written() run in Node 20 or later and in a browser, on
+// the card's bytes as received (a Uint8Array).
 //
 //     node common_form.mjs [--guard | --bytes] CARD.json     exit 0: common form; 1: not, with every reason; 2: unreadable
+//     node common_form.mjs --write [--drop-undefined] CARD.json     the card written in common form, to be signed
 
 // From the specification's a2a.proto (a2aproject/A2A bdd9c9e). "!" REQUIRED; "?" optional, so presence can be seen;
 // [T] a list; {T} a map from names to T; Struct any JSON object.
@@ -56,7 +57,8 @@ export const SAY = {
   "number": "a whole number past 2^53 - 1, or not finite: JSON readers do not agree on it",
   "depth": "nested more than 32 deep",
   "signature": "a signature entry is {protected, signature}, and its protected header holds alg ES256, kid and typ, and neither crit nor b64",
-  "unsigned": "the card carries no signature"
+  "unsigned": "the card carries no signature",
+  "signatures": "they cover other bytes: sign the card again"
 };
 
 export class Unreadable extends Error {}
@@ -230,23 +232,128 @@ export function covered(raw) {
   return new TextEncoder().encode(jcs(Pairs.from(read(raw).filter(([name]) => name !== 'signatures'))));
 }
 
+// Members of A2A 0.3 that 1.0 defines under another name: common_form.py says when written() keeps one.
+const MOVED = new Map([['AgentCard security', 'securityRequirements'], ['AgentSkill security', 'securityRequirements'],
+  ['AgentCard supportsAuthenticatedExtendedCard', 'capabilities.extendedAgentCard']]);
+const LEFT_OUT = 'left out', WRITTEN = 'written as {"streaming": false}';   // what written() does to a member
+
+/** The card says x under this 0.3 name, and nothing in the place 1.0 has for it. */
+function onlyThere(v, kind, name, x) {
+  const to = MOVED.get(`${kind} ${name}`);
+  if (to === undefined || x === false || empty(x)) return false;
+  for (const part of to.split('.')) v = v instanceof Pairs ? new Map(v).get(part) ?? null : null;
+  return empty(v);
+}
+
+/** v, a value of the type kind, without what says nothing. No entry of a list or a map is taken out. */
+function plain(v, kind, path, drop, done) {
+  if (Object.hasOwn(SCHEMA, kind)) return v instanceof Pairs ? plainMessage(v, kind, path, drop, done) : v;
+  if (!Array.isArray(v) || !'[{'.includes(kind[0]) || v instanceof Pairs !== (kind[0] === '{')) return v;
+  const out = kind[0] === '{' ? new Pairs() : [];
+  for (const [k, x] of kind[0] === '{' ? v : v.entries()) {
+    let own = [];
+    let y = plain(x, kind.slice(1, -1), at(path, k), drop, own);
+    if (empty(y)) [y, own] = [x, []];   // it would be an empty entry: it stays as it was, and findings() names it
+    out.push(kind[0] === '{' ? [k, y] : y);
+    done.push(...own);
+  }
+  return out;
+}
+
+function plainMessage(v, kind, path, drop, done) {
+  const out = new Pairs();
+  for (const [name, x] of v) {
+    const rule = Object.hasOwn(SCHEMA[kind], name) ? SCHEMA[kind][name] : undefined;
+    const here = at(path, name);
+    if (kind === 'AgentCard' && name === 'signatures') {
+      done.push([here, 'signatures', LEFT_OUT]);
+      continue;
+    }
+    if (rule === undefined) {
+      if (drop && name !== '' && name !== '__proto__' && !onlyThere(v, kind, name, x)) done.push([here, 'undefined', LEFT_OUT]);
+      else out.push([name, x]);
+      continue;
+    }
+    if (rule === 'bool' && x === false) {
+      done.push([here, 'default', LEFT_OUT]);
+      continue;
+    }
+    let own = [];
+    let y = plain(x, rule.replace(/[!?]$/, ''), here, drop, own);
+    if (empty(y)) {
+      if (name === 'capabilities' && y instanceof Pairs) {              // REQUIRED, and this says the same to a client
+        y = Pairs.of(['streaming', false]);
+        own.push([here, 'empty', WRITTEN]);
+      } else if (rule.endsWith('!') || ONE_OF.includes(kind)) {         // its absence would be an error, or another meaning
+        [y, own] = [x, []];
+      } else {
+        done.push(...own, [here, 'empty', LEFT_OUT]);
+        continue;
+      }
+    }
+    out.push([name, y]);
+    done.push(...own);
+  }
+  return out;
+}
+
+function pretty(v, pad = '\n') {
+  const inner = `${pad}  `;
+  if (v instanceof Pairs && v.length) return `{${v.map(([k, x]) => `${inner}${JSON.stringify(k)}: ${pretty(x, inner)}`).join(',')}${pad}}`;
+  if (Array.isArray(v) && v.length) return `[${v.map((x) => inner + pretty(x, inner)).join(',')}${pad}]`;
+  return jcs(v);
+}
+
+/** [the card written in common form, as text ending in a line feed, or null, [[JSON Pointer, reason, what was done]],
+ *  [[JSON Pointer, reason]] that only the author can settle: with any, there is no text]. Throws Unreadable.
+ *  common_form.py says what may be left out and what may not; dropUndefined also leaves out the members A2A 1.0 does not
+ *  define, which 0.3 clients may read. */
+export function written(raw, dropUndefined = false) {
+  const done = [], left = [];
+  const card = plainMessage(read(raw), 'AgentCard', '', dropUndefined, done);
+  message(card, 'AgentCard', '', 1, left);
+  return [left.length ? null : `${pretty(card)}\n`, done, left];
+}
+
+/** What a reason means at this place. */
+export function because(path, why) {
+  const kind = /^\/skills\/[0-9]+\//.test(path) ? 'AgentSkill' : 'AgentCard';
+  const to = why === 'undefined' ? MOVED.get(`${kind} ${path.replace(/^\/(skills\/[0-9]+\/)?/, '')}`) : undefined;
+  return SAY[why] + (to ? `: in 1.0 it is ${to}` : '');
+}
+
+function write(raw, drop) {
+  const [text, done, left] = written(raw, drop);
+  const say = (path, why, more) => console.error(`${JSON.stringify(path || '/')}\t${why}\t${more}`);
+  for (const [path, why] of left) say(path, why, because(path, why));
+  if (left.length && !drop && !written(raw, true)[2].length) {
+    console.error('--write --drop-undefined leaves these out; a client of A2A 0.3 may read them');
+  }
+  if (text === null) return 1;
+  for (const [path, why, what] of done) say(path, why, what + (why === 'signatures' ? `; ${SAY[why]}` : ''));
+  process.stdout.write(text);
+  return 0;
+}
+
 async function main(argv) {
-  const mode = ['--guard', '--bytes'].includes(argv[0]) ? argv[0] : '';
-  const args = mode ? argv.slice(1) : argv;
+  const mode = ['--guard', '--bytes', '--write'].includes(argv[0]) ? argv[0] : '';
+  const drop = mode === '--write' && argv[1] === '--drop-undefined';
+  const args = argv.slice((mode ? 1 : 0) + (drop ? 1 : 0));
   if (args.length !== 1 || args[0].startsWith('--')) {
-    console.error('node common_form.mjs [--guard | --bytes] CARD.json');
+    console.error('node common_form.mjs [--guard | --bytes | --write [--drop-undefined]] CARD.json');
     return 2;
   }
   let raw, bad;
   try {
     raw = (await import('node:fs')).readFileSync(args[0]);
+    if (mode === '--write') return write(raw, drop);
     bad = findings(raw, mode === '--guard');
   } catch (e) {
     console.error(`unreadable: ${e.message}`);
     return 2;
   }
   for (const [path, why] of bad) {
-    (mode === '--bytes' ? console.error : console.log)(`${JSON.stringify(path || '/')}\t${why}\t${SAY[why]}`);
+    (mode === '--bytes' ? console.error : console.log)(`${JSON.stringify(path || '/')}\t${why}\t${because(path, why)}`);
   }
   if (bad.length) return 1;
   if (mode === '--bytes') process.stdout.write(covered(raw));

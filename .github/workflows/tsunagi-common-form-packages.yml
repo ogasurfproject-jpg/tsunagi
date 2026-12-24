@@ -1,6 +1,9 @@
 # TSUNAGI common form, as the packages a2a-common-form for PyPI and npm (tools/tsunagi/common_form/packages/): built from
 # the two check files of this commit, byte for byte, installed without an index or a registry, and asked about every card
 # of action_test.py beside common_form.py and common_form.mjs themselves (packages/check.py). Nothing is published here.
+#
+# The macOS job runs when this is started by hand, and not on every pull request: GitHub often has no free macOS runner for
+# a long time, and then cancels the job. Before each release, packages/check.py runs on macOS.
 name: tsunagi-common-form-packages
 
 on:
@@ -8,6 +11,11 @@ on:
   pull_request:
     paths:
       - "tools/tsunagi/common_form/**"
+      - "!tools/tsunagi/common_form/README.md"        # not in the packages
+      - "!tools/tsunagi/common_form/census*.py"
+      - "!tools/tsunagi/common_form/fixed_lists.json"
+      - "!tools/tsunagi/common_form/measure.py"
+      - "!tools/tsunagi/common_form/prediction.json"
       - "LICENSE"
       - ".github/workflows/tsunagi-common-form-packages.yml"
 
@@ -26,11 +34,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
+        os: ${{ fromJSON(github.event_name == 'pull_request' && '["ubuntu-24.04", "windows-2025"]' || '["ubuntu-24.04", "windows-2025", "macos-15"]') }}
+        python: ["3.13"]
+        node: [24]
         include:
           - { os: ubuntu-24.04, python: "3.9", node: 20 }
-          - { os: ubuntu-24.04, python: "3.13", node: 24 }
-          - { os: macos-15, python: "3.13", node: 24 }
-          - { os: windows-2025, python: "3.13", node: 24 }
     steps:
       # Git for Windows rewrites every line ending at checkout; build.py refuses a file that is not the committed one.
       - if: runner.os == 'Windows'

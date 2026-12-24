@@ -11,12 +11,35 @@ card itself without `signatures`. Any JCS library and any JWS library can check 
 every member of the card is covered.
 
     python3 common_form.py CARD.json            # before signing: common form, or each reason with its place
+    python3 common_form.py --write CARD.json    # the card written in common form, for you to sign
     python3 common_form.py --bytes CARD.json    # the bytes to sign
     python3 common_form.py --guard CARD.json    # on a card received, before the SDK's verifier is asked
     node common_form.mjs CARD.json              # the same answers
 
 Both programs are one file each, need nothing installed beyond Python 3.9 or Node 20, and never use the network. The
-JavaScript one also runs in a browser. Neither changes the card.
+JavaScript one also runs in a browser. Neither changes the file it reads.
+
+## Writing a card in common form
+
+    python3 common_form.py --write CARD.json > new-card.json                     # names each change on standard error
+    python3 common_form.py --write --drop-undefined CARD.json > new-card.json    # also without members 1.0 does not define
+
+The card that comes out is in common form. Sign that one: `signatures` are left out, because they cover other bytes. The
+members keep their order. What is left out says nothing under A2A 1.0: `null`, an empty value, or `false` where absence
+already means false, each in a field that may be absent. An empty `capabilities` becomes `{"streaming": false}`, which says
+the same to a client.
+
+It never takes an entry out of a list or a map, so every skill, interface, scheme and requirement of the card is still
+there. It leaves the `params` of an extension alone, because they are the author's own. Where only the author can decide,
+it writes no card, names the place and ends with 1: a REQUIRED field that is empty or missing, an empty entry, a value of a
+wrong type.
+
+A member that A2A 1.0 does not define stops it too, until `--drop-undefined` says that such members may go. Clients of
+A2A 0.3 may read some of them, so a card that has to serve both versions from one file cannot be written this way.
+
+Even then it does not take out `security`, the 0.3 name, while there is no `securityRequirements` beside it: that would
+sign away what the card asks of a caller. It stops and names the place, for you to write the requirement in its 1.0 form.
+The same holds for `supportsAuthenticatedExtendedCard` and `capabilities.extendedAgentCard`.
 
 ## In your own CI
 
@@ -37,7 +60,7 @@ or `node`), calls no other action, needs no token and no secret, uses no network
 
 | Reason | What it means | What to do |
 |---|---|---|
-| `undefined` | A2A 1.0 does not define this member here | move it into the `params` of an extension, or leave it out |
+| `undefined` | A2A 1.0 does not define this member here | write it as 1.0 does, move it into the `params` of an extension, or drop it |
 | `empty` | an empty string, list or object, or null, anywhere | leave the member out, or give it a value |
 | `default` | `false` in `required` or `pkceRequired`, where absence already means false | leave it out |
 | `absent` | a REQUIRED field is missing | add it |
@@ -68,14 +91,17 @@ ES256, `kid` and `typ`, which is what all the SDKs measured here accept.
 - Random well-typed cards. A card is in common form exactly when a reading that answers each open question at each place at
   random is never asked one. Then every such reading and the functions of all five SDK versions (`readings.py`) give the
   card's own RFC 8785 bytes.
-- The two programs give the same reasons in the same order, and the same bytes, on those cards and on the same texts broken
-  at random.
+- The two programs give the same reasons in the same order, the same bytes and the same written cards, on those cards and on
+  the same texts broken at random.
+- What `--write` gives is in common form, and it is the card it was given without the members it names. Each of those said
+  nothing, or was undefined and that was asked for. Whatever it leaves to the author is something it may not leave out.
+  No requirement is lost that the card states only under its 0.3 name.
 
-`action_test.py` (offline, and in the workflow `tsunagi-common-form-action` on Linux, macOS and Windows runners, with
-Python and with Node) gives the action a card in common form, a card for each reason, signed and unsigned cards for the
-guard, cards that cannot be read or are one byte too large, several cards at once, a folder named with spaces and
-Japanese, and member names that try to write workflow commands. Every answer is written out in the test, and no text from
-a card may become a line of its own in the step's log.
+`action_test.py` (offline; the workflow `tsunagi-common-form-action` runs it on Linux and Windows runners, with Python and
+with Node, and it runs on macOS before each release) gives the action a card in common form, a card for each reason,
+signed and unsigned cards for the guard, cards that cannot be read or are one byte too large, several cards at once, a
+folder named with spaces and Japanese, and member names that try to write workflow commands. Every answer is written out
+in the test, and no text from a card may become a line of its own in the step's log.
 
 `packages/build.py` builds the packages a2a-common-form for PyPI and npm from `common_form.py` and `common_form.mjs` of
 the commit checked out, byte for byte, and `packages/check.py` (in the workflow `tsunagi-common-form-packages`) installs
@@ -115,6 +141,8 @@ shows what the cards did. Under it the summary sets the counts the list's makers
 same cuts here, and each side counts by its own rule.
 
 - A registry is not the whole of the cards in use, and a card listed there need not be in use.
+- The summary also says for how many of the cards `--write` gives one in common form, with and without `--drop-undefined`,
+  and how many ask for security only under its 0.3 name, which the 1.0 specification does not define.
 - The counts say what the cards allow, not why they were written so. Cards that serve clients of versions 0.3 and 1.0 from
   one file carry the old members on purpose, and some servers of the official SDKs add them after the card is signed
   ([a2aproject/a2a-python#1698](https://github.com/a2aproject/a2a-python/issues/1698)).

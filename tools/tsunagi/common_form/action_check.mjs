@@ -3,7 +3,7 @@
 import { closeSync, mkdtempSync, openSync, readSync, appendFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { findings, SAY, Unreadable } from './common_form.mjs';
+import { because, findings, Unreadable } from './common_form.mjs';
 
 const SHOWN = 100;
 const MAX_BYTES = 1 << 20;   // common_form.mjs refuses more; one byte past it is enough to know
@@ -61,8 +61,8 @@ function main() {
       rows.push(`| <code>${md(c.card)}</code> | common form | | |`);
     }
     for (const [path, why] of c.findings.slice(0, SHOWN)) {
-      console.log(`::error file=${prop(c.card)},title=Not in A2A common form::${data(`${place(path)} ${why}: ${SAY[why]}`)}`);
-      rows.push(`| <code>${md(c.card)}</code> | not common form | <code>${md(place(path))}</code> | ${why}: ${md(SAY[why])} |`);
+      console.log(`::error file=${prop(c.card)},title=Not in A2A common form::${data(`${place(path)} ${why}: ${because(path, why)}`)}`);
+      rows.push(`| <code>${md(c.card)}</code> | not common form | <code>${md(place(path))}</code> | ${why}: ${md(because(path, why))} |`);
     }
     if (c.findings.length > SHOWN) {
       const more = c.findings.length - SHOWN;
