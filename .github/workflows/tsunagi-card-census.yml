@@ -1,0 +1,69 @@
+# TSUNAGI card census: the Agent Cards a public registry lists, and how many of them could carry one signature that all four
+# official SDKs accept (tools/tsunagi/common_form/census.py says how it counts).
+#
+# One job. It fetches each listed card once, signs copies of the 1.0 ones with the public test key, and runs the four SDKs
+# at the commits named in measure.py on those copies. The SDKs' code runs in this job only: a read-only token, no secrets,
+# nothing written back. The summary and the artifact tsunagi-card-census hold counts, never a card, a name or an address.
+name: tsunagi-card-census
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/tsunagi/common_form/census.py"
+      - "tools/tsunagi/common_form/census_test.py"
+      - ".github/workflows/tsunagi-card-census.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-card-census-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  census:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The corpus whose test key the adapters read, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the board needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: The census itself on a small registry made for the purpose, offline
+        run: python3 -I tools/tsunagi/common_form/census_test.py
+      - name: The listed cards, each fetched once
+        run: python3 -I tools/tsunagi/common_form/census.py fetch "$RUNNER_TEMP/census"
+      - name: One copy per byte string, signed by the test key
+        run: python3 -I tools/tsunagi/common_form/census.py make "$RUNNER_TEMP/census"
+      - name: What each SDK answers
+        run: |
+          set -e
+          for sdk in python js go dotnet; do python3 tools/tsunagi/common_form/census.py ask "$RUNNER_TEMP/census" "$sdk"; done
+      - name: The counts
+        run: |
+          set -o pipefail
+          python3 -I tools/tsunagi/common_form/census.py report "$RUNNER_TEMP/census" --out "$RUNNER_TEMP/counts.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: tsunagi-card-census
+          path: ${{ runner.temp }}/counts.json
+          if-no-files-found: warn

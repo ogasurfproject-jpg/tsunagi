@@ -56,24 +56,17 @@ def compare(version, report, prediction):
     return answers, off + ["%s: not one of the cards" % n for n in said if n not in answers]
 
 
-def main(argv=None):
-    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("--version", required=True, choices=sorted(VERSIONS))
-    ap.add_argument("--cards", required=True)
-    ap.add_argument("--out", required=True)
-    a = ap.parse_args(argv)
+def ask(version, cards, show=3000):
+    """(the SDK's report on every card in the folder, the exit code of its command, where it was run); the report is None
+    when there is none. show: how much of the SDK's own output is printed when that happens."""
     import run_board as rb
-    with open(os.path.join(HERE, "prediction.json"), "rb") as f:
-        raw = f.read()
-    prediction = json.loads(raw)
-    cards = os.path.abspath(a.cards)
-    repo, commit, setup, cmd, env = plan(a.version, cards)
-    code = 1
+    repo, commit, setup, cmd, env = plan(version, cards)
     for attempt in (1, 2):   # the network, once more, from a clean checkout
         impl = os.path.join(tempfile.mkdtemp(prefix="common-form-"), "sdk")
         fill = lambda x: rb.expand(x, impl, os.path.dirname(HERE), {})
         env_ = {k: fill(v) for k, v in env.items()}
         ok, why = rb.clone(repo, impl, commit)
+        code = 1
         if ok:
             code, out, err, _ = rb.sh([fill(x) for x in setup], cwd=impl, env=env_)
             why = (out + err)[-3000:]
@@ -84,16 +77,31 @@ def main(argv=None):
         if attempt == 1:
             time.sleep(45)
     else:
-        return 1
+        return None, 1, None
     code, out, err, _ = rb.sh([fill(x) for x in cmd], cwd=impl, env=env_)
+    where = {"version": version, "repo": repo, "commit": rb.head(impl), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     try:
-        report = json.loads(out[out.index("{"):])
+        return json.loads(out[out.index("{"):]), code, where
     except ValueError:
-        print("no report (exit %s): %s" % (code, (out + err)[-3000:]))
+        print("no report (exit %s): %s" % (code, (out + err)[-show:] if show else "%d bytes of output" % len(out + err)))
+        return None, code or 1, where
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    ap.add_argument("--version", required=True, choices=sorted(VERSIONS))
+    ap.add_argument("--cards", required=True)
+    ap.add_argument("--out", required=True)
+    a = ap.parse_args(argv)
+    with open(os.path.join(HERE, "prediction.json"), "rb") as f:
+        raw = f.read()
+    prediction = json.loads(raw)
+    report, code, where = ask(a.version, os.path.abspath(a.cards))
+    if report is None:
         return 1
     answers, off = compare(a.version, report, prediction)
     with open(a.out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump({"version": a.version, "repo": repo, "commit": rb.head(impl), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        json.dump({**where,
                    "prediction_sha256": hashlib.sha256(raw).hexdigest(), "cards_sha256": prediction["cards_sha256"], "answers": answers,
                    "not_as_expected": off}, f, ensure_ascii=False, indent=1)
         f.write("\n")
@@ -101,7 +109,7 @@ def main(argv=None):
     rows = {}
     for n, x in answers.items():
         rows.setdefault(n.split("-")[1], []).append((x, prediction["answers"][n][guard]))
-    print("### %s at %s\n\n| cards | admitted | refused | no answer | the guard passes |\n|---|---|---|---|---|" % (a.version, commit[:12]))
+    print("### %s at %s\n\n| cards | admitted | refused | no answer | the guard passes |\n|---|---|---|---|---|" % (a.version, where["commit"][:12]))
     for g, v in rows.items():
         print("| %s (%d) | %d | %d | %d | %d |" % (g, len(v), *(sum(x == k for x, _ in v) for k in "yn?"), sum(p == "y" for _, p in v)))
     print("\n%d of %d answers as expected" % (len(answers) - len([o for o in off if "not one of" not in o]), len(answers)))

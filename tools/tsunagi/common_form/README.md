@@ -64,3 +64,23 @@ a2a-python, a2a-js, a2a-go and a2a-dotnet at the commits in `measure.py`, and a2
 
 The cards were made for this purpose, so the counts are not rates of anything in use. The test key is published and
 protects nothing.
+
+## On cards that people serve
+
+`census.py` asks the same question of real cards: how many could carry one signature that all four official SDKs accept,
+whatever the signer does? It fetches every card a public registry lists, once, and keeps the ones written for 1.0. For
+each it works out the bytes every SDK would have signed, makes one copy per distinct byte string, signed by the test key,
+and asks the SDKs about every copy. Where each SDK admits one copy and no copy is admitted by all four, no single signature
+on that card can be. The signatures the cards came with are checked against the same bytes, with the key their header names.
+
+The workflow `tsunagi-card-census` runs it when started by hand. Its summary and its artifact hold counts and the sha256 of
+the whole frame, never a name, an address or a card. `census_test.py` tries it offline on a small registry made for the
+purpose.
+
+- A registry is not the whole of the cards in use, and a card listed there need not be in use.
+- The counts say what the cards allow, not why they were written so. Cards that serve clients of versions 0.3 and 1.0 from
+  one file carry the old members on purpose, and some servers of the official SDKs add them after the card is signed
+  ([a2aproject/a2a-python#1698](https://github.com/a2aproject/a2a-python/issues/1698)).
+- kuangmi-bit counted the members of these cards first
+  ([a2aproject/A2A#2122](https://github.com/a2aproject/A2A/issues/2122)). This is a second count, by another program on
+  another day, and it adds the answers of the SDKs.
