@@ -44,8 +44,8 @@ ok(rm.dump(m) == rm.dump(rm.build(rb)), "two builds of one checkout differ")
 ok(set(m) == {"schema", "what", "horizon_shield_pin", "files", "corpora", "corpus_count"},
    "the manifest carries a field beyond its schema (a time or a commit would break regeneration)")
 for name, c in m["corpora"].items():
-    if c["referee"] == "batch_mhw_referee":
-        ok(c["cases_sha256"] is None and c.get("fixed_by"), "an MHW corpus claims a digest it cannot have offline")
+    if c["referee"] in ("batch_mhw_referee", "batch_vr_referee"):
+        ok(c["cases_sha256"] is None and c.get("fixed_by"), "%s claims a digest it cannot have offline" % name)
     else:
         ok(isinstance(c["cases_sha256"], str) and len(c["cases_sha256"]) == 64, "%s has no digest" % name)
 

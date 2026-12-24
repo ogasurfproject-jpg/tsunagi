@@ -174,6 +174,19 @@ answer (`result`) beside the expected value (`want`).
   your command writes `{"<name>": {"fails": [ids]}}`, and the board compares the set of ids exactly. Two rows: this
   project's reader (`tools/mhw0/mhw_reader.py`, written from the draft's SPEC.md, the reader of one of the two ledgers
   the draft checks) and the draft's own `check_mhw.py` pinned to the commit (adapter `adapters/mhw_check_batch.py`).
+- **Refereed by the board, the verdict record** (`"parse": "batch_vr_referee"`): the test vectors of
+  draft-wright-verdict-record by Sencor AI, S.L. (diggertydog/verdict-record-test-vectors, Revised BSD Licence). The
+  vectors' author asks implementers to follow the newest tag named `draft-wright-verdict-record-NN`; the corpus
+  `verdict-record-03-a867a23` is the tag `draft-wright-verdict-record-03` at a867a23, 91 vectors. It is not kept here: in each
+  run the board fetches that commit, `vr_corpus.py` builds the corpus (each vector's inputs and its expected state, steps and
+  named step) and the board uses it only when its sha256 is the one pinned there; otherwise both rows are not run. The board
+  writes `[{"name", "vector"}]`, each vector's inputs without its expected answer, your command writes
+  `{"<name>": {"state", "steps", "named"}}`, and the board compares the state and the named step exactly, and the steps
+  too, except where the vector leaves them open (it gives no steps and does not say that no step runs). Each run also lists the repository's tags: when a newer draft's tag exists the row says so
+  (`newer_tag`) and still reads the pinned tag, and its expected answers are not changed. A known difference stays on the
+  board with its reason: c03, whose -03 answer is a FAIL at step 2, while Section 2.1 refuses the record before any step;
+  draft-wright-verdict-record-04, Appendix C, changes that answer. Two rows: this project's reader (`tools/vr03/vr_check_03.py`,
+  written from the -03 text) and the vectors' own `vrcheck.py` pinned to the commit (adapter `adapters/vr_check_batch.py`).
 - **Refereed by the board, the ERC-8404 V4 lab** (`"parse": "batch_v4lab_referee"`): `erc8404-v4-lab-v0`, the lab's own
   109 controls and the report bytes, result bytes and stage trace its `COMBINED_FAILURE_MATRIX.json` expects for each,
   copied unchanged from `ERC8404_V4_LOCAL_20261204.zip` as the lab's author publishes it

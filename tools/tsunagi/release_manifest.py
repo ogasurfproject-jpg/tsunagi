@@ -94,6 +94,9 @@ def build(rb=None, root=ROOT):
         # built from the author's repository at the pinned commit only during a run; the pin fixes it
         corpora[name] = {"referee": "batch_mhw_referee", "cases": count, "cases_sha256": None,
                          "fixed_by": "the commit in the corpus name, built during the run"}
+    for name, count in rb.VR.CORPORA.items():
+        corpora[name] = {"referee": "batch_vr_referee", "cases": count, "cases_sha256": None,
+                         "fixed_by": "the commit in the corpus name, built during the run"}
     files = {p: file_sha256(os.path.join(root, p)) for p in FILES if os.path.exists(os.path.join(root, p))}
     with open(os.path.join(root, "tools/tsunagi/hs_pin.json"), encoding="utf-8") as f:
         pin = json.load(f)

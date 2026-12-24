@@ -79,6 +79,12 @@ bytes, so it is not kept here: each run takes the author's repository at the pin
 tools/mhw0/build_corpus.py and uses it only when its sha256 is the pinned one. The board hands each case's window whole,
 without its expected answer, and compares the set of failed check ids with the vectors' (mhw_corpus.py).
 
+draft-wright-verdict-record, the verdict record (parse "batch_vr_referee"): the test vectors of Sencor AI, S.L.
+(diggertydog/verdict-record-test-vectors), at the tag the row names. Each run takes the author's repository at the pinned
+commit, builds the corpus and uses it only when its sha256 is the pinned one; it also lists the repository's tags and says
+when a newer draft's tag exists. The board hands each case's inputs without the expected answer and compares the state,
+the steps and the named step with the vectors' (vr_corpus.py). A known difference stays on the board with its reason.
+
 A repeated exercise (parse "batch_receiptos_referee"): nosai-kvrm-receiptos-v1-1691f0d0, the answers ReceiptOS
 (pipavlo82/erc8373-independent-review) published for the NOSAI KVRM receipt exercise, pinned in expected/. The question
 is whether the author's program gave, tonight, the answers its author published. adapters/receiptos_batch.py runs the
@@ -173,6 +179,7 @@ GUARDED = [os.path.join(NENRIN, d) for d in ("interop-v0", "interop-v0.1", "inte
                                                                os.path.join(ROOT, "tools", "x402_check_payment"),
                                                                os.path.join(ROOT, "tools", "trace_anchor"),
                                                                os.path.join(ROOT, "tools", "mhw0"),
+                                                               os.path.join(ROOT, "tools", "vr03"),
                                                                os.path.join(ROOT, "tools", "peer_head"),
                                                                os.path.join(ROOT, "workers", "a2a-card-sign", "interop-matrix", "vectors"),
                                                                os.path.join(ROOT, "workers", "a2a-task-evidence", "canon-v0")]
@@ -721,6 +728,18 @@ def _mhw():
 
 
 MHW = _mhw()
+
+
+def _vr():
+    """vr_corpus.py beside this file: the verdict record corpus, pinned here and refereed by the board (parse
+    "batch_vr_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_vr_corpus", os.path.join(HERE, "vr_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+VR = _vr()
 
 
 def _v4lab():
@@ -1591,6 +1610,13 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 mhw[n] = MHW.load(n)
             except ValueError as e:
                 mhw[n] = "the MHW-0 corpus could not be built: " + str(e)[:200]
+    vr = {}
+    for n in VR.CORPORA:   # as MHW-0: built from the author's repository at the pinned commit, only when a row uses it
+        if any(r["parse"] == "batch_vr_referee" and r["corpus"] == n for i in spec["implementations"] for r in i["runs"]):
+            try:
+                vr[n] = VR.load(n) + (VR.tag_note(n),)
+            except ValueError as e:
+                vr[n] = "the verdict record corpus could not be built: " + str(e)[:200]
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
     receiptos = {n: RECEIPTOS.load(n) for n in RECEIPTOS.CORPORA}
     avow = {n: AVOW.load(n) for n in AVOW.CORPORA}
@@ -1715,7 +1741,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
                                     "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
                                     "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee",
-                                    "batch_avow_referee"):
+                                    "batch_avow_referee", "batch_vr_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1748,6 +1774,14 @@ def run_board(spec, ext_dir, local=None, providers=None):
                                 continue
                             cases, batch = mhw[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: MHW.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_vr_referee":
+                            if isinstance(vr[run["corpus"]], str):
+                                row.update({"status": "not_run", "reason": vr[run["corpus"]]})
+                                rows.append(row)
+                                continue
+                            cases, batch, note = vr[run["corpus"]]
+                            row.update(note)   # newer_tag or tag_check, when there is something to say
+                            score = lambda c, r, t, name=run["corpus"]: VR.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_v4lab_referee":
                             cases, batch = v4lab[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: V4LAB.score(name, c, r, t)  # noqa: E731
@@ -1949,7 +1983,8 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
-                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee")
+                "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee",
+                "batch_vr_referee")
 
 
 def cell_key(r):
@@ -2071,6 +2106,12 @@ def to_md(board, hist=None):
             res = "%s %s/%s" % ("pass" if r["passed"] else "FAIL", r.get("reproduced"), r.get("expected_total"))
             if isinstance(r.get("watch"), dict):   # a value the authors asked to keep in view, as the program answered it tonight
                 res += " (" + "; ".join("%s: %s" % (plain(k, 60), plain(v, 40)) for k, v in sorted(r["watch"].items())[:4]) + ")"
+            if isinstance(r.get("known_differences"), list) and r["known_differences"]:   # kept on the board with its reason
+                res += " (known difference, kept: %s; the reason is in board.json)" % ", ".join(
+                    plain(x, 60) for x in r["known_differences"][:5])
+            for k in ("newer_tag", "tag_check"):   # the verdict record row: a newer draft's tag, or tags not read
+                if isinstance(r.get(k), str):
+                    res += " (%s)" % plain(r[k], 200)
         link = r["implementation"] if not h["repo"] else "[%s](%s)" % (r["implementation"], h["repo"][:-4] if h["repo"].endswith(".git") else h["repo"])
         streak = str(c.get("streak", "")) + ((" (since %s)" % c["first_pass"][:10]) if c.get("first_pass") and c.get("streak") else "")
         by = {"board": "board", "implementation": "self"}.get(r.get("scored_by"), "")
