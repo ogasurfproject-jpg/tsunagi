@@ -1,0 +1,60 @@
+# Is each A2A 1.0 Agent Card in common form: written so that every reading of section 8.4.1 of the specification gives the
+# same signed bytes (README.md beside this file)? Green when every card is, red with each reason and its place when one is
+# not, red in other words when a card cannot be read.
+#
+# It runs common_form.py, or common_form.mjs on a runner without Python 3.9, from this folder. It calls no other action,
+# needs no token and no secret, uses no network and changes no file. What a card holds is treated as untrusted input.
+name: A2A Agent Card common form
+description: Check that each A2A 1.0 Agent Card is written so that every reading of section 8.4.1 signs the same bytes.
+author: TSUNAGI
+
+inputs:
+  card:
+    description: The card files, one path a line, relative to the workspace or absolute.
+    required: true
+  guard:
+    description: true to check them as signed cards received, before an SDK's verifier is asked; the signature entries are then read too.
+    required: false
+    default: "false"
+  program:
+    description: auto (Python 3.9 or later when the runner has it, else Node 20 or later), python or node.
+    required: false
+    default: auto
+
+outputs:
+  result:
+    description: common-form, not-common-form or unreadable (the last when any card cannot be read).
+    value: ${{ steps.check.outputs.result }}
+  report:
+    description: The path of a JSON file with every card, its result and every reason with its place.
+    value: ${{ steps.check.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - id: check
+      shell: bash
+      env:
+        CF_CARDS: ${{ inputs.card }}
+        CF_GUARD: ${{ inputs.guard }}
+        CF_PROGRAM: ${{ inputs.program }}
+        CF_HERE: ${{ github.action_path }}
+        PYTHONUTF8: "1"
+        PYTHONIOENCODING: utf-8
+      run: |
+        py=""; node=""
+        for c in python3 python; do
+          if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' >/dev/null 2>&1; then py="$c"; break; fi
+        done
+        if command -v node >/dev/null 2>&1 && node -e 'process.exit(Number(process.versions.node.split(".")[0]) >= 20 ? 0 : 1)' >/dev/null 2>&1; then node=node; fi
+        case "$CF_PROGRAM" in
+          auto) if [ -n "$py" ]; then use=python; elif [ -n "$node" ]; then use=node; else use=none; fi ;;
+          python) use=python; [ -n "$py" ] || use=none ;;
+          node) use=node; [ -n "$node" ] || use=none ;;
+          *) echo "::error title=A2A common form::program is auto, python or node"; exit 2 ;;
+        esac
+        case "$use" in
+          python) exec "$py" -I -B "$CF_HERE/action_check.py" ;;
+          node) exec "$node" "$CF_HERE/action_check.mjs" ;;
+          *) echo "::error title=A2A common form::this runner has neither Python 3.9 or later nor Node 20 or later ($CF_PROGRAM)"; exit 2 ;;
+        esac

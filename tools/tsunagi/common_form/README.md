@@ -18,6 +18,21 @@ every member of the card is covered.
 Both programs are one file each, need nothing installed beyond Python 3.9 or Node 20, and never use the network. The
 JavaScript one also runs in a browser. Neither changes the card.
 
+## In your own CI
+
+One step in a GitHub workflow checks your cards, for example before you sign them:
+
+    - uses: ogasurfproject-jpg/tsunagi/tools/tsunagi/common_form@FULL_COMMIT_SHA
+      with:
+        card: .well-known/agent-card.json   # one path a line
+        guard: false                         # true to check signed cards received
+
+The step is green when every card is in common form. It is red with each reason and its place, as an annotation and in
+the job summary, when one is not, and red as unreadable when a file cannot be read or is not one JSON object in UTF-8 of
+at most 1 MiB. It runs `common_form.py`, or `common_form.mjs` on a runner without Python 3.9 (`program: auto`, `python`
+or `node`), calls no other action, needs no token and no secret, uses no network and changes no file. Its outputs are
+`result` and `report`, a JSON file with every reason. Pin it to a full commit sha of this repository.
+
 ## What the check asks of a card
 
 | Reason | What it means | What to do |
@@ -55,6 +70,12 @@ ES256, `kid` and `typ`, which is what all the SDKs measured here accept.
   card's own RFC 8785 bytes.
 - The two programs give the same reasons in the same order, and the same bytes, on those cards and on the same texts broken
   at random.
+
+`action_test.py` (offline, and in the workflow `tsunagi-common-form-action` on Linux, macOS and Windows runners, with
+Python and with Node) gives the action a card in common form, a card for each reason, signed and unsigned cards for the
+guard, cards that cannot be read or are one byte too large, several cards at once, a folder named with spaces and
+Japanese, and member names that try to write workflow commands. Every answer is written out in the test, and no text from
+a card may become a line of its own in the step's log.
 
 `measure.py` (in GitHub Actions only) asks the SDKs themselves. `make_cards.py` makes 644 cards from 40 in common form:
 signed, written differently, changed after signing, and signed once per reading. `prediction.json` holds what the guard

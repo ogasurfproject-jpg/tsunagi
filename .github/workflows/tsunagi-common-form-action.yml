@@ -1,0 +1,180 @@
+# TSUNAGI common form, as a GitHub Action (tools/tsunagi/common_form/action.yml): the action itself, called from this
+# repository on Linux, macOS and Windows runners, once with Python and once with Node, on cards made for each answer
+# (tools/tsunagi/common_form/action_test.py). Every step must give the answer written out in that file: green on a card in
+# common form, red with each reason, red as unreadable. Offline, no outside code, no token, nothing written back.
+name: tsunagi-common-form-action
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/tsunagi/common_form/**"
+      - ".github/workflows/tsunagi-common-form-action.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-common-form-action-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  offline:
+    name: offline (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Both programs on every card, the step of action.yml under bash, and the escaping
+        run: python3 -I tools/tsunagi/common_form/action_test.py
+
+  action:
+    name: action (${{ matrix.os }}, ${{ matrix.program }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2025]
+        program: [python, node]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The Python the runner has, for making the cards and reading the answers
+        run: |
+          for c in python3 python; do
+            if command -v "$c" >/dev/null 2>&1 && "$c" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)'; then
+              echo "CF_PY=$c" >> "$GITHUB_ENV"; "$c" --version; node --version; exit 0
+            fi
+          done
+          echo "::error::no Python 3.9 on this runner"; exit 1
+      - name: The cards and the answers they must get
+        run: '"$CF_PY" -I tools/tsunagi/common_form/action_test.py --write "$RUNNER_TEMP/cards"'
+
+      - id: good
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          card: ${{ runner.temp }}/cards/good.json
+          program: ${{ matrix.program }}
+      - id: auto
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          card: ${{ runner.temp }}/cards/good.json
+      - id: reasons
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          program: ${{ matrix.program }}
+          card: |
+            ${{ runner.temp }}/cards/undefined.json
+            ${{ runner.temp }}/cards/empty.json
+            ${{ runner.temp }}/cards/default.json
+            ${{ runner.temp }}/cards/absent.json
+            ${{ runner.temp }}/cards/type.json
+            ${{ runner.temp }}/cards/one-of.json
+            ${{ runner.temp }}/cards/duplicate.json
+            ${{ runner.temp }}/cards/text.json
+            ${{ runner.temp }}/cards/name.json
+            ${{ runner.temp }}/cards/number.json
+            ${{ runner.temp }}/cards/depth.json
+            ${{ runner.temp }}/cards/inject.json
+      - id: signed
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          card: ${{ runner.temp }}/cards/signed.json
+          guard: true
+          program: ${{ matrix.program }}
+      - id: guard
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          card: |
+            ${{ runner.temp }}/cards/good.json
+            ${{ runner.temp }}/cards/bad-signature.json
+            ${{ runner.temp }}/cards/signed.json
+          guard: true
+          program: ${{ matrix.program }}
+      - id: unreadable
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          program: ${{ matrix.program }}
+          card: |
+            ${{ runner.temp }}/cards/not-json.json
+            ${{ runner.temp }}/cards/array.json
+            ${{ runner.temp }}/cards/missing.json
+            ${{ runner.temp }}/cards/big.json
+      - id: many
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          program: ${{ matrix.program }}
+          card: |
+            ${{ runner.temp }}/cards/many.json
+            ${{ runner.temp }}/cards/empty.json
+      - id: several
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          program: ${{ matrix.program }}
+          card: |
+            ${{ runner.temp }}/cards/good.json
+            ${{ runner.temp }}/cards/空白 と 日本語/カード 1.json
+            ${{ runner.temp }}/cards/空白 と 日本語/カード 2.json
+            ${{ runner.temp }}/cards/array.json
+      - id: japanese
+        continue-on-error: true
+        uses: ./tools/tsunagi/common_form
+        with:
+          program: ${{ matrix.program }}
+          card: |
+            ${{ runner.temp }}/cards/空白 と 日本語/カード 1.json
+            ${{ runner.temp }}/cards/signed.json
+
+      - name: Each step against the answers written out in action_test.py
+        if: always()
+        env:
+          ACT_GOOD_OUTCOME: ${{ steps.good.outcome }}
+          ACT_GOOD_RESULT: ${{ steps.good.outputs.result }}
+          ACT_GOOD_REPORT: ${{ steps.good.outputs.report }}
+          ACT_AUTO_OUTCOME: ${{ steps.auto.outcome }}
+          ACT_AUTO_RESULT: ${{ steps.auto.outputs.result }}
+          ACT_AUTO_REPORT: ${{ steps.auto.outputs.report }}
+          ACT_REASONS_OUTCOME: ${{ steps.reasons.outcome }}
+          ACT_REASONS_RESULT: ${{ steps.reasons.outputs.result }}
+          ACT_REASONS_REPORT: ${{ steps.reasons.outputs.report }}
+          ACT_SIGNED_OUTCOME: ${{ steps.signed.outcome }}
+          ACT_SIGNED_RESULT: ${{ steps.signed.outputs.result }}
+          ACT_SIGNED_REPORT: ${{ steps.signed.outputs.report }}
+          ACT_GUARD_OUTCOME: ${{ steps.guard.outcome }}
+          ACT_GUARD_RESULT: ${{ steps.guard.outputs.result }}
+          ACT_GUARD_REPORT: ${{ steps.guard.outputs.report }}
+          ACT_UNREADABLE_OUTCOME: ${{ steps.unreadable.outcome }}
+          ACT_UNREADABLE_RESULT: ${{ steps.unreadable.outputs.result }}
+          ACT_UNREADABLE_REPORT: ${{ steps.unreadable.outputs.report }}
+          ACT_MANY_OUTCOME: ${{ steps.many.outcome }}
+          ACT_MANY_RESULT: ${{ steps.many.outputs.result }}
+          ACT_MANY_REPORT: ${{ steps.many.outputs.report }}
+          ACT_SEVERAL_OUTCOME: ${{ steps.several.outcome }}
+          ACT_SEVERAL_RESULT: ${{ steps.several.outputs.result }}
+          ACT_SEVERAL_REPORT: ${{ steps.several.outputs.report }}
+          ACT_JAPANESE_OUTCOME: ${{ steps.japanese.outcome }}
+          ACT_JAPANESE_RESULT: ${{ steps.japanese.outputs.result }}
+          ACT_JAPANESE_REPORT: ${{ steps.japanese.outputs.report }}
+        run: '"$CF_PY" -I tools/tsunagi/common_form/action_test.py --check "$RUNNER_TEMP/cards"'
+      - name: Every line both programs print on this runner, and the two reports compared
+        if: always() && matrix.program == 'python'
+        run: '"$CF_PY" -I tools/tsunagi/common_form/action_test.py --raw "$RUNNER_TEMP/cards"'
