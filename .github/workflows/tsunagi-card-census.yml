@@ -4,14 +4,28 @@
 # One job. It fetches each listed card once, signs copies of the 1.0 ones with the public test key, and runs the four SDKs
 # at the commits named in measure.py on those copies. The SDKs' code runs in this job only: a read-only token, no secrets,
 # nothing written back. The summary and the artifact tsunagi-card-census hold counts, never a card, a name or an address.
+#
+# When: Mondays 22:41 UTC, so the counts can be compared week by week; under each heading the summary says in one line
+# which counts moved since the previous week's run. The SDKs stay at the commits in measure.py, so the counts move with
+# the cards and the registry, not with the SDKs. No card is fetched twice in six days, whoever starts the run: a run by
+# hand in that time, and every pull request, runs the offline test alone. Only this repository's own runs are believed
+# about when the cards were fetched and what they counted, never a fork's. A week when the registry cannot be read is
+# written as not counted, and the run stays green.
+#
+# Besides the registry, the same counts are made on the fixed lists of addresses in fixed_lists.json, each fetched at a
+# fixed revision and counted only when its sha256 is the one named there. Every address is fetched once, whichever part
+# lists it. A list that cannot be read is not counted that week, and the registry is counted all the same.
 name: tsunagi-card-census
 
 on:
   workflow_dispatch:
+  schedule:
+    - cron: "41 22 * * 1"     # Mondays 22:41 UTC (Tuesdays 07:41 JST)
   pull_request:
     paths:
       - "tools/tsunagi/common_form/census.py"
       - "tools/tsunagi/common_form/census_test.py"
+      - "tools/tsunagi/common_form/fixed_lists.json"
       - ".github/workflows/tsunagi-card-census.yml"
 
 permissions:
@@ -25,6 +39,9 @@ jobs:
   census:
     runs-on: ubuntu-24.04
     timeout-minutes: 90
+    permissions:
+      contents: read
+      actions: read   # to see when the cards were last fetched, and to read the previous week's counts; nothing here can write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -49,21 +66,59 @@ jobs:
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
       - name: The census itself on a small registry made for the purpose, offline
         run: python3 -I tools/tsunagi/common_form/census_test.py
+      - name: Whether the cards may be fetched this week (not twice in six days), and the previous week's run
+        id: week
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            echo "fetch=no" >> "$GITHUB_OUTPUT"
+            echo "A pull request runs the offline test alone; the cards are fetched on the schedule." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          mkdir -p "$RUNNER_TEMP/week"
+          for n in tsunagi-card-census-fetched tsunagi-card-census; do
+            timeout 60 gh api "repos/$GITHUB_REPOSITORY/actions/artifacts?name=$n&per_page=100" > "$RUNNER_TEMP/week/$n.json" || echo '{' > "$RUNNER_TEMP/week/$n.json"
+          done
+          python3 -I tools/tsunagi/common_form/census.py week "$RUNNER_TEMP/week/tsunagi-card-census-fetched.json" "$RUNNER_TEMP/week/tsunagi-card-census.json" | tee -a "$GITHUB_OUTPUT"
+          grep '^fetch=no' "$GITHUB_OUTPUT" > /dev/null && sed -n 's/^why=/Not counted in this run: /p' "$GITHUB_OUTPUT" >> "$GITHUB_STEP_SUMMARY" || true
       - name: The listed cards, each fetched once
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: python3 -I tools/tsunagi/common_form/census.py fetch "$RUNNER_TEMP/census"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() && steps.week.outputs.fetch == 'yes' }}
+        with:
+          name: tsunagi-card-census-fetched   # when the cards were fetched and how many addresses; the next run reads it
+          path: ${{ runner.temp }}/census/fetched.json
+          if-no-files-found: ignore
+          retention-days: 14
       - name: One copy per byte string, signed by the test key
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: python3 -I tools/tsunagi/common_form/census.py make "$RUNNER_TEMP/census"
       - name: What each SDK answers
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: |
           set -e
           for sdk in python js go dotnet; do python3 tools/tsunagi/common_form/census.py ask "$RUNNER_TEMP/census" "$sdk"; done
+      - name: The previous week's counts, if there are any
+        if: ${{ steps.week.outputs.fetch == 'yes' && steps.week.outputs.previous != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIOUS: ${{ steps.week.outputs.previous }}
+        run: |
+          echo "previous week's run: $PREVIOUS"
+          timeout 120 gh run download "$PREVIOUS" -R "$GITHUB_REPOSITORY" -n tsunagi-card-census -D "$RUNNER_TEMP/previous" || echo "it could not be read"
       - name: The counts
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: |
           set -o pipefail
-          python3 -I tools/tsunagi/common_form/census.py report "$RUNNER_TEMP/census" --out "$RUNNER_TEMP/counts.json" | tee -a "$GITHUB_STEP_SUMMARY"
+          prev=()
+          if [ -f "$RUNNER_TEMP/previous/counts.json" ]; then prev=(--previous "$RUNNER_TEMP/previous/counts.json"); fi
+          python3 -I tools/tsunagi/common_form/census.py report "$RUNNER_TEMP/census" --out "$RUNNER_TEMP/counts.json" "${prev[@]}" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
+        if: ${{ always() && steps.week.outputs.fetch == 'yes' }}
         with:
           name: tsunagi-card-census
           path: ${{ runner.temp }}/counts.json
-          if-no-files-found: warn
+          if-no-files-found: ignore   # none in a week that was not counted
