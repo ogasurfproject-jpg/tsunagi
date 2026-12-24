@@ -4,6 +4,9 @@
     common_form.py CARD.json            exit 0: common form; 1: not, and every reason with its place; 2: unreadable
     common_form.py --guard CARD.json    the same for a card received with signatures, before an SDK's verifier is asked
     common_form.py --bytes CARD.json    the bytes a signature covers, on standard output (common form only)
+    common_form.py --write CARD.json    the card written in common form, on standard output, to be signed; every change is
+                                        named on standard error. 1: the author has to decide what is named there
+    common_form.py --write --drop-undefined CARD.json    the same, without the members A2A 1.0 does not define
 
 Verifiers of signed Agent Cards disagree about a member the specification does not define, about an empty or default
 value, and about an absent REQUIRED field: some leave it out of the signed bytes, some keep it, some write it in. A card
@@ -12,7 +15,7 @@ field that cannot show its presence, and every REQUIRED field. For such a card t
 the card itself without `signatures`: no schema, no A2A SDK and no decision about the open reading is needed to compute
 them, and every member of the card is covered.
 
-This program changes nothing, asks nobody and uses no network. It says nothing about who holds the key, or whether what the
+This program changes no file, asks nobody and uses no network. It says nothing about who holds the key, or whether what the
 card says is true. Python 3.9 or later, standard library only. common_form.mjs beside it gives the same answers.
 """
 import base64
@@ -76,7 +79,13 @@ SAY = {
     "signature": "a signature entry is {protected, signature}, and its protected header holds alg ES256, kid and typ, "
                  "and neither crit nor b64",
     "unsigned": "the card carries no signature",
+    "signatures": "they cover other bytes: sign the card again",
 }
+# Members of A2A 0.3 that 1.0 defines under another name, and that no REQUIRED field stands in for: written() keeps one
+# until the card says the same in the new place.
+MOVED = {("AgentCard", "security"): "securityRequirements", ("AgentSkill", "security"): "securityRequirements",
+         ("AgentCard", "supportsAuthenticatedExtendedCard"): "capabilities.extendedAgentCard"}
+LEFT_OUT, WRITTEN = "left out", 'written as {"streaming": false}'   # what written() does to a member
 
 
 class Unreadable(ValueError):
@@ -280,21 +289,134 @@ def covered(raw):
     return jcs(_Pairs(m for m in read(raw) if m[0] != "signatures")).encode("utf-8")
 
 
+def _nothing(v):
+    return v is None or v == "" or (isinstance(v, list) and not v)
+
+
+def _only_there(v, kind, name, x):
+    """The card says x under this 0.3 name, and nothing in the place 1.0 has for it."""
+    if (kind, name) not in MOVED or x is False or _nothing(x):
+        return False
+    for part in MOVED[kind, name].split("."):
+        v = dict(v).get(part) if isinstance(v, _Pairs) else None
+    return _nothing(v)
+
+
+def _plain(v, kind, path, drop, done):
+    """v, a value of the type kind, without what says nothing. No entry of a list or a map is taken out."""
+    if kind in SCHEMA:
+        return _plain_message(v, kind, path, drop, done) if isinstance(v, _Pairs) else v
+    if not isinstance(v, list) or kind[0] not in "[{" or isinstance(v, _Pairs) != (kind[0] == "{"):
+        return v
+    out = type(v)()
+    for k, x in v if kind[0] == "{" else enumerate(v):
+        own = []
+        y = _plain(x, kind[1:-1], _at(path, k), drop, own)
+        if _nothing(y):   # it would be an empty entry: it stays as it was, and findings() names it
+            y, own = x, []
+        out.append((k, y) if kind[0] == "{" else y)
+        done.extend(own)
+    return out
+
+
+def _plain_message(v, kind, path, drop, done):
+    out = _Pairs()
+    for name, x in v:
+        rule, here = SCHEMA[kind].get(name), _at(path, name)
+        if kind == "AgentCard" and name == "signatures":
+            done.append((here, "signatures", LEFT_OUT))
+            continue
+        if rule is None:
+            if drop and name not in ("", "__proto__") and not _only_there(v, kind, name, x):
+                done.append((here, "undefined", LEFT_OUT))
+            else:
+                out.append((name, x))
+            continue
+        if rule == "bool" and x is False:
+            done.append((here, "default", LEFT_OUT))
+            continue
+        own = []
+        y = _plain(x, rule.rstrip("!?"), here, drop, own)
+        if _nothing(y):
+            if name == "capabilities" and isinstance(y, _Pairs):   # REQUIRED, and this says the same to a client
+                y = _Pairs([("streaming", False)])
+                own.append((here, "empty", WRITTEN))
+            elif rule[-1] == "!" or kind in ONE_OF:                # its absence would be an error, or another meaning
+                y, own = x, []
+            else:
+                done.extend(own + [(here, "empty", LEFT_OUT)])
+                continue
+        out.append((name, y))
+        done.extend(own)
+    return out
+
+
+def _pretty(v, pad="\n"):
+    inner = pad + "  "
+    if isinstance(v, _Pairs) and v:
+        return "{" + ",".join(inner + jcs(k) + ": " + _pretty(x, inner) for k, x in v) + pad + "}"
+    if isinstance(v, list) and v:
+        return "[" + ",".join(inner + _pretty(x, inner) for x in v) + pad + "]"
+    return jcs(v)
+
+
+def written(raw, drop_undefined=False):
+    """(the card written in common form, as text ending in a line feed, or None; [(JSON Pointer, reason, what was done)];
+    [(JSON Pointer, reason)] that only the author can settle: with any, there is no text). Raises Unreadable.
+
+    Its members keep their order. What is left out says nothing under A2A 1.0: null, an empty value, or false where absence
+    means false, each in a field that may be absent. Nothing is taken out of a list or a map, or out of an extension's
+    params, so every skill, interface, scheme and requirement of the card is still there. An empty `capabilities` becomes
+    {"streaming": false}. Members A2A 1.0 does not define go only when drop_undefined is set: 0.3 clients may read them. A
+    0.3 member that 1.0 defines under another name (MOVED) goes only when the card carries the new one."""
+    done = []
+    card = _plain_message(read(raw), "AgentCard", "", drop_undefined, done)
+    left = []
+    _message(card, "AgentCard", "", 1, left)
+    return None if left else _pretty(card) + "\n", done, left
+
+
+def because(path, why):
+    """What a reason means at this place."""
+    kind = "AgentSkill" if re.match(r"/skills/[0-9]+/", path) else "AgentCard"
+    to = MOVED.get((kind, re.sub(r"^/(skills/[0-9]+/)?", "", path))) if why == "undefined" else None
+    return SAY[why] + (": in 1.0 it is " + to if to else "")
+
+
+def _write(raw, drop):
+    text, done, left = written(raw, drop)
+    say = lambda path, why, more: print("%s\t%s\t%s" % (json.dumps(path or "/"), why, more), file=sys.stderr)
+    for path, why in left:
+        say(path, why, because(path, why))
+    if left and not drop and not written(raw, True)[2]:
+        print("--write --drop-undefined leaves these out; a client of A2A 0.3 may read them", file=sys.stderr)
+    if text is None:
+        return 1
+    for path, why, what in done:
+        say(path, why, what + ("; " + SAY[why] if why == "signatures" else ""))
+    sys.stdout.buffer.write(text.encode("utf-8"))
+    return 0
+
+
 def main(argv):
-    mode = argv[0] if argv and argv[0] in ("--guard", "--bytes") else None
+    mode = argv[0] if argv and argv[0] in ("--guard", "--bytes", "--write") else None
     args = argv[1:] if mode else argv
+    drop = mode == "--write" and args[:1] == ["--drop-undefined"]
+    args = args[1:] if drop else args
     if len(args) != 1 or args[0].startswith("--"):
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
     try:
         with open(args[0], "rb") as f:
             raw = f.read(MAX_BYTES + 1)
+        if mode == "--write":
+            return _write(raw, drop)
         bad = findings(raw, guard=mode == "--guard")
     except (OSError, Unreadable) as e:
         print("unreadable: %s" % e, file=sys.stderr)
         return 2
     for path, why in bad:
-        print("%s\t%s\t%s" % (json.dumps(path or "/"), why, SAY[why]), file=sys.stderr if mode == "--bytes" else sys.stdout)
+        print("%s\t%s\t%s" % (json.dumps(path or "/"), why, because(path, why)), file=sys.stderr if mode == "--bytes" else sys.stdout)
     if bad:
         return 1
     if mode == "--bytes":

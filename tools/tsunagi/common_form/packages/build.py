@@ -21,7 +21,7 @@ import sys
 import zipfile
 
 NAME = "a2a-common-form"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 HERE = os.path.dirname(os.path.abspath(__file__))
 FORM = os.path.dirname(HERE)
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(FORM)))

@@ -7,7 +7,7 @@ Reads the environment, not arguments: CF_CARDS, one path a line; CF_GUARD, true 
 and report. Exit 0 when every card is in common form, 1 when one is not or cannot be read, 2 when the inputs are wrong.
 
 What a card holds is not trusted: every piece of it that is printed has its line breaks, its % and its :: made harmless
-first, so that no text in a card can become a workflow command. The words are common_form.py's own (SAY).
+first, so that no text in a card can become a workflow command. The words are common_form.py's own (because).
 """
 import importlib.util
 import json
@@ -83,10 +83,10 @@ def main():
             print("common form: %s" % data(c["card"]))
             rows.append("| <code>%s</code> | common form | | |" % md(c["card"]))
         for path, why in c["findings"][:SHOWN]:
-            text = "%s %s: %s" % (place(path), why, cf.SAY[why])
+            text = "%s %s: %s" % (place(path), why, cf.because(path, why))
             print("::error file=%s,title=Not in A2A common form::%s" % (prop(c["card"]), data(text)))
             rows.append("| <code>%s</code> | not common form | <code>%s</code> | %s: %s |" % (md(c["card"]), md(place(path)),
-                                                                                         why, md(cf.SAY[why])))
+                                                                                         why, md(cf.because(path, why))))
         if len(c["findings"]) > SHOWN:
             more = len(c["findings"]) - SHOWN
             print("::error file=%s,title=Not in A2A common form::and %d more reasons, all in the report" % (prop(c["card"]), more))

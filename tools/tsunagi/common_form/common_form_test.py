@@ -8,6 +8,10 @@ the Python package cryptography. common_form_test.py [how many random cards, 400
      of the card as it stands, so two different cards never share them.
   3. common_form.py and common_form.mjs give the same reasons in the same order and the same bytes, on those cards and on
      texts broken at random.
+  4. A card that --write gives is in common form and says what it did: the card is the one it was given without the members
+     it names, and with {"streaming": false} for empty capabilities. It names a member only where the member said nothing,
+     or is undefined and that was asked for and is not all the card says of security, and never an entry of a list or a map, a REQUIRED field, one of the schemes
+     or flows, or anything inside params. What it leaves to the author is none of what it may leave out itself.
 And how measure.py reads a report, on made-up ones: no SDK runs here.
 """
 import base64
@@ -38,13 +42,16 @@ def python_says(raw):
         bad, guard = cf.findings(raw), cf.findings(raw, guard=True)
     except cf.Unreadable:
         return "unreadable"
-    return [[list(x) for x in bad], [list(x) for x in guard], None if bad else cf.covered(raw).hex()]
+    lists = lambda text, done, left: [text, [list(x) for x in done], [list(x) for x in left]]
+    return [[list(x) for x in bad], [list(x) for x in guard], None if bad else cf.covered(raw).hex(),
+            lists(*cf.written(raw)), lists(*cf.written(raw, drop_undefined=True))]
 
 
 def node_says(raws):
-    program = """import { findings, covered, Unreadable } from %s; import { readFileSync } from 'node:fs';
+    program = """import { findings, covered, written, Unreadable } from %s; import { readFileSync } from 'node:fs';
 const hex = (b) => Buffer.from(b).toString('hex');
-const say = (raw) => { try { const bad = findings(raw); return [bad, findings(raw, true), bad.length ? null : hex(covered(raw))]; }
+const say = (raw) => { try { const bad = findings(raw); return [bad, findings(raw, true), bad.length ? null : hex(covered(raw)),
+  written(raw), written(raw, true)]; }
   catch (e) { if (e instanceof Unreadable) return 'unreadable'; throw e; } };
 for (const line of readFileSync(0, 'utf8').split('\\n')) if (line) console.log(JSON.stringify(say(new Uint8Array(Buffer.from(line.slice(1), 'base64')))));
 """ % json.dumps("file://" + os.path.join(HERE, "common_form.mjs"))
@@ -85,7 +92,7 @@ def raise_a_question(d, card):
     fields = cf.SCHEMA[kind]
     choice = d.below(4)
     if choice == 0:
-        v[d.one(("vendorNote", "x-y", "Name", "priority"))] = mk.data(d)
+        v[d.one(("vendorNote", "x-y", "Name", "priority", "security", "supportsAuthenticatedExtendedCard"))] = mk.data(d)
         return
     if choice == 1 and any(r[-1] == "!" and k in v for k, r in fields.items()):
         del v[d.one([k for k, r in fields.items() if r[-1] == "!" and k in v])]
@@ -96,6 +103,163 @@ def raise_a_question(d, card):
     k = d.one(names)
     rule = fields[k].rstrip("!?")
     v[k] = None if choice == 2 else {"string": "", "bool": False}.get(rule, [] if rule[0] == "[" else {})
+
+
+def where(card):
+    """{JSON Pointer: (what holds it, its type, its value)} for every place under the card. What holds it is a message, or
+    "entry" for one of a list or a map, or "data" inside params."""
+    out = {}
+
+    def walk(v, kind, path):
+        if kind in cf.SCHEMA and isinstance(v, dict):
+            inner = [(k, kind, cf.SCHEMA[kind].get(k, "undefined"), x) for k, x in v.items()]
+        elif kind[0] in "[{" and isinstance(v, (dict, list)):
+            inner = [(k, "entry", kind[1:-1], x) for k, x in (v.items() if isinstance(v, dict) else enumerate(v))]
+        elif kind in ("Struct", "data") and isinstance(v, (dict, list)):
+            inner = [(k, "data", "data", x) for k, x in (v.items() if isinstance(v, dict) else enumerate(v))]
+        else:
+            return
+        for k, holder, rule, x in inner:
+            at = path + "/" + str(k).replace("~", "~0").replace("/", "~1")
+            out[at] = (holder, rule, x)
+            if rule != "undefined":
+                walk(x, rule.rstrip("!?"), at)
+
+    walk(card, "AgentCard", "")
+    return out
+
+
+def only_there(card, path):
+    """An A2A 0.3 member that says something A2A 1.0 has another place for, and the card says nothing there."""
+    parts = path.split("/")[1:]
+    if parts[-1] == "security" and (len(parts) == 1 or len(parts) == 3 and parts[0] == "skills"):
+        holder = card if len(parts) == 1 else card["skills"][int(parts[1])]
+        old, new = holder["security"], holder.get("securityRequirements")
+    elif parts == ["supportsAuthenticatedExtendedCard"]:
+        old, new = card[parts[0]], (card.get("capabilities") or {}).get("extendedAgentCard")
+    else:
+        return False
+    return old is not False and not readings._empty(old) and readings._empty(new)   # 0 is no answer either, and it is not ours to drop
+
+
+def without(card, places):
+    """The card with the members at these JSON Pointers taken out; empty capabilities only change their value."""
+    card = copy.deepcopy(card)
+    for path in sorted(places, key=lambda p: -p.count("/")):
+        v, names = card, [n.replace("~1", "/").replace("~0", "~") for n in path.split("/")[1:]]
+        for n in names[:-1]:
+            v = v[int(n)] if isinstance(v, list) else v[n]
+        if places[path] == cf.WRITTEN:
+            v[names[-1]] = {"streaming": False}
+        else:
+            del v[names[-1]]
+    return card
+
+
+def writes_wrongly(card, raw, drop):
+    """What is wrong with what written() says of a well-typed card, or None. The rules are written out here a second time."""
+    text, done, left = cf.written(raw, drop)
+    places, new = where(card), {p: what for p, _, what in done}
+    bare = without(card, {p: w for p, w in new.items() if w != cf.WRITTEN})
+    for path, why, what in done:
+        holder, rule, x = places[path]
+        if why == "signatures":
+            if path != "/signatures":
+                return "signatures at " + path
+            continue
+        if holder in ("entry", "data") or (why != "undefined" and path != "/capabilities" and (holder in cf.ONE_OF or rule[-1] == "!")):
+            return "%s may not go" % path
+        said_nothing = {"undefined": drop and rule == "undefined" and not only_there(card, path), "default": rule == "bool" and x is False,
+                        "empty": readings._empty(without({"v": x}, {"/v" + p[len(path):]: w for p, w in new.items() if p.startswith(path + "/")})["v"])}
+        if not said_nothing[why] or (what == cf.WRITTEN) != (path == "/capabilities"):
+            return "%s %s %s" % (path, why, what)
+    after = where(bare)
+
+    def hollow(v, rule):   # nothing would be left of it
+        kind = rule.rstrip("!?")
+        if kind in cf.SCHEMA and isinstance(v, dict):
+            return all((drop if k not in cf.SCHEMA[kind] else cf.SCHEMA[kind][k] == "bool" and x is False or hollow(x, cf.SCHEMA[kind][k]))
+                       for k, x in v.items()) and kind not in cf.ONE_OF
+        return readings._empty(v)
+
+    def stays(path):       # its place has to keep something, or the place that holds it has to and would keep nothing
+        holder, rule, _ = after[path]
+        up = path.rsplit("/", 1)[0]
+        return holder in ("entry", "data") or holder in cf.ONE_OF or rule[-1] == "!" or (
+            up != "" and hollow(after[up][2], after[up][1]) and stays(up))
+    for path, why in left:
+        if (why in ("undefined", "default", "empty") and (why != "undefined" or drop) and not stays(path) and not only_there(card, path)):
+            return "%s %s was left to the author" % (path, why)
+    if (text is None) != bool(left):
+        return "a card with something left, or none without"
+    if cf.findings(mk.text(without(card, new)).encode()) != left:
+        return "what is left is not what the check says of the card without the members it names"
+    if text is not None:
+        if json.loads(text) != without(card, new) or cf.findings(text.encode()):
+            return "not the card it says, or not in common form"
+        if cf.written(text.encode(), drop) != (text, [], []):
+            return "a second time it changes something"
+    return None
+
+
+def writing():
+    """What --write does, said by hand: (name, card, leave undefined members out, what it names, what is left to the
+    author: with any, there is no card)."""
+    def with_(f):
+        c = mk.minimal()
+        f(c)
+        return mk.text(c).encode()
+    flows = lambda f: (lambda c: c.update(securitySchemes={"o": {"oauth2SecurityScheme": {"flows": f}}}))
+    out, was = cf.LEFT_OUT, cf.WRITTEN
+    ext = lambda e: (lambda c: c.update(capabilities={"extensions": [e]}))
+    need = lambda r: (lambda c: c.update(securityRequirements=[r]))
+    return [
+        ("a card in common form stays as it is", with_(lambda c: None), False, [], []),
+        ("empty capabilities say that nothing streams", with_(lambda c: c.update(capabilities={})), False, [["/capabilities", "empty", was]], []),
+        ("capabilities with an empty list too", with_(lambda c: c.update(capabilities={"extensions": []})), False,
+         [["/capabilities/extensions", "empty", out], ["/capabilities", "empty", was]], []),
+        ("capabilities null is an absent REQUIRED field", with_(lambda c: c.update(capabilities=None)), False, [], [["/capabilities", "empty"]]),
+        ("null and empty values go", with_(lambda c: c.update(provider=None, iconUrl="", securitySchemes={}, securityRequirements=[])), False,
+         [["/provider", "empty", out], ["/iconUrl", "empty", out], ["/securitySchemes", "empty", out], ["/securityRequirements", "empty", out]], []),
+        ("false goes where absence means false", with_(ext({"uri": "u", "required": False, "params": {}})), False,
+         [["/capabilities/extensions/0/required", "default", out], ["/capabilities/extensions/0/params", "empty", out]], []),
+        ("an extension that would be empty stays", with_(ext({"required": False})), False, [], [["/capabilities/extensions/0/required", "default"]]),
+        ("params are the author's", with_(ext({"uri": "u", "params": {"a": None}})), False, [], [["/capabilities/extensions/0/params/a", "empty"]]),
+        ("a REQUIRED empty value is the author's", with_(lambda c: c.update(description="")), False, [], [["/description", "empty"]]),
+        ("an empty string in a list stays", with_(lambda c: c["skills"][0].update(tags=["a", ""])), False, [], [["/skills/0/tags/1", "empty"]]),
+        ("a requirement without scopes stays", with_(need({"schemes": {"k": {"list": []}}})), False, [],
+         [["/securityRequirements/0/schemes/k/list", "empty"]]),
+        ("an empty requirement stays", with_(need({"schemes": {}})), True, [], [["/securityRequirements/0/schemes", "empty"]]),
+        ("mutual TLS without a description stays", with_(lambda c: c.update(securitySchemes={"m": {"mtlsSecurityScheme": {}}})), True, [],
+         [["/securitySchemes/m/mtlsSecurityScheme", "empty"]]),
+        ("mutual TLS with an empty description stays as it is", with_(lambda c: c.update(securitySchemes={"m": {"mtlsSecurityScheme": {"description": ""}}})), True, [],
+         [["/securitySchemes/m/mtlsSecurityScheme/description", "empty"]]),
+        ("of two flows the empty one stays", with_(flows({"implicit": {}, "clientCredentials": {"tokenUrl": "t", "scopes": {"a": "b"}}})), True, [],
+         [["/securitySchemes/o/oauth2SecurityScheme/flows/implicit", "empty"], ["/securitySchemes/o/oauth2SecurityScheme/flows", "one-of"]]),
+        ("pkceRequired false goes, empty scopes stay", with_(flows({"authorizationCode": {"authorizationUrl": "a", "tokenUrl": "t", "scopes": {}, "pkceRequired": False}})),
+         False, [["/securitySchemes/o/oauth2SecurityScheme/flows/authorizationCode/pkceRequired", "default", out]],
+         [["/securitySchemes/o/oauth2SecurityScheme/flows/authorizationCode/scopes", "empty"]]),
+        ("an undefined member is the author's", with_(lambda c: c.update(url="u")), False, [], [["/url", "undefined"]]),
+        ("an undefined member goes when asked", with_(lambda c: c.update(url="u", capabilities={"stateTransitionHistory": False})), True,
+         [["/capabilities/stateTransitionHistory", "undefined", out], ["/capabilities", "empty", was], ["/url", "undefined", out]], []),
+        ("security under its 0.3 name is the author's, and 0 where a boolean was", with_(
+            lambda c: c.update(url="u", security=[{"k": ["a"]}], supportsAuthenticatedExtendedCard=0)), True,
+         [["/url", "undefined", out]], [["/security", "undefined"], ["/supportsAuthenticatedExtendedCard", "undefined"]]),
+        ("and beside an empty new one", with_(lambda c: c.update(security=[{"k": []}], securityRequirements=[])), True,
+         [["/securityRequirements", "empty", out]], [["/security", "undefined"]]),
+        ("and in a skill", with_(lambda c: c["skills"][0].update(security=[{"k": []}])), True, [], [["/skills/0/security", "undefined"]]),
+        ("security under both names: the old one goes", with_(lambda c: c.update(security=[{"k": ["a"]}], securityRequirements=[{"schemes": {"k": {"list": ["a"]}}}])),
+         True, [["/security", "undefined", out]], []),
+        ("security that is empty goes", with_(lambda c: c.update(security=[])), True, [["/security", "undefined", out]], []),
+        ("an extended card under its 0.3 name is the author's", with_(lambda c: c.update(supportsAuthenticatedExtendedCard=True)), True, [],
+         [["/supportsAuthenticatedExtendedCard", "undefined"]]),
+        ("under both names, or false, the old one goes", with_(lambda c: (c["capabilities"].update(extendedAgentCard=True), c["skills"][0].update(
+            supportsAuthenticatedExtendedCard=True), c.update(supportsAuthenticatedExtendedCard=True))), True,
+         [["/skills/0/supportsAuthenticatedExtendedCard", "undefined", out], ["/supportsAuthenticatedExtendedCard", "undefined", out]], []),
+        ("the old signatures go", with_(lambda c: c.update(signatures=[{"protected": "a", "signature": "b"}], iconUrl="")), False,
+         [["/signatures", "signatures", out], ["/iconUrl", "empty", out]], []),
+        ("a name written twice is the author's", mk.text(mk.minimal()).replace('"name":', '"name":"x","name":', 1).encode(), True, [], [["/name", "duplicate"]]),
+    ]
 
 
 def break_text(d, raw):
@@ -158,6 +322,18 @@ def main(count):
         got = python_says(raw)
         t("both programs: " + name, got == js and (got == "unreadable" if want is None else got[0] == want))
 
+    cases = writing()
+    for (name, raw, drop, want, left), js in zip(cases, node_says([x[1] for x in cases])):
+        got = python_says(raw)
+        text, done, rest = got[4 if drop else 3]
+        t("both programs, written: " + name, got == js and done == want and rest == left and (text is None if left else json.loads(text) == without(
+            json.loads(raw), {p: w for p, _, w in want})))
+    big = mk.minimal()
+    big["capabilities"] = {"extensions": [{"uri": "u", "params": {"n": 12, "m": -0.5, "s": "\u2028\u00e9\n", "e": 1e-7}}]}
+    t("written: members in their order, two spaces a level, numbers and text as RFC 8785 writes them, one line feed at the end",
+      cf.written(mk.text(dict(big, iconUrl="")).encode())[0] == json.dumps(big, indent=2, ensure_ascii=False)
+      .replace("1e-07", "1e-7") + "\n")
+
     cards = mk.build()
     c01 = json.loads(cards["C01-signed"][0])
     head = lambda h: base64.urlsafe_b64encode(mk.text(h).encode()).rstrip(b"=").decode()
@@ -177,12 +353,16 @@ def main(count):
     draw, texts = mk.Draw("common_form_test"), []
     wrong = {"exactly": 0, "one": 0, "asked": 0, "seen": 0}
     in_form = two = 0
+    wrote, off = {False: 0, True: 0}, []
     for i in range(count):
         card = mk.typed(draw, "AgentCard", 20 + 10 * (i % 7))
         for _ in range(draw.below(3)):
             raise_a_question(draw, card)
         raw = mk.text(card).encode()
         texts.append(raw)
+        for drop in wrote:
+            off += [x for x in [writes_wrongly(card, raw, drop)] if x]
+            wrote[drop] += cf.written(raw, drop)[0] is not None
         asked = []
         plain = mk.canonical(card)
         mixed = [mk.canonical(readings.mixture(card, lambda q: asked.append(q) or draw.chance(50))) for _ in range(4)]
@@ -199,6 +379,11 @@ def main(count):
     t("in common form: every mixture and all five SDK functions give the card's own RFC 8785 bytes", wrong["one"] == 0)
     t("not in common form: the five SDK functions already differ, unless all that is open is an absent field (%d differ)" % two, wrong["seen"] == 0)
 
+    for x in off[:3]:
+        print("     ", x)
+    t("written: in common form, only the members it names are gone, each said nothing, and what is left is the author's (%d of %d "
+      "cards; %d without their undefined members)" % (wrote[False], count, wrote[True]), not off and in_form < wrote[False] < wrote[True])
+
     broken = [break_text(draw, texts[draw.below(len(texts))]) for _ in range(count)]
     for name, raws in (("the random cards", texts), ("the same cards broken at random", broken)):
         js = node_says(raws)
@@ -206,7 +391,7 @@ def main(count):
         differ = [i for i in range(len(raws)) if py[i] != js[i]]
         for i in differ[:3]:
             print("     ", raws[i][:300], py[i], js[i])
-        t("both programs say the same, reasons, order and bytes: %s (%d, %d unreadable, %d in common form)"
+        t("both programs say the same, reasons, order, bytes and written cards: %s (%d, %d unreadable, %d in common form)"
           % (name, len(raws), py.count("unreadable"), sum(x != "unreadable" and x[0] == [] for x in py)), len(js) == len(raws) and not differ)
 
     # every card the guard passes has one answer under all five functions, and it is yes only where nothing changed

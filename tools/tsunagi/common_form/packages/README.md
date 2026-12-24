@@ -9,6 +9,7 @@ disagree about, and its signed bytes are the RFC 8785 form of the card itself wi
 
     pip install a2a-common-form              # or: npm install a2a-common-form
     a2a-common-form CARD.json                # exit 0: common form; 1: not, with each reason and its place; 2: unreadable
+    a2a-common-form --write CARD.json        # the card written in common form, to be signed; every change is named
     a2a-common-form --bytes CARD.json        # the bytes to sign, for a card in common form
     a2a-common-form --guard CARD.json        # a signed card received, before an SDK's verifier is asked
 
@@ -17,10 +18,14 @@ From code, on the card's bytes as received:
     import common_form                                   # Python 3.9 or later
     common_form.findings(raw)    # [(place, reason)], empty for common form
     common_form.covered(raw)     # the signed bytes
+    common_form.written(raw)     # (the card written in common form or None, what was changed, what only you can settle)
 
-    import { findings, covered } from 'a2a-common-form'; // Node 20 or later, raw a Uint8Array
+    import { findings, covered, written } from 'a2a-common-form'; // Node 20 or later, raw a Uint8Array
 
-No dependency, no network, and the card is never changed. In GitHub Actions the same check is one step:
+No dependency, no network, and the file is never changed: `--write` puts the new card on standard output. It leaves out
+only what says nothing under A2A 1.0, never an entry of a list or a map, and members that 1.0 does not define only with
+`--drop-undefined`, because clients of A2A 0.3 may read them. Where only the author can decide, as for a security
+requirement stated under its 0.3 name alone, it writes no card and names the place. In GitHub Actions the check is one step:
 `uses: ogasurfproject-jpg/tsunagi/tools/tsunagi/common_form@<commit>`.
 
 ## What it does not say

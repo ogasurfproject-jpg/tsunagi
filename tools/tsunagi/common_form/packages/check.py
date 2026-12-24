@@ -6,7 +6,7 @@
      byte for byte. The npm tarball holds exactly its files, and common_form.mjs in it is the one here, byte for byte.
   3. Installed in a new venv (pip, no index) and in a new npm project (no registry), the command a2a-common-form gives the
      same output and exit code as common_form.py and common_form.mjs themselves on every card of action_test.py, and the
-     installed files are still the same bytes. findings() and covered() import under the package's names.
+     installed files are still the same bytes. findings(), covered() and written() import under the package's names.
 """
 import base64
 import csv
@@ -27,6 +27,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FORM = os.path.dirname(HERE)
 WIN = os.name == "nt"
 FAILED = []
+MODES = ([], ["--guard"], ["--bytes"], ["--write"], ["--write", "--drop-undefined"])
 
 
 def t(name, ok):
@@ -134,18 +135,20 @@ def check(b, at, work, no_git, skip_npm):
     cmd = os.path.join(venv, "Scripts" if WIN else "bin", "a2a-common-form" + (".exe" if WIN else ""))
     same = []
     for n in names:
-        for mode in ([], ["--guard"], ["--bytes"]):
+        for mode in MODES:
             p = os.path.join(cards, n)
             a = run([cmd] + mode + [p])
             o = run([sys.executable, "-I", "-B", os.path.join(FORM, "common_form.py")] + mode + [p])
             same.append(a == o)
-    t("a2a-common-form (pip) answers as common_form.py on %d cards, three ways each" % len(names), all(same) and same)
+    t("a2a-common-form (pip) answers as common_form.py on %d cards, five ways each" % len(names), all(same) and same)
     code, out, _ = run([vpy, "-I", "-c", "import common_form, sys; sys.stdout.write(common_form.__file__)"])
     t("the installed common_form.py is this repository's, byte for byte", code == 0 and raw(out.decode()) == py_src)
     probe = ("import common_form; r=open(%r,'rb').read(); print(common_form.findings(r)==[], len(common_form.covered(r)) > 0, "
-             "common_form.findings(open(%r,'rb').read()))") % (os.path.join(cards, "good.json"), os.path.join(cards, "empty.json"))
+             "common_form.findings(open(%r,'rb').read()), common_form.written(open(%r,'rb').read())[1])") % (
+                 os.path.join(cards, "good.json"), os.path.join(cards, "empty.json"), os.path.join(cards, "empty.json"))
     code, out, _ = run([vpy, "-I", "-c", probe])
-    t("findings() and covered() import as common_form", code == 0 and out.decode().split() == ["True", "True", "[('/capabilities',", "'empty')]"])
+    t("findings(), covered() and written() import as common_form", code == 0 and out.decode().strip() == (
+        "True True [('/capabilities', 'empty')] [('/capabilities', 'empty', 'written as {\"streaming\": false}')]"))
     if skip_npm:
         return
 
@@ -192,22 +195,22 @@ def check(b, at, work, no_git, skip_npm):
         [os.path.join(proj, "node_modules", ".bin", "a2a-common-form")]
     same = []
     for n in names:
-        for mode in ([], ["--guard"], ["--bytes"]):
+        for mode in MODES:
             p = os.path.join(cards, n)
             a = run(bin_ + mode + [p])
             o = run([node, os.path.join(FORM, "common_form.mjs")] + mode + [p])
             same.append(a == o)
-    t("a2a-common-form (npm) answers as common_form.mjs on %d cards, three ways each" % len(names), all(same) and same)
+    t("a2a-common-form (npm) answers as common_form.mjs on %d cards, five ways each" % len(names), all(same) and same)
     t("the installed common_form.mjs is this repository's, byte for byte",
       raw(os.path.join(proj, "node_modules", "a2a-common-form", "common_form.mjs")) == js_src)
-    probe = ("import { findings, covered } from 'a2a-common-form'; import { readFileSync } from 'node:fs';"
+    probe = ("import { findings, covered, written } from 'a2a-common-form'; import { readFileSync } from 'node:fs';"
              "const r = (p) => new Uint8Array(readFileSync(p));"
-             "console.log(JSON.stringify([findings(r(%s)), covered(r(%s)).length > 0, findings(r(%s))]));"
+             "console.log(JSON.stringify([findings(r(%s)), covered(r(%s)).length > 0, findings(r(%s)), written(r(%s))[1]]));"
              % (json.dumps(os.path.join(cards, "good.json")), json.dumps(os.path.join(cards, "good.json")),
-                json.dumps(os.path.join(cards, "empty.json"))))
+                json.dumps(os.path.join(cards, "empty.json")), json.dumps(os.path.join(cards, "empty.json"))))
     code, out, _ = run([node, "--input-type=module", "-e", probe], cwd=proj)
-    t("findings() and covered() import as a2a-common-form",
-      code == 0 and json.loads(out) == [[], True, [["/capabilities", "empty"]]])
+    t("findings(), covered() and written() import as a2a-common-form", code == 0 and json.loads(out) == [
+        [], True, [["/capabilities", "empty"]], [["/capabilities", "empty", 'written as {"streaming": false}']]])
 
 
 if __name__ == "__main__":
