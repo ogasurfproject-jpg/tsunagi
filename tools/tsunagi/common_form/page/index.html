@@ -1,0 +1,703 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-85N82cezSZAgvVbiLLX/TEBSKQlwxjIhov8ftvgA2j8='; style-src 'sha256-QKbZsc/4jQArE5katDYIknxMXoIAT4hxczxsR0PptYw='; base-uri 'none'; form-action 'none'">
+<title>Agent Card check</title>
+<meta name="description" content="Paste an A2A 1.0 Agent Card. This page names each place where the official SDKs can read different signed bytes, and writes the card again so that they cannot. Nothing leaves the page.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Card check: will every A2A SDK read the same signed bytes?">
+<meta property="og:description" content="Paste an A2A Agent Card. The page names each place where the official SDKs can differ, and writes the card so that they cannot. Nothing to install, and nothing leaves the page.">
+<meta property="og:url" content="https://ogasurfproject-jpg.github.io/tsunagi/agent-card/">
+<style>
+:root{color-scheme:light;--ink:#0a0a0a;--red:#d4002a;--line:#0a0a0a;--soft:#6b6b6b;--rule:#d9d9d9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Helvetica Neue",Helvetica,Arial,sans-serif;padding:0 max(5vw,16px) 48px}
+header{border-top:8px solid var(--ink);padding:16px 0 32px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);column-gap:32px}
+.home{margin:6px 0 0;font-weight:700}
+h1{font-size:clamp(30px,4.2vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 16px;max-width:18em;text-wrap:balance}
+.lead{grid-column:2;margin:0;max-width:42em;font-size:18px}
+h2{font-size:18px;line-height:1.25;margin:0 0 8px}
+a{color:inherit;text-underline-offset:3px}a:hover{color:var(--red)}
+main,.write{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;border-top:1px solid var(--line);padding:16px 0 32px}
+.note{margin:0 0 8px;color:var(--soft)}
+textarea,pre{width:100%;margin:0;border:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:12px;tab-size:2}
+textarea{display:block;height:440px;resize:vertical}
+textarea::selection{background:var(--red);color:#fff}
+pre{overflow:auto;max-height:440px;white-space:pre}
+#jcs{white-space:pre-wrap;overflow-wrap:anywhere;max-height:240px}
+.row{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin:12px 0 0}
+button,.button{font:inherit;font-weight:700;min-height:44px;padding:9px 16px;border:1px solid var(--line);border-radius:0;background:#fff;color:var(--ink);cursor:pointer}
+button:hover,.button:hover{background:var(--ink);color:#fff}
+button:disabled{border-color:var(--rule);color:var(--soft);background:#fff;cursor:default}
+:focus-visible,input[type=file]:focus-visible+*,.button:has(+input:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+input[type=file]{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}
+input[type=checkbox]{width:22px;height:22px;margin:0;accent-color:var(--ink);flex:none}
+.row label:not(.button){flex:1 1 16em;cursor:pointer}
+#verdict{font-size:clamp(34px,5vw,64px);line-height:1;letter-spacing:-.03em;margin:0 0 12px}
+.bad #verdict{color:var(--red)}
+#more{margin:0 0 12px;max-width:38em}
+ol{list-style:none;margin:0;padding:0}
+li{border-top:1px solid var(--rule);padding:8px 0;display:grid;grid-template-columns:minmax(0,1fr);gap:2px}
+li:last-child{border-bottom:1px solid var(--rule)}
+li button,li .where{font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-weight:700;text-align:left;overflow-wrap:anywhere}
+li button{border:0;padding:10px 0;min-height:44px;background:none;text-decoration:underline;text-underline-offset:3px}
+li button:hover{background:none;color:var(--red)}
+#list{max-height:640px;overflow:auto}
+@media(min-width:1000px){li{grid-template-columns:minmax(0,2fr) minmax(0,3fr);gap:16px;align-items:center}}
+#done{margin-top:12px}
+.bytes,footer{border-top:1px solid var(--line);padding:16px 0 32px}
+dl{margin:0 0 12px;display:flex;flex-wrap:wrap;gap:4px 32px}dl div{display:flex;gap:12px}dt{color:var(--soft);white-space:nowrap}dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#sha{font:14px/1.7 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+footer{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px;margin-top:16px}footer p{margin:0}
+code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:820px){header,main,.write,footer{grid-template-columns:minmax(0,1fr);gap:16px}.lead{grid-column:1}h1{margin:0}textarea{height:300px;font-size:16px}#list{max-height:none}}
+</style>
+</head>
+<body>
+<header>
+  <p class="home"><a href="https://github.com/ogasurfproject-jpg/tsunagi">TSUNAGI</a></p>
+  <h1>Will every A2A SDK read the same signed bytes from this card?</h1>
+  <p class="lead">The official SDKs do not agree on the bytes an Agent Card signature covers. A card in common form gives
+    them nothing to disagree about. Paste yours: this page names each place, and writes the card again for you to sign.</p>
+</header>
+<main>
+  <section class="give" aria-labelledby="give-h">
+    <h2 id="give-h">Your card</h2>
+    <p class="note" id="what">An example. Paste your own over it, or open a file.</p>
+    <textarea id="card" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
+    <div class="row">
+      <label class="button" for="file">Open a file</label><input id="file" type="file" accept=".json,application/json">
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <p class="row"><input id="guard" type="checkbox"><label for="guard">The card is signed and I received it: check its signature entries too</label></p>
+  </section>
+  <section class="say" aria-labelledby="verdict">
+    <h2 id="verdict" role="status" aria-live="polite"></h2>
+    <p id="more"></p>
+    <ol id="list"></ol>
+  </section>
+</main>
+<section class="write" aria-labelledby="write-h">
+  <div>
+    <h2 id="write-h">The card in common form</h2>
+    <p id="write-say"></p>
+    <p class="row"><input id="drop" type="checkbox"><label for="drop">Leave out members A2A 1.0 does not define (a client of 0.3 may read some of them)</label></p>
+    <ol id="done"></ol>
+    <div class="row"><button id="copy" type="button">Copy the card</button><button id="save" type="button">Save as a file</button><span id="copied" role="status"></span></div>
+  </div>
+  <pre id="out" tabindex="0" aria-label="The card in common form"></pre>
+</section>
+<section class="bytes" id="bytes" aria-labelledby="bytes-h">
+  <h2 id="bytes-h">The bytes a signature covers</h2>
+  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha"></dd></div></dl>
+  <pre id="jcs" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
+  <div class="row"><button id="copy-jcs" type="button">Copy these bytes as text</button><span id="copied-jcs" role="status"></span></div>
+</section>
+<footer>
+  <div><h2>Nothing leaves this page</h2><p>It makes no request, and its own policy (<code>default-src 'none'</code>) forbids the
+    browser to make one. Save the page and it works with the network off.</p></div>
+  <div><h2>The same program as on the command line</h2><p>The check is <code>common_form.mjs</code>, held here byte for byte
+    (sha256 <code>f6a6e2ff36c8427cb6ac41713a9f8c0f5e47decb9d7d5d7182b5bfd7bbc02baf</code>). <a href="https://pypi.org/project/a2a-common-form/">PyPI</a> and
+    <a href="https://www.npmjs.com/package/a2a-common-form">npm</a> carry it as <code>a2a-common-form</code>, and
+    <a href="https://github.com/ogasurfproject-jpg/tsunagi/tree/main/tools/tsunagi/common_form#in-your-own-ci">one step</a>
+    runs it in your CI.</p></div>
+  <div><h2>What it does not say</h2><p>It does not check a signature, who holds a key, or whether what a card says is true.
+    It knows the fields of A2A 1.0. <a href="https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/common_form/README.md">How
+    it was tested</a>, and <a href="https://github.com/a2aproject/A2A/issues/2122">the open question</a> behind it.</p></div>
+</footer>
+<script type="module">// Is this A2A 1.0 Agent Card written so that every reading of section 8.4.1 gives the same signed bytes?
+// The same check as common_form.py beside it, with the same answers; that file says what common form is and what it does
+// not say. No dependency and no network: findings(), covered() and written() run in Node 20 or later and in a browser, on
+// the card's bytes as received (a Uint8Array).
+//
+//     node common_form.mjs [--guard | --bytes] CARD.json     exit 0: common form; 1: not, with every reason; 2: unreadable
+//     node common_form.mjs --write [--drop-undefined] CARD.json     the card written in common form, to be signed
+
+// From the specification's a2a.proto (a2aproject/A2A bdd9c9e). "!" REQUIRED; "?" optional, so presence can be seen;
+// [T] a list; {T} a map from names to T; Struct any JSON object.
+export const SCHEMA = {
+"AgentCard": {"name": "string!", "description": "string!", "supportedInterfaces": "[AgentInterface]!",
+  "provider": "AgentProvider", "version": "string!", "documentationUrl": "string?", "capabilities": "AgentCapabilities!",
+  "securitySchemes": "{SecurityScheme}", "securityRequirements": "[SecurityRequirement]", "defaultInputModes": "[string]!",
+  "defaultOutputModes": "[string]!", "skills": "[AgentSkill]!", "iconUrl": "string?"},
+"AgentInterface": {"url": "string!", "protocolBinding": "string!", "tenant": "string", "protocolVersion": "string!"},
+"AgentProvider": {"url": "string!", "organization": "string!"},
+"AgentCapabilities": {"streaming": "bool?", "pushNotifications": "bool?", "extensions": "[AgentExtension]",
+  "extendedAgentCard": "bool?"},
+"AgentExtension": {"uri": "string", "description": "string", "required": "bool", "params": "Struct"},
+"AgentSkill": {"id": "string!", "name": "string!", "description": "string!", "tags": "[string]!", "examples": "[string]",
+  "inputModes": "[string]", "outputModes": "[string]", "securityRequirements": "[SecurityRequirement]"},
+"SecurityRequirement": {"schemes": "{StringList}"},
+"StringList": {"list": "[string]"},
+"SecurityScheme": {"apiKeySecurityScheme": "APIKeySecurityScheme", "httpAuthSecurityScheme": "HTTPAuthSecurityScheme",
+  "oauth2SecurityScheme": "OAuth2SecurityScheme", "openIdConnectSecurityScheme": "OpenIdConnectSecurityScheme",
+  "mtlsSecurityScheme": "MutualTlsSecurityScheme"},
+"APIKeySecurityScheme": {"description": "string", "location": "string!", "name": "string!"},
+"HTTPAuthSecurityScheme": {"description": "string", "scheme": "string!", "bearerFormat": "string"},
+"OAuth2SecurityScheme": {"description": "string", "flows": "OAuthFlows!", "oauth2MetadataUrl": "string"},
+"OpenIdConnectSecurityScheme": {"description": "string", "openIdConnectUrl": "string!"},
+"MutualTlsSecurityScheme": {"description": "string"},
+"OAuthFlows": {"authorizationCode": "AuthorizationCodeOAuthFlow", "clientCredentials": "ClientCredentialsOAuthFlow",
+  "implicit": "ImplicitOAuthFlow", "password": "PasswordOAuthFlow", "deviceCode": "DeviceCodeOAuthFlow"},
+"AuthorizationCodeOAuthFlow": {"authorizationUrl": "string!", "tokenUrl": "string!", "refreshUrl": "string",
+  "scopes": "{string}!", "pkceRequired": "bool"},
+"ClientCredentialsOAuthFlow": {"tokenUrl": "string!", "refreshUrl": "string", "scopes": "{string}!"},
+"ImplicitOAuthFlow": {"authorizationUrl": "string", "refreshUrl": "string", "scopes": "{string}"},
+"PasswordOAuthFlow": {"tokenUrl": "string", "refreshUrl": "string", "scopes": "{string}"},
+"DeviceCodeOAuthFlow": {"deviceAuthorizationUrl": "string!", "tokenUrl": "string!", "refreshUrl": "string",
+  "scopes": "{string}!"}
+};
+const ONE_OF = ['SecurityScheme', 'OAuthFlows'];
+const MAX_DEPTH = 32;
+const MAX_BYTES = 1 << 20;
+
+export const SAY = {
+  "undefined": "A2A 1.0 does not define this member here",
+  "empty": "an empty value: leave the member out, or give it a value",
+  "default": "false is what the field means when it is absent: leave the member out",
+  "absent": "a REQUIRED field is absent",
+  "type": "not the type the specification gives this field",
+  "one-of": "exactly one member may be set here",
+  "duplicate": "the same name twice in one object",
+  "text": "text that is not valid Unicode",
+  "name": "a name that not every JSON reader keeps as an ordinary member",
+  "number": "a whole number past 2^53 - 1, or not finite: JSON readers do not agree on it",
+  "depth": "nested more than 32 deep",
+  "size": "more than 1048576 bytes once written, and no card larger than that is read",
+  "signature": "a signature entry is {protected, signature}, and its protected header holds alg ES256, kid and typ, and neither crit nor b64",
+  "unsigned": "the card carries no signature",
+  "signatures": "they cover other bytes: sign the card again"
+};
+
+export class Unreadable extends Error {}
+
+// An object keeps its members in the order written, so a name written twice is seen.
+class Pairs extends Array {}
+
+const TOKEN = /[ \t\n\r]*(?:([{}[\],:])|("(?:[^"\\\u0000-\u001f]|\\(?:["\\/bfnrt]|u[0-9a-fA-F]{4}))*")|(-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?)|(true|false|null))/y;
+const PARSE_DEPTH = 512;   // past this a card is not read at all
+
+/** The card's bytes as nested Pairs, arrays and scalars. Throws Unreadable. */
+export function read(raw) {
+  if (raw.length > MAX_BYTES) throw new Unreadable(`more than ${MAX_BYTES} bytes`);
+  let text;
+  try {
+    text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(raw);
+  } catch {
+    throw new Unreadable('not UTF-8');
+  }
+  let at = 0;
+  const next = () => {
+    TOKEN.lastIndex = at;
+    const m = TOKEN.exec(text);
+    if (!m) throw new Unreadable(`not JSON at ${at}`);
+    at = TOKEN.lastIndex;
+    return m;
+  };
+  const value = (m, depth) => {
+    if (m[2] !== undefined) return JSON.parse(m[2]);
+    if (m[3] !== undefined) return Number(m[3]);
+    if (m[4] !== undefined) return JSON.parse(m[4]);
+    if ((m[1] !== '{' && m[1] !== '[') || depth > PARSE_DEPTH) throw new Unreadable(`not JSON at ${at}`);
+    const object = m[1] === '{';
+    const out = object ? new Pairs() : [];
+    m = next();
+    if (m[1] === (object ? '}' : ']')) return out;
+    for (;;) {
+      let item;
+      if (object) {
+        if (m[2] === undefined || next()[1] !== ':') throw new Unreadable(`not JSON at ${at}`);
+        item = [JSON.parse(m[2]), value(next(), depth + 1)];
+      } else {
+        item = value(m, depth + 1);
+      }
+      out.push(item);
+      const end = next()[1];
+      if (end === (object ? '}' : ']')) return out;
+      if (end !== ',') throw new Unreadable(`not JSON at ${at}`);
+      m = next();
+    }
+  };
+  const card = value(next(), 1);
+  if (/[^ \t\n\r]/.test(text.slice(at))) throw new Unreadable(`not JSON at ${at}`);
+  if (!(card instanceof Pairs)) throw new Unreadable('the card is not a JSON object');
+  return card;
+}
+
+const wellFormed = (s) => !/[\ud800-\udfff]/u.test(s);
+const at = (path, name) => `${path}/${String(name).replaceAll('~', '~0').replaceAll('/', '~1')}`;
+const empty = (v) => v === null || v === '' || (Array.isArray(v) && v.length === 0);
+
+function members(v, path, out) {
+  const seen = new Map();
+  for (const [name, x] of v) {
+    if (!wellFormed(name)) {
+      out.push([path, 'text']);
+      continue;
+    }
+    if (seen.has(name)) out.push([at(path, name), 'duplicate']);
+    else if (name === '' || name === '__proto__') out.push([at(path, name), 'name']);
+    seen.set(name, x);
+  }
+  return seen;
+}
+
+function data(v, path, depth, out) {
+  if (empty(v)) out.push([path, 'empty']);
+  else if (typeof v === 'string') {
+    if (!wellFormed(v)) out.push([path, 'text']);
+  } else if (typeof v === 'number') {
+    if (!Number.isFinite(v) || (Number.isInteger(v) && !Number.isSafeInteger(v))) out.push([path, 'number']);
+  } else if (Array.isArray(v)) {
+    if (depth > MAX_DEPTH) {
+      out.push([path, 'depth']);
+      return;
+    }
+    for (const [k, x] of v instanceof Pairs ? members(v, path, out) : v.entries()) data(x, at(path, k), depth + 1, out);
+  }
+}
+
+function typed(v, kind, path, depth, out) {
+  if (empty(v)) out.push([path, 'empty']);
+  else if (kind === 'string') {
+    if (typeof v !== 'string') out.push([path, 'type']);
+    else if (!wellFormed(v)) out.push([path, 'text']);
+  } else if (kind === 'bool') {
+    if (typeof v !== 'boolean') out.push([path, 'type']);
+  } else if (!Array.isArray(v) || v instanceof Pairs === (kind[0] === '[')) out.push([path, 'type']);
+  else if (depth > MAX_DEPTH) out.push([path, 'depth']);
+  else if (kind === 'Struct') data(v, path, depth, out);
+  else if (kind[0] === '[') v.forEach((x, i) => typed(x, kind.slice(1, -1), at(path, i), depth + 1, out));
+  else if (kind[0] === '{') {
+    for (const [name, x] of members(v, path, out)) typed(x, kind.slice(1, -1), at(path, name), depth + 1, out);
+  } else message(v, kind, path, depth, out);
+}
+
+function message(v, kind, path, depth, out, skip = []) {
+  const fields = new Map(Object.entries(SCHEMA[kind]));
+  const seen = members(v, path, out);
+  for (const [name, x] of seen) {
+    if (skip.includes(name)) continue;
+    const rule = fields.get(name);
+    if (rule === undefined) {
+      if (name !== '' && name !== '__proto__') out.push([at(path, name), 'undefined']);
+    } else if (rule === 'bool' && x === false) out.push([at(path, name), 'default']);
+    else typed(x, rule.replace(/[!?]$/, ''), at(path, name), depth + 1, out);
+  }
+  for (const [name, rule] of fields) if (rule.endsWith('!') && !seen.has(name)) out.push([at(path, name), 'absent']);
+  if (ONE_OF.includes(kind) && seen.size !== 1) out.push([path, 'one-of']);
+}
+
+function protectedOk(text) {
+  if (typeof text !== 'string' || !/^[A-Za-z0-9_-]+$/.test(text) || text.length % 4 === 1) return false;
+  let head;
+  try {
+    head = read(Uint8Array.from(atob(text.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0)));
+  } catch {
+    return false;
+  }
+  const h = new Map(head);
+  const word = (k) => typeof h.get(k) === 'string' && h.get(k) !== '';
+  return h.size === head.length && h.get('alg') === 'ES256' && !h.has('crit') && !h.has('b64') && word('kid') && word('typ')
+    && (!h.has('jku') || typeof h.get('jku') === 'string');
+}
+
+function signatures(v, out) {
+  if (!Array.isArray(v) || v instanceof Pairs || v.length === 0) {
+    out.push(['/signatures', 'unsigned']);
+    return;
+  }
+  v.forEach((s, i) => {
+    const d = new Map(s instanceof Pairs ? s : []);
+    if (d.size !== 2 || s.length !== 2 || !protectedOk(d.get('protected')) || typeof d.get('signature') !== 'string'
+      || !/^[A-Za-z0-9_-]{86}$/.test(d.get('signature'))) out.push([`/signatures/${i}`, 'signature']);
+  });
+}
+
+/** [[JSON Pointer, reason]] in the order met; empty means common form. guard also reads the signature entries. */
+export function findings(raw, guard = false) {
+  const card = read(raw);
+  const out = [];
+  message(card, 'AgentCard', '', 1, out, ['signatures']);
+  if (guard) signatures(new Map(card).get('signatures'), out);
+  return out;
+}
+
+/** RFC 8785, as text. JavaScript's own strings and numbers are the ones it asks for. */
+function jcs(v) {
+  if (v instanceof Pairs) {
+    const seen = [...new Map(v)].sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0));
+    return `{${seen.map(([k, x]) => `${JSON.stringify(k)}:${jcs(x)}`).join(',')}}`;
+  }
+  return Array.isArray(v) ? `[${v.map(jcs).join(',')}]` : JSON.stringify(v);
+}
+
+/** The bytes a signature over this card covers. Throws when the card is not in common form: then there is no single
+ *  answer. */
+export function covered(raw) {
+  const bad = findings(raw);
+  if (bad.length) throw new Error(`not in common form: ${bad[0].join(' ')}`);
+  return new TextEncoder().encode(jcs(Pairs.from(read(raw).filter(([name]) => name !== 'signatures'))));
+}
+
+// Members of A2A 0.3 that 1.0 defines under another name: common_form.py says when written() keeps one.
+const MOVED = new Map([['AgentCard security', 'securityRequirements'], ['AgentSkill security', 'securityRequirements'],
+  ['AgentCard supportsAuthenticatedExtendedCard', 'capabilities.extendedAgentCard']]);
+const LEFT_OUT = 'left out', WRITTEN = 'written as {"streaming": false}';   // what written() does to a member
+
+/** The card says x under this 0.3 name, and nothing in the place 1.0 has for it. */
+function onlyThere(v, kind, name, x) {
+  const to = MOVED.get(`${kind} ${name}`);
+  if (to === undefined || x === false || empty(x)) return false;
+  for (const part of to.split('.')) v = v instanceof Pairs ? new Map(v).get(part) ?? null : null;
+  return empty(v);
+}
+
+/** v, a value of the type kind, without what says nothing. No entry of a list or a map is taken out. */
+function plain(v, kind, path, drop, done) {
+  if (Object.hasOwn(SCHEMA, kind)) return v instanceof Pairs ? plainMessage(v, kind, path, drop, done) : v;
+  if (!Array.isArray(v) || !'[{'.includes(kind[0]) || v instanceof Pairs !== (kind[0] === '{')) return v;
+  const out = kind[0] === '{' ? new Pairs() : [];
+  for (const [k, x] of kind[0] === '{' ? v : v.entries()) {
+    let own = [];
+    let y = plain(x, kind.slice(1, -1), at(path, k), drop, own);
+    if (empty(y)) [y, own] = [x, []];   // it would be an empty entry: it stays as it was, and findings() names it
+    out.push(kind[0] === '{' ? [k, y] : y);
+    done.push(...own);
+  }
+  return out;
+}
+
+function plainMessage(v, kind, path, drop, done) {
+  const out = new Pairs();
+  for (const [name, x] of v) {
+    const rule = Object.hasOwn(SCHEMA[kind], name) ? SCHEMA[kind][name] : undefined;
+    const here = at(path, name);
+    if (kind === 'AgentCard' && name === 'signatures') {
+      done.push([here, 'signatures', LEFT_OUT]);
+      continue;
+    }
+    if (rule === undefined) {
+      if (drop && name !== '' && name !== '__proto__' && !onlyThere(v, kind, name, x)) done.push([here, 'undefined', LEFT_OUT]);
+      else out.push([name, x]);
+      continue;
+    }
+    if (rule === 'bool' && x === false) {
+      done.push([here, 'default', LEFT_OUT]);
+      continue;
+    }
+    let own = [];
+    let y = plain(x, rule.replace(/[!?]$/, ''), here, drop, own);
+    if (empty(y)) {
+      if (name === 'capabilities' && y instanceof Pairs) {              // REQUIRED, and this says the same to a client
+        y = Pairs.of(['streaming', false]);
+        own.push([here, 'empty', WRITTEN]);
+      } else if (rule.endsWith('!') || ONE_OF.includes(kind)) {         // its absence would be an error, or another meaning
+        [y, own] = [x, []];
+      } else {
+        done.push(...own, [here, 'empty', LEFT_OUT]);
+        continue;
+      }
+    }
+    out.push([name, y]);
+    done.push(...own);
+  }
+  return out;
+}
+
+/** Two spaces a level; with pad '' all on one line. */
+function pretty(v, pad = '\n') {
+  const [inner, colon] = pad ? [`${pad}  `, ': '] : ['', ':'];
+  if (v instanceof Pairs && v.length) return `{${v.map(([k, x]) => inner + JSON.stringify(k) + colon + pretty(x, inner)).join(',')}${pad}}`;
+  if (Array.isArray(v) && v.length) return `[${v.map((x) => inner + pretty(x, inner)).join(',')}${pad}]`;
+  return jcs(v);
+}
+
+/** [the card written in common form, as text ending in a line feed, or null, [[JSON Pointer, reason, what was done]],
+ *  [[JSON Pointer, reason]] that only the author can settle: with any, there is no text]. Throws Unreadable.
+ *  common_form.py says what may be left out and what may not; dropUndefined also leaves out the members A2A 1.0 does not
+ *  define, which 0.3 clients may read. */
+export function written(raw, dropUndefined = false) {
+  const done = [], left = [];
+  const card = plainMessage(read(raw), 'AgentCard', '', dropUndefined, done);
+  message(card, 'AgentCard', '', 1, left);
+  if (left.length) return [null, done, left];
+  for (const pad of ['\n', '']) {
+    const text = `${pretty(card, pad)}\n`;
+    if (new TextEncoder().encode(text).length <= MAX_BYTES) return [text, done, left];
+  }
+  return [null, done, [['', 'size']]];
+}
+
+/** What a reason means at this place. */
+export function because(path, why) {
+  const kind = /^\/skills\/[0-9]+\//.test(path) ? 'AgentSkill' : 'AgentCard';
+  const to = why === 'undefined' ? MOVED.get(`${kind} ${path.replace(/^\/(skills\/[0-9]+\/)?/, '')}`) : undefined;
+  return SAY[why] + (to ? `: in 1.0 it is ${to}` : '');
+}
+
+function write(raw, drop) {
+  const [text, done, left] = written(raw, drop);
+  const say = (path, why, more) => console.error(`${JSON.stringify(path || '/')}\t${why}\t${more}`);
+  for (const [path, why] of left) say(path, why, because(path, why));
+  if (left.length && !drop && !written(raw, true)[2].length) {
+    console.error('--write --drop-undefined leaves these out; a client of A2A 0.3 may read them');
+  }
+  if (text === null) return 1;
+  for (const [path, why, what] of done) say(path, why, what + (why === 'signatures' ? `; ${SAY[why]}` : ''));
+  process.stdout.write(text);
+  return 0;
+}
+
+async function main(argv) {
+  const mode = ['--guard', '--bytes', '--write'].includes(argv[0]) ? argv[0] : '';
+  const drop = mode === '--write' && argv[1] === '--drop-undefined';
+  const args = argv.slice((mode ? 1 : 0) + (drop ? 1 : 0));
+  if (args.length !== 1 || args[0].startsWith('--')) {
+    console.error('node common_form.mjs [--guard | --bytes | --write [--drop-undefined]] CARD.json');
+    return 2;
+  }
+  let raw, bad;
+  try {
+    raw = (await import('node:fs')).readFileSync(args[0]);
+    if (mode === '--write') return write(raw, drop);
+    bad = findings(raw, mode === '--guard');
+  } catch (e) {
+    console.error(`unreadable: ${e.message}`);
+    return 2;
+  }
+  for (const [path, why] of bad) {
+    (mode === '--bytes' ? console.error : console.log)(`${JSON.stringify(path || '/')}\t${why}\t${because(path, why)}`);
+  }
+  if (bad.length) return 1;
+  if (mode === '--bytes') process.stdout.write(covered(raw));
+  else console.log('common form');
+  return 0;
+}
+
+if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.endsWith('/common_form.mjs')
+  && (await import('node:url')).pathToFileURL((await import('node:fs')).realpathSync(process.argv[1])).href === import.meta.url) {
+  process.exitCode = await main(process.argv.slice(2));
+}
+
+// The page around the program above. It only shows what findings(), written() and covered() answer; every text from a card
+// is put in as text, never as markup.
+{
+  const $ = (id) => document.getElementById(id);
+  const MOST = 200;                       // places shown; the count is always the full one
+  const EXAMPLE = `{
+  "name": "Example booking agent",
+  "description": "Books a meeting room and tells you when it is free.",
+  "url": "https://agent.example.com/a2a",
+  "supportedInterfaces": [
+    {
+      "url": "https://agent.example.com/a2a",
+      "protocolBinding": "JSONRPC",
+      "protocolVersion": "1.0"
+    }
+  ],
+  "provider": { "organization": "Example Ltd", "url": "https://example.com" },
+  "version": "1.4.0",
+  "documentationUrl": "",
+  "capabilities": {},
+  "securitySchemes": {
+    "key": { "apiKeySecurityScheme": { "location": "header", "name": "X-API-Key" } }
+  },
+  "defaultInputModes": ["text/plain"],
+  "defaultOutputModes": ["text/plain"],
+  "skills": [
+    {
+      "id": "book",
+      "name": "Book a room",
+      "description": "Finds a free room for a time and a number of people, and books it.",
+      "tags": ["calendar", "rooms"],
+      "examples": []
+    }
+  ]
+}
+`;
+  let file = null;                        // the bytes of a file as opened, until its text is changed here
+  let text = '', plainCard = '', signed = '', turn = 0;
+
+  const put = (el, s) => { el.textContent = s; };
+  const count = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+
+  /** Where each member is written in the text: JSON Pointer to [start, end]. The text has been read, so it is JSON. */
+  function places(source) {
+    const found = new Map();
+    let i = 0;
+    const next = () => {
+      TOKEN.lastIndex = i;
+      const m = TOKEN.exec(source);
+      i = TOKEN.lastIndex;
+      return m;
+    };
+    const start = (m) => i - (m[1] ?? m[2] ?? m[3] ?? m[4]).length;
+    const walk = (m, path, from) => {
+      const s = from ?? start(m);
+      if (m[1] === '{' || m[1] === '[') {
+        const object = m[1] === '{';
+        m = next();
+        for (let n = 0; m[1] !== '}' && m[1] !== ']'; n += 1) {
+          if (m[1] === ',') m = next();
+          if (object) {
+            const s2 = start(m), name = JSON.parse(m[2]);
+            next();
+            walk(next(), at(path, name), s2);
+          } else walk(m, at(path, n));
+          m = next();
+        }
+      }
+      found.set(path, [s, i]);
+    };
+    walk(next(), '');
+    return found;
+  }
+
+  function show(path, where) {
+    let p = path;
+    while (!where.has(p) && p !== '') p = p.slice(0, p.lastIndexOf('/'));   // an absent member: the object it is missing from
+    const [s, e] = where.get(p);
+    const box = $('card');
+    box.focus();
+    box.setSelectionRange(s, s);
+    box.scrollTop = Math.max(0, (box.value.slice(0, s).split('\n').length - 3) * parseFloat(getComputedStyle(box).lineHeight));
+    box.setSelectionRange(s, e);
+  }
+
+  function rows(list, items, make) {
+    list.replaceChildren(...items.slice(0, MOST).map((x) => {
+      const li = document.createElement('li');
+      li.append(...make(x));
+      return li;
+    }));
+    if (items.length > MOST) {
+      const li = document.createElement('li');
+      put(li, `and ${items.length - MOST} more`);
+      list.append(li);
+    }
+  }
+  const line = (s) => {
+    const el = document.createElement('span');
+    put(el, s);
+    return el;
+  };
+  const named = (path) => {
+    const el = line(path || '/');
+    el.className = 'where';
+    return el;
+  };
+
+  function check() {
+    const raw = file ?? new TextEncoder().encode(text);
+    const say = document.querySelector('.say');
+    const guard = $('guard').checked, drop = $('drop').checked;
+    let bad, made;
+    [plainCard, signed] = ['', ''];
+    put($('copied'), '');
+    put($('copied-jcs'), '');
+    try {
+      if (!raw.length) throw new Unreadable('nothing here yet');
+      bad = findings(raw, guard);
+      made = written(raw, drop);
+    } catch (e) {
+      say.className = 'say bad';
+      put($('verdict'), raw.length ? 'Not readable' : 'No card yet');
+      put($('more'), raw.length ? `${e.message[0].toUpperCase()}${e.message.slice(1)}.` : 'Paste an Agent Card, or open a file.');
+      $('list').replaceChildren();
+      [bad, made] = [null, [null, [], []]];
+    }
+    if (bad) {
+      say.className = bad.length ? 'say bad' : 'say';
+      const members = bad.filter(([, why]) => !['signature', 'unsigned'].includes(why)).length;
+      put($('verdict'), bad.length ? count(bad.length, 'place', 'places') : 'Common form');
+      put($('more'), members ? 'where readers of section 8.4.1 can differ. Choose one to see it in the card.'
+        : bad.length ? 'in the signature entries that not every SDK accepts.'
+          : guard ? 'Every reading gives the same bytes, and a valid signature covers every member of this card. The signature itself is not checked here.'
+            : 'Every reading of section 8.4.1 gives the same bytes for this card.');
+      let where = null;
+      rows($('list'), bad, ([path, why]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        put(b, path || '/');
+        b.addEventListener('click', () => show(path, where ??= places($('card').value)));
+        return [b, line(because(path, why))];
+      });
+    }
+    const [out, done, left] = made;
+    const last = left.length && !drop && bad && !written(raw, true)[2].length;
+    put($('write-say'), !bad ? '' : out === null
+      ? `${count(left.length, 'place needs', 'places need')} your decision before the card can be written.${last ? ` The box below settles ${left.length === 1 ? 'it' : 'all of them'}.` : ''}`
+      : done.length ? 'Sign this one. What was left out says nothing under A2A 1.0, or is what you chose to leave out.' : 'Nothing to change.');
+    rows($('done'), out === null ? left : done, ([path, why, what]) => [named(path), line(what ? what + (why === 'signatures' ? `; ${SAY[why]}` : '') : because(path, why))]);
+    plainCard = out ?? '';
+    put($('out'), plainCard);
+    $('out').hidden = $('copy').disabled = $('save').disabled = !out;
+    $('out').hidden = !out;
+    const cover = out ? covered(new TextEncoder().encode(out)) : null;
+    $('bytes').hidden = !cover;
+    turn += 1;
+    if (!cover) return;
+    signed = new TextDecoder().decode(cover);
+    put($('jcs'), signed);
+    put($('len'), count(cover.length, 'byte', 'bytes'));
+    put($('sha'), '');
+    const mine = turn;
+    if (globalThis.crypto?.subtle) {
+      crypto.subtle.digest('SHA-256', cover).then((d) => {
+        if (mine === turn) put($('sha'), [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, '0')).join(''));
+      });
+    } else put($('sha'), 'not available in this browser here');
+  }
+
+  let wait;
+  $('card').addEventListener('input', () => {
+    [file, text] = [null, $('card').value];
+    put($('what'), 'Checked as you type.');
+    clearTimeout(wait);
+    wait = setTimeout(check, text.length > 50000 ? 400 : 60);
+  });
+  async function open(f) {
+    if (!f) return;
+    file = new Uint8Array(await f.slice(0, MAX_BYTES + 1).arrayBuffer());
+    $('card').value = text = new TextDecoder().decode(file);
+    put($('what'), `${f.name}, ${count(f.size, 'byte', 'bytes')}, read as it is.`);
+    check();
+  }
+  $('file').addEventListener('change', () => { open($('file').files[0]); $('file').value = ''; });
+  addEventListener('dragover', (e) => e.preventDefault());
+  addEventListener('drop', (e) => { e.preventDefault(); open(e.dataTransfer?.files[0]); });
+  $('clear').addEventListener('click', () => {
+    [file, text] = [null, ''];
+    $('card').value = '';
+    put($('what'), 'Paste an Agent Card, or open a file.');
+    check();
+    $('card').focus();
+  });
+  $('guard').addEventListener('change', check);
+  $('drop').addEventListener('change', check);
+  const copy = (button, get, say) => $(button).addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(get());
+      put($(say), 'Copied.');
+    } catch {
+      put($(say), 'The browser did not allow it: select the text and copy it.');
+    }
+  });
+  copy('copy', () => plainCard, 'copied');
+  copy('copy-jcs', () => signed, 'copied-jcs');
+  $('save').addEventListener('click', () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([plainCard], { type: 'application/json' }));
+    a.download = 'agent-card.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  });
+  $('card').value = text = EXAMPLE;
+  check();
+}
+</script>
+</body>
+</html>

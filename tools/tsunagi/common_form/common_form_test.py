@@ -333,6 +333,23 @@ def main(count):
     t("written: members in their order, two spaces a level, numbers and text as RFC 8785 writes them, one line feed at the end",
       cf.written(mk.text(dict(big, iconUrl="")).encode())[0] == json.dumps(big, indent=2, ensure_ascii=False)
       .replace("1e-07", "1e-7") + "\n")
+    # A card close to the 1 MiB that is read: with two spaces a level it would be larger than that, so it is on one line.
+    long = mk.minimal()
+    long["skills"] = [dict(long["skills"][0], id="s%d" % i, description="d" * 170, examples=[]) for i in range(4200)]
+    raw = json.dumps(long, ensure_ascii=False, separators=(",", ":")).encode()
+    for skill in long["skills"]:
+        del skill["examples"]
+    want = json.dumps(long, ensure_ascii=False, separators=(",", ":")) + "\n"
+    numbers = mk.minimal()
+    numbers["capabilities"] = {"extensions": [{"uri": "u", "params": {"n": "N"}}]}
+    numbers = mk.text(numbers).encode().replace(b'"N"', b"[" + b",".join([b"1e15"] * 200000) + b"]")
+    both = node_says([raw, numbers])
+    text = cf.written(raw)[0]
+    t("both programs, written: a card of nearly 1 MiB is on one line, and can be read again (%d bytes)" % len(raw),
+      cf.MAX_BYTES - 60000 < len(raw) <= cf.MAX_BYTES and len(json.dumps(long, indent=2)) > cf.MAX_BYTES and text == want and cf.findings(text.encode()) == []
+      and json.loads(cf.covered(text.encode())) == long and python_says(raw) == both[0])
+    t("both programs, written: a card that would be too large on one line too is not written",
+      cf.findings(numbers)[:1] == [] and cf.written(numbers) == (None, [], [("", "size")]) and python_says(numbers) == both[1])
 
     cards = mk.build()
     c01 = json.loads(cards["C01-signed"][0])
