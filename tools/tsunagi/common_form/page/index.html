@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-85N82cezSZAgvVbiLLX/TEBSKQlwxjIhov8ftvgA2j8='; style-src 'sha256-QKbZsc/4jQArE5katDYIknxMXoIAT4hxczxsR0PptYw='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-tWRYkgeLzdLmtRd2SdRkppbmCQ3ItfgKNZhNTQTb3cY='; style-src 'sha256-QKbZsc/4jQArE5katDYIknxMXoIAT4hxczxsR0PptYw='; base-uri 'none'; form-action 'none'">
 <title>Agent Card check</title>
 <meta name="description" content="Paste an A2A 1.0 Agent Card. This page names each place where the official SDKs can read different signed bytes, and writes the card again so that they cannot. Nothing leaves the page.">
 <meta property="og:type" content="website">
@@ -66,7 +66,7 @@ code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wra
   <section class="give" aria-labelledby="give-h">
     <h2 id="give-h">Your card</h2>
     <p class="note" id="what">An example. Paste your own over it, or open a file.</p>
-    <textarea id="card" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
+    <textarea id="card" translate="no" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
     <div class="row">
       <label class="button" for="file">Open a file</label><input id="file" type="file" accept=".json,application/json">
       <button id="clear" type="button">Clear</button>
@@ -87,17 +87,19 @@ code{font:.9em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wra
     <ol id="done"></ol>
     <div class="row"><button id="copy" type="button">Copy the card</button><button id="save" type="button">Save as a file</button><span id="copied" role="status"></span></div>
   </div>
-  <pre id="out" tabindex="0" aria-label="The card in common form"></pre>
+  <pre id="out" translate="no" tabindex="0" aria-label="The card in common form"></pre>
 </section>
 <section class="bytes" id="bytes" aria-labelledby="bytes-h">
   <h2 id="bytes-h">The bytes a signature covers</h2>
-  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha"></dd></div></dl>
-  <pre id="jcs" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
+  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha" translate="no"></dd></div></dl>
+  <pre id="jcs" translate="no" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
   <div class="row"><button id="copy-jcs" type="button">Copy these bytes as text</button><span id="copied-jcs" role="status"></span></div>
 </section>
 <footer>
-  <div><h2>Nothing leaves this page</h2><p>It makes no request, and its own policy (<code>default-src 'none'</code>) forbids the
-    browser to make one. Save the page and it works with the network off.</p></div>
+  <div><h2>Nothing leaves this page</h2><p>It makes no request of its own, and its policy (<code>default-src 'none'</code>) refuses any
+    fetch, image or other script. Links go to other sites only when you follow them, and carry nothing of your card. A browser
+    that translates pages is told to leave the card out, but it and its extensions can read what you paste, as on any page.
+    Download this page, one file, and it works with the network off.</p></div>
   <div><h2>The same program as on the command line</h2><p>The check is <code>common_form.mjs</code>, held here byte for byte
     (sha256 <code>f6a6e2ff36c8427cb6ac41713a9f8c0f5e47decb9d7d5d7182b5bfd7bbc02baf</code>). <a href="https://pypi.org/project/a2a-common-form/">PyPI</a> and
     <a href="https://www.npmjs.com/package/a2a-common-form">npm</a> carry it as <code>a2a-common-form</code>, and
@@ -587,6 +589,7 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.endsW
   const named = (path) => {
     const el = line(path || '/');
     el.className = 'where';
+    el.translate = false;
     return el;
   };
 
@@ -594,7 +597,7 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.endsW
     const raw = file ?? new TextEncoder().encode(text);
     const say = document.querySelector('.say');
     const guard = $('guard').checked, drop = $('drop').checked;
-    let bad, made;
+    let bad, made, common = false;          // common: every reading gives the same bytes for the card as it is
     [plainCard, signed] = ['', ''];
     put($('copied'), '');
     put($('copied-jcs'), '');
@@ -612,15 +615,17 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.endsW
     if (bad) {
       say.className = bad.length ? 'say bad' : 'say';
       const members = bad.filter(([, why]) => !['signature', 'unsigned'].includes(why)).length;
+      common = members === 0;
       put($('verdict'), bad.length ? count(bad.length, 'place', 'places') : 'Common form');
       put($('more'), members ? 'where readers of section 8.4.1 can differ. Choose one to see it in the card.'
         : bad.length ? 'in the signature entries that not every SDK accepts.'
-          : guard ? 'Every reading gives the same bytes, and a valid signature covers every member of this card. The signature itself is not checked here.'
+          : guard ? 'Every reading gives the same bytes, and a valid signature covers every member of this card but its signatures. The signature itself is not checked here.'
             : 'Every reading of section 8.4.1 gives the same bytes for this card.');
       let where = null;
       rows($('list'), bad, ([path, why]) => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.translate = false;                // a name of the card's: a browser that translates the page leaves it
         put(b, path || '/');
         b.addEventListener('click', () => show(path, where ??= places($('card').value)));
         return [b, line(because(path, why))];
@@ -628,15 +633,17 @@ if (typeof process !== 'undefined' && process.argv?.[1] && import.meta.url.endsW
     }
     const [out, done, left] = made;
     const last = left.length && !drop && bad && !written(raw, true)[2].length;
-    put($('write-say'), !bad ? '' : out === null
+    put($('write-say'), !bad ? '' : out === null && common
+      ? 'This card is already in common form: sign it as it is. Written again, with its numbers as RFC 8785 writes them, it would be larger than 1 MiB.'
+      : out === null
       ? `${count(left.length, 'place needs', 'places need')} your decision before the card can be written.${last ? ` The box below settles ${left.length === 1 ? 'it' : 'all of them'}.` : ''}`
       : done.length ? 'Sign this one. What was left out says nothing under A2A 1.0, or is what you chose to leave out.' : 'Nothing to change.');
-    rows($('done'), out === null ? left : done, ([path, why, what]) => [named(path), line(what ? what + (why === 'signatures' ? `; ${SAY[why]}` : '') : because(path, why))]);
+    rows($('done'), out !== null ? done : common ? [] : left, ([path, why, what]) => [named(path), line(what ? what + (why === 'signatures' ? `; ${SAY[why]}` : '') : because(path, why))]);
     plainCard = out ?? '';
     put($('out'), plainCard);
     $('out').hidden = $('copy').disabled = $('save').disabled = !out;
     $('out').hidden = !out;
-    const cover = out ? covered(new TextEncoder().encode(out)) : null;
+    const cover = out ? covered(new TextEncoder().encode(out)) : common ? covered(raw) : null;
     $('bytes').hidden = !cover;
     turn += 1;
     if (!cover) return;

@@ -66,6 +66,8 @@ ws.onmessage = ({ data }) => {
     if (m.error) rej(new Error(m.error.message)); else res(m.result);
   } else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
   else if (m.method === 'Runtime.exceptionThrown') errors.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning', 'assert'].includes(m.params.type)) errors.push(`console: ${m.params.args.map((a) => a.value ?? a.description).join(' ')}`);
+  else if (m.method === 'Log.entryAdded' && ['error', 'warning'].includes(m.params.entry.level)) errors.push(`log: ${m.params.entry.text}`);
 };
 let session;
 const ask = (method, params = {}) => new Promise((res, rej) => {
@@ -104,9 +106,10 @@ function expected(raw, guard, drop) {
     return { unreadable: e.message };
   }
   const [out, done, left] = made;
-  const cover = out === null ? null : covered(new TextEncoder().encode(out));
+  const common = findings(raw).length === 0;
+  const cover = out !== null ? covered(new TextEncoder().encode(out)) : common ? covered(raw) : null;
   return { n: bad.length, list: bad.slice(0, 200).map(([p, w]) => [p || '/', because(p, w)]), out,
-    done: (out === null ? left : done).slice(0, 200).map(([p, w, what]) => [p || '/', what ? what + (w === 'signatures' ? `; ${SAY[w]}` : '') : because(p, w)]),
+    done: (out !== null ? done : common ? [] : left).slice(0, 200).map(([p, w, what]) => [p || '/', what ? what + (w === 'signatures' ? `; ${SAY[w]}` : '') : because(p, w)]),
     bytes: cover && [new TextDecoder().decode(cover), `${cover.length} bytes`, sha(cover)] };
 }
 function compare(name, seen, want) {
@@ -122,7 +125,7 @@ function compare(name, seen, want) {
 try {
   const { targetId } = await ask('Target.createTarget', { url: 'about:blank' });
   session = (await ask('Target.attachToTarget', { targetId, flatten: true })).sessionId;
-  for (const d of ['Page', 'Runtime', 'Network', 'DOM']) await ask(`${d}.enable`);
+  for (const d of ['Page', 'Runtime', 'Network', 'DOM', 'Log']) await ask(`${d}.enable`);
   const url = pathToFileURL(join(HERE, 'index.html')).href;
   await ask('Page.navigate', { url });
   for (let n = 0; n < 200 && !(await run("document.readyState === 'complete' && !!document.getElementById('verdict')?.textContent")); n += 1) await new Promise((r) => setTimeout(r, 50));
@@ -130,7 +133,7 @@ try {
   compare('the example it opens with', await run(SEE), expected(Buffer.from(example), false, false));
 
   // ---- random cards: the example changed in one to four places, some broken as text, some with names that are markup
-  let seed = 20261224;
+  let seed = Number(process.env.SEED ?? 20261224);
   const rnd = (n) => { seed = (Math.imul(seed, 1103515245) + 12345) >>> 0; return Math.floor((seed / 4294967296) * n); };
   const pick = (a) => a[rnd(a.length)];
   const NAMES = ['url', 'security', 'x-note', '<img src=x onerror="window.hit=1">', '__proto__', '', 'a/b~c', 'constructor', '見積', '</textarea><script>window.hit=1</script>', 'toString', '\u2028'];
@@ -181,6 +184,8 @@ try {
     'a byte order mark': Buffer.concat([Buffer.from([0xef, 0xbb, 0xbf]), Buffer.from(example)]), 'CR LF': Buffer.from(example.replaceAll('\n', '\r\n')),
     empty: Buffer.from(' '), 'one byte too many': Buffer.alloc((1 << 20) + 1, 32),
     'nested past reading': Buffer.from(`{"a":${'['.repeat(600)}${']'.repeat(600)}}`),
+    'in common form, and too large once written': Buffer.from(example.replace('"url": "https://agent.example.com/a2a",\n  "supported', '"supported').replace('"documentationUrl": "",\n', '')
+      .replace('"capabilities": {}', `"capabilities": {"extensions": [{"uri": "u", "params": {"n": [${'1e15,'.repeat(199999)}1]}}]}`).replace(',\n      "examples": []', '')),
     'a megabyte': Buffer.from(JSON.stringify({ ...JSON.parse(example), skills: Array.from({ length: 5300 }, (_, i) => ({ id: `s${i}`, name: 'n', description: 'd'.repeat(110), tags: ['t'], examples: [] })) })) };
   const { root } = await ask('DOM.getDocument');
   const { nodeId } = await ask('DOM.querySelector', { nodeId: root.nodeId, selector: '#file' });
@@ -196,6 +201,13 @@ try {
   }
   await run("document.getElementById('clear').click()");
   same('cleared', await run("[document.getElementById('verdict').textContent, document.getElementById('out').hidden, document.getElementById('list').children.length]"), ['No card yet', true, 0]);
+
+  // ---- what a browser that translates the page may not touch: every element that shows a text of the card's
+  await run(give(example.replace('"documentationUrl": ""', '"見積": 1'), false, true));
+  await run(SEE);
+  same('no text of the card is open to translation', await run(`[...document.querySelectorAll('body *')].filter((e) => [...e.childNodes].some((c) => c.nodeType === 3
+    && /見積|Example booking|agent\\.example|[0-9a-f]{64}/.test(c.data)) && e.closest('[translate="no"]') === null && e.tagName !== 'SCRIPT' && e.tagName !== 'CODE').map((e) => e.outerHTML.slice(0, 80))`), []);
+  same('errors, warnings and refusals in the page so far', errors, []);
 
   // ---- nothing leaves, and nothing else runs
   same('requests made: the page itself', requests, [url]);
@@ -227,14 +239,15 @@ try {
     await run(SEE);
     t(`no sideways scroll at ${width}`, await run('document.documentElement.scrollWidth <= innerWidth'));
   }
-  same('errors in the page', errors, []);
+  same('errors in the page', errors.filter((e) => !/Content Security Policy|violates the following|example\.com/.test(e)), []);
   console.log(`cards: ${JSON.stringify(kinds)}`);
 } finally {
   browser.removeAllListeners('exit');
   const gone = new Promise((r) => browser.once('exit', r));
   browser.kill();
   await gone;
-  rmSync(home, { recursive: true, force: true, maxRetries: 5 });
+  // Its helpers may still be writing there for a moment. A folder left in the temporary directory is not a wrong page.
+  try { rmSync(home, { recursive: true, force: true, maxRetries: 20, retryDelay: 100 }); } catch (e) { console.log(`left behind: ${home} (${e.code})`); }
 }
 console.log(wrong.length ? `${wrong.length} wrong, ${ok} right` : `ALL PASS (${ok} checks)`);
 process.exitCode = wrong.length ? 1 : 0;

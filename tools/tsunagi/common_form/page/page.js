@@ -104,6 +104,7 @@
   const named = (path) => {
     const el = line(path || '/');
     el.className = 'where';
+    el.translate = false;
     return el;
   };
 
@@ -111,7 +112,7 @@
     const raw = file ?? new TextEncoder().encode(text);
     const say = document.querySelector('.say');
     const guard = $('guard').checked, drop = $('drop').checked;
-    let bad, made;
+    let bad, made, common = false;          // common: every reading gives the same bytes for the card as it is
     [plainCard, signed] = ['', ''];
     put($('copied'), '');
     put($('copied-jcs'), '');
@@ -129,15 +130,17 @@
     if (bad) {
       say.className = bad.length ? 'say bad' : 'say';
       const members = bad.filter(([, why]) => !['signature', 'unsigned'].includes(why)).length;
+      common = members === 0;
       put($('verdict'), bad.length ? count(bad.length, 'place', 'places') : 'Common form');
       put($('more'), members ? 'where readers of section 8.4.1 can differ. Choose one to see it in the card.'
         : bad.length ? 'in the signature entries that not every SDK accepts.'
-          : guard ? 'Every reading gives the same bytes, and a valid signature covers every member of this card. The signature itself is not checked here.'
+          : guard ? 'Every reading gives the same bytes, and a valid signature covers every member of this card but its signatures. The signature itself is not checked here.'
             : 'Every reading of section 8.4.1 gives the same bytes for this card.');
       let where = null;
       rows($('list'), bad, ([path, why]) => {
         const b = document.createElement('button');
         b.type = 'button';
+        b.translate = false;                // a name of the card's: a browser that translates the page leaves it
         put(b, path || '/');
         b.addEventListener('click', () => show(path, where ??= places($('card').value)));
         return [b, line(because(path, why))];
@@ -145,15 +148,17 @@
     }
     const [out, done, left] = made;
     const last = left.length && !drop && bad && !written(raw, true)[2].length;
-    put($('write-say'), !bad ? '' : out === null
+    put($('write-say'), !bad ? '' : out === null && common
+      ? 'This card is already in common form: sign it as it is. Written again, with its numbers as RFC 8785 writes them, it would be larger than 1 MiB.'
+      : out === null
       ? `${count(left.length, 'place needs', 'places need')} your decision before the card can be written.${last ? ` The box below settles ${left.length === 1 ? 'it' : 'all of them'}.` : ''}`
       : done.length ? 'Sign this one. What was left out says nothing under A2A 1.0, or is what you chose to leave out.' : 'Nothing to change.');
-    rows($('done'), out === null ? left : done, ([path, why, what]) => [named(path), line(what ? what + (why === 'signatures' ? `; ${SAY[why]}` : '') : because(path, why))]);
+    rows($('done'), out !== null ? done : common ? [] : left, ([path, why, what]) => [named(path), line(what ? what + (why === 'signatures' ? `; ${SAY[why]}` : '') : because(path, why))]);
     plainCard = out ?? '';
     put($('out'), plainCard);
     $('out').hidden = $('copy').disabled = $('save').disabled = !out;
     $('out').hidden = !out;
-    const cover = out ? covered(new TextEncoder().encode(out)) : null;
+    const cover = out ? covered(new TextEncoder().encode(out)) : common ? covered(raw) : null;
     $('bytes').hidden = !cover;
     turn += 1;
     if (!cover) return;

@@ -24,7 +24,7 @@
   <section class="give" aria-labelledby="give-h">
     <h2 id="give-h">Your card</h2>
     <p class="note" id="what">An example. Paste your own over it, or open a file.</p>
-    <textarea id="card" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
+    <textarea id="card" translate="no" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
     <div class="row">
       <label class="button" for="file">Open a file</label><input id="file" type="file" accept=".json,application/json">
       <button id="clear" type="button">Clear</button>
@@ -45,17 +45,19 @@
     <ol id="done"></ol>
     <div class="row"><button id="copy" type="button">Copy the card</button><button id="save" type="button">Save as a file</button><span id="copied" role="status"></span></div>
   </div>
-  <pre id="out" tabindex="0" aria-label="The card in common form"></pre>
+  <pre id="out" translate="no" tabindex="0" aria-label="The card in common form"></pre>
 </section>
 <section class="bytes" id="bytes" aria-labelledby="bytes-h">
   <h2 id="bytes-h">The bytes a signature covers</h2>
-  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha"></dd></div></dl>
-  <pre id="jcs" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
+  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha" translate="no"></dd></div></dl>
+  <pre id="jcs" translate="no" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
   <div class="row"><button id="copy-jcs" type="button">Copy these bytes as text</button><span id="copied-jcs" role="status"></span></div>
 </section>
 <footer>
-  <div><h2>Nothing leaves this page</h2><p>It makes no request, and its own policy (<code>default-src 'none'</code>) forbids the
-    browser to make one. Save the page and it works with the network off.</p></div>
+  <div><h2>Nothing leaves this page</h2><p>It makes no request of its own, and its policy (<code>default-src 'none'</code>) refuses any
+    fetch, image or other script. Links go to other sites only when you follow them, and carry nothing of your card. A browser
+    that translates pages is told to leave the card out, but it and its extensions can read what you paste, as on any page.
+    Download this page, one file, and it works with the network off.</p></div>
   <div><h2>The same program as on the command line</h2><p>The check is <code>common_form.mjs</code>, held here byte for byte
     (sha256 <code>@@PROGRAM_SHA@@</code>). <a href="https://pypi.org/project/a2a-common-form/">PyPI</a> and
     <a href="https://www.npmjs.com/package/a2a-common-form">npm</a> carry it as <code>a2a-common-form</code>, and
