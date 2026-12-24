@@ -19,6 +19,10 @@ every member of the card is covered.
 Both programs are one file each, need nothing installed beyond Python 3.9 or Node 20, and never use the network. The
 JavaScript one also runs in a browser. Neither changes the file it reads.
 
+In a browser, with nothing to install: <https://ogasurfproject-jpg.github.io/tsunagi/agent-card/>. Paste a card, and the
+page names each place, writes the card in common form and shows the bytes to sign. It holds `common_form.mjs` byte for
+byte, and its own policy forbids it to send anything anywhere. Saved as a file, it works with the network off.
+
 ## Writing a card in common form
 
     python3 common_form.py --write CARD.json > new-card.json                     # names each change on standard error
@@ -66,6 +70,7 @@ or `node`), calls no other action, needs no token and no secret, uses no network
 | `absent` | a REQUIRED field is missing | add it |
 | `type`, `one-of` | not the type the specification gives, or not exactly one scheme or flow | correct it |
 | `duplicate`, `text`, `name`, `number`, `depth` | JSON that readers do not all read alike | correct it |
+| `size` | only from `--write`: the card it would write is larger than the 1 MiB these programs read | make the card smaller |
 
 `"capabilities": {}` is empty. `"capabilities": {"streaming": false}` says the same to a client and is not.
 
@@ -102,6 +107,11 @@ with Node, and it runs on macOS before each release) gives the action a card in 
 signed and unsigned cards for the guard, cards that cannot be read or are one byte too large, several cards at once, a
 folder named with spaces and Japanese, and member names that try to write workflow commands. Every answer is written out
 in the test, and no text from a card may become a line of its own in the step's log.
+
+`page/page_test.mjs` (in the workflow `tsunagi-page`) opens the page in Chrome with nothing else installed. On random cards
+and files, some broken and some with names that are markup, what the page shows is what `common_form.mjs` answers in Node.
+The page makes no request, and its policy refuses one, an image and any other script. `page/build.py --check` says whether
+`page/index.html` is what the checkout builds.
 
 `packages/build.py` builds the packages a2a-common-form for PyPI and npm from `common_form.py` and `common_form.mjs` of
 the commit checked out, byte for byte, and `packages/check.py` (in the workflow `tsunagi-common-form-packages`) installs

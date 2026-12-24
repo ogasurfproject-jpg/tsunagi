@@ -13,6 +13,9 @@ disagree about, and its signed bytes are the RFC 8785 form of the card itself wi
     a2a-common-form --bytes CARD.json        # the bytes to sign, for a card in common form
     a2a-common-form --guard CARD.json        # a signed card received, before an SDK's verifier is asked
 
+To try it on a card without installing anything: <https://ogasurfproject-jpg.github.io/tsunagi/agent-card/>. The page runs
+the same program, and nothing leaves it.
+
 From code, on the card's bytes as received:
 
     import common_form                                   # Python 3.9 or later

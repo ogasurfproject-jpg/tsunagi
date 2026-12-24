@@ -76,6 +76,7 @@ SAY = {
     "name": "a name that not every JSON reader keeps as an ordinary member",
     "number": "a whole number past 2^53 - 1, or not finite: JSON readers do not agree on it",
     "depth": "nested more than %d deep" % MAX_DEPTH,
+    "size": "more than %d bytes once written, and no card larger than that is read" % MAX_BYTES,
     "signature": "a signature entry is {protected, signature}, and its protected header holds alg ES256, kid and typ, "
                  "and neither crit nor b64",
     "unsigned": "the card carries no signature",
@@ -352,9 +353,10 @@ def _plain_message(v, kind, path, drop, done):
 
 
 def _pretty(v, pad="\n"):
-    inner = pad + "  "
+    """Two spaces a level; with pad "" all on one line."""
+    inner, colon = (pad + "  ", ": ") if pad else ("", ":")
     if isinstance(v, _Pairs) and v:
-        return "{" + ",".join(inner + jcs(k) + ": " + _pretty(x, inner) for k, x in v) + pad + "}"
+        return "{" + ",".join(inner + jcs(k) + colon + _pretty(x, inner) for k, x in v) + pad + "}"
     if isinstance(v, list) and v:
         return "[" + ",".join(inner + _pretty(x, inner) for x in v) + pad + "]"
     return jcs(v)
@@ -368,12 +370,19 @@ def written(raw, drop_undefined=False):
     means false, each in a field that may be absent. Nothing is taken out of a list or a map, or out of an extension's
     params, so every skill, interface, scheme and requirement of the card is still there. An empty `capabilities` becomes
     {"streaming": false}. Members A2A 1.0 does not define go only when drop_undefined is set: 0.3 clients may read them. A
-    0.3 member that 1.0 defines under another name (MOVED) goes only when the card carries the new one."""
+    0.3 member that 1.0 defines under another name (MOVED) goes only when the card carries the new one. The text has two
+    spaces a level, or is on one line where it would otherwise be larger than any card this program reads."""
     done = []
     card = _plain_message(read(raw), "AgentCard", "", drop_undefined, done)
     left = []
     _message(card, "AgentCard", "", 1, left)
-    return None if left else _pretty(card) + "\n", done, left
+    if left:
+        return None, done, left
+    for pad in ("\n", ""):
+        text = _pretty(card, pad) + "\n"
+        if len(text.encode("utf-8")) <= MAX_BYTES:
+            return text, done, left
+    return None, done, [("", "size")]
 
 
 def because(path, why):

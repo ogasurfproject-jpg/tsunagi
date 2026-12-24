@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+@@POLICY@@
+<title>Agent Card check</title>
+<meta name="description" content="Paste an A2A 1.0 Agent Card. This page names each place where the official SDKs can read different signed bytes, and writes the card again so that they cannot. Nothing leaves the page.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Agent Card check: will every A2A SDK read the same signed bytes?">
+<meta property="og:description" content="Paste an A2A Agent Card. The page names each place where the official SDKs can differ, and writes the card so that they cannot. Nothing to install, and nothing leaves the page.">
+<meta property="og:url" content="https://ogasurfproject-jpg.github.io/tsunagi/agent-card/">
+<style>
+@@STYLE@@</style>
+</head>
+<body>
+<header>
+  <p class="home"><a href="https://github.com/ogasurfproject-jpg/tsunagi">TSUNAGI</a></p>
+  <h1>Will every A2A SDK read the same signed bytes from this card?</h1>
+  <p class="lead">The official SDKs do not agree on the bytes an Agent Card signature covers. A card in common form gives
+    them nothing to disagree about. Paste yours: this page names each place, and writes the card again for you to sign.</p>
+</header>
+<main>
+  <section class="give" aria-labelledby="give-h">
+    <h2 id="give-h">Your card</h2>
+    <p class="note" id="what">An example. Paste your own over it, or open a file.</p>
+    <textarea id="card" spellcheck="false" autocomplete="off" autocapitalize="off" aria-describedby="what" aria-label="Agent Card, JSON"></textarea>
+    <div class="row">
+      <label class="button" for="file">Open a file</label><input id="file" type="file" accept=".json,application/json">
+      <button id="clear" type="button">Clear</button>
+    </div>
+    <p class="row"><input id="guard" type="checkbox"><label for="guard">The card is signed and I received it: check its signature entries too</label></p>
+  </section>
+  <section class="say" aria-labelledby="verdict">
+    <h2 id="verdict" role="status" aria-live="polite"></h2>
+    <p id="more"></p>
+    <ol id="list"></ol>
+  </section>
+</main>
+<section class="write" aria-labelledby="write-h">
+  <div>
+    <h2 id="write-h">The card in common form</h2>
+    <p id="write-say"></p>
+    <p class="row"><input id="drop" type="checkbox"><label for="drop">Leave out members A2A 1.0 does not define (a client of 0.3 may read some of them)</label></p>
+    <ol id="done"></ol>
+    <div class="row"><button id="copy" type="button">Copy the card</button><button id="save" type="button">Save as a file</button><span id="copied" role="status"></span></div>
+  </div>
+  <pre id="out" tabindex="0" aria-label="The card in common form"></pre>
+</section>
+<section class="bytes" id="bytes" aria-labelledby="bytes-h">
+  <h2 id="bytes-h">The bytes a signature covers</h2>
+  <dl><div><dt>Length</dt><dd id="len"></dd></div><div><dt>SHA-256</dt><dd id="sha"></dd></div></dl>
+  <pre id="jcs" tabindex="0" aria-label="The bytes a signature covers, as text"></pre>
+  <div class="row"><button id="copy-jcs" type="button">Copy these bytes as text</button><span id="copied-jcs" role="status"></span></div>
+</section>
+<footer>
+  <div><h2>Nothing leaves this page</h2><p>It makes no request, and its own policy (<code>default-src 'none'</code>) forbids the
+    browser to make one. Save the page and it works with the network off.</p></div>
+  <div><h2>The same program as on the command line</h2><p>The check is <code>common_form.mjs</code>, held here byte for byte
+    (sha256 <code>@@PROGRAM_SHA@@</code>). <a href="https://pypi.org/project/a2a-common-form/">PyPI</a> and
+    <a href="https://www.npmjs.com/package/a2a-common-form">npm</a> carry it as <code>a2a-common-form</code>, and
+    <a href="https://github.com/ogasurfproject-jpg/tsunagi/tree/main/tools/tsunagi/common_form#in-your-own-ci">one step</a>
+    runs it in your CI.</p></div>
+  <div><h2>What it does not say</h2><p>It does not check a signature, who holds a key, or whether what a card says is true.
+    It knows the fields of A2A 1.0. <a href="https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/common_form/README.md">How
+    it was tested</a>, and <a href="https://github.com/a2aproject/A2A/issues/2122">the open question</a> behind it.</p></div>
+</footer>
+<script type="module">@@PROGRAM@@@@PAGE@@</script>
+</body>
+</html>

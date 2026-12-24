@@ -56,6 +56,7 @@ export const SAY = {
   "name": "a name that not every JSON reader keeps as an ordinary member",
   "number": "a whole number past 2^53 - 1, or not finite: JSON readers do not agree on it",
   "depth": "nested more than 32 deep",
+  "size": "more than 1048576 bytes once written, and no card larger than that is read",
   "signature": "a signature entry is {protected, signature}, and its protected header holds alg ES256, kid and typ, and neither crit nor b64",
   "unsigned": "the card carries no signature",
   "signatures": "they cover other bytes: sign the card again"
@@ -297,9 +298,10 @@ function plainMessage(v, kind, path, drop, done) {
   return out;
 }
 
+/** Two spaces a level; with pad '' all on one line. */
 function pretty(v, pad = '\n') {
-  const inner = `${pad}  `;
-  if (v instanceof Pairs && v.length) return `{${v.map(([k, x]) => `${inner}${JSON.stringify(k)}: ${pretty(x, inner)}`).join(',')}${pad}}`;
+  const [inner, colon] = pad ? [`${pad}  `, ': '] : ['', ':'];
+  if (v instanceof Pairs && v.length) return `{${v.map(([k, x]) => inner + JSON.stringify(k) + colon + pretty(x, inner)).join(',')}${pad}}`;
   if (Array.isArray(v) && v.length) return `[${v.map((x) => inner + pretty(x, inner)).join(',')}${pad}]`;
   return jcs(v);
 }
@@ -312,7 +314,12 @@ export function written(raw, dropUndefined = false) {
   const done = [], left = [];
   const card = plainMessage(read(raw), 'AgentCard', '', dropUndefined, done);
   message(card, 'AgentCard', '', 1, left);
-  return [left.length ? null : `${pretty(card)}\n`, done, left];
+  if (left.length) return [null, done, left];
+  for (const pad of ['\n', '']) {
+    const text = `${pretty(card, pad)}\n`;
+    if (new TextEncoder().encode(text).length <= MAX_BYTES) return [text, done, left];
+  }
+  return [null, done, [['', 'size']]];
 }
 
 /** What a reason means at this place. */
