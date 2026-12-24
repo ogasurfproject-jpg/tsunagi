@@ -1,0 +1,280 @@
+{
+ "schema": "tsunagi-release-manifest-v1",
+ "what": "What this tag of ogasurfproject-jpg/tsunagi fixes. Regenerate it in a checkout of the tag after tools/tsunagi/fetch_hs.py with tools/tsunagi/release_manifest.py check.",
+ "horizon_shield_pin": {
+  "repo": "https://github.com/ogasurfproject-jpg/horizon-shield",
+  "commit": "8399831b803642f5cedf8f23289cec9a53fd4723"
+ },
+ "files": {
+  ".github/workflows/tsunagi-adequacy.yml": "7ef8fe04e19572c9cc8502d6d56c07fa6b4bde3419c8227a2351396ba8059ca8",
+  ".github/workflows/tsunagi-board.yml": "86a2db10fd4454637c29a4360b8b1f307e66fa4fa8f8f6409f90509c144e5b70",
+  ".github/workflows/tsunagi-conformance-outside.yml": "08bfb62f7997ec06c2126a3d24b05ee671bd321f9411c2fd39dc8866d474dc47",
+  ".github/workflows/tsunagi-conformance.yml": "f7b125fab73eeaabae9ac86bb25770a4363338aede2102adb15ff23b7cc4f869",
+  ".github/workflows/tsunagi-preview.yml": "0bec3cb8e907e81c358962618e8209b9ba2a63f76e768752e06be72fc0a2e91b",
+  "tools/tsunagi/hs_pin.json": "c363f4b2a65391bfaecceac2f959566c122d9ca45146788ac4888f8e54fdcd87",
+  "tools/tsunagi/implementations.json": "885b16bc26c6d5993ba71fc8b1710ca583228c9003dd1a4b82144a4395229555",
+  "tools/tsunagi/requirements/adequacy.txt": "82471c4bd94e8a16473f256e0394d18c8e1ec15af505dde59ca6339bb9b70e0b",
+  "tools/tsunagi/requirements/board.txt": "0074ee95158cb530ee0f2e81e7b27b53fa88389f3553a7c18694da9c3a3f9b21",
+  "tools/tsunagi/requirements/checker.txt": "16daa26baa80aaceae2eec9027b1f577ca5dea59cce16352489aaf3b81009044"
+ },
+ "corpora": {
+  "a2a-card-sign-v01/s0-control": {
+   "referee": "a2a_card_readings",
+   "cases": 5,
+   "cases_sha256": "be24910a11d3f90808c1d6ef28db855cb0d32328432c4e9036446e0d51c1e713"
+  },
+  "a2a-card-sign-v01/s1-default-valued": {
+   "referee": "a2a_card_readings",
+   "cases": 10,
+   "cases_sha256": "379a94f8c815a2a7ee1f65e90e3495dc522af8463d7e43facd65ae5e606bc5f4"
+  },
+  "a2a-card-sign-v01/s2-absent-required": {
+   "referee": "a2a_card_readings",
+   "cases": 11,
+   "cases_sha256": "c6f9d7b24e38a1a5d03edc4b63e283f442cbf8b2000fcba38631ec0c03a4b343"
+  },
+  "a2a-card-sign-v01/s3-unknown-fields": {
+   "referee": "a2a_card_readings",
+   "cases": 13,
+   "cases_sha256": "cbb52b74958a6b5f82a110eedb3a375b371c42a5aaad300e0ad1191a3315719b"
+  },
+  "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)": {
+   "referee": "a2a_card_readings",
+   "cases": 13,
+   "cases_sha256": "cbb52b74958a6b5f82a110eedb3a375b371c42a5aaad300e0ad1191a3315719b"
+  },
+  "a2a-card-sign-v01/s3-unknown-isolated": {
+   "referee": "a2a_card_readings",
+   "cases": 4,
+   "cases_sha256": "d0ec2709cba4756bc42a4b827a63dc92173962d7bba6e9c7370d39a6c62b1bbf"
+  },
+  "a2a-card-sign-v01/s4-dual-name": {
+   "referee": "a2a_card_readings",
+   "cases": 5,
+   "cases_sha256": "8581c2a33c4fba63c75206065489fc54fa32ba33f1556939e16c3aab29c531d1"
+  },
+  "a2a-card-sign-v01/s5-rule1-seven-inputs": {
+   "referee": "a2a_card_readings",
+   "cases": 20,
+   "cases_sha256": "676fff97aaaa54fcc5360e353fb067c80f3c411f3ece701b06e7e0800612773c"
+  },
+  "a2a-task-evidence-canon-v0/codepoint-ascii-integer": {
+   "referee": "batch_canonical_referee",
+   "cases": 7,
+   "cases_sha256": "7e69247a35b95ce10e970d22808d61f5d8a6b4096f44672eae3f9abdcb7193fa"
+  },
+  "a2a-task-evidence-canon-v0/reference": {
+   "referee": "batch_canonical_referee",
+   "cases": 7,
+   "cases_sha256": "79bca449187f765fb16126fb1669b31d40f0d1aa0836ecfc7d030ea84d62572a"
+  },
+  "a2a-task-evidence-canon-v0/rfc8785": {
+   "referee": "batch_canonical_referee",
+   "cases": 7,
+   "cases_sha256": "7a3fc7b6bbdaf0956fab9784903ed80e5d2a1303e8920da1152ce2979891372f"
+  },
+  "check-payment-v0": {
+   "referee": "batch_payment_referee",
+   "cases": 7,
+   "cases_sha256": "7dc73ffaae0ded33cfc1b34cce5d2bee0b2e4a3a0a017e60dd7a1cb3a83c2329"
+  },
+  "check-payment-v1": {
+   "referee": "batch_payment_referee",
+   "cases": 9,
+   "cases_sha256": "fa15c26d25993e8eb0d2b36e2b3494d2d2cbdf95d4cfcf6c3beaca39cabb6489"
+  },
+  "cll-03-signature-v1": {
+   "referee": "batch_cll_referee",
+   "cases": 26,
+   "cases_sha256": "c1693b439fecdf7d9819f411424eea55447039244d903d54aaba0cbb6d29ed44"
+  },
+  "cll-checkpoint-conformance-pre03-v1/ed25519-cose": {
+   "referee": "batch_cll_referee",
+   "cases": 14,
+   "cases_sha256": "25a165d314489d143c950e97a117173b92af6f180e1d366987ada643abe1f53b"
+  },
+  "cll-checkpoint-conformance-pre03-v1/ed25519-raw": {
+   "referee": "batch_cll_referee",
+   "cases": 54,
+   "cases_sha256": "8118516298b19e1cc4b52f0242b12a4fcea12f8dd70def43f6f1852c8beddf23"
+  },
+  "cll-checkpoint-conformance-pre03-v1/outcome": {
+   "referee": "batch_cll_referee",
+   "cases": 537,
+   "cases_sha256": "252415e48543835e440f39db277ea789a8430a2664a85886eba8f3c411bf07ec"
+  },
+  "cll-checkpoint-conformance-pre03-v1/receipt": {
+   "referee": "batch_cll_referee",
+   "cases": 90,
+   "cases_sha256": "c202e4619dc8a2585e07e78bc9ffb752f5fc2dcf0675b4a16c50c2230b29d8c4"
+  },
+  "erc8404-rvr-canonical-json-v0": {
+   "referee": "batch_canonical_referee",
+   "cases": 38,
+   "cases_sha256": "5e2e7ad934d4dbaff9909ebefe2f465c83b675704665412115e8c45ad8d3feb6"
+  },
+  "erc8404-v4-lab-v0": {
+   "referee": "batch_v4lab_referee",
+   "cases": 109,
+   "cases_sha256": "8c2dd8048388ce07d21003ee04d0115d2fa26133dfb1a694dc1f25527d0ee9f7"
+  },
+  "mhw-0-b8868ae": {
+   "referee": "batch_mhw_referee",
+   "cases": 10,
+   "cases_sha256": null,
+   "fixed_by": "the commit in the corpus name, built during the run"
+  },
+  "musubi-approval-v2": {
+   "referee": "batch_approval_referee",
+   "cases": 9,
+   "cases_sha256": "c5433e85e6f5ff137b9deb697e44f0b8bc8b83efe0c7f35d242d9699f0c2863d"
+  },
+  "nenrin-cll-proofs-v1/mmr_consistency": {
+   "referee": "batch_trace_referee",
+   "cases": 12,
+   "cases_sha256": "2ca8d51af6b6b1959408cd12d96ce3b53f77e647ecf8c497482b07bae95d77dc"
+  },
+  "nenrin-cll-proofs-v1/mmr_inclusion": {
+   "referee": "batch_trace_referee",
+   "cases": 14,
+   "cases_sha256": "839b1700c12691bad5fe9b20118e6a56d2e866f4a85481aa24f6e86666dc632b"
+  },
+  "nenrin-conformance-v0-pinned": {
+   "referee": "batch_referee",
+   "cases": 45,
+   "cases_sha256": "f29884d90f510009525b67507c63bfbfb09cfe8424cd0de91e3e6e3998c20156"
+  },
+  "nenrin-interop-v0": {
+   "referee": "batch_referee",
+   "cases": 5,
+   "cases_sha256": "f7cccc79ac949a1b946acb8f7555f67612205d75546220f04272fce663be34ad"
+  },
+  "nenrin-interop-v0.1": {
+   "referee": "batch_referee",
+   "cases": 13,
+   "cases_sha256": "5b59a38e86ade3c1b12150ab100078cd9f6327c9a9081d430711b57e1b29a90d"
+  },
+  "nenrin-interop-v0.2-action-presence": {
+   "referee": "batch_referee",
+   "cases": 9,
+   "cases_sha256": "bcb73af077d15e00541c7cc2fde92a689914bad6e48e6b3d95451cf3ad80cbf4"
+  },
+  "nenrin-interop-v0.2-edge": {
+   "referee": "batch_referee",
+   "cases": 36,
+   "cases_sha256": "fe631274c55d69ca829a27ee332b2cadccc34973ae22dffacf42990984923ea0"
+  },
+  "nenrin-interop-v0.3-own-proto": {
+   "referee": "batch_referee",
+   "cases": 7,
+   "cases_sha256": "abcff7cb6b61514a2f1d01dfa3127a9d02f8c31e2aa563662f298334c2a012cc"
+  },
+  "nenrin-interop-v0.3-survivors": {
+   "referee": "batch_referee",
+   "cases": 9,
+   "cases_sha256": "b3cb67ff56dbda692382f67e5cf64af9882a3668d799181d345af1c2bcb68094"
+  },
+  "nenrin-interop-v0.4-second-kill": {
+   "referee": "batch_referee",
+   "cases": 9,
+   "cases_sha256": "8fa27b23ad609ebe56e7079f3d44cf24870e4786c2c34480f761f10a958d8368"
+  },
+  "nenrin-trace-bind-v0": {
+   "referee": "batch_referee",
+   "cases": 28,
+   "cases_sha256": "38ed100a0ffdc4d8f41e6f93575883afc1cc9dab1bd7ed70c86909e2489bbef4"
+  },
+  "nenrin-trace-intake-v0": {
+   "referee": "batch_referee",
+   "cases": 28,
+   "cases_sha256": "686ee6f596b9830f845795c1ebfb400e4a2907d07ed09e05c0c006834f21f54d"
+  },
+  "nenrin-trace-span-v0": {
+   "referee": "batch_referee",
+   "cases": 16,
+   "cases_sha256": "8c138aa68680aaba327c9ab196ff5edcabb66444e426aa2be3735d15b9790c8a"
+  },
+  "nosai-agentavow-2026-12-reveal": {
+   "referee": "batch_avow_referee",
+   "cases": 6,
+   "cases_sha256": "10c590bb63a4f0a1b113200971719016a0c938e3d632a9708ea81dbbab137e8c"
+  },
+  "nosai-kvrm-receiptos-v1-1691f0d0": {
+   "referee": "batch_receiptos_referee",
+   "cases": 3,
+   "cases_sha256": "9430f2861b175843b08375ab1ef61f8470c5a1c4d5fcfd28915b74bc2b89e80f"
+  },
+  "order-lost-ack-v0": {
+   "referee": "batch_lostack_referee",
+   "cases": 10,
+   "cases_sha256": "d73b0492d58f3fa7178d1252c8dc3f2c99e80131aee5b3829b009ddbfcd13788"
+  },
+  "order-second-approval-v0": {
+   "referee": "batch_lostack_referee",
+   "cases": 8,
+   "cases_sha256": "aa1a465c9613bf93f8ca6784d9d00ae7a7332a6d2979c4edbaa99ac2bc15d861"
+  },
+  "trace-anchor-inclusion-v1": {
+   "referee": "batch_trace_referee",
+   "cases": 27,
+   "cases_sha256": "daf6fbb303534c733be0ed726787088b251156826f24a4a26c85ae476741dba9"
+  },
+  "trace-canonicalization-v1": {
+   "referee": "batch_trace_referee",
+   "cases": 4,
+   "cases_sha256": "b467f849e7e642fdcaa3213e39712ac829216c51e044dec2594647df2f87d706"
+  },
+  "trace-policy-resolution-v1": {
+   "referee": "batch_trace_referee",
+   "cases": 13,
+   "cases_sha256": "9a1b4010bacc4af844b10710fa9f40247af9e6c04f66d7048aed2ceaa160f58f"
+  },
+  "trace-registry-verifier-v1/batch_inclusion": {
+   "referee": "batch_trace_referee",
+   "cases": 16,
+   "cases_sha256": "b5f31ba25069a773a78cfe1a9feb1de4ba19c3df5293286780651186841b62d8"
+  },
+  "trace-registry-verifier-v1/checkpoint_signature": {
+   "referee": "batch_trace_referee",
+   "cases": 3,
+   "cases_sha256": "5c91a8d63c0c98b8e8e2341d15b0a03e75e0f6e349f70791ebe119e577149b12"
+  },
+  "trace-registry-verifier-v1/mmr_consistency": {
+   "referee": "batch_trace_referee",
+   "cases": 2,
+   "cases_sha256": "fc6c2911381cacf8b9e5509e123fa0dea42d63e61e73a76f7eafd99390d8cf9b"
+  },
+  "trace-registry-verifier-v1/mmr_inclusion": {
+   "referee": "batch_trace_referee",
+   "cases": 3,
+   "cases_sha256": "8b55fa5c28d9febb0d20cfbe42b8e5890681c2b88503d41ca847dba772b8c1d5"
+  },
+  "trace-registry-verifier-v1/producer_signature": {
+   "referee": "batch_trace_referee",
+   "cases": 4,
+   "cases_sha256": "f194ceceaf7afc1d0cac2d828e6a610ad571c7c26ce41ebd4d09167614c09120"
+  },
+  "vate-nenrin-s3-crosswalk-v0": {
+   "referee": "crosswalk_findings",
+   "cases": 3,
+   "cases_sha256": "65e1307bb6332a1d4d8f5313571232367f476c7bd9d429b7141e8df2f30fb374"
+  },
+  "verdict-record-03-a867a23": {
+   "referee": "batch_vr_referee",
+   "cases": 91,
+   "cases_sha256": null,
+   "fixed_by": "the commit in the corpus name, built during the run"
+  },
+  "x402-delivered-resource-v0": {
+   "referee": "batch_receipt_referee",
+   "cases": 12,
+   "cases_sha256": "f8760516224738d3e0161535c11831f88e55d94813f09d5b5fc1b042c2b87552"
+  },
+  "x402-delivered-resource-v1": {
+   "referee": "batch_receipt_referee",
+   "cases": 14,
+   "cases_sha256": "2ef2c14df544203e7aa49b7f8484cf67b1e8324f2fcd2f9a67c90e28abc9bd14"
+  }
+ },
+ "corpus_count": 51
+}

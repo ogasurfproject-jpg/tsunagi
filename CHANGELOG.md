@@ -3,6 +3,57 @@
 Each release is a tag on the commit that adds its manifest in [`releases/`](releases/). How releases work:
 [RELEASING.md](RELEASING.md).
 
+## v0.2.0
+
+This release fixes the corpora, the reusable workflow and the registry as the board ran them on 2026-12-24 (board commit
+`9c0944e`, the sha256 of `ops/tsunagi/board.json` at that commit
+`53a598a2290dffa07b1412928f83e7e2e3eb5ef36eec7623ab2ca1e1cc1fc2ec`, measured on repository commit `5e2fbdd`): 145 runs
+of 51 implementations, 144 reproducing every expected answer, 133 of them scored by the board itself, 79 of them by
+outside authors and organizations, and 46 pairs of implementations compared vector by vector. The other one,
+`hs-vr03-reader` on `verdict-record-03-a867a23`, reproduces 90 of the 91 expected answers; the only difference is
+`c03-entry-uppercase-hex`, a known difference whose reason is kept on the board in `board.json`.
+
+- 51 corpora a single row can be scored on, each with its referee, its number of cases and the sha256 of its cases (or,
+  for a corpus built during a run, the commit in its name) in [`releases/v0.2.0.json`](releases/v0.2.0.json). Compared
+  with v0.1.0 by `release_manifest.py compare`: added `a2a-card-sign-v01/s1-default-valued`,
+  `a2a-card-sign-v01/s2-absent-required`, `nosai-agentavow-2026-12-reveal`, `nosai-kvrm-receiptos-v1-1691f0d0`,
+  `order-second-approval-v0`, `verdict-record-03-a867a23`; removed none; changed under the same name none.
+- Rows added to `tools/tsunagi/implementations.json`: `hs-order-second-approval-python`, `hs-order-second-approval-js`,
+  `hs-vr03-reader`, `diggertydog-vrcheck`, `agentnomos-nomos-trust-chain-verifier`, `pipavlo82-receiptos-v1-control`,
+  `pipavlo82-receiptos-v1-current`, `agentavow-nosai-2026-12-control`, `agentavow-nosai-2026-12-current`. Removed: none.
+- The four official A2A SDKs (a2a-python, a2a-js, a2a-go and a2a-dotnet), measured in four ways:
+  - common form ([`tools/tsunagi/common_form/`](tools/tsunagi/common_form/README.md)): an Agent Card that every reading of
+    section 8.4.1 signs the same way, the check for it, and what each SDK answers on such cards;
+  - candidate (`.github/workflows/tsunagi-candidate.yml`): one commit of an SDK on the 63 signed Agent Cards of
+    a2a-card-sign-v01, compared with its main branch, started by hand;
+  - served card ([`tools/tsunagi/served_card/`](tools/tsunagi/served_card/README.md)): what each SDK's server writes and
+    whether each SDK's client accepts it, on cards made for the purpose;
+  - census (`tools/tsunagi/common_form/census.py`): the Agent Cards a public registry lists, counted every week. It keeps
+    counts and the sha256 of the whole frame, never a card, a name or an address.
+- The common form check as one step of a GitHub workflow
+  (`ogasurfproject-jpg/tsunagi/tools/tsunagi/common_form@FULL_COMMIT_SHA`), and as the packages a2a-common-form 0.2.1 on
+  [PyPI](https://pypi.org/project/a2a-common-form/0.2.1/) and
+  [npm](https://www.npmjs.com/package/a2a-common-form/v/0.2.1). With `--write`, it writes the card out again in common
+  form, for its author to sign, leaving out the signatures and only members that say nothing under A2A 1.0; where only the
+  author can decide, it writes no card and names the place. In 0.2.1, `--write` writes a card close to the 1 MiB limit on
+  one line, so that the card it writes can be read again, and names `size` when even one line is too large; and the same
+  check runs in a browser, with nothing to install, at <https://ogasurfproject-jpg.github.io/tsunagi/agent-card/>.
+- A proposal, not part of the official A2A conformance suite: six Agent Card signature tests for ACTS
+  ([`tools/tsunagi/acts/`](tools/tsunagi/acts/README.md)), run with the official runner on the official Python, JavaScript
+  and Go SDKs.
+
+Other changes since v0.1.0 are in the git log.
+
+A correction to the v0.1.0 entry below: the digest it gives for `board.json` is the `board_sha256` written inside that
+file, which covers the rest of its contents. The sha256 of the file itself at that commit is
+`c14c71088f5e3703af48a901082ce6790950b559799d40ad934b6ccce8602925`.
+
+Known limits: one maintainer; some reference rows and corpora are fetched from the founding repository at a pinned
+commit (ogasurfproject-jpg/horizon-shield `8399831b`, in `tools/tsunagi/hs_pin.json`); the MHW-0 and verdict record
+corpora are built during a run, so the manifest fixes them by the commit in their names, not by a digest; the served
+card table and the candidate use cards made for the purpose, so their counts are not rates of anything in use; a
+registry is not the whole of the cards in use, and a card listed there need not be in use.
+
 ## v0.1.0
 
 The first tagged release. It fixes the corpora, the reusable workflow and the registry as the board ran them on
