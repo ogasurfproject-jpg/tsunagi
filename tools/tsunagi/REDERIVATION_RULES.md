@@ -6,12 +6,18 @@ are written before the first outside re-derivation, so that no single person, on
 board says. The keep job applies them with `tools/tsunagi/tally_rederivations.py`; the tests in
 `tools/tsunagi/test_tally_rederivations.py` cover each rule below.
 
+The sentence on one run in rule 1 was added before any outside row was counted (this file's history has the day). It
+changes no count made so far, so the version stays v0; a change after the first outside row is counted will be a new
+version.
+
 ## Which rows are counted
 
 1. **Named rows only.** A row is shown only when its attestation verifies and its signing certificate names the
    calling repository, the re-derive workflow file at the pinned commit, the run (run id and attempt), a GitHub-hosted
    runner, and the sha256 of the result statement. A row whose certificate does not check is not shown. The row is
-   read from the certificate, never from what a pull request says about itself.
+   read from the certificate, never from what a pull request says about itself. One run is one row: a row that names
+   a run (run id and attempt) that an earlier row of the file already names is shown once and counted once, and the
+   others are listed as dropped, with the reason.
 2. **Public clock or not.** A row from a public repository carries a public transparency log time
    (rekor.sigstore.dev) and is shown as `public`. A row from a private repository is signed through GitHub's own
    Sigstore instance, has no public log entry, and is shown as `named, no public clock`. Both kinds are counted by
