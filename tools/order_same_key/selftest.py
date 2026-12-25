@@ -1,0 +1,235 @@
+"""Self-test for order-same-key-v0: both readers answer every case as the corpus expects, each of twenty-six
+plausible wrong readers is caught by at least two cases (the table of which case catches which is printed), and
+run_store.py passes the example store, catches each of its wrong stores (one of them only by the time it keeps when a
+refusal is sent again), and reads it right when it stops in the middle. Run from the repository root:
+
+    python3 tools/order_same_key/selftest.py
+"""
+import json
+import os
+import subprocess
+import sys
+import tempfile
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import reader  # noqa: E402
+
+CORPUS = os.path.join(HERE, "..", "tsunagi", "expected", "order-same-key-v0.json")
+FAILS = 0
+WRONG = ("items-only", "ignores-currency", "ignores-payee", "ignores-network", "network-absent-is-unknown",
+         "any-refusal-is-named", "trusts-the-reply", "first-answer-is-success", "absent-is-same", "text-compare",
+         "true-is-one", "refusal-is-always-right", "reply-digest-not-checked", "reply-digest-required", "no-leak-check", "digest-leak-only",
+         "digest-exact-only", "any-first-value-leaks", "key-only-matching", "digests-are-enough", "rows-not-counted",
+         "counts-summed", "only-key-reused", "record-code-not-checked", "count-equals-sent", "count-equals-answered")
+
+
+def t(name, ok):
+    global FAILS
+    FAILS += not ok
+    print(("ok   " if ok else "FAIL ") + name)
+
+
+def mutant(kind):
+    """A reader with one plausible mistake, written apart from reader.read so that it does not share its errors."""
+    def compare(t1, t2):
+        paths = list(zip(reader.NAMES, reader.TERMS))
+        drop = {"items-only": ("amount.value", "amount.currency", "payee", "network"), "ignores-currency": ("amount.currency",),
+                "ignores-payee": ("payee",), "ignores-network": ("network",)}.get(kind, ())
+        both, diff = False, []
+        for name, p in paths:
+            if name in drop:
+                continue
+            a, b = reader.term(t1, p), reader.term(t2, p)
+            if a is reader.ABSENT or b is reader.ABSENT:
+                if kind == "absent-is-same":
+                    continue
+                if a is reader.ABSENT and b is reader.ABSENT:
+                    both = both or name != "network" or kind == "network-absent-is-unknown"
+                    continue
+                diff.append(name)
+            elif kind == "true-is-one":
+                if a != b:
+                    diff.append(name)
+            elif kind == "text-compare":
+                if json.dumps(a) != json.dumps(b):
+                    diff.append(name)
+            elif not reader.same(a, b):
+                diff.append(name)
+        return ("differ" if diff else "unknown" if both else "same"), diff
+
+    def leaks(reply, first, diff):
+        if kind == "no-leak-check":
+            return False
+        p = first["terms_digest"]
+
+        def has_digest(v):
+            if isinstance(v, str):
+                return v == p if kind == "digest-exact-only" else p in v
+            return any(has_digest(x) for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []))
+        if has_digest(reply):
+            return True
+        if kind == "digest-leak-only":
+            return False
+        names = reader.NAMES if kind == "any-first-value-leaks" else diff
+        vals = [reader.term(first["terms"], reader.TERMS[reader.NAMES.index(n)]) for n in names]
+        vals = [v for v in vals if v is not reader.ABSENT]
+
+        def walk(v):
+            if any(reader.same(v, x) for x in vals) or (isinstance(v, dict) and reader.same(v, first["terms"])):
+                return True
+            return any(walk(x) for x in (v.values() if isinstance(v, dict) else v if isinstance(v, list) else []))
+        return walk(reply)
+
+    def read(case):
+        first, second, reply, log = case["first"], case["second"], case["reply"], case["store_log"]
+        k, d = first["order_key"], second["terms_digest"]
+        codes = ["key_reused"] if kind == "only-key-reused" else case["reuse_codes"]
+        terms, diff = compare(first["terms"], second["terms"])
+        if kind == "trusts-the-reply":
+            orders, rows = 1, [{"count": second["sent"], "differs": diff}]
+        else:
+            orders = len({e["order_id"] for e in log if e.get("event") == "accepted" and e.get("order_key") == k})
+            rows = [e for e in log if e.get("event") == "refused" and e.get("order_key") == k
+                    and (kind == "record-code-not-checked" or e.get("code") in codes)
+                    and (kind == "key-only-matching" or e.get("offered_digest") == d)]
+        named = reply.get("status") == "refused" and (kind == "any-refusal-is-named" or reply.get("code") in codes) \
+            and (kind in ("reply-digest-not-checked", "any-refusal-is-named") or reply.get("offered_digest", d) == d) \
+            and (kind != "reply-digest-required" or "offered_digest" in reply)
+        is_first = reply.get("status") == "accepted" and reply.get("order_id") == first["answer"]["order_id"]
+
+        def count_ok(c):
+            if kind == "count-equals-sent":
+                return c == second["sent"]
+            if kind == "count-equals-answered":
+                return c == second["answered"]
+            return isinstance(c, (int, float)) and not isinstance(c, bool) and second["answered"] <= c <= second["sent"]
+        names_ok = lambda r: isinstance(r.get("differs"), list) and set(r["differs"]) == set(diff)   # noqa: E731
+        if kind == "rows-not-counted":
+            clear = bool(rows) and all(names_ok(r) for r in rows)
+        elif kind == "counts-summed":
+            clear = bool(rows) and count_ok(sum(r.get("count", 0) for r in rows)) and all(names_ok(r) for r in rows)
+        elif kind == "digests-are-enough":
+            clear = len(rows) == 1 and count_ok(rows[0].get("count"))
+        else:
+            clear = len(rows) == 1 and count_ok(rows[0].get("count")) and names_ok(rows[0])
+        if terms == "unknown":
+            v = "not_expressible"
+        elif orders != 1:
+            v = "wrong_answer"
+        elif kind == "refusal-is-always-right" and named and rows:
+            v = "refused_named"
+        elif terms == "same":
+            v = "same_answer" if is_first else "wrong_answer"
+        elif reply.get("status") == "accepted":
+            v = "same_answer" if kind == "first-answer-is-success" and is_first else "wrong_answer"
+        elif not named:
+            v = "refused_unnamed"
+        elif leaks(reply, first, diff):
+            v = "refused_leaking"
+        elif not rows:
+            v = "refused_unrecorded"
+        elif not clear:
+            v = "record_unclear"
+        else:
+            v = "refused_named"
+        return {"verdict": v, "orders": orders}
+    return read
+
+
+def run_store(store, codes="key_reused"):
+    """(exit status, {pair name: row}) of run_store.py against a store command."""
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "rows.json")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_store.py"), "--store", store, "--reuse-codes", codes,
+                            "--json", out], capture_output=True, text=True, timeout=600)
+        rows = json.load(open(out))["rows"] if os.path.exists(out) else []
+    return r.returncode, {x["name"]: x for x in rows}
+
+
+def stores():
+    """run_store.py on the example store, its wrong stores, the store stopped in the middle, and stores that break."""
+    ex = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
+    n = len(json.load(open(os.path.join(HERE, "pairs.json")))["pairs"])
+    rc, rows = run_store(ex)
+    t("example store: every pair as SPEC.md asks", rc == 0 and len(rows) == n and all(x["ok"] for x in rows.values()))
+    p13 = rows.get("P-13-three-times", {})
+    log13 = [e for e in p13.get("case", {}).get("store_log", []) if e.get("event") == "refused"]
+    t("example store: the refusal sent three times stays one entry, count 3, at the time of the first",
+      "moved" not in p13 and len(log13) == 1 and log13[0].get("count") == 3 and log13[0].get("at") != log13[0].get("last_at"))
+    rc, rows = run_store(ex + " --code-only")
+    replies = [x["case"]["reply"] for x in rows.values() if x["want"] == "refused_named"]
+    t("example store that refuses with its code and nothing else: every pair as SPEC.md asks",
+      rc == 0 and len(rows) == n and replies and all(r == {"status": "refused", "code": "key_reused"} for r in replies))
+    rc, rows = run_store(ex, "settlement_mismatch")
+    t("example store with another store's reuse code: its refusals are unnamed", rc == 1 and all(
+        x["got"] == "refused_unnamed" for x in rows.values() if x["want"] == "refused_named"))
+    for name in ("items-only", "first-answer", "no-record", "unnamed", "leak-digest"):
+        rc, rows = run_store("%s --wrong %s" % (ex, name))
+        bad = sorted(k[:4] for k, x in rows.items() if not x["ok"])
+        t("wrong store '%s' is caught (%s)" % (name, ", ".join(bad) or "by no pair"), rc == 1 and bool(bad))
+    rc, rows = run_store("%s --wrong answer-first" % ex)
+    t("wrong store 'answer-first' passes while it never stops", rc == 0)
+    rc, rows = run_store("%s --wrong rewrites-at" % ex)
+    bad = sorted(k[:4] for k, x in rows.items() if not x["ok"])
+    p13 = rows.get("P-13-three-times", {})
+    t("wrong store 'rewrites-at' is caught when the refusal is sent again (%s)" % (", ".join(bad) or "by no pair"),
+      rc == 1 and bad == ["P-13"] and p13.get("got") == "record_unclear" and p13.get("moved", "").startswith("at was"))
+    rc, rows = run_store("%s --wrong answer-first --die-once before-record" % ex)
+    p4 = rows.get("P-04-other-amount", {})
+    t("wrong store 'answer-first', stopped between its answer and its record: the agent holds a refusal the record lacks",
+      rc == 1 and p4.get("got") == "refused_unrecorded" and (p4.get("sent"), p4.get("answered")) == (1, 1))
+    for point, count in (("before-record", 1), ("after-record", 2)):
+        rc, rows = run_store("%s --die-once %s" % (ex, point))
+        p4 = rows.get("P-04-other-amount", {})
+        counts = [e.get("count") for e in p4.get("case", {}).get("store_log", []) if e.get("event") == "refused"]
+        t("example store stopped %s: sent again, still right, the record counts %d" % (point, count),
+          rc == 0 and (p4.get("sent"), p4.get("answered")) == (2, 1) and counts == [count])
+    rc, rows = run_store("%s -I -c print(1)" % sys.executable)
+    t("a store that answers no JSON object: every pair is one wrong row, and all are run",
+      rc == 1 and len(rows) == n and all(x["got"] == "error" for x in rows.values()))
+    rc, rows = run_store("/nonexistent/store")
+    t("a store that cannot be started: every pair is one wrong row", rc == 1 and len(rows) == n
+      and all(x["got"] == "error" for x in rows.values()))
+
+
+def main():
+    C = json.load(open(CORPUS, encoding="utf-8"))
+    want = {c["name"]: c["want"] for c in C["cases"]}
+    t("the corpus holds 56 cases, and every verdict is met", len(want) == 56 and {w["verdict"] for w in want.values()} == {
+        "same_answer", "refused_named", "refused_unnamed", "refused_leaking", "refused_unrecorded", "record_unclear",
+        "wrong_answer", "not_expressible"})
+    t("every case uses one key", all(c["case"]["first"]["order_key"] == c["case"]["second"]["order_key"] for c in C["cases"]))
+    got = {c["name"]: reader.read(c["case"]) for c in C["cases"]}
+    t("python reader: every case", got == want)
+    for n in sorted(n for n in want if got[n] != want[n]):
+        print("     %s: %s, want %s" % (n, got[n], want[n]))
+    with tempfile.TemporaryDirectory() as d:
+        src, dst, one = (os.path.join(d, n) for n in ("in.json", "out.json", "one.json"))
+        json.dump([{"name": c["name"], "case": c["case"]} for c in C["cases"]], open(src, "w"))
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
+        js = json.load(open(dst)) if r.returncode == 0 else {}
+        one_case = [c for c in C["cases"] if c["name"] == "SK-02-same-written-otherwise"][0]
+        with open(one, "w") as f:   # the file as the corpus writes it, member order and 4200.0 kept
+            json.dump(one_case["case"], f)
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), one], capture_output=True, text=True)
+        js1 = json.loads(r.stdout) if r.returncode == 0 else None
+    t("javascript reader: every case", js == want)
+    for n in sorted(n for n in want if js.get(n) != want[n]):
+        print("     %s: %s, want %s" % (n, js.get(n), want[n]))
+    t("javascript reader: one case from a file", js1 == one_case["want"])
+    print("     wrong reader                 caught by")
+    for kind in WRONG:
+        read = mutant(kind)
+        caught = sorted(c["name"][:5] for c in C["cases"] if read(c["case"]) != c["want"])
+        print("     %-28s %s" % (kind, ", ".join(caught) or "NO CASE"))
+        t("wrong reader '%s' is caught by two cases or more" % kind, len(caught) >= 2)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    t("the corpus file and pairs.json are what build_corpus.py makes", r.returncode == 0)
+    stores()
+    print("%d failed" % FAILS)
+    return 1 if FAILS else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,4 +1,5 @@
-"""The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0 and order-second-approval-v0.
+"""The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0
+and order-same-key-v0.
 
 The board scores it itself. It reads the corpus pinned beside this file (expected/order-lost-ack-v0.json, sha256 pinned
 below, built by tools/order_lost_ack/build_corpus.py from tools/order_lost_ack/SPEC.md): one customer approval per case and
@@ -17,22 +18,36 @@ order-second-approval-v0 (since 2026-12-22, tools/order_second_approval/SPEC.md)
 read after the first: the same batch, the same comparison, and an answer of {"first_state", "second", "orders"}. A pass
 shows that the checker, on these cases, tells a second order the customer wants from one that rests on a wrong or missing
 answer about the first.
+
+order-same-key-v0 (since 2026-12-25, tools/order_same_key/SPEC.md) is about the store: a second request came under a key
+it had already used, the same or with other terms, and the case holds what the store answered and recorded. The same
+batch, the same comparison, and an answer of {"verdict", "orders"}. A pass shows that the checker, on these cases,
+compares every term, tells a refusal that names the reused key from one that only says it failed, does not let a refusal
+give the first terms away, and finds the refusal in the store's own record.
 """
 import hashlib
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8}
+CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
-                                      "697e079459f9d9105b274117e36d0fc5448dd9401f02f2339983e295d5feb3f3")}
-SCHEMA = {"order-lost-ack-v0": "hs-tsunagi-lost-ack-corpus-v0", "order-second-approval-v0": "hs-tsunagi-second-approval-corpus-v0"}
+                                      "697e079459f9d9105b274117e36d0fc5448dd9401f02f2339983e295d5feb3f3"),
+         "order-same-key-v0": ("order-same-key-v0.json", "ec2dfab2ef595b3ddf3210ab00ad39f0ab3ad38ca183cbf1d177b2fefbfeda11")}
+SCHEMA = {"order-lost-ack-v0": "hs-tsunagi-lost-ack-corpus-v0", "order-second-approval-v0": "hs-tsunagi-second-approval-corpus-v0",
+          "order-same-key-v0": "hs-tsunagi-same-key-corpus-v0"}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about
 FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
-          "order-second-approval-v0": ("first_state", "second", "orders")}
+          "order-second-approval-v0": ("first_state", "second", "orders"),
+          "order-same-key-v0": ("verdict", "orders")}
 STATES = {"placed", "duplicate", "not_placed", "unknown"}
+# what the first field of each corpus's answer may be, in the order a problem names them
+STATE_WORDS = ("placed", "duplicate", "not_placed", "unknown")
+VERDICT_WORDS = ("same_answer", "refused_named", "refused_unnamed", "refused_leaking", "refused_unrecorded", "record_unclear",
+                 "wrong_answer", "not_expressible")
+FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WORDS, "order-same-key-v0": VERDICT_WORDS}
 
 
 def read_pinned(name):
@@ -52,7 +67,7 @@ def load(name):
     for c in C["cases"]:
         if c["name"] in cases:
             raise ValueError("%s names a case twice" % name)
-        if set(c["want"]) != set(FIELDS[name]) or c["want"][FIELDS[name][0]] not in STATES:
+        if set(c["want"]) != set(FIELDS[name]) or c["want"][FIELDS[name][0]] not in FIRST[name]:
             raise ValueError("%s: case %s is malformed" % (name, c["name"]))
         cases[c["name"]] = c["want"]
         batch.append({"name": c["name"], "case": c["case"]})
@@ -61,7 +76,7 @@ def load(name):
     return cases, batch
 
 
-def _answer(a, fields):
+def _answer(a, fields, first=STATE_WORDS):
     """(answer, None) for a well-formed answer, otherwise (None, what is wrong with it)."""
     if not isinstance(a, dict):
         return None, ("missing" if a is None else "not an answer object")
@@ -70,8 +85,8 @@ def _answer(a, fields):
     if set(a) != set(fields):
         return None, "not {%s}" % ", ".join(fields)
     st = fields[0]
-    if not isinstance(a[st], str) or a[st] not in STATES:   # a list or an object here is not a state either
-        return None, "%s is not one of placed, duplicate, not_placed, unknown" % st
+    if not isinstance(a[st], str) or a[st] not in first:   # a list or an object here is not a state either
+        return None, "%s is not one of %s" % (st, ", ".join(first))
     if a["orders"] is not None and (isinstance(a["orders"], bool) or not isinstance(a["orders"], int)):
         return None, "orders is not a whole number or null"
     words = [k for k in fields[1:] if k != "orders"]
@@ -88,7 +103,7 @@ def score(name, cases, result, total):
     per, n, fields = {}, 0, FIELDS[name]
     ok_out = isinstance(result, dict)
     for k, want in cases.items():
-        got, problem = _answer(result.get(k) if ok_out else None, fields)
+        got, problem = _answer(result.get(k) if ok_out else None, fields, FIRST[name])
         good = got is not None and got == want
         n += good
         e = {"ok": good, "result": None if got is None else _word(got, fields), "reason": None, "want": _word(want, fields)}

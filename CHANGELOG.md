@@ -3,6 +3,16 @@
 Each release is a tag on the commit that adds its manifest in [`releases/`](releases/). How releases work:
 [RELEASING.md](RELEASING.md).
 
+## Unreleased
+
+- New corpus `order-same-key-v0` (56 cases, refereed by the board with the order corpora): what a store answers and
+  records when a key it has used comes back with the same or other terms. `tools/order_same_key/run_store.py` puts a
+  running store to the same question, with a small SQLite example store and its wrong versions.
+- `tsunagi-preview` also runs when a pull request changes only `tools/order_lost_ack/`, `tools/order_second_approval/` or
+  `tools/order_same_key/`, whose self-tests it runs.
+- `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
+  `board.json`, instead of calling it the sha256 of `board.json`.
+
 ## v0.2.0
 
 This release fixes the corpora, the reusable workflow and the registry as the board ran them on 2026-12-24 (board commit
