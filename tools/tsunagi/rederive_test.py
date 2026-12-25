@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Offline tests: making a night's board again (rederive.py), the receipts read from attestations
 (rederive_receipts.py), and the anchors the keep job accepts (board_anchor.py). Nothing here reaches the network."""
-import base64, copy, hashlib, importlib.util, json, os, shutil, sys, tempfile
+import base64, copy, hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -102,6 +102,28 @@ t("an answer the night cut to a note: made again in full, it is cut the same way
 ra = cut_a["runs"][ic]
 ra["per_vector"][sorted(ra["per_vector"])[0]]["extra"] = "x" * 10
 t("...and when its bytes differ, the cut note's length differs and the cell is listed", RD.verdict(cut_b, cut_a)["verdict"] == "differs")
+
+# A float or a big integer in a cell is kept as its JSON text, so the result survives actions/attest, which writes the
+# predicate again with JSON.stringify (node, as the action does), and the receipt reads the subject's bytes back.
+fl = copy.deepcopy(board)
+fr = fl["runs"][0]
+fr["per_vector"] = {"f-1": {"ok": True, "got": 2.0, "big": 9007199254740993, "tiny": 1e-07, "half": 0.5}}
+fl2 = copy.deepcopy(fl)
+fl2["runs"][0]["per_vector"]["f-1"].update(got=3.0, big=9007199254740995, tiny=2e-07, half=1.5)
+vf = RD.verdict(fl, fl2, "a" * 40, "b" * 40)
+rawf = RD.result_bytes(vf)
+vals = [m["board"] for m in vf["mismatches"]] + [m["rederived"] for m in vf["mismatches"]]
+t("a float or an integer above 2^53 - 1 in a cell is kept as its JSON text in the result",
+  vf["verdict"] == "differs" and {"json": "2.0"} in vals and {"json": "9007199254740993"} in vals and {"json": "1e-07"} in vals)
+node = shutil.which("node")
+if node:
+    rt = subprocess.run([node, "-e", "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>process.stdout.write(JSON.stringify(JSON.parse(s))))"],
+                        input=rawf, capture_output=True)
+    back = json.loads(rt.stdout.decode("utf-8"))
+    t("...and after JSON.parse and JSON.stringify in node, its canonical bytes are still the subject's",
+      rt.returncode == 0 and RD.result_bytes(back) == rawf)
+else:
+    print("skip the node round trip (no node here)")
 
 # ---- receipts read from the attestation
 REPO, SUBJ = "someone/their-ci", None

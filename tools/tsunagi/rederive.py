@@ -114,6 +114,23 @@ def cell_key(cell):
     return "board|", cell
 
 
+MAX_SAFE = 2 ** 53 - 1
+
+
+def stable(v):
+    """A cell's value as it survives the attestation. actions/attest reads the predicate file with JSON.parse and writes
+    it again with JSON.stringify, so 1.0 comes back as 1, an integer above 2^53 - 1 as another number, and 1e-07 as
+    1e-7: the predicate would then no longer be the subject's bytes, and the receipt would not be read. A float, or an
+    integer beyond 2^53 - 1, anywhere inside is kept as {"json": its JSON text}; every other value is kept as it is."""
+    if isinstance(v, float) or (isinstance(v, int) and not isinstance(v, bool) and abs(v) > MAX_SAFE):
+        return {"json": json.dumps(v)}
+    if isinstance(v, dict):
+        return {k: stable(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [stable(x) for x in v]
+    return v
+
+
 def verdict(orig, again, board_commit=None, tools_commit=None):
     again = align_cuts(orig, again)
     a, b = BC.core_sha256(orig), BC.core_sha256(again)
@@ -138,7 +155,7 @@ def verdict(orig, again, board_commit=None, tools_commit=None):
     mism = []
     for c in rest[:500]:
         k, path = cell_key(c["cell"])
-        mism.append({"cell": k, "path": path, "board": c["a"], "rederived": c["b"]})
+        mism.append({"cell": k, "path": path, "board": stable(c["a"]), "rederived": stable(c["b"])})
     return {"schema": "hs-tsunagi-rederivation-v1", "night": night(orig), "board_commit": board_commit, "tools_commit": tools_commit,
             "repository_commit": orig.get("repository_commit"), "board_sha256": orig.get("board_sha256"),
             "board_core_sha256": a, "core": b, "verdict": v,

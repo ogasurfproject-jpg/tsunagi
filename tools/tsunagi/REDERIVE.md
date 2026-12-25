@@ -10,6 +10,71 @@ the referee instead:
 3. **anchors**, an OpenTimestamps proof and a Sigstore attestation of each night's board, so a past board cannot be
    replaced later without it showing.
 
+## Start here: one board made again, in five minutes of your time
+
+You need a public GitHub repository of your own (a new, empty one is fine) and the `gh` command, logged in. The
+work runs in your repository's GitHub Actions, on GitHub's runners. It runs the same row jobs as the nightly board,
+which on 2026-12-24 took 5 minutes from its first job to its last, and 33 runner minutes in all, for 51 rows. A
+public repository's Actions minutes are free.
+
+1. Find the two commits. The night is the latest commit named `tsunagi: nightly board <day>`; the tools are today's
+   main:
+
+   ```
+   gh api 'repos/ogasurfproject-jpg/tsunagi/commits?sha=main&path=ops/tsunagi/board.json&per_page=1' --jq '.[0].sha + " " + .[0].commit.message'
+   gh api repos/ogasurfproject-jpg/tsunagi/commits/main --jq .sha
+   ```
+
+2. Copy this file into your repository as `.github/workflows/rederive-tsunagi.yml`, and put the second commit in both
+   places marked TOOLS (the same 40 hex both times) and the first in BOARD:
+
+   ```yaml
+   name: re-derive a TSUNAGI board
+   on: workflow_dispatch
+   permissions:
+     contents: read          # check out ogasurfproject-jpg/tsunagi and each row's public repository
+     actions: read           # the scoring job reads the row jobs' own logs, in this run only
+     id-token: write         # the last job only: a Sigstore certificate for this run, no key and no secret
+     attestations: write     # the last job only: the attestation of the result
+   jobs:
+     rederive:
+       uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-rederive.yml@TOOLS
+       with:
+         board_commit: BOARD
+         tools_commit: TOOLS
+   ```
+
+3. Start it and wait:
+
+   ```
+   gh workflow run rederive-tsunagi.yml
+   gh run watch "$(gh run list --workflow rederive-tsunagi.yml --limit 1 --json databaseId --jq '.[0].databaseId')"
+   ```
+
+4. Read the answer: the last job is named `rederived <night> <board core made again> <verdict>`. The run's summary has
+   the table, and the cells that differ if any. `same`, `not_re_derivable` and `differs` are all answers; only a red
+   run means the board could not be made.
+
+5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`,
+
+   ```json
+   {"repo": "you/your-repo", "subject_sha256": "<the result sha256 the last job prints>"}
+   ```
+
+   The next night's board reads your attestation from GitHub's public API, checks it (section 3 below), and shows your
+   repository under "Re-derived by" on BOARD.md, as agrees or disagrees. A line that disagrees stays.
+
+What runs where. Each row runs in a job of its own in your repository, at the commit the night ran, with a read-only
+token and no secret: it is other people's code (the rows' authors'), run the same way the nightly board runs it. The
+scoring job runs none of it. Only the last job can write anything, and what it writes is the attestation.
+
+If your repository or organisation allows only selected actions, allow `ogasurfproject-jpg/tsunagi` (the reusable
+workflow) and the actions it pins: `actions/checkout`, `actions/setup-python`, `actions/setup-node`,
+`actions/setup-dotnet`, `actions/setup-go` and `actions/attest`.
+
+From a private repository the attestation is not in the public Rekor log, and the public API does not serve it: see
+"named, no public clock" in section 3.
+
 ## What this does not establish
 
 - A re-derivation that agrees shows that a run outside this project's jobs, from the same public commits, got the same
@@ -101,7 +166,10 @@ result file `tsunagi-rederivation.json`, canonical JSON (schema `hs-tsunagi-rede
 `mismatches`), and the predicate is the same JSON, of type
 `https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/REDERIVE.md#rederivation-v1`. A mismatch names
 its cell as `<implementation id>|<corpus>` (`<implementation id>|` for a row's commit, `board|` for anything else) and
-the place inside it as `path`.
+the place inside it as `path`. The values of a mismatch are written as they are, except that a float, or an integer
+above 2^53 - 1, anywhere inside is written as `{"json": "<its JSON text>"}`: `actions/attest` reads the predicate with
+`JSON.parse` and writes it again with `JSON.stringify`, which would write such a number otherwise (1.0 as 1), and the
+predicate would no longer be the subject's bytes.
 
 To have it shown on BOARD.md, add one line to `ops/tsunagi/rederivations.json` by pull request:
 
