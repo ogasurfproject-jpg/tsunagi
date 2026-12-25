@@ -201,6 +201,79 @@ the board at all (for example, fewer than half of the row jobs left a readable r
 Rows of the nights before 2026-12-08 (when each row got its own job and the plan named each commit) cannot be made
 again this way.
 
+### Without GitHub: on your own machine
+
+Everything above runs on GitHub's runners. `tools/tsunagi/rederive_local.py` makes the same board again on one Linux
+machine of your own with Docker, with no GitHub account, no token and no Actions. It works in two stages, and only the
+first needs the network.
+
+1. **Gather** (network). It takes this repository at three commits (the night's board commit, the board's
+   `repository_commit`, and the commit you run the script from) and names what the night ran from the board alone
+   (`rederive.py plan`, as above). It builds one image with the toolchains the nightly row jobs had
+   (`rederive_local.Dockerfile`: Ubuntu 24.04 by digest, its packages from the Ubuntu archive's snapshot of 2026-12-24,
+   Python 3.11.18, Node 24.22.3, .NET SDK 10.0.405 and Go 1.26.11, each archive by its sha256, and
+   `requirements/board.txt` with hashes). Then, for each row, in a container of its own, it clones the row at the commit
+   the night ran and runs only its setup steps (pip, npm, go, dotnet). That container is kept as an image, and what each
+   setup step answered is kept beside it. It also fetches the commits the scoring reads files from, and the sources of
+   the two corpora built from authors' repositories. `manifest.json` names every piece by commit, sha256 or image id.
+2. **Run** (no network). Each row runs its commands in a container made from its gathered image, with
+   `--network none`. Its setup steps are answered from what gather kept, so nothing is installed again. Each row's
+   container is told that it is offline (`UV_OFFLINE`), so that uv answers from what gather kept instead of asking an
+   index it cannot reach. The container first tries to reach the network and refuses to run the row if it can. The row's record goes to the container's own
+   output: the same record the nightly row jobs print (`run_board.py --record`). A container in which no row's code is
+   present then scores the board from those records (`tape_gate.py`, `run_board.py --replay`) and compares its core with
+   the night's (`rederive.py verdict`).
+
+What you need: Linux on x86-64, Docker, git and Python 3. Measured on a GitHub runner
+(ubuntu-24.04), for the board of 2026-12-24 (51 rows), in
+[run 51787503882](https://github.com/ogasurfproject-jpg/tsunagi/actions/runs/51787503882): gather took 418 seconds and
+left 248 MB in the directory and 8.2 GB of images (58 images, as `docker system df` counted them); each run took 98
+and 97 seconds; the whole job, the offline tests included, took 13 minutes. On your own machine the numbers will be
+different.
+
+```
+git clone https://github.com/ogasurfproject-jpg/tsunagi && cd tsunagi
+python3 tools/tsunagi/rederive_local.py gather --board-commit <40 hex: the night, as in step 1 of Start here> --dir ~/tsunagi-night
+python3 tools/tsunagi/rederive_local.py run --dir ~/tsunagi-night
+```
+
+The last line `run` prints is `rederived <night> <board core made again> <verdict>`, with the three verdicts above. The
+result is `~/tsunagi-night/runs/<time>/tsunagi-rederivation.json`, in the same schema as the workflow's
+(`hs-tsunagi-rederivation-v1`). Before `run` you can cut the machine off the network: it reads nothing but that
+directory and the local images. Run it as often as you like. `rederive_local.py save --dir ~/tsunagi-night` writes the
+images into the directory and `load --dir ~/tsunagi-night` reads them back, so the directory alone is enough to make the
+night again later, even after a row's repository is gone. Keep it for yourself: each row's code is its authors', under
+its own licence.
+
+Every row runs in a container with no capability (`--cap-drop ALL`, `no-new-privileges`), as an unprivileged user, with
+no secret, none of your home directory, its own setup record mounted read only, and limits on memory (6 GB), processes
+(4096) and time (60 minutes). The scoring container sees the rows' records and the night's board read only, and writes
+only the result. `--engine podman` is accepted, but has not been tried.
+
+`.github/workflows/tsunagi-rederive-local.yml` runs this on a GitHub runner, used as that one machine: for every pull
+request that changes it, when started by hand, and every Sunday at 04:30 UTC (a path nobody uses breaks without a
+sound). It gathers, runs twice with no network, and is red unless both runs say `same`. Its first run, on the pull request
+that added it, made the board of 2026-12-24 again: `same` both times, with the night's core
+`e32ff2f8d5f8885022c4bbe4d177639b1068dab155d002c7d1fc8ce51da14204`.
+
+What this does not say:
+
+- The result carries no Sigstore attestation, so it never appears under "Re-derived by" on BOARD.md. It is for your own
+  eyes.
+- Gather still takes what it needs from GitHub and the package registries (PyPI, npm, NuGet, the Go module proxy), as
+  the nightly row jobs do. This repository and every row are fixed by commit, the toolchains by sha256,
+  `requirements/board.txt` by hash, and each row's own dependencies by whatever lockfile the row has. Not fixed by
+  hash: the Ubuntu packages (fixed by the snapshot's date), `ca-certificates` (taken from the base image's own archive,
+  so that the snapshot can be read over https), the dependencies of a row whose setup resolves them without a lockfile
+  (what the registry serves that day), and the tags of the verdict record repository (read once, when you gather; a
+  row's note says when a newer draft exists).
+- `actions/setup-python` upgrades pip to whatever PyPI serves that day; the image keeps the pip that Python ships with.
+- Gather runs all of a row's setup steps before any of its commands, while the night ran them run by run. A row whose
+  setup step changes what an earlier run of the same row reads would give a different answer here, and the verdict
+  would name its cells.
+- A row whose commands read the network while they run gives a different answer here too, and the verdict names its
+  cells. For the board of 2026-12-24, none did.
+
 ## 3. Receipts: Re-derived by
 
 The last job of the workflow attests its result with `actions/attest` (Sigstore, no key, no secret). The subject is the

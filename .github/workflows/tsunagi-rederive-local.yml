@@ -1,0 +1,124 @@
+# TSUNAGI re-derivation without GitHub, tried on GitHub: tools/tsunagi/rederive_local.py makes one night's board again
+# with Docker on one Linux machine, and this workflow uses a runner as that machine, so the path is known to work.
+#
+#   gather (network)       this repository at the night's three commits, one image with the nightly toolchains, each row
+#                          cloned at the night's commit with only its setup steps run, in a container of its own;
+#   run (no network)       each row's commands in a container from its gathered image with --network none, and the board
+#                          scored where no row's code is, then compared with the night's core.
+# The job ends red unless the verdict is same: a pull request that changes this path merges after it gives same, and the
+# weekly run (Sundays 04:30 UTC, 13:30 JST) shows the path still works, since a path nobody uses breaks without a sound.
+# Every row runs in a container with no capability, as an unprivileged user, with no secret and limits on memory,
+# processes and time. The job's token reads this repository and nothing else; nothing is attested or written back.
+name: tsunagi-rederive-local
+
+on:
+  pull_request:
+    paths:
+      - "tools/tsunagi/rederive_local.py"
+      - "tools/tsunagi/rederive_local_test.py"
+      - "tools/tsunagi/rederive_local.Dockerfile"
+      - ".github/workflows/tsunagi-rederive-local.yml"
+  workflow_dispatch:
+    inputs:
+      board_commit:
+        description: "The commit that holds the night's ops/tsunagi/board.json (empty: the latest nightly board)"
+        type: string
+        required: false
+        default: ""
+  schedule:
+    - cron: "30 4 * * 0"     # Sundays 04:30 UTC (13:30 JST), away from the nightly board (02:00 to 07:00 JST)
+
+permissions: {}
+
+concurrency:
+  group: tsunagi-rederive-local-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 240
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The night to make again
+        id: n
+        env:
+          WANT: ${{ inputs.board_commit }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          if [ -n "$WANT" ]; then
+            printf '%s' "$WANT" | grep -Eq '^[0-9a-f]{40}$' || { echo "board_commit must be a full 40 hex commit"; exit 1; }
+            bc="$WANT"
+          else
+            bc=$(gh api "repos/ogasurfproject-jpg/tsunagi/commits?sha=main&path=ops/tsunagi/board.json&per_page=50" \
+              --jq '[.[] | select(.commit.message | startswith("tsunagi: nightly board")) | .sha] | first // ""')
+          fi
+          printf '%s' "$bc" | grep -Eq '^[0-9a-f]{40}$' || { echo "no nightly board commit found"; exit 1; }
+          echo "board_commit=$bc" >> "$GITHUB_OUTPUT"
+          echo "board_commit $bc" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The HORIZON SHIELD files the offline test reads, at tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: What rederive_local.py does inside its containers, offline, and every decision it makes broken one at a time
+        run: |
+          python3 tools/tsunagi/rederive_local_test.py
+          python3 tools/tsunagi/rederive_local_test.py --mutants
+      - name: Room for the images (the runner's own Android, Haskell and CodeQL files are not used here)
+        run: |
+          df -h / | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo rm -rf /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL
+          df -h / | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Gather (network)
+        env:
+          BC: ${{ steps.n.outputs.board_commit }}
+        run: |
+          set -o pipefail
+          start=$(date +%s)
+          python3 tools/tsunagi/rederive_local.py gather --board-commit "$BC" --dir "$RUNNER_TEMP/g" --jobs 4 2>&1 | tee "$RUNNER_TEMP/gather.txt"
+          echo "gather: $(( $(date +%s) - start )) s, $(du -sh "$RUNNER_TEMP/g" | cut -f1) in the directory" | tee -a "$GITHUB_STEP_SUMMARY"
+          docker system df | tee -a "$GITHUB_STEP_SUMMARY"
+          df -h / | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: A container with the network refuses to run a row (the run stage checks it has none)
+        run: |
+          set +e
+          img=$(python3 -I -c 'import json, sys; print(json.load(open(sys.argv[1]))["made_image"])' "$RUNNER_TEMP/g/manifest.json")
+          docker run --rm --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 "$img" \
+            python3 -I /opt/tsunagi/rederive_local.py inside-run --id hs-nenrin-reference > "$RUNNER_TEMP/net.txt" 2>&1
+          code=$?
+          cat "$RUNNER_TEMP/net.txt"
+          [ "$code" = 3 ] && grep -q '^TSUNAGI_LOCAL_NETWORK reachable$' "$RUNNER_TEMP/net.txt" || { echo "a container with the network was not refused"; exit 1; }
+          docker run --rm --network none --cap-drop ALL --security-opt no-new-privileges --user 1000:1000 "$img" python3 -I -c '
+          import socket, sys
+          for target in (("1.1.1.1", 443), ("140.82.112.3", 443)):
+              try:
+                  socket.create_connection(target, timeout=5)
+                  sys.exit("connected to %s:%d" % target)
+              except OSError as e:
+                  print("no connection to %s:%d: %s" % (target + (e,)))
+          try:
+              socket.getaddrinfo("github.com", 443)
+              sys.exit("resolved github.com")
+          except OSError as e:
+              print("github.com does not resolve:", e)' | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "${PIPESTATUS[0]}" = 0 ] || exit 1
+      - name: Run (no network), twice
+        env:
+          BC: ${{ steps.n.outputs.board_commit }}
+        run: |
+          set -o pipefail
+          for i in 1 2; do
+            start=$(date +%s)
+            python3 tools/tsunagi/rederive_local.py run --dir "$RUNNER_TEMP/g" --jobs 4 2>&1 | tee "$RUNNER_TEMP/run$i.txt"
+            echo "run $i: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
+            grep -E '^(rederived|result sha256) ' "$RUNNER_TEMP/run$i.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+          done
+          r=$(ls -d "$RUNNER_TEMP"/g/runs/*/ | head -1)
+          cat "$r/out/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
+          for i in 1 2; do
+            grep -Eq "^rederived [0-9-]+ [0-9a-f]{64} same$" "$RUNNER_TEMP/run$i.txt" || { echo "run $i: the verdict is not same"; exit 1; }
+          done
+          echo "both runs: same" | tee -a "$GITHUB_STEP_SUMMARY"
