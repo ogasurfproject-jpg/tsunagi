@@ -1,11 +1,12 @@
-"""Builds tools/tsunagi/expected/order-same-key-v0.json, the corpus described in SPEC.md beside this file, and
-pairs.json, the requests of some of its cases for a running store (run_store.py).
+"""Builds tools/tsunagi/expected/order-same-key-v0.json, the corpus described in SPEC.md beside this file,
+pairs.json, the requests of some of its cases for a running store (run_store.py), and pairs_text.json, the same
+requests with each amount written as text (run_store.py --amounts text).
 
 The expected answers are written here by hand, case by case, from SPEC.md; no reader computes them. Nothing is signed:
 whether a store's answer is its own is order-lost-ack-v0's question.
 
-    python3 tools/order_same_key/build_corpus.py          writes the corpus, and pairs.json beside this file
-    python3 tools/order_same_key/build_corpus.py --check  fails if either file on disk differs from what this builds
+    python3 tools/order_same_key/build_corpus.py          writes the corpus, and pairs.json and pairs_text.json beside this file
+    python3 tools/order_same_key/build_corpus.py --check  fails if any of the three files on disk differs from what this builds
 """
 import copy
 import hashlib
@@ -287,6 +288,44 @@ def pairs():
 
 
 PAIRS = os.path.join(HERE, "pairs.json")
+PAIRS_TEXT = os.path.join(HERE, "pairs_text.json")
+TOKEN = "1000000000000000000"   # one unit of a token with 18 decimals, in its smallest unit
+
+
+def text_pairs():
+    """The pairs again, each amount written as text: a decimal integer in its one plain form ("4200": no sign, no leading
+    zero, no point, no exponent). P-02 changes only the member order, P-11 sends "1" and then true, and P-14 sends two
+    amounts of a token with 18 decimals that differ in the last digit, which a double cannot tell apart."""
+    def text(t):
+        t = copy.deepcopy(t)
+        if isinstance(t.get("amount"), dict) and isinstance(t["amount"].get("value"), int) and not isinstance(t["amount"]["value"], bool):
+            t["amount"]["value"] = str(t["amount"]["value"])
+        return t
+    out = []
+    for p in pairs():
+        p = copy.deepcopy(p)
+        if p["name"].startswith("P-02"):
+            p["about"] = "The same terms, members in another order."
+            second = {"payee": PAYEE, "amount": {"currency": "USD", "value": 4200}, "items_digest": TWO}
+        else:
+            second = p["second"]["terms"]
+        if p["name"].startswith("P-11"):
+            p["about"] = "An amount of \"1\", then true."
+        first, second = text(p["first"]["terms"]), text(second)
+        p["first"].update(terms=first, terms_digest=digest(first))
+        p["second"].update(terms=second, terms_digest=digest(second))
+        out.append(p)
+    big = terms(value=str(int(TOKEN) + 1), currency="ETH")
+    out.append(pair("P-14-eighteen-decimals", "An amount of 1000000000000000001 in the smallest unit of a token with 18 "
+                    "decimals, then 1000000000000000000. As doubles the two are one number.",
+                    terms(value=TOKEN, currency="ETH"), "refused_named", first_terms=big))
+    return out
+
+
+def build_pairs_text():
+    out = {"schema": "hs-tsunagi-same-key-pairs-v0", "corpus": "order-same-key-v0", "spec": "tools/order_same_key/SPEC.md",
+           "runner": "tools/order_same_key/run_store.py --amounts text", "amounts": "text", "pairs": text_pairs()}
+    return (json.dumps(out, indent=1, ensure_ascii=False) + "\n").encode("utf-8")
 
 
 def build_pairs():
@@ -302,7 +341,7 @@ def build():
 
 
 if __name__ == "__main__":
-    files = ((OUT, build()), (PAIRS, build_pairs()))
+    files = ((OUT, build()), (PAIRS, build_pairs()), (PAIRS_TEXT, build_pairs_text()))
     if "--check" in sys.argv[1:]:
         same = all(os.path.exists(p) and open(p, "rb").read() == d for p, d in files)
         print("order-same-key-v0: %s" % ("unchanged" if same else "DIFFERS"))

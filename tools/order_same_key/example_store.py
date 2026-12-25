@@ -2,7 +2,7 @@
 3.9 or later. It writes a refusal to its record, and commits it, before it answers. The same terms sent again are
 refused from the same entry: its count goes up, its at stays the time of the first refusal, and last_at is the latest.
 
-    python3 example_store.py [--code-only] [--in-progress] [--wrong NAME] [--die-once POINT] request STATE_DIR   one request on stdin, the answer on stdout
+    python3 example_store.py [--code-only] [--in-progress] [--text-only] [--wrong NAME] [--die-once POINT] request STATE_DIR   one request on stdin, the answer on stdout
     python3 example_store.py log STATE_DIR                                          the store's record, as SPEC.md writes it
 
 --wrong NAME makes one of the plausible wrong stores that run_store.py must catch:
@@ -19,6 +19,12 @@ and four that are right one request at a time and wrong when requests come at on
     refusal-rows     looks for the refusal entry, then adds one if it saw none, outside one transaction: two entries
     lost-count       reads the refusal entry's count, then writes that count plus one: refusals at once are lost
     double-amounts   reads amounts as doubles, as many JSON parsers do: 9007199254740993 is 9007199254740992
+and one that run_store.py --amounts text must catch:
+    text-as-double   turns an amount written as text into a double before it compares: "1000000000000000001" is
+                     "1000000000000000000"
+The store compares amounts as they come, as text or as numbers (SPEC.md, "How amounts are sent").
+--text-only reads amounts only as text: it refuses a request whose amount.value is a JSON number with
+{"status": "refused", "code": "amount_not_text"}, and never compares it (run_store.py --unreadable-codes amount_not_text).
 --in-progress keeps a new order "in progress" for 0.3 s before it answers, and answers any request for the key in that
 time with {"status": "refused", "code": "in_progress"} (the IETF draft's 409); run_race.py --busy-codes in_progress
 sends those again.
@@ -34,7 +40,7 @@ import time
 TERMS = (("items_digest",), ("amount", "value"), ("amount", "currency"), ("payee",), ("network",))
 NAMES = ("items_digest", "amount.value", "amount.currency", "payee", "network")
 WRONG = ("items-only", "first-answer", "no-record", "answer-first", "unnamed", "leak-digest", "rewrites-at",
-         "read-then-write", "refusal-rows", "lost-count", "double-amounts")
+         "read-then-write", "refusal-rows", "lost-count", "double-amounts", "text-as-double")
 WAIT = 0.3
 MISSING = object()
 
@@ -58,6 +64,14 @@ def equal(a, b, doubles=False):
     if isinstance(a, list) and isinstance(b, list):
         return len(a) == len(b) and all(equal(x, y, doubles) for x, y in zip(a, b))
     return type(a) is type(b) and a == b
+
+
+def as_double(terms):
+    """The terms with an amount written as text turned into a double (the wrong store text-as-double)."""
+    v = get(terms, ("amount", "value"))
+    if isinstance(v, str) and v.isdigit():
+        terms = dict(terms, amount=dict(terms["amount"], value=float(v)))
+    return terms
 
 
 def differing(held, offered, items_only, doubles=False):
@@ -94,9 +108,12 @@ def say(answer):
     sys.stdout.flush()
 
 
-def request(state, wrong, point, code_only, in_progress=False):
+def request(state, wrong, point, code_only, in_progress=False, text_only=False):
     req = json.load(sys.stdin)
     key, terms, digest = req["order_key"], req["terms"], req["terms_digest"]
+    v = get(terms, ("amount", "value"))
+    if text_only and isinstance(v, (int, float)) and not isinstance(v, bool):
+        return say({"status": "refused", "code": "amount_not_text"})
     c = db(state)
     if wrong == "read-then-write":   # wrong: the read and the write are not one transaction
         row = c.execute("SELECT terms, digest, answer FROM orders WHERE order_key = ?", (key,)).fetchone()
@@ -123,7 +140,9 @@ def request(state, wrong, point, code_only, in_progress=False):
         c.execute("COMMIT")
         return say({"status": "refused", "code": "in_progress"})
     held, held_digest, first = json.loads(row[0]), row[1], json.loads(row[2])
-    diff = differing(held, terms, wrong == "items-only", wrong == "double-amounts")
+    if wrong == "text-as-double":
+        held, terms = as_double(held), as_double(terms)
+    diff = differing(held, terms, wrong == "items-only", wrong in ("double-amounts", "text-as-double"))
     if not diff or wrong == "first-answer":
         c.execute("COMMIT")
         return say(first)
@@ -190,10 +209,10 @@ def log(state):
 
 def main(argv):
     wrong = point = None
-    code_only = in_progress = False
-    while argv[:1] in (["--wrong"], ["--die-once"], ["--code-only"], ["--in-progress"]) and len(argv) >= 2:
-        if argv[0] in ("--code-only", "--in-progress"):
-            code_only, in_progress = code_only or argv[0] == "--code-only", in_progress or argv[0] == "--in-progress"
+    flags = set()
+    while argv[:1] in (["--wrong"], ["--die-once"], ["--code-only"], ["--in-progress"], ["--text-only"]) and len(argv) >= 2:
+        if argv[0] in ("--code-only", "--in-progress", "--text-only"):
+            flags.add(argv[0])
             argv = argv[1:]
             continue
         if argv[0] == "--wrong":
@@ -206,7 +225,7 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     if argv[0] == "request":
-        request(argv[1], wrong, point, code_only, in_progress)
+        request(argv[1], wrong, point, "--code-only" in flags, "--in-progress" in flags, "--text-only" in flags)
     else:
         log(argv[1])
     return 0

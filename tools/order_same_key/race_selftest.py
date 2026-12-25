@@ -1,8 +1,10 @@
 """Self-test for run_race.py: the example store holds in every one of 20 rounds (50 is the default; 20 keeps this
 test within a minute); each of its four wrong stores that are
 right one request at a time is caught within 50 rounds, by the group and the problem it is wrong in; a store that answers
-"in progress" is sent again with --busy-codes and is caught without it; and run_race.py judges 4000 damaged answers and
-records, and a store that answers anything at all, without stopping. Run from the repository root:
+"in progress" is sent again with --busy-codes and is caught without it; amounts sent as text hold, the wrong store that
+reads them as doubles is caught, and a store that does not read amounts as JSON numbers is counted apart as not read;
+and run_race.py judges 4000 damaged answers and records with amounts as numbers, 4000 with amounts as text, and a
+store that answers anything at all, without stopping. Run from the repository root:
 
     python3 tools/order_same_key/race_selftest.py
 """
@@ -22,7 +24,7 @@ import run_race  # noqa: E402
 FAILS = 0
 EX = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
 ODD = [None, True, False, 0, 1, 1.0, 4200, "", "key_reused", "refused", "accepted", [], {}, ["amount.value"], "o-2001",
-       9007199254740993, "in_progress"]
+       9007199254740993, "in_progress", "4200", "1000000000000000000", "amount_not_text"]
 
 
 def t(name, ok):
@@ -73,6 +75,24 @@ def stores():
       rc == 1 and caught(groups, "A", "answers are not the order's id"))
 
 
+def texts():
+    rc, groups, n, err = race(EX, "--rounds", "3", "--big-amounts", "--amounts", "text")
+    t("example store, amounts as text: held in 3 rounds of the four groups",
+      rc == 0 and n == 3 and sorted(groups) == ["A", "B", "C", "D"] and not any(p for ps in groups.values() for p in ps))
+    rc, groups, n, err = race(EX + " --wrong text-as-double", "--rounds", "50", "--until-broken", "--big-amounts", "--amounts", "text")
+    t("wrong store 'text-as-double' is caught (round %d) in group D: the 18 decimals are one number to it" % n,
+      rc == 1 and caught(groups, "D", "was answered as the order of") and not any(groups.get(g, [[]])[0] for g in "ABC"))
+    with tempfile.TemporaryDirectory() as d:
+        out = os.path.join(d, "r.json")
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_race.py"), "--store", EX + " --text-only",
+                            "--reuse-codes", "key_reused", "--unreadable-codes", "amount_not_text", "--rounds", "2",
+                            "--big-amounts", "--json", out], capture_output=True, text=True, timeout=600)
+        rounds = json.load(open(out))["rounds"] if os.path.exists(out) else []
+    t("a store that reads only text, sent numbers: every group is counted apart as not read, exit 3",
+      r.returncode == 3 and len(rounds) == 2 and all(g.get("not_read") and not g["problems"] for x in rounds for g in x["groups"])
+      and "groups not read by the store: 8" in r.stdout)
+
+
 def samples():
     """What the example store answered and recorded in one round, group by group, as run_race.py judges them."""
     store = EX.split()
@@ -92,8 +112,9 @@ def samples():
         out.append(("C", keys, sent, run_race.record(store, s, 30)))
     with tempfile.TemporaryDirectory() as s:
         k = "s-d"
-        a = run_race.send(store, s, run_race.request(k, run_race.terms(run_race.BIG[0])), [], 30)
-        b = run_race.send(store, s, run_race.request(k, run_race.terms(run_race.BIG[1])), [], 30)
+        big = run_race.BIG_TEXT if run_race.AMOUNTS[0] == "text" else run_race.BIG
+        a = run_race.send(store, s, run_race.request(k, run_race.terms(big[0])), [], 30)
+        b = run_race.send(store, s, run_race.request(k, run_race.terms(big[1])), [], 30)
         out.append(("D", k, [a, b], run_race.record(store, s, 30)))
     return out
 
@@ -108,11 +129,11 @@ def judge(g, k, sent, log):
     return run_race.judge_big(k, sent[0], sent[1], log, ["key_reused"])
 
 
-def damaged(n=4000):
+def damaged(n=4000, label="numbers"):
     """The answers and records of samples(), broken in one to three places: a member taken out, or a value that is not
     what SPEC.md says, the same kinds of damage selftest.py gives the readers. run_race.py must judge each, and stop on none."""
     base = samples()
-    t("the samples hold as they are", all(judge(*x) == [] for x in base))
+    t("the samples, amounts as %s, hold as they are" % label, all(judge(*x) == [] for x in base))
     rnd = random.Random(2646)
 
     def places(v, at=()):
@@ -147,7 +168,7 @@ def damaged(n=4000):
             got = "%s: %s" % (type(e).__name__, e)
         if not ok:
             stopped.append((g, got))
-    t("run_race.py judges %d damaged answers and records, and stops on none (%d judged broken)" % (n, broken),
+    t("run_race.py judges %d damaged answers and records, amounts as %s, and stops on none (%d judged broken)" % (n, label, broken),
       not stopped and broken > 0)
     for g, e in stopped[:5]:
         print("     group %s: %s" % (g, e))
@@ -189,7 +210,11 @@ def chaos():
 def main():
     t0 = time.time()
     stores()
+    texts()
     damaged()
+    run_race.AMOUNTS[0] = "text"
+    damaged(label="text")
+    run_race.AMOUNTS[0] = "number"
     chaos()
     print("%d failed (%.0f s)" % (FAILS, time.time() - t0))
     return 1 if FAILS else 0

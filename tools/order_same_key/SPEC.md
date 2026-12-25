@@ -103,7 +103,8 @@ without `code` has no code in `reuse_codes`, an `accepted` entry without `order_
 
 Amounts in the cases stay at or below 9007199254740991 (2^53 - 1). A sender cannot expect a receiver to treat an integer
 above it as an exact value (RFC 7493, section 2.2), and many JSON parsers read two such amounts as one. An amount there
-needs its own test (`run_race.py --big-amounts`, "Requests at once" below).
+needs its own test (`run_race.py --big-amounts`, "Requests at once" below). Amounts may also be sent as text ("How
+amounts are sent" below).
 
 The store's answers and record are taken as the agent received them. Whether they are the store's own is
 order-lost-ack-v0's question, not this corpus's.
@@ -165,6 +166,32 @@ them in `reuse_codes`. A store may send them with any HTTP status. The corpus lo
 On the order of writing: a store that commits the refusal entry before it answers is never caught holding no entry for a
 refusal the agent has. A store that answers first and writes after is caught that way whenever it stops in between. The
 example store's self-test shows both (README.md).
+
+## How amounts are sent
+
+The cases write `amount.value` as a JSON number. A store may instead take an amount as text. That text is the integer in
+the currency's minor unit, written in its one plain form: digits only, no sign, no leading zero, no point, no exponent
+(`"4200"`, `"0"`). VoiceScapee asked for that form, with an amount that comes as a JSON number graded unreadable and
+held, not rounded to compare (a2aproject/A2A#2646, comment 8053332394). Neither the IETF draft nor the A2A
+specification says which form an amount takes, and this corpus does not say that one is right. The store chooses.
+
+`run_store.py` and `run_race.py` take `--amounts number` (the default) or `--amounts text`, and each prints the form it
+sent. A run in one form says nothing about the other. The text pairs, `pairs_text.json`, are written by `build_corpus.py`
+from the number pairs:
+
+- every integer amount is written as its text;
+- P-02 changes only the order of members;
+- P-11 sends `"1"` and then `true`;
+- P-14 is added: `"1000000000000000001"` and then `"1000000000000000000"` in the smallest unit of a token with 18
+  decimals. A double reads the two as one number.
+
+Two amounts written as text compare as text (rule 1). In the plain form, that is the same as comparing the integers. Text
+that is not in the plain form (`"04200"`, `"+4200"`, `"4200.0"`) is not sent, and is outside this corpus. Whether
+`"04200"` and `"4200"` are one amount is not asked here.
+
+A store that refuses an amount written in the form it does not read gives the code it refuses with as
+`--unreadable-codes`. A pair, or a group of `run_race.py`, that the store answers with that code is neither right nor
+wrong. It is counted apart as not read, and the run's last line says how many there were. It is not taken as passed.
 
 ## Requests at once
 
