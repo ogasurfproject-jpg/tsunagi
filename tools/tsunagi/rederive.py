@@ -17,6 +17,8 @@ The reusable workflow .github/workflows/tsunagi-rederive.yml runs this in anyone
              differs           some cell of a row that was made again is not the same; every such cell is listed.
            It prints TSUNAGI_REDERIVED <night> <board core of B> <board core of R> <verdict>.
 
+The sha256 of what a run printed or wrote is outside the core, since a program may print a clock. The ones that differ
+are listed apart (outputs_differ), and change no verdict.
 A cell the night cut to a note so the board fit the run's outputs (run_board.py fit()) is cut the same way in R before
 the comparison; the note carries the byte length of the answer, so a cut cell still compares that length.
 Standard library only. No implementation's code runs here: this reads two board.json files and a registry.
@@ -152,15 +154,20 @@ def verdict(orig, again, board_commit=None, tools_commit=None):
         v = "not_re_derivable"
     else:
         v = "differs"
-    mism = []
-    for c in rest[:500]:
-        k, path = cell_key(c["cell"])
-        mism.append({"cell": k, "path": path, "board": stable(c["a"]), "rederived": stable(c["b"])})
+    def listed(cs):
+        out = []
+        for c in cs[:500]:
+            k, path = cell_key(c["cell"])
+            out.append({"cell": k, "path": path, "board": stable(c["a"]), "rederived": stable(c["b"])})
+        return out
+    mism = listed(rest)
+    printed = [c for c in BC.outputs_differ(orig, again) if not about_gone(c)]
     return {"schema": "hs-tsunagi-rederivation-v1", "night": night(orig), "board_commit": board_commit, "tools_commit": tools_commit,
             "repository_commit": orig.get("repository_commit"), "board_sha256": orig.get("board_sha256"),
-            "board_core_sha256": a, "core": b, "verdict": v,
+            "board_core_sha256": a, "core": b, "core_schema": BC.SCHEMA, "verdict": v,
             "not_re_derivable": [{"implementation": k, "why": gone[k]} for k in sorted(gone)],
-            "mismatches": mism, "mismatches_total": len(rest), "excluded": [list(x[:2]) for x in BC.EXCLUDED]}
+            "mismatches": mism, "mismatches_total": len(rest), "excluded": [list(x[:2]) for x in BC.EXCLUDED],
+            "outputs_differ": listed(printed), "outputs_differ_total": len(printed)}
 
 
 def result_bytes(res):
@@ -184,6 +191,11 @@ def md(res):
         for c in res["mismatches"][:50]:
             lines.append("- `%s` `%s`: night %s, again %s" % (c["cell"].replace("`", "?"), c["path"].replace("`", "?"),
                                                            json.dumps(c["board"])[:80].replace("`", "?"), json.dumps(c["rederived"])[:80].replace("`", "?")))
+    if res["outputs_differ"]:
+        lines += ["", "Outside the core, and no part of the verdict: raw output whose bytes are not that night's (%d). A program "
+                  "that prints a clock does this every time; the answers and grades read from it are in the core." % res["outputs_differ_total"], ""]
+        for c in res["outputs_differ"][:50]:
+            lines.append("- `%s` `%s`" % (c["cell"].replace("`", "?"), c["path"].replace("`", "?")))
     return "\n".join(lines) + "\n"
 
 

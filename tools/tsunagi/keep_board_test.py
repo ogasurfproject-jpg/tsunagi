@@ -62,6 +62,10 @@ def registry_of(board, spec):
 spec_now = json.load(open(os.path.join(HERE, "implementations.json"), encoding="utf-8"))
 board0 = json.load(open(os.path.join(KEPT, "board.json"), encoding="utf-8"))
 hist0 = json.load(open(os.path.join(KEPT, "history.json"), encoding="utf-8"))
+# The board on main names its core as board_core.py defined it the night it was made. Here it stands for tonight's board,
+# and the keep job takes only today's definition, so a board from before a change of it is named again under today's.
+if RB.BOARD_CORE.named_schema(board0) not in (None, RB.BOARD_CORE.SCHEMA):
+    reseal(board0)
 spec = registry_of(board0, spec_now)
 commit = board0["repository_commit"]
 older = dict(board0, measured_at="2000-01-01T00:00:00Z")   # a kept board from before

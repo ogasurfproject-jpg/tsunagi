@@ -58,6 +58,27 @@ t("the result's bytes are the same both times (the attested subject is stable)",
 t("the result carries night, board_commit, tools_commit, board_core_sha256 and core",
   v1["night"] == board["measured_at"][:10] and v1["board_commit"] == "a" * 40 and v1["tools_commit"] == "b" * 40)
 
+# What the first re-derivation met (REDERIVE.md section 1): every answer the same, and four hashes of raw output that
+# holds a clock. They are listed apart and change no verdict; under v1 the same night would have been "differs".
+clk = copy.deepcopy(again)
+FIRST = {"a2aproject-a2a-dotnet|a2a-card-sign-v01/s0-control": "stdout_sha256", "a2aproject-a2a-python|a2a-card-sign-v01/s0-control": "stdout_sha256",
+         "poke-nushi-vate-nenrin-s3-crosswalk|vate-nenrin-s3-crosswalk-v0": "report_sha256",
+         "poke-nushi-vate-nenrin-s3-crosswalk|vate-nenrin-s3-crosswalk-v0#2": "report_sha256"}
+kr = BC._keyed(clk["runs"])
+hit = [k for k in FIRST if k in kr and FIRST[k] in kr[k]]
+if not hit:   # those rows left the board: any run that printed something will do
+    hit = [k for k in kr if "stdout_sha256" in kr[k]][:1]
+    FIRST = {hit[0]: "stdout_sha256"}
+for k in hit:
+    kr[k][FIRST[k]] = "5" * 64
+vc = RD.verdict(board, clk, "a" * 40, "b" * 40)
+t("other bytes printed by a run, the same answers: same, with no mismatch, and each such output listed apart",
+  vc["verdict"] == "same" and vc["core"] == vc["board_core_sha256"] and vc["mismatches"] == [] and vc["outputs_differ_total"] == len(hit)
+  and all(x["rederived"] == "5" * 64 for x in vc["outputs_differ"]) and BC.core_sha256(clk, "hs-tsunagi-board-core-v1") != BC.core_sha256(board, "hs-tsunagi-board-core-v1"))
+t("...and the summary says so, outside the verdict", "Outside the core, and no part of the verdict" in RD.md(vc) and "Cells that differ" not in RD.md(vc)
+  and "Outside the core" not in RD.md(v1))
+t("the result names the definition of the core it used", v1["core_schema"] == BC.SCHEMA)
+
 one = copy.deepcopy(again)
 r0 = [r for r in one["runs"] if isinstance(r.get("per_vector"), dict) and r["per_vector"]][0]
 case = sorted(r0["per_vector"])[0]
@@ -192,6 +213,12 @@ x = chk(row, [bundle(stmt(ptype="https://slsa.dev/provenance/v1"))], cert())
 t("receipt: another predicate type is not read", not x["named"])
 x = chk(row, [bundle(stmt())], cert(), core=("f" * 64, res["night"], None))
 t("receipt: named, but the night's core recomputed here is another: disagrees, still shown", x["named"] and not x["agrees"] and "night's board core is" in x["why"])
+old = json.loads(raw); old.pop("core_schema"); old.pop("outputs_differ"); old.pop("outputs_differ_total")
+osub = hashlib.sha256(RD.result_bytes(old)).hexdigest()
+x = chk({"repo": REPO, "subject_sha256": osub}, [bundle(stmt(pred=old, digest=osub))], cert())
+t("receipt: a result made with the core before v2 is named, not compared, and the tally lists it as dropped",
+  x["named"] and not x["agrees"] and x["night_core"] is None and "older definition of the board core" in x["why"]
+  and len(RR.tally_of([x], "2026-12-20")["dropped"]) == 1)
 x = chk({"repo": REPO, "subject_sha256": SUBJ, "note": "trust me"}, [bundle(stmt())], cert())
 t("receipt: a row with fields of its own (a self report) is not read", not x["named"] and "form" in x["why"])
 x = chk({"repo": REPO, "subject_sha256": SUBJ, "bundle": "elsewhere.json"}, [bundle(stmt())], cert())

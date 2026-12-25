@@ -24,9 +24,13 @@ def t(name, cond):
 
 
 # The fields the core leaves out. Changing this list is changing what a re-derivation promises: it must be done here,
-# in board_core.py and in REDERIVE.md together, in one reviewed pull request.
-FROZEN = [("board", "board_sha256"), ("board", "board_core_sha256"), ("board", "measured_at"), ("board", "ledger_vlc"),
-          ("board", "octa_vlc"), ("board", "differential"), ("runs[]", "seconds")]
+# in board_core.py (with a new SCHEMA) and in REDERIVE.md together, in one reviewed pull request.
+FROZEN_V1 = [("board", "board_sha256"), ("board", "board_core_sha256"), ("board", "measured_at"), ("board", "ledger_vlc"),
+             ("board", "octa_vlc"), ("board", "differential"), ("runs[]", "seconds")]
+FROZEN = FROZEN_V1 + [("runs[]", "stdout_sha256"), ("runs[]", "report_sha256")]
+t("the schema of the core is v2, and v1 is kept as it was, for the boards that name it",
+  BC.SCHEMA == "hs-tsunagi-board-core-v2" and sorted(BC.SCHEMAS) == ["hs-tsunagi-board-core-v1", "hs-tsunagi-board-core-v2"]
+  and [tuple(x[:2]) for x in BC.SCHEMAS["hs-tsunagi-board-core-v1"]] == FROZEN_V1)
 t("the fields the core leaves out are exactly the frozen list (a change here is red until this test changes too)",
   [tuple(x[:2]) for x in BC.EXCLUDED] == FROZEN)
 doc = open(os.path.join(HERE, "REDERIVE.md"), encoding="utf-8").read()
@@ -47,6 +51,15 @@ for r in b["runs"]:
     r["seconds"] = 999.9
 t("measured_at, board_sha256, board_core_sha256, ledger_vlc, octa_vlc, differential and every run's seconds leave the core as it was",
   BC.core_sha256(b) == c0 and BC.compare(board, b) == [])
+printed = [r for r in b["runs"] if "stdout_sha256" in r]
+wrote = [r for r in b["runs"] if "report_sha256" in r]
+printed[0]["stdout_sha256"] = "a" * 64; wrote[0]["report_sha256"] = "b" * 64
+od = BC.outputs_differ(board, b)
+t("the sha256 of what a run printed or wrote leaves the core as it was, and is listed apart (outputs_differ)",
+  BC.core_sha256(b) == c0 and BC.compare(board, b) == []
+  and sorted(c["cell"] for c in od) == sorted(["runs[%s|%s].stdout_sha256" % (printed[0]["implementation"], printed[0]["corpus"]),
+                                               "runs[%s|%s].report_sha256" % (wrote[0]["implementation"], wrote[0]["corpus"])]))
+t("...and the core as v1 defined it did change with them", BC.core_sha256(b, "hs-tsunagi-board-core-v1") != BC.core_sha256(board, "hs-tsunagi-board-core-v1"))
 b2 = copy.deepcopy(board); b2.pop("ledger_vlc", None); b2.pop("octa_vlc", None); b2.pop("differential", None)
 t("a board made without the ledger row, OCTA's row and the differential has the same core", BC.core_sha256(b2) == c0)
 
@@ -79,6 +92,16 @@ if dup:
     t("a second run of the same implementation and corpus is its own cell (#2), never folded into the first",
       len(c8) == 1 and c8[0]["cell"] == "runs[%s|%s#2].exit" % dup[0])
 
+# A board from before v2 names the core v1 defined; --named finds it. A board of tonight names v2.
+for schema in sorted(BC.SCHEMAS):
+    bn = copy.deepcopy(board); bn["board_core_sha256"] = BC.core_sha256(bn, schema)
+    t("named_schema: a board that names its %s core is found under it" % schema.rsplit("-", 1)[1], BC.named_schema(bn) == schema)
+bn = copy.deepcopy(board); bn["board_core_sha256"] = "4" * 64
+none = copy.deepcopy(board); none.pop("board_core_sha256", None)
+t("named_schema: a core that recomputes under no schema, or no core at all, is None", BC.named_schema(bn) is None and BC.named_schema(none) is None)
+if "board_core_sha256" in board:
+    t("the board on main names a core that recomputes under a schema this file knows", BC.named_schema(board) in BC.SCHEMAS)
+
 # The keep job: a board that carries board_core_sha256 must recompute it; a board from before it is still kept.
 KB = load("keep_board")
 spec = json.load(open(os.path.join(HERE, "implementations.json"), encoding="utf-8"))
@@ -97,11 +120,14 @@ good = copy.deepcopy(board); good.pop("board_core_sha256", None); good["board_co
 why_good = KB.check(good, spec, good["repository_commit"], None, now)
 bad = copy.deepcopy(good); bad["board_core_sha256"] = "2" * 64; seal(bad)
 why_bad = KB.check(bad, spec, bad["repository_commit"], None, now)
+v1b = copy.deepcopy(good); v1b["board_core_sha256"] = BC.core_sha256(v1b, "hs-tsunagi-board-core-v1"); seal(v1b)
+why_v1 = KB.check(v1b, spec, v1b["repository_commit"], None, now)
 t("keep: a board with no board_core_sha256 (made before it) is not refused for it",
   not any("board_core_sha256" in w for w in why_old) and not any("unexpected keys" in w for w in why_old))
 t("keep: a board whose board_core_sha256 recomputes is not refused for it",
   not any("board_core_sha256" in w for w in why_good) and not any("unexpected keys" in w for w in why_good))
 t("keep: a board whose board_core_sha256 does not recompute is refused", "board_core_sha256 does not recompute" in why_bad)
+t("keep: a new board that names its core as v1 defined it is refused too", "board_core_sha256 does not recompute" in why_v1)
 t("keep: the core field is inside board_sha256 (changing it alone breaks board_sha256)",
   seal(copy.deepcopy(good))["board_sha256"] != seal(dict(copy.deepcopy(good), board_core_sha256="3" * 64))["board_sha256"])
 
