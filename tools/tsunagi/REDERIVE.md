@@ -13,9 +13,9 @@ the referee instead:
 ## Start here: one board made again, in five minutes of your time
 
 You need a public GitHub repository of your own (a new, empty one is fine) and the `gh` command, logged in. The
-work runs in your repository's GitHub Actions, on GitHub's runners. It runs the same row jobs as the nightly board,
-which on 2026-12-24 took 5 minutes from its first job to its last, and 33 runner minutes in all, for 51 rows. A
-public repository's Actions minutes are free.
+work runs in your repository's GitHub Actions, on GitHub's runners. It runs the same row jobs as the nightly board.
+This project's own first re-derivation, of the night of 2026-12-24, took 4 minutes from its first job to its last, and
+31 runner minutes in all, for 51 rows. A public repository's Actions minutes are free.
 
 1. Find the two commits. The night is the latest commit named `tsunagi: nightly board <day>`; the tools are today's
    main:
@@ -53,7 +53,8 @@ public repository's Actions minutes are free.
 
 4. Read the answer: the last job is named `rederived <night> <board core made again> <verdict>`. The run's summary has
    the table, and the cells that differ if any. `same`, `not_re_derivable` and `differs` are all answers; only a red
-   run means the board could not be made.
+   run means the board could not be made. Under the table it may list raw output whose bytes are not that night's: a
+   program that prints a clock does this every time, and it is no part of the verdict (section 1).
 
 5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`,
 
@@ -86,6 +87,8 @@ From a private repository the attestation is not in the public Rekor log, and th
   not show who controls the repository, or that its owner is independent of anyone.
 - An implementation's commit that was force pushed away, or a repository that was deleted, cannot be run again. That
   row is reported as not re-derivable, with the reason, and nothing is guessed in its place.
+- `same` is about the answers and the grades read from what each run printed or wrote. It does not say that the printed
+  text was the same bytes; the result lists the runs where it was not.
 - An anchor shows that the board's bytes existed by the time of a Bitcoin block. It says nothing about their being
   correct.
 
@@ -102,14 +105,40 @@ From a private repository the attestation is not in the public Rekor log, and th
 | `board` | `octa_vlc` | OCTA's row, made in its own job from the live front doors; a re-derivation does not run it |
 | `board` | `differential` | fresh keys and signatures every run; there is no frozen answer to give again |
 | `runs[]` | `seconds` | how long a run took on that runner |
+| `runs[]` | `stdout_sha256` | the raw text a run printed; it may hold a clock, and the answers read from it stay in |
+| `runs[]` | `report_sha256` | the raw report file a run wrote; it may hold a clock, and the answers read from it stay in |
 
-The rest is written as canonical JSON (keys sorted, no spaces, UTF-8) inside `{"schema": "hs-tsunagi-board-core-v1",
+The rest is written as canonical JSON (keys sorted, no spaces, UTF-8) inside `{"schema": "hs-tsunagi-board-core-v2",
 "board": ...}`, and its sha256 is `board_core_sha256`. Boards from 2026-12-21 on carry it as a field, inside
-`board_sha256`; the keep job refuses a board whose `board_core_sha256` does not recompute. Older boards do not carry
+`board_sha256`; the keep job refuses a new board whose `board_core_sha256` does not recompute. Older boards do not carry
 it, and `board_core.py --board <file>` computes it for any board.
 
 The list is fixed by `board_core_test.py`, which compares it with this table. Leaving one more field out of the core
-is a change to the code, this page and the test in one pull request.
+is a change to the code, this page and the test in one pull request, with a new schema.
+
+### What changed from v1 to v2, and why
+
+The first boards that carry a core name it as `hs-tsunagi-board-core-v1` defined it. That one left out the first seven
+fields of the table and kept the last two. `board_core.py --board <file> --named` checks the core a board names, and
+says which definition it is; `--schema hs-tsunagi-board-core-v1` computes the older one. Nothing in a kept board, an
+anchor or an attestation was changed.
+
+The first re-derivation of any night was run by this project on 2026-12-25, of the board of 2026-12-24
+([run 51729239591](https://github.com/ogasurfproject-jpg/tsunagi/actions/runs/51729239591)), under v1. Every answer and
+every grade came out the same, and the verdict was `differs`, by four cells. All four were the sha256 of raw output with
+a clock in it:
+
+- `a2aproject-a2a-python` on `a2a-card-sign-v01/s0-control`: the SDK's own tests print how long they took ("10 passed in
+  0.18s");
+- `a2aproject-a2a-dotnet` on `a2a-card-sign-v01/s0-control`: the same ("Duration: 91 ms"), and the path of a temporary
+  directory;
+- `poke-nushi-vate-nenrin-s3-crosswalk`, both of its runs: the report holds the time each check started and finished.
+
+No program is at fault. A digest of such output cannot be given again by anyone, so the core should not have held it,
+and v2 does not. On the 20 boards from 2026-12-09 to 2026-12-24, those four cells, and the seconds a run took, are the
+only cells of any run that changed from one board to the next while the row's commit stayed the same. The digests stay in
+`board.json`, under `board_sha256`, and a re-derivation lists the ones that are not that night's (`outputs_differ` in the
+result).
 
 Run ids and artifact names are not in `board.json` at all, so there is nothing of them to remove.
 
@@ -162,8 +191,8 @@ again this way.
 
 The last job of the workflow attests its result with `actions/attest` (Sigstore, no key, no secret). The subject is the
 result file `tsunagi-rederivation.json`, canonical JSON (schema `hs-tsunagi-rederivation-v1`: `night`, `board_commit`,
-`tools_commit`, `repository_commit`, `board_sha256`, `board_core_sha256`, `core`, `verdict`, `not_re_derivable`,
-`mismatches`), and the predicate is the same JSON, of type
+`tools_commit`, `repository_commit`, `board_sha256`, `board_core_sha256`, `core`, `core_schema`, `verdict`,
+`not_re_derivable`, `mismatches`, `outputs_differ`), and the predicate is the same JSON, of type
 `https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/REDERIVE.md#rederivation-v1`. A mismatch names
 its cell as `<implementation id>|<corpus>` (`<implementation id>|` for a row's commit, `board|` for anything else) and
 the place inside it as `path`. The values of a mismatch are written as they are, except that a float, or an integer
@@ -188,7 +217,8 @@ reads the certificate's fields itself, because those flags do not bind the attes
   and a commit of this repository's history;
 - `runInvocationURI` is a run of the line's repository (its run id and attempt are shown);
 
-and recomputes the night's board core from `board_commit`. The named lines are then counted under
+and recomputes the night's board core from `board_commit`. A result made with an older definition of the core
+(`core_schema`) is not compared; it is listed as dropped, with the reason. The named lines are then counted under
 [`REDERIVATION_RULES.md`](REDERIVATION_RULES.md) (`tally_rederivations.py`, in the keep job): a new hand's mismatch is an
 unconfirmed discrepancy until a second independent hand, the same hand on another night, or an established hand reports
 it, one hand can move at most five cells on one night, and a resolved dispute stays seven nights. BOARD.md shows each
@@ -243,6 +273,6 @@ To check one:
 
 ```
 ots verify -f ops/tsunagi/anchors/<day>.board.txt ops/tsunagi/anchors/<day>.board.ots.upgraded
-python3 tools/tsunagi/board_core.py --board board.json      # the board_core_sha256 the .txt names
+python3 tools/tsunagi/board_core.py --board board.json --named   # the board_core_sha256 the .txt names, checked
 shasum -a 256 board.json                                     # the board_json_sha256 the .txt names
 ```

@@ -22,6 +22,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - `tools/vr05`: a reader of draft-wright-verdict-record-04 and -05 written from the text, and its answers to 223 cases of
   the author's test vectors, published before the reveal of the 72 cases whose answers were never public. No row of the
   board uses it yet. `tsunagi-preview` runs its self-test and makes the answers again.
+- The board core is `hs-tsunagi-board-core-v2`: it no longer holds the sha256 of the raw text a run printed or the raw
+  report it wrote (`stdout_sha256`, `report_sha256`), because a program may print a clock. The first re-derivation of a
+  night gave every answer and every grade again and differed only by four such digests. A re-derivation now lists them
+  apart, and they change no verdict. The core an older board names is still checked, by `board_core.py --named`.
 - `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
   `board.json`, instead of calling it the sha256 of `board.json`.
 

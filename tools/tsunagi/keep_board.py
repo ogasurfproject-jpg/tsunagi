@@ -213,7 +213,8 @@ def check(board, spec, commit, kept=None, now=None):
     want = hashlib.sha256(RB.canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     if board.get("board_sha256") != want:
         why.append("board_sha256 does not recompute")
-    # A board made before 2026-12-21 has no board_core_sha256; a board that has one must recompute (board_core.py).
+    # A board made before 2026-12-21 has no board_core_sha256; a board that has one must recompute under today's
+    # definition of the core (board_core.py SCHEMA): the board being kept was made by this commit's own run_board.py.
     if "board_core_sha256" in board and board["board_core_sha256"] != RB.BOARD_CORE.core_sha256(board):
         why.append("board_core_sha256 does not recompute")
     if not isinstance(board.get("measured_at"), str) or not WHEN.fullmatch(board["measured_at"]):

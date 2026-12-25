@@ -19,7 +19,9 @@ this repository in the same pull request. Nothing else in a row is believed. Eve
      issuer, sourceRepositoryURI is the row's repository, buildSignerURI is this repository's tsunagi-rederive.yml,
      buildSignerDigest is the result's tools_commit and a commit of this repository's history, runnerEnvironment is
      github-hosted, runInvocationURI is a run of the row's repository (run id and attempt are kept);
-  4. recomputes the night's board core from the result's board_commit (board_core.py) and compares.
+  4. recomputes the night's board core from the result's board_commit (board_core.py) and compares. A result made with
+     an older definition of the core (core_schema, REDERIVE.md section 1) is named and not compared: make it again with
+     the tools of today.
 
 Each row becomes, in the seal job's output and on BOARD.md (field names in FIELD_NAMES of this file):
   named        the certificate checks passed (a row that is not named is not shown as a re-derivation, only counted)
@@ -226,6 +228,11 @@ def check_row(r, get_bundles, verify, ours, core_of):
                 and isinstance(res.get("core"), str) and HEX64.fullmatch(res["core"]) and res.get("verdict") in VERDICTS
                 and isinstance(res.get("night"), str) and DAY.fullmatch(res["night"])):
             out["why"] = "named, but the result is not in the form rederive.py writes"
+            return out
+        now = _load("board_core").SCHEMA
+        if res.get("core_schema", "hs-tsunagi-board-core-v1") != now:   # results before v2 do not say it
+            out["why"] = ("named; made with an older definition of the board core than %s, so it is not compared; "
+                          "make it again with tools_commit of today's main" % now)
             return out
         core, day, cw = core_of(res["board_commit"])
         out["night_core"] = core
