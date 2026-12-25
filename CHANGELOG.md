@@ -15,6 +15,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   codes, and `--big-amounts` adds two amounts above 2^53. The example store gains four wrong stores that are wrong only
   when requests come at once, and `--in-progress`. A store that holds in every round has only not been seen to race.
   `tsunagi-preview` runs `race_selftest.py`.
+- `run_store.py` and `run_race.py` take `--amounts text`, which sends each amount as a decimal integer in text
+  (`pairs_text.json`, 14 pairs, one of them two amounts of a token with 18 decimals), and `--unreadable-codes`, which
+  counts a pair the store does not read apart from right and wrong. Each run says which form it sent. The example
+  store gains the wrong store `text-as-double` and `--text-only`.
 - `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
   `board.json`, instead of calling it the sha256 of `board.json`.
 

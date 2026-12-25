@@ -1,7 +1,12 @@
 """Runs the pairs of order-same-key-v0 (pairs.json beside this file) against a store, and judges what it answered and
 recorded with reader.py by the rules of SPEC.md. Standard library only, Python 3.9 or later; it uses no network.
 
-    python3 run_store.py --store "COMMAND" --reuse-codes CODE[,CODE] [--pairs FILE] [--timeout SECONDS] [--json OUT]
+    python3 run_store.py --store "COMMAND" --reuse-codes CODE[,CODE] [--amounts number|text] [--unreadable-codes CODE[,CODE]]
+                         [--pairs FILE] [--timeout SECONDS] [--json OUT]
+
+--amounts says how amounts are sent: number (the default) sends amount.value as a JSON number (pairs.json); text sends it
+as a decimal integer in text, "4200" (pairs_text.json, which adds a pair of two amounts of a token with 18 decimals).
+SPEC.md does not say which a store should take; the run says which it sent, at the start and at the end.
 
 The store is a command, run once per request (README.md):
     COMMAND request STATE_DIR     one request {order_key, terms, terms_digest} on stdin; one answer on stdout
@@ -18,7 +23,13 @@ read at the end must still hold that one entry, with the same `at` and the same 
 first refusal). If it does not, a pair that would be refused_named is record_unclear, and the row says what moved.
 
 --reuse-codes names the codes the store uses for one meaning only: this key was already used for other terms. Give an
-empty value (--reuse-codes "") for a store that has none. Exit 0 when every pair is answered as SPEC.md asks, else 1."""
+empty value (--reuse-codes "") for a store that has none.
+
+--unreadable-codes names the codes a store refuses with when it does not read the way an amount is written (a store that
+takes amounts only as text, say, and refuses a JSON number). A pair in which the store answers a request with one of them
+is neither right nor wrong: it is counted apart as not read, and the last line says how many there were.
+
+Exit 0 when every pair is answered as SPEC.md asks; 1 when one is not; 3 when none is wrong but some were not read."""
 import argparse
 import json
 import os
@@ -35,6 +46,18 @@ import reader  # noqa: E402
 
 class Broken(Exception):
     """The store gave nothing that can be judged."""
+
+
+class Unread(Exception):
+    """The store answered that it does not read the way the amount is written."""
+
+
+UNREADABLE = []
+
+
+def unread(answer):
+    return isinstance(answer, dict) and answer.get("status") != "accepted" and any(
+        reader.text(answer.get("code"), c) for c in UNREADABLE)
 
 
 def call(store, what, state, data, timeout):
@@ -56,6 +79,8 @@ def ask(store, state, req, timeout):
     data = json.dumps({k: req[k] for k in ("order_key", "terms", "terms_digest")}).encode("utf-8")
     for sent in (1, 2, 3):
         got = call(store, "request", state, data, timeout)
+        if unread(got):
+            raise Unread("the store answered %s" % json.dumps(got.get("code")))
         if isinstance(got, dict):
             return got, sent
     raise Broken("no answer to a request, three times in a row")
@@ -119,14 +144,21 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--store", required=True)
     ap.add_argument("--reuse-codes", required=True)
-    ap.add_argument("--pairs", default=os.path.join(HERE, "pairs.json"))
+    ap.add_argument("--amounts", choices=("number", "text"), default="number")
+    ap.add_argument("--unreadable-codes", default="")
+    ap.add_argument("--pairs")
     ap.add_argument("--timeout", type=float, default=30)
     ap.add_argument("--json", metavar="OUT")
     a = ap.parse_args(argv)
     store = shlex.split(a.store)
     codes = [c for c in a.reuse_codes.split(",") if c]
-    pairs = json.load(open(a.pairs, encoding="utf-8"))["pairs"]
-    rows, wrong = [], 0
+    UNREADABLE[:] = [c for c in a.unreadable_codes.split(",") if c and c not in codes]
+    path = a.pairs or os.path.join(HERE, "pairs_text.json" if a.amounts == "text" else "pairs.json")
+    pairs = json.load(open(path, encoding="utf-8"))["pairs"]
+    how = ("amounts sent as text, a decimal integer (%s)" if a.amounts == "text" else "amounts sent as JSON numbers (%s)") % (
+        os.path.basename(path))
+    print(how)
+    rows, wrong, skipped = [], 0, 0
     for p in pairs:
         try:
             got, case, why = run_pair(store, codes, p, a.timeout)
@@ -136,6 +168,12 @@ def main(argv=None):
                 row["moved"] = why
         except Broken as e:
             row = {"name": p["name"], "want": p["want"], "got": "error", "error": str(e)}
+        except Unread as e:
+            row = {"name": p["name"], "want": p["want"], "got": "not_read", "error": str(e), "ok": None}
+            skipped += 1
+            rows.append(row)
+            print("--   %-30s want %-16s not read: %s" % (p["name"], p["want"], row["error"]))
+            continue
         row["ok"] = row["got"] == p["want"] and row.get("orders") == 1
         wrong += not row["ok"]
         rows.append(row)
@@ -143,11 +181,13 @@ def main(argv=None):
                                                      " " + row["error"] if "error" in row else
                                                      " " + row["moved"] if "moved" in row else
                                                      "" if row["ok"] else " (orders %s)" % row["orders"]))
-    print("%d of %d pairs as SPEC.md asks" % (len(rows) - wrong, len(rows)))
+    print("%d of %d pairs as SPEC.md asks, %d not; %s" % (len(rows) - wrong - skipped, len(rows), wrong, how))
+    print("pairs not read by the store: %d" % skipped)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
-            json.dump({"store": a.store, "reuse_codes": codes, "rows": rows}, f, indent=1, ensure_ascii=False)
-    return 1 if wrong else 0
+            json.dump({"store": a.store, "reuse_codes": codes, "unreadable_codes": UNREADABLE, "amounts": a.amounts,
+                       "pairs": os.path.basename(path), "rows": rows}, f, indent=1, ensure_ascii=False)
+    return 1 if wrong else 3 if skipped else 0
 
 
 if __name__ == "__main__":

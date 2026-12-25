@@ -11,7 +11,8 @@ Two ways to use it:
 - **A checker** of what a store answered and recorded: `reader.py` or `reader.mjs` on the 56 cases in
   `tools/tsunagi/expected/order-same-key-v0.json`. `reader.mjs` was written from SPEC.md alone, by an agent that had not
   seen `reader.py`. One rule was changed later in both at once: a refusal may be its code alone.
-- **Your own store**, run as a command: `run_store.py` sends it the 13 pairs of requests in `pairs.json`, reads its answers
+- **Your own store**, run as a command: `run_store.py` sends it the 13 pairs of requests in `pairs.json` (or the 14 of
+  `pairs_text.json`, with amounts as text), reads its answers
   and its record with `reader.py`, and prints one row per pair.
 
 ## Your store in five minutes
@@ -44,6 +45,25 @@ A small wrapper around your own code is usually enough. Then:
 `--reuse-codes` lists the codes your store uses only for "this key was used for other terms". Leave it empty
 (`--reuse-codes ""`) if your code also means other errors: then no refusal of yours reads as named. The exit status is 0
 when all 13 pairs come out as SPEC.md asks.
+
+## Amounts as numbers or as text
+
+`pairs.json` sends `amount.value` as a JSON number (`4200`). If your store takes amounts as text, the integer in the
+smallest unit written as `"4200"`, add `--amounts text`. Then `run_store.py` sends the 14 pairs of `pairs_text.json`.
+The 14th pair, `P-14`, has two amounts of a token with 18 decimals that differ only in the last digit. `run_race.py`
+takes `--amounts text` too. Each run prints which form it sent. Which form is right is your store's choice: SPEC.md does
+not pick one ("How amounts are sent").
+
+If your store refuses an amount in the form it does not read, name that code with `--unreadable-codes`. A pair that
+your store answers with it is counted apart as not read. It is neither passed nor failed, and the last line gives the
+number. The exit status is then 3, not 0.
+
+    python3 tools/order_same_key/run_store.py --store "python3 my_store.py" --reuse-codes settlement_mismatch --amounts text
+
+The example store compares amounts in either form. Its wrong store `text-as-double` turns text into a double before it
+compares, and only `P-14` catches it. `--text-only` makes it refuse JSON numbers with `amount_not_text`.
+
+Text that is not in the one plain form (`"04200"`, `"+4200"`, `"4200.0"`) is never sent, and is outside these pairs.
 
 To see what a pass and a failure look like, run the example store, a small SQLite store that commits its record before
 it answers, and its wrong versions:
@@ -87,7 +107,8 @@ without stopping.
 
 ## What a pass does not say
 
-- That your store behaves this way on requests other than these 13 pairs, or under load. `run_race.py` sends requests
+- That your store reads amounts in the form it was not sent: a run in one form says nothing about the other.
+- That your store behaves this way on requests other than these pairs, or under load. `run_race.py` sends requests
   at once, and a store that holds there has only not been seen to fail in those rounds.
 - That your store tells two amounts above 9007199254740991 apart (a token with 18 decimals gets there quickly). Many JSON
   parsers read such numbers as the nearest double, `reader.mjs` among them, so no case and no pair uses one.

@@ -2,7 +2,8 @@
 "Requests at once"). Standard library only, Python 3.9 or later; it uses no network.
 
     python3 run_race.py --store "COMMAND" --reuse-codes CODE[,CODE] [--busy-codes CODE[,CODE]] [--rounds N]
-                        [--width N] [--big-amounts] [--until-broken] [--timeout SECONDS] [--json OUT]
+                        [--width N] [--amounts number|text] [--unreadable-codes CODE[,CODE]] [--big-amounts]
+                        [--until-broken] [--timeout SECONDS] [--json OUT]
 
 The store is called as run_store.py calls it (README.md): COMMAND request STATE_DIR with one request on stdin, and
 COMMAND log STATE_DIR for its record. Each group of each round gets a new, empty STATE_DIR. The groups:
@@ -14,7 +15,12 @@ COMMAND log STATE_DIR for its record. Each group of each round gets a new, empty
        between the refusals answered and the requests sent, and whose differs names the terms that differ
     C  WIDTH keys, one request each, at once: WIDTH orders with WIDTH different ids
     D  (only with --big-amounts) one key, an amount of 9007199254740993 and then one of 9007199254740992, one after the
-       other: the second is refused as other terms. Many JSON parsers read the two as one number.
+       other: the second is refused as other terms. Many JSON parsers read the two as one number. With --amounts text
+       the two are "1000000000000000001" and "1000000000000000000", amounts of a token with 18 decimals.
+
+--amounts number (the default) sends amount.value as a JSON number, and text as a decimal integer in text ("4200"); the
+run says which. A group in which the store answers a request with a code in --unreadable-codes (it does not read the way
+the amount is written) neither holds nor breaks: it is counted apart as not read.
 
 An answer whose code is in --busy-codes (a store's "still in progress", the IETF draft's 409) is not judged: the request
 is sent again a little later, and the last answer is judged. A call that prints no JSON object counts as sent and not
@@ -22,8 +28,8 @@ answered, and is sent again, at most twice in a row. Answers and records that ar
 they are, and never stop the run.
 
 A round holds when every group holds. The run prints, for each group, in how many of the rounds it held, and the first
-problems seen. Exit 0 when every round held, else 1. Holding in every round does not show that the store has no race:
-only that none was seen in these rounds."""
+problems seen. Exit 0 when every round held, 1 when one did not, 3 when none broke but some groups were not read.
+Holding in every round does not show that the store has no race: only that none was seen in these rounds."""
 import argparse
 import hashlib
 import json
@@ -41,6 +47,9 @@ import reader  # noqa: E402
 
 BUSY_TRIES = 40
 BIG = (9007199254740993, 9007199254740992)
+BIG_TEXT = ("1000000000000000001", "1000000000000000000")
+AMOUNTS = ["number"]
+UNREADABLE = []
 
 
 def digest(terms):
@@ -49,7 +58,15 @@ def digest(terms):
 
 
 def terms(value, items="items-race-1"):
+    """The terms of these requests; with --amounts text an integer amount is sent as its decimal text."""
+    if AMOUNTS[0] == "text" and isinstance(value, int):
+        value = str(value)
     return {"items_digest": items, "amount": {"value": value, "currency": "USD"}, "payee": "payee-race", "network": "base"}
+
+
+def unread(sent):
+    return any(isinstance(r.get("answer"), dict) and r["answer"].get("status") != "accepted"
+               and any(reader.text(r["answer"].get("code"), c) for c in UNREADABLE) for r in sent)
 
 
 def request(key, t):
@@ -234,7 +251,9 @@ def judge_big(key, first, second, log, codes):
         return out + ["the record holds %d orders under the key" % len(ids)]
     a = answer_of(second)
     if a.get("status") == "accepted":
-        return out + ["9007199254740992 was answered as the order of 9007199254740993 (%s)" % json.dumps(a.get("order_id"))]
+        return out + ["%s was answered as the order of %s (%s)" % (
+            json.dumps(second["req"]["terms"]["amount"]["value"]), json.dumps(first["req"]["terms"]["amount"]["value"]),
+            json.dumps(a.get("order_id")))]
     case = {"first": dict(first["req"], answer=answer_of(first)),
             "second": dict(second["req"], sent=second["sent"] - second["busy"], answered=1 if second["answer"] else 0),
             "reply": second["answer"], "store_log": log, "reuse_codes": codes}
@@ -247,6 +266,12 @@ def judge_big(key, first, second, log, codes):
     return out
 
 
+def group(name, sent, judge):
+    if unread(sent):
+        return {"group": name, "problems": [], "not_read": True}
+    return {"group": name, "problems": judge()}
+
+
 def round_once(store, codes, busy_codes, width, big, n, timeout):
     """[{group, problems}] for one round."""
     res = []
@@ -254,27 +279,28 @@ def round_once(store, codes, busy_codes, width, big, n, timeout):
     with tempfile.TemporaryDirectory(prefix="race-") as state:
         k = "race-%03d-a" % n
         sent = at_once(store, state, [request(k, terms(4200))] * width, busy_codes, timeout)
-        res.append({"group": "A", "problems": judge_same(k, sent, record(store, state, timeout))})
+        res.append(group("A", sent, lambda: judge_same(k, sent, record(store, state, timeout))))
     with tempfile.TemporaryDirectory(prefix="race-") as state:
         k = "race-%03d-b" % n
         reqs = [request(k, terms(4200)), request(k, terms(5100))] * half
         sent = at_once(store, state, reqs, busy_codes, timeout)
-        res.append({"group": "B", "problems": judge_two(k, sent, record(store, state, timeout), codes)})
+        res.append(group("B", sent, lambda: judge_two(k, sent, record(store, state, timeout), codes)))
     with tempfile.TemporaryDirectory(prefix="race-") as state:
         keys = ["race-%03d-c%d" % (n, i) for i in range(width)]
         sent = at_once(store, state, [request(k, terms(4200)) for k in keys], busy_codes, timeout)
-        res.append({"group": "C", "problems": judge_many(keys, sent, record(store, state, timeout))})
+        res.append(group("C", sent, lambda: judge_many(keys, sent, record(store, state, timeout))))
     if big:
         with tempfile.TemporaryDirectory(prefix="race-") as state:
             k = "race-%03d-d" % n
-            first = send(store, state, request(k, terms(BIG[0])), busy_codes, timeout)
-            second = send(store, state, request(k, terms(BIG[1])), busy_codes, timeout)
-            res.append({"group": "D", "problems": judge_big(k, first, second, record(store, state, timeout), codes)})
+            big = BIG_TEXT if AMOUNTS[0] == "text" else BIG
+            first = send(store, state, request(k, terms(big[0])), busy_codes, timeout)
+            second = send(store, state, request(k, terms(big[1])), busy_codes, timeout)
+            res.append(group("D", [first, second], lambda: judge_big(k, first, second, record(store, state, timeout), codes)))
     return res
 
 
 NAMES = {"A": "one key, the same terms, at once", "B": "one key, two sets of terms, at once",
-         "C": "different keys, at once", "D": "amounts 9007199254740993 and 9007199254740992 under one key"}
+         "C": "different keys, at once", "D": "two amounts that a double reads as one, under one key"}
 
 
 def main(argv=None):
@@ -285,6 +311,8 @@ def main(argv=None):
     ap.add_argument("--rounds", type=int, default=50)
     ap.add_argument("--width", type=int, default=8)
     ap.add_argument("--big-amounts", action="store_true")
+    ap.add_argument("--amounts", choices=("number", "text"), default="number")
+    ap.add_argument("--unreadable-codes", default="")
     ap.add_argument("--until-broken", action="store_true", help="stop after the first round that does not hold")
     ap.add_argument("--timeout", type=float, default=30)
     ap.add_argument("--json", metavar="OUT")
@@ -294,30 +322,38 @@ def main(argv=None):
     store = shlex.split(a.store)
     codes = [c for c in a.reuse_codes.split(",") if c]
     busy_codes = [c for c in a.busy_codes.split(",") if c]
+    AMOUNTS[0] = a.amounts
+    UNREADABLE[:] = [c for c in a.unreadable_codes.split(",") if c and c not in codes]
+    how = "amounts sent as text, a decimal integer" if a.amounts == "text" else "amounts sent as JSON numbers"
+    print(how)
     rounds, t0 = [], time.time()
     for n in range(1, a.rounds + 1):
         res = round_once(store, codes, busy_codes, a.width, a.big_amounts, n, a.timeout)
         rounds.append({"round": n, "groups": res})
         if a.until_broken and any(g["problems"] for g in res):
             break
-    broke = 0
+    broke = skipped = 0
     for g in "ABCD":
-        mine = [(r["round"], x["problems"]) for r in rounds for x in r["groups"] if x["group"] == g]
+        mine = [(r["round"], x["problems"], x.get("not_read")) for r in rounds for x in r["groups"] if x["group"] == g]
         if not mine:
             continue
-        bad = [(n, p) for n, p in mine if p]
+        bad = [(n, p) for n, p, u in mine if p]
+        quiet = sum(1 for _, _, u in mine if u)
         broke += len(bad)
-        print("%-4s %s  %s: held in %d of %d rounds" % ("ok" if not bad else "NG", g, NAMES[g], len(mine) - len(bad), len(mine)))
+        skipped += quiet
+        print("%-4s %s  %s: held in %d of %d rounds%s" % ("ok" if not bad else "NG", g, NAMES[g], len(mine) - len(bad) - quiet,
+                                                       len(mine), ", not read in %d" % quiet if quiet else ""))
         for n, p in bad[:3]:
             print("       round %d: %s" % (n, "; ".join(p)))
-    print("%d of %d rounds held (%d at a time, %.0f s). Holding does not show that the store has no race, only that "
-          "none was seen in these rounds." % (sum(1 for r in rounds if not any(x["problems"] for x in r["groups"])),
-                                              len(rounds), a.width, time.time() - t0))
+    print("%d of %d rounds held (%d at a time, %.0f s; %s). Holding does not show that the store has no race, only that "
+          "none was seen in these rounds." % (sum(1 for r in rounds if not any(x["problems"] or x.get("not_read") for x in r["groups"])),
+                                              len(rounds), a.width, time.time() - t0, how))
+    print("groups not read by the store: %d" % skipped)
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
-            json.dump({"store": a.store, "reuse_codes": codes, "busy_codes": busy_codes, "width": a.width,
-                       "rounds": rounds}, f, indent=1, ensure_ascii=False)
-    return 1 if broke else 0
+            json.dump({"store": a.store, "reuse_codes": codes, "busy_codes": busy_codes, "unreadable_codes": UNREADABLE,
+                       "amounts": a.amounts, "width": a.width, "rounds": rounds}, f, indent=1, ensure_ascii=False)
+    return 1 if broke else 3 if skipped else 0
 
 
 if __name__ == "__main__":

@@ -1,8 +1,9 @@
 """Self-test for order-same-key-v0: both readers answer every case as the corpus expects, each of twenty-six
 plausible wrong readers is caught by at least two cases (the table of which case catches which is printed), and
 run_store.py passes the example store, catches each of its wrong stores (one of them only by the time it keeps when a
-refusal is sent again), and reads it right when it stops in the middle. The two readers are
-also given 4000 damaged answers and records, and must give one answer to each. Run from the repository root:
+refusal is sent again), and reads it right when it stops in the middle, with amounts sent as JSON numbers and as text.
+The two readers are also given 4000 damaged answers and records with amounts as numbers, and 4000 with amounts as
+text, and must give one answer to each. Run from the repository root:
 
     python3 tools/order_same_key/selftest.py
 """
@@ -184,12 +185,12 @@ def both(batch):
     return py, js
 
 
-def run_store(store, codes="key_reused"):
+def run_store(store, codes="key_reused", *more):
     """(exit status, {pair name: row}) of run_store.py against a store command."""
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "rows.json")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_store.py"), "--store", store, "--reuse-codes", codes,
-                            "--json", out], capture_output=True, text=True, timeout=600)
+                            "--json", out] + list(more), capture_output=True, text=True, timeout=600)
         rows = json.load(open(out))["rows"] if os.path.exists(out) else []
     return r.returncode, {x["name"]: x for x in rows}
 
@@ -232,12 +233,54 @@ def stores():
         counts = [e.get("count") for e in p4.get("case", {}).get("store_log", []) if e.get("event") == "refused"]
         t("example store stopped %s: sent again, still right, the record counts %d" % (point, count),
           rc == 0 and (p4.get("sent"), p4.get("answered")) == (2, 1) and counts == [count])
+    texts()
     rc, rows = run_store("%s -I -c print(1)" % sys.executable)
     t("a store that answers no JSON object: every pair is one wrong row, and all are run",
       rc == 1 and len(rows) == n and all(x["got"] == "error" for x in rows.values()))
     rc, rows = run_store("/nonexistent/store")
     t("a store that cannot be started: every pair is one wrong row", rc == 1 and len(rows) == n
       and all(x["got"] == "error" for x in rows.values()))
+
+
+def texts():
+    """run_store.py --amounts text, and a store that does not read amounts written as JSON numbers."""
+    ex = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
+    n = len(json.load(open(os.path.join(HERE, "pairs_text.json")))["pairs"])
+    rc, rows = run_store(ex, "key_reused", "--amounts", "text")
+    sent = [v for x in rows.values() for side in ("first", "second") for v in [x.get("case", {}).get(side, {}).get("terms", {})]
+            if isinstance(v.get("amount"), dict)]
+    t("example store, amounts as text: all %d pairs as SPEC.md asks, every amount sent was text or true" % n,
+      rc == 0 and len(rows) == n == 14 and all(x["ok"] for x in rows.values())
+      and all(isinstance(v["amount"]["value"], str) or v["amount"]["value"] is True for v in sent))
+    rc, rows = run_store("%s --wrong text-as-double" % ex, "key_reused", "--amounts", "text")
+    bad = sorted(k[:4] for k, x in rows.items() if not x["ok"])
+    t("wrong store 'text-as-double' is caught by the pair of 18 decimals only (%s)" % (", ".join(bad) or "by no pair"),
+      rc == 1 and bad == ["P-14"] and rows["P-14-eighteen-decimals"]["got"] == "wrong_answer")
+    rc, rows = run_store("%s --wrong text-as-double" % ex)
+    t("the same wrong store passes the pairs with amounts as numbers", rc == 0)
+    rc, rows = run_store("%s --text-only" % ex, "key_reused", "--unreadable-codes", "amount_not_text")
+    quiet = sorted(k[:4] for k, x in rows.items() if x["got"] == "not_read")
+    t("a store that reads only text, sent numbers: %d pairs not read, counted apart, exit 3, none taken as right" % len(quiet),
+      rc == 3 and len(quiet) == 12 and all(x["ok"] is None for x in rows.values() if x["got"] == "not_read")
+      and [k[:4] for k, x in rows.items() if x["ok"]] == ["P-09"])
+    rc, rows = run_store("%s --text-only" % ex)
+    t("the same store without --unreadable-codes: its refusals are wrong rows", rc == 1)
+    rc, rows = run_store("%s --text-only" % ex, "key_reused", "--amounts", "text", "--unreadable-codes", "amount_not_text")
+    t("the same store, sent text: all pairs as SPEC.md asks", rc == 0 and all(x["ok"] for x in rows.values()))
+
+
+def as_text(cases):
+    """The cases with every integer amount written as text, to damage them in that form too."""
+    def walk(v):
+        if isinstance(v, dict):
+            out = {k: walk(x) for k, x in v.items()}
+            if isinstance(out.get("value"), int) and not isinstance(out.get("value"), bool) and "currency" in out:
+                out["value"] = str(out["value"])
+            return out
+        if isinstance(v, list):
+            return [walk(x) for x in v]
+        return v
+    return [dict(c, case=walk(c["case"])) for c in cases]
 
 
 def main():
@@ -265,13 +308,14 @@ def main():
     for n in sorted(n for n in want if js.get(n) != want[n]):
         print("     %s: %s, want %s" % (n, js.get(n), want[n]))
     t("javascript reader: one case from a file", js1 == one_case["want"])
-    batch = damaged(C["cases"])
-    py, js = both(batch)
-    apart = [n for n in py if py[n] != js.get(n) or "error" in py[n]]
-    t("both readers answer %d damaged answers and records alike, and stop on none (%d verdicts seen)" % (
-        len(batch), len({v.get("verdict") for v in py.values()})), len(py) == len(batch) and not apart)
-    for n in apart[:5]:
-        print("     %s: python %s, javascript %s" % (n, py[n], js.get(n)))
+    for form, cs in (("numbers", C["cases"]), ("text", as_text(C["cases"]))):
+        batch = damaged(cs)
+        py, js = both(batch)
+        apart = [n for n in py if py[n] != js.get(n) or "error" in py[n]]
+        t("both readers answer %d damaged answers and records, amounts as %s, alike, and stop on none (%d verdicts seen)" % (
+            len(batch), form, len({v.get("verdict") for v in py.values()})), len(py) == len(batch) and not apart)
+        for n in apart[:5]:
+            print("     %s: python %s, javascript %s" % (n, py[n], js.get(n)))
     print("     wrong reader                 caught by")
     for kind in WRONG:
         read = mutant(kind)
@@ -279,7 +323,7 @@ def main():
         print("     %-28s %s" % (kind, ", ".join(caught) or "NO CASE"))
         t("wrong reader '%s' is caught by two cases or more" % kind, len(caught) >= 2)
     r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
-    t("the corpus file and pairs.json are what build_corpus.py makes", r.returncode == 0)
+    t("the corpus file, pairs.json and pairs_text.json are what build_corpus.py makes", r.returncode == 0)
     stores()
     print("%d failed" % FAILS)
     return 1 if FAILS else 0
