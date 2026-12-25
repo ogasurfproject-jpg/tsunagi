@@ -183,6 +183,39 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-alarm-") as td:
     code, outp = cli("--board", os.path.join(td, "none.json"), "--history", hp)
     t("cli: a board that cannot be read exits 2", code == 2)
 
+# ---- the re-derivation receipts (rederivations_read.json, written by rederive_receipts.py render)
+bd = {"measured_at": "2026-12-26T19:30:00Z", "board_sha256": "a" * 64}
+def st(read, **kw):
+    return dict({"schema": "hs-tsunagi-receipts-read-v1", "board_sha256": "a" * 64, "night": "2026-12-26", "read": read,
+                 "why": "", "problems": []}, **kw)
+t("receipts: read, no problem: no alarm", NA.receipts_alarm(st("ok"), bd, 2) is None)
+t("receipts: a file that cannot be read is red on the first night", "could not be read" in (NA.receipts_alarm(st("file", why="ops/tsunagi/rederivations.json could not be read: it is empty"), bd, 2) or ""))
+t("receipts: nothing from the seal job is red", "seal job" in (NA.receipts_alarm(st("seal"), bd, 2) or ""))
+t("receipts: the API not answering, one day: no alarm", NA.receipts_alarm(st("api", api={"since": "2026-12-26", "last": "2026-12-26", "nights": 1}), bd, 2) is None)
+t("receipts: the API not answering, two days: red", "2 UTC days in a row (since 2026-12-25)" in (NA.receipts_alarm(st("api", api={"since": "2026-12-25", "last": "2026-12-26", "nights": 2}), bd, 2) or ""))
+t("receipts: rows that are not read are red", "not read" in (NA.receipts_alarm(st("ok", problems=["row 3 is not in the form"]), bd, 2) or ""))
+t("receipts: a record of another board is red", "were not read for the board" in (NA.receipts_alarm(st("ok", board_sha256="b" * 64), bd, 2) or ""))
+for bad in (None, [], "x", st("maybe")):
+    t("receipts: a record this alarm cannot read is red (%r)" % (bad if not isinstance(bad, dict) else bad["read"],), NA.receipts_alarm(bad, bd, 2) is not None)
+with tempfile.TemporaryDirectory() as td3:
+    bp3 = os.path.join(td3, "board.json"); open(bp3, "w").write(json.dumps(bd))
+    hp3 = os.path.join(td3, "history.json"); open(hp3, "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+    def cli3(*a):
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = NA.main(list(a))
+        return code, buf.getvalue()
+    code, outp = cli3("--board", bp3, "--history", hp3)
+    t("cli: without rederivations_read.json beside the board (nights before it existed) the receipts are not checked", code == 0 and "not checked" in outp, outp)
+    open(os.path.join(td3, "rederivations_read.json"), "w").write(json.dumps(st("file", why="x could not be read")))
+    code, outp = cli3("--board", bp3, "--history", hp3)
+    t("cli: rederivations_read.json beside the board is read by default, and a broken file is red", code == 1 and outp.startswith("RED receipts: "), outp)
+    open(os.path.join(td3, "rederivations_read.json"), "w").write("{not json")
+    code, outp = cli3("--board", bp3, "--history", hp3)
+    t("cli: a rederivations_read.json that cannot be read is red", code == 1, outp)
+    code, outp = cli3("--board", bp3, "--history", hp3, "--receipts", os.path.join(td3, "none.json"))
+    t("cli: --receipts naming a file that is not there is red", code == 1, outp)
+
 # ---- the first line that says error, when the end of the output does not hold it
 NU = ("/home/runner/work/x/a2a-dotnet/src/A2A/A2A.csproj : error NU1301: Unable to load the service index for source "
       "https://api.nuget.org/v3/index.json.")

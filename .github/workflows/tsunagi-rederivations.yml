@@ -1,0 +1,55 @@
+# TSUNAGI re-derivations: a pull request that adds a line to ops/tsunagi/rederivations.json (tools/tsunagi/REDERIVE.md,
+# section 3) is read here the way the next night's board will read it, before anyone merges it: whether the file can
+# be read, whether each new line's attestation can be read and its certificate names the line's repository, the run
+# and this repository's tsunagi-rederive.yml, whether it made the night's board core again, and the row BOARD.md would
+# show. A file that cannot be read, or a new line that cannot be named, is red, with a sentence on how to put it right.
+#
+# The program is this repository's own, from the pull request's base commit: the pull request can change the data
+# (ops/tsunagi/rederivations.json and ops/tsunagi/rederivations/<subject>.json), never the check. Its files are read
+# from its commit as data (git cat-file); nothing of it is checked out or run. The token can only read. This is
+# pull_request, not pull_request_target: a fork's pull request runs with the limits GitHub gives every fork.
+name: tsunagi-rederivations
+
+on:
+  pull_request:
+    paths:
+      - "ops/tsunagi/rederivations.json"
+      - "ops/tsunagi/rederivations/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tsunagi-rederivations-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          fetch-depth: 0   # the check reads past boards and checks commits against this repository's history
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD files the board's tools read, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: The pull request's commit, as data only
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin "+refs/pull/${PR}/head:refs/remotes/pull/head"
+          [ "$(git rev-parse refs/remotes/pull/head)" = "$HEAD_SHA" ] || { echo "the pull request moved while this ran; it runs again on the new commit"; exit 1; }
+      - name: The lines as the next night's board reads them
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -o pipefail
+          python3 -I tools/tsunagi/rederive_receipts.py pr --head "$HEAD_SHA" --repo-dir . | tee -a "$GITHUB_STEP_SUMMARY"

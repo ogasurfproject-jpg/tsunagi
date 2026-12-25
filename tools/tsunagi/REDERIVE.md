@@ -62,11 +62,19 @@ This project's own first re-derivation, of the night of 2026-12-24, took 4 minut
    run means the board could not be made. Under the table it may list raw output whose bytes are not that night's: a
    program that prints a clock does this every time, and it is no part of the verdict (section 1).
 
-5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`,
+5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`, with a comma after the line before it
+   and none after the last line,
 
    ```json
    {"repo": "you/your-repo", "subject_sha256": "<the result sha256 the last job prints>"}
    ```
+
+   and sign off the commit (`git commit -s`, as CONTRIBUTING.md asks of every commit). The pull request is read at
+   once by the workflow `tsunagi-rederivations`, the way the next night will read it: its summary shows the row BOARD.md
+   would get, and a line it cannot read is red, with how to put it right. Instead of a pull request, you can open an
+   issue holding that one line, from the account that owns `you/your-repo` (for an organization, one of its public
+   members), and we add it. A line is added only at the request of its repository's owner, so that nobody's run is
+   shown without their knowing.
 
    The next night's board reads your attestation from GitHub's public API, checks it (section 3 below), and shows your
    repository under "Re-derived by" on BOARD.md, as agrees or disagrees. A line that disagrees stays.
@@ -212,7 +220,9 @@ To have it shown on BOARD.md, add one line to `ops/tsunagi/rederivations.json` b
 {"repo": "owner/name", "subject_sha256": "<64 hex: the sha256 of tsunagi-rederivation.json>"}
 ```
 
-Nothing else in the line is read. Every night the seal job (read only) takes the attestation of that subject from
+Nothing else in the line is read. A pull request that changes the file, or adds a bundle, is read the same way
+before it is merged, by `.github/workflows/tsunagi-rederivations.yml`, with the program of the pull request's base
+commit: the pull request can change the data, never the check. Every night the seal job (read only) takes the attestation of that subject from
 GitHub's public API, reads the result from its predicate, checks that the result's bytes are the subject, has
 `gh attestation verify` check the bundle for that repository, that signer workflow and that predicate type, and then
 reads the certificate's fields itself, because those flags do not bind the attestation to one run:
@@ -231,6 +241,15 @@ it, one hand can move at most five cells on one night, and a resolved dispute st
 line that passes ("named") under
 "Re-derived by" as agrees or disagrees, with the run, its attempt and the time of the public Rekor log entry. A line
 that disagrees stays; a line that cannot be named is counted, not shown.
+
+One run is one row: a line that repeats an earlier line, or names a run (run id and attempt) that an earlier line
+already names, is dropped, and BOARD.md says how many and why. A file that cannot be read (not JSON, empty, not UTF-8,
+or starting with a byte order mark), or a night when nothing readable comes from the seal job, is not read as no lines:
+BOARD.md keeps the section of the night before, and the night ends red (`tools/tsunagi/night_alarm.py`). Lines that are
+not read (one not in the form, or any after the first 200) are named under the section, and the night ends red. When
+GitHub's API does not answer, after four tries, the section of the night before is kept as well, and the night ends
+red on the second UTC day in a row, as for a row that could not fetch. An API that answers that there is no such
+attestation (404) is an answer: that line is counted as not named.
 
 How they are counted:
 

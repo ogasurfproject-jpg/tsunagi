@@ -18,8 +18,8 @@ RD, RR, BA, BC = load("rederive"), load("rederive_receipts"), load("board_anchor
 FAILED = []
 
 
-def t(name, cond):
-    print(("ok   " if cond else "FAIL ") + name)
+def t(name, cond, detail=""):
+    print(("ok   " if cond else "FAIL ") + name + ("" if cond or detail == "" else ": " + str(detail)[-800:]))
     if not cond:
         FAILED.append(name)
 
@@ -190,7 +190,7 @@ t("receipt: a run outside the organization, public Rekor time, same core: named,
 s = chk({"repo": "ogasurfproject-jpg/tsunagi-check", "subject_sha256": SUBJ}, [bundle(stmt())], cert(repo="ogasurfproject-jpg/tsunagi-check"))
 t("receipt: a run of this project's organization is named self and not counted outside",
   s["named"] and s["self"] and RR.counts([s])["self"] == 1 and RR.counts([s])["outside_public"] == 0)
-p = chk(row, [bundle(stmt())], cert(tlog=False))
+p = chk(row, [bundle(stmt())], cert(tlog=False, run="https://github.com/%s/actions/runs/778/attempts/1" % REPO))   # another run: one run is one row
 t("receipt: a private repository's attestation (no public Rekor time): named, no public clock, counted apart",
   p["named"] and not p["public_tlog"] and RR.counts([p])["outside_no_public_clock"] == 1 and RR.counts([p])["outside_public"] == 0)
 for label, kw in (("another calling repository", {"repo": "other/repo"}),
@@ -295,6 +295,176 @@ evil = dict(g, why="| [x](https://evil) <b>`", repo=REPO)
 t("render: text from a row cannot break the table or become a link", "https://evil" not in RR.render([evil], plain) and "<b>" not in RR.render([evil], plain))
 txt, sha = RR.pack(seen)
 t("receipts travel packed with their sha256", RR.unpack(txt, sha) == json.loads(json.dumps(seen)) and RR.unpack(txt, "0" * 64) is None)
+
+# ---- the line people add (2026-12-26): a file one person mistypes, the same run twice, an API that does not answer
+def rows_text(*rows, sep=",\n  ", tail="\n"):
+    return ("[\n  " + sep.join(json.dumps(r) for r in rows) + "\n]" + tail).encode()
+
+
+r1 = {"repo": REPO, "subject_sha256": SUBJ}
+rows, probs = RR.read_rows(rows_text(r1))
+t("rows: a file in the form is read, no problem", rows == [r1] and probs == [])
+for label, raw_, word in (("one comma missing between two rows", rows_text(r1, r1, sep="\n  "), "comma"),
+                          ("a comma after the last row", b'[\n  ' + json.dumps(r1).encode() + b',\n]\n', "comma"),
+                          ("an empty file", b"", "[]"),
+                          ("only white space", b"\n \n", "[]"),
+                          ("a byte order mark", b"\xef\xbb\xbf" + rows_text(r1), "byte order mark"),
+                          ("not UTF-8", b'[{"repo": "\xff"}]', "UTF-8"),
+                          ("an object, not a list", json.dumps(r1).encode(), "list")):
+    rows, probs = RR.read_rows(raw_)
+    t("rows: %s cannot be read, and says how to put it right" % label, rows is None and len(probs) == 1 and word in probs[0], probs)
+rows, probs = RR.read_rows(b"[]")
+t("rows: [] is no rows and no problem", rows == [] and probs == [])
+many = [{"repo": "o%d/r" % i, "subject_sha256": "%064x" % i} for i in range(RR.MAX_ROWS + 3)]
+rows, probs = RR.read_rows(json.dumps(many).encode())
+t("rows: more than %d rows: the first %d are read, and it is a problem (red), not a silent cut" % (RR.MAX_ROWS, RR.MAX_ROWS),
+  len(rows) == RR.MAX_ROWS and len(probs) == 1 and str(RR.MAX_ROWS + 3) in probs[0])
+rows, probs = RR.read_rows(json.dumps([r1, {"repo": REPO}]).encode())
+t("rows: a row not in the form is read as not named, and named as a problem with its number", len(rows) == 2 and probs and "row 2" in probs[0])
+k, d = RR.same_rows([r1, dict(r1), {"repo": REPO.upper(), "subject_sha256": SUBJ}, {"repo": "x/y", "subject_sha256": SUBJ}])
+t("rows: the same row again (repository names in any case) is dropped before anything is fetched, with the row it repeats",
+  k == [r1, {"repo": "x/y", "subject_sha256": SUBJ}] and [x["row"] for x in d] == [2, 3] and all("row 1" in x["why"] for x in d))
+g2 = dict(g, subject_sha256="1" * 64)       # another row, the same run id and attempt
+kept1, again1 = RR.one_per_run([g, g2, s])
+t("rows: one run is one row: a second named row of the same run id and attempt is dropped", kept1 == [g, s] and len(again1) == 1
+  and "777" in again1[0]["why"])
+sec3 = RR.render([g, dict(g), dict(g)], plain)
+t("render: the same run three times counts once, shows once, and says how many rows it dropped",
+  "(1, of which 1 agree)" in sec3 and sec3.count("/actions/runs/777/attempts/2") == 1 and "dropped because they repeat" in sec3 and "(2)" in sec3)
+other_attempt = dict(g, run_attempt=3, run="https://github.com/someone/their-ci/actions/runs/777/attempts/3")
+t("render: another attempt of the same run is another run", "(2, of which 2 agree)" in RR.render([g, other_attempt], plain))
+a1 = RR.render([g, s, p], plain)
+t("render: the order of the rows changes nothing", a1 == RR.render([p, g, s], plain) == RR.render([s, p, g], plain))
+t("render: rows that are not read are said, and the night is red", "not read, so tonight's run is red (1)" in RR.render([g], plain, problems=["row 2 is not in the form"]))
+
+# an API that does not answer is not an attestation that is missing
+class FakeHTTP:
+    def __init__(self, codes):
+        self.codes, self.calls = list(codes), 0
+
+    def __call__(self, req, timeout=None):
+        self.calls += 1
+        c = self.codes.pop(0) if self.codes else self.codes_last
+        if c == "down":
+            raise RR.urllib.error.URLError("connection refused")
+        if c == 200:
+            return io.BytesIO(b'{"attestations": []}')
+        hdr = {"x-ratelimit-remaining": "0"} if c == "403rl" else {}
+        raise RR.urllib.error.HTTPError(req.full_url, 403 if c == "403rl" else c, "x", hdr, None)
+import io, contextlib
+real_open, real_sleep = RR.urllib.request.urlopen, RR.time.sleep
+waits = []
+RR.time.sleep = lambda x: waits.append(x)
+try:
+    for label, codes, want in (("404", [404], "none"), ("a refusal (403)", [403], "none"), ("200 with nothing", [200], "empty"),
+                               ("no connection, then an answer", ["down", 200], "empty"), ("503 four times", [503] * 4, "unanswered"),
+                               ("429, 502, 500, 504", [429, 502, 500, 504], "unanswered"), ("a rate limit four times", ["403rl"] * 4, "unanswered"),
+                               ("no connection four times", ["down"] * 4, "unanswered")):
+        f = FakeHTTP(codes); f.codes_last = 200
+        RR.urllib.request.urlopen = f
+        waits.clear()
+        try:
+            got = RR.api_get("http://127.0.0.1:9", "/x")
+            got = "none" if got is None else ("empty" if got == {"attestations": []} else got)
+        except RR.Unanswered:
+            got = "unanswered"
+        t("api: %s is %s (%d asks)" % (label, want, f.calls), got == want and f.calls == len(codes) and len(waits) == len(codes) - 1, (got, f.calls, waits))
+finally:
+    RR.urllib.request.urlopen, RR.time.sleep = real_open, real_sleep
+t("api: asks at most %d times, waiting %s seconds between" % (RR.API_TRIES, RR.API_WAIT), RR.API_TRIES == 4 and sum(RR.API_WAIT) <= 120)
+def no_answer(r):
+    raise RR.Unanswered("HTTP 503, 4 tries")
+u = RR.check_row(row, no_answer, lambda *a: cert(), lambda x: True, lambda c: NIGHT_CORE)
+t("receipt: an API that does not answer leaves the row unanswered, not 'not named' for good", u["unanswered"] and not u["named"] and "did not answer" in u["why"])
+
+# the night: check, then render, then night_alarm (the keep job's order), in a directory like ops/tsunagi
+NA = load("night_alarm")
+td2 = tempfile.mkdtemp(prefix="receipts-night-")
+try:
+    PREV = "# board\n\n%s\n## Re-derived by\n\nTHE NIGHT BEFORE\n%s\n" % (RR.START, RR.END)
+    def night(payload, board_day="2026-12-26", bsha="a" * 64, md=PREV, fresh=False):
+        if fresh:
+            for f in os.listdir(td2):
+                os.remove(os.path.join(td2, f))
+        bd = dict(board, measured_at=board_day + "T19:30:00Z", board_sha256=bsha)
+        open(os.path.join(td2, "board.json"), "w").write(json.dumps(bd))
+        open(os.path.join(td2, "history.json"), "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+        if md is not None:
+            open(os.path.join(td2, "BOARD.md"), "w").write(md)
+        txt_, sha_ = RR.pack(payload) if payload is not None else ("", "")
+        os.environ["RECEIPTS"], os.environ["RECEIPTS_SHA256"] = txt_, sha_
+        with contextlib.redirect_stdout(io.StringIO()):
+            RR.main(["render", "--board-md", os.path.join(td2, "BOARD.md")])
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
+        return open(os.path.join(td2, "BOARD.md")).read(), code, buf.getvalue()
+    ok_payload = {"schema": "hs-tsunagi-receipts-v2", "unreadable": False, "problems": [], "dropped": [], "receipts": [g]}
+    md_, code, out = night(ok_payload, fresh=True)
+    t("night: rows read: the section is tonight's, and no alarm", "THE NIGHT BEFORE" not in md_ and "(1, of which 1 agree)" in md_ and code == 0, out)
+    md_, code, out = night({"schema": "hs-tsunagi-receipts-v2", "unreadable": True, "problems": ["it is not JSON (Expecting ',' delimiter at line 3, column 3)"],
+                            "dropped": [], "receipts": []}, fresh=True)
+    t("night: a file that cannot be read keeps the night before's section and is red on the first night",
+      "THE NIGHT BEFORE" in md_ and "None yet." not in md_ and code == 1 and "RED receipts: ops/tsunagi/rederivations.json could not be read" in out, out)
+    md_, code, out = night(None, fresh=True)
+    t("night: nothing from the seal job keeps the section and is red", "THE NIGHT BEFORE" in md_ and code == 1 and "seal job" in out, out)
+    down = dict(ok_payload, receipts=[u])
+    md_, code, out = night(down, board_day="2026-12-26", bsha="1" * 64, fresh=True)
+    t("night: the API not answering, first UTC day: the section stays, still green", "THE NIGHT BEFORE" in md_ and code == 0, out)
+    md_, code, out = night(down, board_day="2026-12-26", bsha="2" * 64, md=None)
+    t("night: a second board of the same UTC day without the API is still one day", code == 0, out)
+    md_, code, out = night(down, board_day="2026-12-27", bsha="3" * 64, md=None)
+    t("night: the API not answering on %d UTC days in a row is red" % load("run_board").FETCH_RED_NIGHTS,
+      "THE NIGHT BEFORE" in md_ and code == 1 and "2 UTC days in a row (since 2026-12-26)" in out, out)
+    md_, code, out = night(ok_payload, board_day="2026-12-28", bsha="4" * 64, md=None)
+    t("night: the API answering again ends it", code == 0 and "(1, of which 1 agree)" in md_, out)
+    md_, code, out = night(down, board_day="2026-12-29", bsha="5" * 64, md=None)
+    t("night: and the count starts again from one", code == 0, out)
+    md_, code, out = night(dict(ok_payload, problems=["row 2 is not in the form"]), board_day="2026-12-30", bsha="6" * 64, md=None)
+    t("night: rows that are not read: the others are shown, the section says so, and the night is red",
+      "(1, of which 1 agree)" in md_ and "not read, so tonight's run is red (1): row 2 is not in the form" in md_ and code == 1 and "not read" in out, out)
+    open(os.path.join(td2, "board.json"), "w").write(json.dumps(dict(board, measured_at="2026-12-31T19:30:00Z", board_sha256="7" * 64)))
+    buf = io.StringIO()
+    with contextlib.redirect_stdout(buf):
+        code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
+    t("night: a record of another board (render did not finish tonight) is red", code == 1 and "were not read for the board" in buf.getvalue(), buf.getvalue())
+finally:
+    shutil.rmtree(td2)
+
+# the pull request check: the pull request's file as data, read as the next night will read it
+pv = lambda tx, n: plain(tx, n)
+def pr(raw_, base_rows=(), bundles=None, ver=None, ours=lambda x: x == "d" * 40):
+    gb = bundles if callable(bundles) else (lambda r: bundles if bundles is not None else [bundle(stmt())])
+    return RR.pr_report(raw_, list(base_rows), gb, lambda rawb, b, repo: (ver if ver is not None else cert(repo=repo)), ours, lambda c: NIGHT_CORE, pv)
+lines, red = pr(rows_text(r1))
+txtp = "\n".join(lines)
+t("pr: a new line that is named: not red, and the row BOARD.md would show", not red and "named, outside; agrees" in txtp and "/actions/runs/777/attempts/2" in txtp and "**Readable.**" in txtp, txtp)
+for label, raw_ in (("one comma missing", rows_text(r1, r1, sep="\n  ")), ("a comma after the last row", b'[' + json.dumps(r1).encode() + b',]'),
+                    ("an empty file", b""), ("a byte order mark", b"\xef\xbb\xbf" + rows_text(r1))):
+    lines, red = pr(raw_)
+    t("pr: %s is red, and says how to put it right" % label, red and "**Red.**" in lines[2] and "The file: it " in lines[2], lines)
+lines, red = pr(None)
+t("pr: removing the file is red", red)
+lines, red = pr(rows_text(r1, r1))
+t("pr: the same line twice is red, and the repeat is not checked a second time",
+  red and any("the same row as row 1" in x for x in lines) and not any(x.startswith("Row 2 (") for x in lines)
+  and not any("already the row of" in x for x in lines), lines)
+lines, red = pr(rows_text(r1), bundles=[])
+t("pr: a new line with no attestation is red, with what the line must name", red and any("subject_sha256 is the result" in x for x in lines), lines)
+lines, red = pr(rows_text(r1), bundles=no_answer)
+t("pr: the API not answering is red, and says to run it again", red and any("Run this check again later" in x for x in lines), lines)
+lines, red = pr(rows_text(r1), base_rows=[r1])
+t("pr: a line already on main is not checked again", not red and "No new row." in lines)
+lines, red = pr(b"[]", base_rows=[r1])
+t("pr: taking out a line already on main is said (not red)", not red and any("takes out 1 row" in x for x in lines), lines)
+pred2 = json.loads(raw); pred2["outputs_differ_total"] = 99
+sub2 = hashlib.sha256(RD.result_bytes(pred2)).hexdigest()
+by_sub = {SUBJ: bundle(stmt()), sub2: bundle(stmt(pred=pred2, digest=sub2))}
+lines, red = pr(rows_text(r1, {"repo": REPO, "subject_sha256": sub2}), bundles=lambda r: [by_sub[r["subject_sha256"]]])
+t("pr: two new lines that name one run are red", red and any("already the row of" in x for x in lines), lines)
+dis = drow("alice/ci", 901, ("impl|corp", "per_vector.x.ok"), False)
+lines, red = pr(rows_text({"repo": "alice/ci", "subject_sha256": dis["subject_sha256"]}), bundles=lambda r: [bundle(dict(stmt(), subject=[{"name": RR.SUBJECT_NAME, "digest": {"sha256": "0" * 64}}]))])
+t("pr: a line whose attestation is of another subject is red", red)
 
 # ---- anchors
 td = tempfile.mkdtemp(prefix="anchor-test-")
