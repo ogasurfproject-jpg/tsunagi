@@ -20,6 +20,8 @@
 #     rederive:
 #       uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-rederive.yml@<40 hex commit>
 #       with: {board_commit: <40 hex>, tools_commit: <the same 40 hex as after @>}
+# The calling workflow gets back night, core, verdict and result_sha256 (needs.rederive.outputs.*): result_sha256 is the
+# subject_sha256 of the row to add to ops/tsunagi/rederivations.json.
 name: tsunagi-rederive
 
 on:
@@ -33,6 +35,19 @@ on:
         description: "The commit of ogasurfproject-jpg/tsunagi this workflow is called at (the sha after @)"
         type: string
         required: true
+    outputs:
+      night:
+        description: "The night of the board made again (YYYY-MM-DD)"
+        value: ${{ jobs.score.outputs.night }}
+      core:
+        description: "The board core made again (sha256)"
+        value: ${{ jobs.score.outputs.core }}
+      verdict:
+        description: "same, differs or not_re_derivable"
+        value: ${{ jobs.score.outputs.verdict }}
+      result_sha256:
+        description: "The sha256 of the attested result, the subject_sha256 of a row of ops/tsunagi/rederivations.json"
+        value: ${{ jobs.score.outputs.result_sha256 }}
   workflow_dispatch:
     inputs:
       board_commit:
