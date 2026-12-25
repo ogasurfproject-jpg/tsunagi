@@ -116,6 +116,11 @@ def main():
         check("the disagreement is in the text to paste", "they differ on case-7" in md)
         check("a | in an author's name does not break the table", "bob \\| co" in md)
         check("the board run is named in the text to paste", b["board_sha256"] in md and ("e" * 40) in md)
+        check("the board run is named by board_sha256, never as the file's sha256",
+              "board.json sha256" not in md and md.count("board_sha256 `%s`" % b["board_sha256"]) == 1
+              and "Board run measured %s, board_sha256 %s;" % (b["measured_at"], b["board_sha256"]) in md)
+        check("what board_sha256 counts is said once",
+              md.count("the sha256 of the rest of the board in canonical JSON, not the sha256 of the file") == 1)
         check("this project's own code points at this repository", R.REPO + " (this repository)" in md)
         check("an outside repository is shown without .git", "Code: https://github.com/alice/a\n" in md)
         check("a corpus with a failure says how many reproduced every case",

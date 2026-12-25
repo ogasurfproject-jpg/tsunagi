@@ -29,7 +29,9 @@ Orders (parse "batch_lostack_referee"): order-lost-ack-v0, ten cases of one cust
 confirmation may not have come back (tools/order_lost_ack/SPEC.md). The board writes each case (@in), the implementation
 answers {state, orders, may_send, tell_customer} (@out), and the board compares all four with the corpus pinned in expected/
 (lostack_corpus.py). Since 2026-12-22 also order-second-approval-v0, eight cases of the customer's next approval
-(tools/order_second_approval/SPEC.md), answered with {first_state, second, orders}.
+(tools/order_second_approval/SPEC.md), answered with {first_state, second, orders}. Since 2026-12-25 also
+order-same-key-v0, 56 cases of a store's answer and record when a key comes back with the same or other terms
+(tools/order_same_key/SPEC.md), answered with {verdict, orders}.
 
 Payments (parse "batch_payment_referee"): check-payment-v1 and -v0, seven EIP-3009 payments on Base from
 babyblueviper1/invinoveritas (b2f7257 and d860b8dc; v1 reviews a verdict checked without bound args as UNSCOPED, and adds

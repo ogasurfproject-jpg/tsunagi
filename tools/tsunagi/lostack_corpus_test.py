@@ -1,4 +1,4 @@
-"""Offline checks of lostack_corpus.py, the board's referee for the two order corpora: python3 -I tools/tsunagi/lostack_corpus_test.py
+"""Offline checks of lostack_corpus.py, the board's referee for the order corpora: python3 -I tools/tsunagi/lostack_corpus_test.py
 
 No network. The corpus is rebuilt by its builder and must match the pinned copy byte for byte; both readers of this project
 are run on every case; and the referee is given right answers, then answers broken one way at a time.
@@ -86,6 +86,7 @@ def main():
     check("an output that is not an object is reported", "not a JSON object" in lc.score(NAME, cases, [], 10)["problem"])
 
     second(lc)
+    same_key(lc)
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
 
@@ -120,6 +121,42 @@ def second(lc):
         s = lc.score(name, cases, dict(cases, **change), total)
         e = s["per_vector"][brother]
         check("second: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
+
+
+def same_key(lc):
+    """order-same-key-v0, the store's answer to a key used again (tools/order_same_key)."""
+    name, total, where = "order-same-key-v0", 56, os.path.join(ROOT, "tools", "order_same_key")
+    cases, batch = lc.load(name)
+    check("same key: the corpus loads with 56 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    check("same key: the pinned corpus and pairs.json are what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("same key: the %s reader reproduces 56 of 56" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    worst, named = "SK-09-first-answer-for-other-terms", "SK-04-other-amount"
+    s = lc.score(name, cases, dict(cases), total)
+    check("same key: right answers score 56 of 56, and a cell reads verdict/orders",
+          s["reproduced"] == total and s["per_vector"][worst]["result"] == "wrong_answer/1")
+    for what, change, why in (
+            ("taking the first answer for other terms as the same answer is a miss",
+             {worst: {"verdict": "same_answer", "orders": 1}}, None),
+            ("another number of orders is a miss", {named: dict(cases[named], orders=2)}, None),
+            ("an answer in the shape of order-second-approval-v0 is a miss",
+             {named: {"first_state": "placed", "second": "send", "orders": 1}}, "not {verdict, orders}"),
+            ("a verdict that is a state of the other corpora is a miss", {named: dict(cases[named], verdict="placed")},
+             "verdict is not one of same_answer"),
+            ("a verdict that is a list is a miss, not an exception", {named: dict(cases[named], verdict=["refused_named"])},
+             "verdict is not"),
+            ("orders that is true is a miss", {named: dict(cases[named], orders=True)}, "orders is not")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        check("same key: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
 
 
 if __name__ == "__main__":

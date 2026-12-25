@@ -157,7 +157,7 @@ def md(res):
              "| verdict | `%s` |" % res["verdict"],
              "| board core of the night | `%s` |" % res["board_core_sha256"],
              "| board core made again | `%s` |" % res["core"],
-             "| board.json sha256 of the night | `%s` |" % res["board_sha256"],
+             "| board_sha256 of the night | `%s` |" % res["board_sha256"],
              "| board commit | `%s` |" % res["board_commit"],
              "| repository_commit | `%s` |" % res["repository_commit"], ""]
     for x in res["not_re_derivable"]:

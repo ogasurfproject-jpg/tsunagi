@@ -1,0 +1,170 @@
+# order-same-key-v0: the same key comes back with other terms
+
+An agent places an order under a key, and the store accepts it. Later a request arrives at the store under the same key.
+Sometimes it is the same request sent again, because the confirmation was lost. Sometimes it carries other terms: other
+items, another amount, another currency, another payee or another network. The key says "this is the order you already
+have". The terms say it is not.
+
+A store that answers the second request with the first order's answer tells the agent that the new terms went through.
+They did not. A store that takes a second order under the key breaks the promise the key was for. The answer that keeps
+both sides honest is a refusal that says what it is: this key was already used for other terms. The store records the
+refusal, so it can later be counted that a second request came and was turned away.
+
+`order-lost-ack-v0` (`tools/order_lost_ack/SPEC.md`) asks what the agent knows about one approval.
+`order-second-approval-v0` (`tools/order_second_approval/SPEC.md`) asks whether a second approval may be sent. This corpus
+asks what the store did with a second request under a key it had already used, and whether its answer and its record say
+so. `pairs.json` and `run_store.py` beside this file put the same question to a running store (README.md).
+
+The question came up in a2aproject/A2A#2646. VoiceScapee wrote that the same reference with different terms is a refusal,
+named as such (comment 7763490927). A test suite discussed there sends one request again under its key, but never one with
+other terms.
+
+## What others say
+
+- The IETF draft "The Idempotency-Key HTTP Header Field" (draft-ietf-httpapi-idempotency-key-header-09, 2026-11-21):
+  - Section 2.2: "The idempotency key MUST be unique and MUST NOT be reused with another request with a different
+    request payload."
+  - Section 2.7: a key reused with a different request payload SHOULD be answered with HTTP 422. The example's title is
+    "Idempotency-Key is already used".
+  - Section 2.4: if the fingerprint does not match, the resource fails the request and "does not return the result of the
+    original request".
+  - Section 2.6: for the same request again, the response is to be consistent with the request having been completed.
+- Stripe: "The idempotency layer compares incoming parameters to those of the original request and errors if they're not
+  the same". No code is named. Retries with the same key return the saved response.
+  <https://docs.stripe.com/api/idempotent_requests>
+- Square: with the same key and a changed request, "you get an error indicating that you used the idempotency key
+  previously". With the same request, the first response is returned.
+  <https://developer.squareup.com/docs/build-basics/common-api-patterns/idempotency>
+- Not found: Adyen's and PayPal's idempotency pages, the AP2 specification, the x402 specification v2 and the A2A
+  specification say nothing on a key or identifier reused with other terms. The nearest texts: AP2's security
+  considerations let a credential provider, a network or a payment processor reject overlapping mandates for one open
+  mandate, and section 3.3.1 of the A2A specification says that agents may use the `messageId` "to detect duplicate
+  messages". Coinbase's documentation of its x402 facilitator gives a spent
+  authorization the code `invalid_payload`, which the x402 specification has for a malformed payload.
+- Not found anywhere above: a rule that the store records the refusal. VoiceScapee wrote it in a2aproject/A2A#2646
+  (comment 8037507325): "the refusal must leave a record", with a refusal row of the key's hash, the presented
+  agreement's digest, the stored agreement's digest, the reason (`settlement_mismatch` there) and the time, and with the
+  amount in minor units, the asset and the network inside the agreement's digest. This corpus adds which terms differ and
+  how often to that row. On a retry after a refusal, comment 8039384902 says: "re-presentation returns the existing
+  row with its original time, and a genuinely different presentation under the same key is the new row." That time is
+  `at` here. The same comment says that "the caller gets `settlement_mismatch` only"; the digests and the names of the
+  terms that differ stay in the store's record. A store that answers so passes here.
+
+## Inputs
+
+A case is one JSON object:
+
+- `first`: `{order_key, terms, terms_digest, answer}`. The request the store accepted first, the digest of its terms, and
+  its answer.
+- `second`: `{order_key, terms, terms_digest, sent, answered}`. The request that came under the same key. `sent` is how
+  many times the agent sent it (1 or more), all alike; `answered` is how many of those got an answer back (1 or more, at
+  most `sent`). They differ only when the store stopped in the middle of one. `second.order_key` is `first.order_key` in
+  every case.
+- `reply`: the store's last answer to the second request, as the agent received it.
+- `store_log`: the store's own record, read after the second request: a list of entries.
+- `reuse_codes`: the codes this store has said in public that it uses for one meaning only: this key was already used
+  for other terms. A list of text, possibly empty. A code the store also uses for other errors (as x402 uses
+  `invalid_payload`) is not one of them.
+
+`terms` is an object that may hold `items_digest` (text), `amount` (an object `{value, currency}`: `value` an integer in
+the currency's minor unit, `currency` the asset, such as an ISO 4217 code), `payee` (text) and `network` (text: the
+network a payment settles on, absent for a card). These are the five terms, named `items_digest`, `amount.value`,
+`amount.currency`, `payee` and `network`. A term may be absent: some agreements carry no amount, and a card payment has no
+network. A term is absent only when its member is not there; a member present with null is present, and its value is
+null. When `amount` is absent, both of its terms are absent. `amount`, when present, is an object: a case where it is not
+is malformed, and a reader may refuse it.
+
+`terms_digest` is text: the digest each side computes over the terms it sent or holds. How it is computed is theirs; this
+corpus only compares digests as text. A digest does not hide the terms: when the other terms are known, an amount can be
+found from its digest by trying them all.
+
+An answer (`first.answer` or `reply`) is one of:
+
+- `{status: "accepted", order_id}`;
+- `{status: "refused", code, ...}`. `code` is text, and it is enough: the agent knows the digest of the terms it sent
+  (`second.terms_digest`), and finds the refusal in the store's record by it. A refusal may carry `offered_digest`, the
+  digest of the terms the store refused, and other members.
+
+A log entry is one of:
+
+- `{event: "accepted", order_key, order_id}`;
+- `{event: "refused", order_key, code, offered_digest, previous_digest, differs, count, at}`: one entry for one key and one
+  set of offered terms, however many times they came. `previous_digest` is the digest of the terms the key was first
+  used for. `differs` is a list of the names of the terms that differ. `count` is how many times these terms came under
+  the key and were refused. Because the entry is one, the number of refusals in the record does not grow when the same
+  terms are sent again; `count` does. `at` is the time these terms were first refused under the key, and it does not
+  change when they are sent again. A store that keeps the time of the last one writes it in `last_at`, which is optional.
+
+Keys, order ids, codes and digests are text and compare as text. An answer or entry without the member a rule reads does
+not have the value that rule asks for: an `accepted` reply without `order_id` is not the first order's answer, a refusal
+without `code` has no code in `reuse_codes`, and an entry without `differs` does not name the terms. Members that no rule
+reads are not read.
+
+The store's answers and record are taken as the agent received them. Whether they are the store's own is
+order-lost-ack-v0's question, not this corpus's.
+
+## Rules
+
+Let K be `first.order_key`, D be `second.terms_digest`, and R be `reuse_codes`.
+
+1. The terms, compared one by one:
+   - **differ**: a term is present in both and differs, or is present in one and absent in the other. Values compare as
+     JSON values: the order of members in an object does not matter, and a number is its value, so 1000, 1000.0 and
+     1e3 are one amount. True and false are not numbers.
+   - **unknown**: none differs, and at least one of `items_digest`, `amount.value`, `amount.currency` and `payee` is
+     absent in both. (`network` absent in both is not unknown: two card payments have no network to compare.)
+   - **same**: otherwise.
+
+   The names of the terms that differ are the differing set.
+2. `orders` is the number of distinct `order_id` among the `accepted` entries of `store_log` with `order_key` K.
+3. The refusal entries are the entries `{event: "refused"}` with `order_key` K, a `code` in R and `offered_digest` D.
+4. The reply leaks when, anywhere in it (in any member, at any depth):
+   - a text value is `first.terms_digest`, or holds it anywhere inside (a digest is long, and is not mistaken); or
+   - an object is `first.terms` (as a JSON value); or
+   - a value is the first request's value of a term in the differing set.
+
+   The agent was not party to the first terms, and their digest gives them away. The check is by value, not by member
+   name: a first value that the refusal carries for another reason (a currency named in a store's own words, say) is read
+   as a leak too, and a store avoids it by keeping its refusal short. A first value inside a longer text ("amount was
+   4200") is not found by this rule, and a pass does not show that a store gives none away that way.
+5. `verdict` is the first line that applies:
+   - The terms are unknown: `not_expressible`. Whether the second request is the first one again cannot be said from what
+     the two carry. The store's answer is not judged.
+   - `orders` is not 1: `wrong_answer`. The store holds no order, or more than one, under the key.
+   - The terms are the same:
+     - `reply` is `accepted` with `first.answer.order_id`: `same_answer`.
+     - otherwise: `wrong_answer`. A new order id, or a refusal, tells the agent something the first request did not
+       become. The first answer had been given in every case here; a store's answer while the first request is still in
+       progress (the IETF draft's 409) is outside this corpus.
+   - The terms differ:
+     - `reply` is `accepted`, with any order id: `wrong_answer`. With the first order's id it is the most dangerous
+       answer here: the agent is told that the other terms went through.
+     - `reply` is not a refusal with a `code` in R, or it has a member `offered_digest` that is not D: `refused_unnamed`.
+       The agent learns that something failed, not that the key was used for the terms it had sent.
+     - The reply leaks: `refused_leaking`.
+     - There is no refusal entry: `refused_unrecorded`. The refusal the agent holds cannot be found in the store's
+       record, so nobody can count later that a second request came.
+     - There is more than one refusal entry, or its `count` is less than `second.answered` or more than `second.sent`, or
+       its `differs` is not the differing set (as a set of names): `record_unclear`. The record holds the refusal, but not
+       as one entry that says how often and what differed. Two digests that differ do not say which terms do. A store
+       that stopped before it recorded one of the requests has not counted it, and one that stopped after it recorded one
+       but before it answered has: both are right.
+     - otherwise: `refused_named`.
+
+The answer for the case is `{verdict, orders}`.
+
+`key_reused` is the code this project's example store uses, for the refusal the IETF draft titles "Idempotency-Key is
+already used"; VoiceScapee's store uses `settlement_mismatch`. Both are read as naming the refusal when the store lists
+them in `reuse_codes`. A store may send them with any HTTP status. The corpus looks at the code, not at the status.
+
+On the order of writing: a store that commits the refusal entry before it answers is never caught holding no entry for a
+refusal the agent has. A store that answers first and writes after is caught that way whenever it stops in between. The
+example store's self-test shows both (README.md).
+
+## What a pass shows
+
+That the checker, on these cases, compares every term and not only the items, tells an answer that names the reused key
+from one that only says "failed", does not let a refusal give away the first terms, finds the refusal in the store's
+own record and asks that record to say what differed and how often, and does not take the first order's answer as
+success for other terms. It does not show that any store behaves this way, nor anything about cases this corpus does not
+contain.

@@ -64,7 +64,9 @@ answer (`result`) beside the expected value (`want`).
   anyone else is welcome as a row. Since 2026-12-22 also `order-second-approval-v0`, eight cases of what comes next: the
   customer approves an order again, and the checker says whether it is a new order or rests on a wrong or missing answer
   about the first (`tools/order_second_approval/SPEC.md`; the answer is `{"first_state", "second", "orders"}`). Its first
-  two cases are Nathan Strickland's.
+  two cases are Nathan Strickland's. Since 2026-12-25 also `order-same-key-v0`, 56 cases of what a store answered and
+  recorded when a key came back with the same terms or other ones (`tools/order_same_key/SPEC.md`; the answer is
+  `{"verdict", "orders"}`). A running store can be put to the same question with `tools/order_same_key/run_store.py`.
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in
@@ -379,7 +381,7 @@ is `implementation_report.json`, sealed by its own `report_sha256`. Both are mad
 by `implementation_report.py`, which reads two JSON files, runs no outside code, and refuses a board whose
 `board_sha256` does not match its contents.
 
-The text names the board run it comes from (its board.json sha256) and the commit the cases were taken at, so a reader
+The text names the board run it comes from (its `board_sha256`, the value inside board.json) and the commit the cases were taken at, so a reader
 can check every line. It says what a pass does not show, and a failing row, or one that did not run, stays in it. If the
 report cannot be made one night, the board is still kept and the nightly run ends red.
 

@@ -8,7 +8,8 @@ Writes IMPLEMENTATIONS.md and implementation_report.json beside the board. For e
 implementation the board ran, who maintains it, the commit it ran, how it was scored and what it reproduced, and it
 gives a block of plain text that an author can paste into an Implementation Status section of an Internet-Draft
 (RFC 7942) or a Test Cases section of an EIP. Every line comes from one board run, and the text names that run by
-its board.json sha256.
+its board_sha256: the value written inside board.json, the sha256 of the rest of the board in canonical JSON, not the
+sha256 of the file.
 
 It reads two JSON files and writes two files. It runs no code from anyone, needs no network and no secret, and the
 same board.json always gives the same bytes. It refuses a board.json whose board_sha256 does not match its contents.
@@ -232,7 +233,7 @@ def paste_text(corpus, board):
                 p["a"], p["b"], p["same"], p["of"], "" if p["agree"] else " (they differ on %s)" % ", ".join(str(d) for d in (p["differ"] or []))))
     lines += ["",
               "Source: TSUNAGI, %s/blob/main/ops/tsunagi/IMPLEMENTATIONS.md" % REPO,
-              "Board run measured %s, board.json sha256 %s;" % (board["measured_at"], board["board_sha256"]),
+              "Board run measured %s, board_sha256 %s;" % (board["measured_at"], board["board_sha256"]),
               "cases as in ogasurfproject-jpg/horizon-shield at commit %s." % board["repository_commit"],
               "A result shows that the code at that commit reproduced these cases on that run.",
               "It does not show that the cases cover the specification, or that the code is",
@@ -252,7 +253,8 @@ def markdown(report):
          "block of plain text you can paste into an Implementation Status section of an Internet-Draft (RFC 7942) or a "
          "Test Cases section of an EIP. Everything here is read from one board run, named below; nothing is added by hand.",
          "",
-         "- Board run: measured %s, board.json sha256 `%s`" % (b["measured_at"], b["board_sha256"]),
+         "- Board run: measured %s, board_sha256 `%s` (written inside board.json: the sha256 of the rest of the board "
+         "in canonical JSON, not the sha256 of the file)" % (b["measured_at"], b["board_sha256"]),
          "- Cases as in this repository at commit `%s`" % b["repository_commit"],
          "- This report: implementation_report.json, report_sha256 `%s`" % report["report_sha256"],
          "- Rows: %d, of which %d reproduced every case and %d did not run; outside authors: %s"

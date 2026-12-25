@@ -1,0 +1,70 @@
+# order-same-key-v0: does your store refuse a reused key, say so, and keep a record?
+
+A request comes to your store under an idempotency key it has already used. If it is the same request again, the store
+gives the first answer back. If it carries other terms (other items, another amount, asset, payee or network), the store
+refuses it, says in its answer that the key was used for other terms, and records the refusal, so that it can be counted
+later. [SPEC.md](SPEC.md) gives the rules, what the IETF draft, Stripe and Square say, and where the question came from
+(a2aproject/A2A#2646, with VoiceScapee and drosi94).
+
+Two ways to use it:
+
+- **A checker** of what a store answered and recorded: `reader.py` or `reader.mjs` on the 56 cases in
+  `tools/tsunagi/expected/order-same-key-v0.json`. `reader.mjs` was written from SPEC.md alone, by an agent that had not
+  seen `reader.py`. One rule was changed later in both at once: a refusal may be its code alone.
+- **Your own store**, run as a command: `run_store.py` sends it the 13 pairs of requests in `pairs.json`, reads its answers
+  and its record with `reader.py`, and prints one row per pair.
+
+## Your store in five minutes
+
+Python 3.9 or later, nothing to install, no network. Your store is a command that takes two forms:
+
+    YOUR-STORE request STATE_DIR    reads one request {order_key, terms, terms_digest} on stdin, prints one answer
+    YOUR-STORE log STATE_DIR        prints its record: a list of entries
+
+`STATE_DIR` is a new, empty folder for each pair; keep your database in it. Answers and entries are written as in
+SPEC.md ("Inputs"):
+
+    {"status": "accepted", "order_id": "o-1"}
+    {"status": "refused", "code": "settlement_mismatch"}
+    {"event": "accepted", "order_key": "...", "order_id": "o-1"}
+    {"event": "refused", "order_key": "...", "code": "settlement_mismatch", "offered_digest": "...",
+     "previous_digest": "...", "differs": ["amount.value"], "count": 1, "at": "2026-12-25T00:00:00Z"}
+
+A refusal needs no more than its code: the agent knows what it sent. It may carry `offered_digest`, the `terms_digest`
+you refused; if it does, that must be the digest of this request.
+
+The same terms sent again are refused from the same entry: `count` goes up, and `at` stays the time of the first
+refusal (keep the latest in `last_at` if you want it). A pair sent more than once is read twice: after the first refusal
+and at the end, a little over a second apart. The entry must still be one, with the same `at` and `code`.
+
+A small wrapper around your own code is usually enough. Then:
+
+    python3 tools/order_same_key/run_store.py --store "python3 my_store.py" --reuse-codes settlement_mismatch
+
+`--reuse-codes` lists the codes your store uses only for "this key was used for other terms". Leave it empty
+(`--reuse-codes ""`) if your code also means other errors: then no refusal of yours reads as named. The exit status is 0
+when all 13 pairs come out as SPEC.md asks.
+
+To see what a pass and a failure look like, run the example store, a small SQLite store that commits its record before
+it answers, and its wrong versions:
+
+    python3 tools/order_same_key/run_store.py --store "python3 tools/order_same_key/example_store.py" --reuse-codes key_reused
+    python3 tools/order_same_key/run_store.py --store "python3 tools/order_same_key/example_store.py --wrong first-answer" --reuse-codes key_reused
+
+`--code-only` makes the example store refuse with its code and nothing else, which is right too. `--die-once
+before-record` or `after-record` stops the example store once, in the middle of its first refusal. Stopped
+before its record, it has answered nothing, the request is sent again, and the record counts one; stopped after, it
+counts two; both are right. The wrong store `answer-first` answers before it records: it passes until it is stopped in
+between, and then the agent holds a refusal that the store's record does not have. The wrong store `rewrites-at` moves
+`at` to the latest refusal: only the pair sent three times catches it.
+
+`python3 tools/order_same_key/selftest.py` checks all of this: both readers on every case, 26 wrong readers each caught
+by at least two cases, and `run_store.py` on the example store, its seven wrong stores and the stops.
+
+## What a pass does not say
+
+- That your store behaves this way on requests other than these 13 pairs, under load, or with two requests at once.
+- That your answers or your record are signed, or are yours: that is `order-lost-ack-v0`'s question.
+- That a refusal gives none of the first terms away inside a longer text (`"amount was 4200"`): the leak check looks at
+  values, not inside sentences, except for the first terms' digest.
+- That your store stops safely at every point: only the two points of the example store are tried, and only on it.

@@ -1,0 +1,389 @@
+{
+ "schema": "hs-tsunagi-same-key-pairs-v0",
+ "corpus": "order-same-key-v0",
+ "spec": "tools/order_same_key/SPEC.md",
+ "runner": "tools/order_same_key/run_store.py",
+ "pairs": [
+  {
+   "name": "P-01-same-again",
+   "about": "The same request again.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+    "times": 1
+   },
+   "want": "same_answer"
+  },
+  {
+   "name": "P-02-same-written-otherwise",
+   "about": "The same terms, members in another order, the amount as 4.2e3.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "payee": "store-0417",
+     "amount": {
+      "currency": "USD",
+      "value": 4200.0
+     },
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54"
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+    "times": 1
+   },
+   "want": "same_answer"
+  },
+  {
+   "name": "P-03-other-items",
+   "about": "Other items.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-04-other-amount",
+   "about": "Twice the amount.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 8400,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-05-other-currency",
+   "about": "The same number in another currency.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "CAD"
+     }
+    },
+    "terms_digest": "sha256:b57c7ede4320ec1ec5198522a3660ce05c8c03970bef6fde4eaa128f1d12489d",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-06-other-payee",
+   "about": "Another payee.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0952",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-07-other-network",
+   "about": "Another network.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     },
+     "network": "solana"
+    },
+    "terms_digest": "sha256:6a9e366e527475098ca3f953d1bd1641344e21c032de2bbdaf9e30155c332648"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     },
+     "network": "base"
+    },
+    "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-08-network-on-one-side",
+   "about": "A card payment first, then a network.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     },
+     "network": "base"
+    },
+    "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-09-no-amount",
+   "about": "No amount in either; nothing else differs.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417"
+    },
+    "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417"
+    },
+    "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+    "times": 1
+   },
+   "want": "not_expressible"
+  },
+  {
+   "name": "P-10-amount-on-one-side",
+   "about": "No amount first, then one.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417"
+    },
+    "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-11-true-is-not-one",
+   "about": "An amount of 1, then true.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 1,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:910e84e50fc90998c9a5d953bd1a03ac82fb6d92b97b6e70890418ee260ffbcb"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": true,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:91786c045d09b0c2900be3a5270fa7a746555877df0cce0d13d05d62b2c810dd",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-12-payee-and-items",
+   "about": "Other items and another payee.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+     "payee": "store-0952",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:3d7c536f20f3b01b627cedb551eb64a88b7d8faf32770ed811edc92cfd5eb2c6",
+    "times": 1
+   },
+   "want": "refused_named"
+  },
+  {
+   "name": "P-13-three-times",
+   "about": "Twice the amount, sent three times.",
+   "first": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 4200,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+   },
+   "second": {
+    "order_key": "ok-51d0e6aa",
+    "terms": {
+     "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+     "payee": "store-0417",
+     "amount": {
+      "value": 8400,
+      "currency": "USD"
+     }
+    },
+    "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+    "times": 3
+   },
+   "want": "refused_named"
+  }
+ ]
+}

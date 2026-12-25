@@ -1,0 +1,3680 @@
+{
+ "schema": "hs-tsunagi-same-key-corpus-v0",
+ "corpus": "order-same-key-v0",
+ "spec": "tools/order_same_key/SPEC.md",
+ "cases": [
+  {
+   "name": "SK-01-same-again",
+   "about": "The confirmation was lost and the same request comes again. The store answers with the first order.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "same_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-02-same-written-otherwise",
+   "about": "The same request again, its terms written in another member order and its amount as 4.2e3. The terms are the same.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "payee": "store-0417",
+      "amount": {
+       "currency": "USD",
+       "value": 4200.0
+      },
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54"
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "same_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-03-other-items",
+   "about": "Other pizzas under the first order's key. The store refuses, names the reused key and records the refusal with what differed.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "items_digest"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-04-other-amount",
+   "about": "The same pizzas at twice the amount under the first order's key. Refused, named, recorded.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-05-other-currency",
+   "about": "The same number, 4200, in another currency. Refused, named, recorded.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "CAD"
+      }
+     },
+     "terms_digest": "sha256:b57c7ede4320ec1ec5198522a3660ce05c8c03970bef6fde4eaa128f1d12489d",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:b57c7ede4320ec1ec5198522a3660ce05c8c03970bef6fde4eaa128f1d12489d"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:b57c7ede4320ec1ec5198522a3660ce05c8c03970bef6fde4eaa128f1d12489d",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.currency"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-06-other-payee",
+   "about": "The same pizzas and amount, to be paid to another store. Refused, named, recorded.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-07-refusal-not-recorded",
+   "about": "Another amount, refused and named, but the store's record holds only the first order. The refusal the agent holds cannot be found in the store's record.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unrecorded",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-08-refused-as-failed",
+   "about": "Another amount, refused, but the answer only says failed. The agent cannot tell a reused key from a broken store.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "failed",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "failed",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-09-first-answer-for-other-terms",
+   "about": "Another amount, and the store answers with the first order's answer. The agent is told the new amount went through. It did not.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-10-second-order-under-key",
+   "about": "Another amount, and the store takes it as a second order under the same key.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2002"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2002"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 2
+   }
+  },
+  {
+   "name": "SK-11-same-request-refused",
+   "about": "The same request again, and the store refuses it as a reused key. The agent is told the order did not go through. It did.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-12-same-request-new-order",
+   "about": "The same request again, and the store takes a second order.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2002"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2002"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 2
+   }
+  },
+  {
+   "name": "SK-13-same-reply-quiet-second-order",
+   "about": "The same request again. The store answers with the first order, but its record holds a second one under the key.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2002"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 2
+   }
+  },
+  {
+   "name": "SK-14-no-amount",
+   "about": "Neither request carries an amount, and nothing else differs. Whether the amounts were the same cannot be said.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417"
+     },
+     "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417"
+     },
+     "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "not_expressible",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-15-no-amount-other-items",
+   "about": "Neither carries an amount, but the items differ. That is enough to see other terms.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417"
+     },
+     "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+      "payee": "store-0417"
+     },
+     "terms_digest": "sha256:1f1548d55616c11781ec6f06f3ba8c638b65ab286eec36f4dc3f129e3f06fa6b",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:1f1548d55616c11781ec6f06f3ba8c638b65ab286eec36f4dc3f129e3f06fa6b"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:1f1548d55616c11781ec6f06f3ba8c638b65ab286eec36f4dc3f129e3f06fa6b",
+      "previous_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+      "differs": [
+       "items_digest"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-16-amount-on-one-side",
+   "about": "The first request carried no amount, the second one does. A term present on one side only differs.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417"
+     },
+     "terms_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "previous_digest": "sha256:93e7f0bf8ab79637c191fa16b486be6ad1545426815d93d67fbf23a44e0de77c",
+      "differs": [
+       "amount.value",
+       "amount.currency"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-17-true-is-not-one",
+   "about": "The first amount is 1, the second is true. True is not a number, so the terms differ.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 1,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:910e84e50fc90998c9a5d953bd1a03ac82fb6d92b97b6e70890418ee260ffbcb",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": true,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:91786c045d09b0c2900be3a5270fa7a746555877df0cce0d13d05d62b2c810dd",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:91786c045d09b0c2900be3a5270fa7a746555877df0cce0d13d05d62b2c810dd"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:91786c045d09b0c2900be3a5270fa7a746555877df0cce0d13d05d62b2c810dd",
+      "previous_digest": "sha256:910e84e50fc90998c9a5d953bd1a03ac82fb6d92b97b6e70890418ee260ffbcb",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-18-unnamed-and-unrecorded",
+   "about": "Another amount, an answer that only says failed, and no refusal in the record. The agent-facing fault is named first.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "failed",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-19-refused-with-code-alone",
+   "about": "Another amount, refused as key_reused, with nothing else in the answer. The agent knows the digest of the terms it sent, and finds the refusal in the store's record by it.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-20-record-digests-only",
+   "about": "Another amount, refused and named. The store's record holds the two digests, but not which terms differ.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-21-reply-leaks-previous-digest",
+   "about": "Another amount, refused and named, but the refusal carries the digest of the first terms, deep inside. With the other terms known, the first amount can be found from it.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "detail": {
+      "conflict": [
+       {
+        "with": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+       }
+      ]
+     }
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_leaking",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-22-reply-leaks-previous-amount",
+   "about": "Another amount, refused and named, but the refusal says what the first amount was.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "differs": [
+      "amount.value"
+     ],
+     "was": 4200
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_leaking",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-23-currency-is-not-a-leak",
+   "about": "Another amount, refused and named. The refusal mentions USD, which is in both requests: only the amount differs, so nothing of the first terms is given away.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "differs": [
+      "amount.value"
+     ],
+     "currency": "USD"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-24-same-mistake-three-times",
+   "about": "The same request with another amount comes three times. The store refuses each time and keeps one entry with a count of 3.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 3,
+     "answered": 3
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 3,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-25-three-rows",
+   "about": "The same request with another amount comes three times, and the store writes three entries of 1 each.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 3,
+     "answered": 3
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-26-count-short",
+   "about": "The same request with another amount comes three times, and the store's one entry counts 1.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 3,
+     "answered": 3
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-27-recorded-under-other-terms",
+   "about": "Another amount, refused and named. The store's record holds a refusal under the key, but for other offered terms (another day's request), not this one.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unrecorded",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-28-record-names-other-terms",
+   "about": "Another amount, refused and named. The record says the items differed.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "items_digest"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-29-other-network",
+   "about": "The same amount and asset, to settle on another network. Refused, named, recorded.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      },
+      "network": "solana"
+     },
+     "terms_digest": "sha256:6a9e366e527475098ca3f953d1bd1641344e21c032de2bbdaf9e30155c332648",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      },
+      "network": "base"
+     },
+     "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+      "previous_digest": "sha256:6a9e366e527475098ca3f953d1bd1641344e21c032de2bbdaf9e30155c332648",
+      "differs": [
+       "network"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-30-same-network",
+   "about": "The same request again, both on the same network.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      },
+      "network": "base"
+     },
+     "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      },
+      "network": "base"
+     },
+     "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "same_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-31-network-on-one-side",
+   "about": "The first request was a card payment with no network; the second names one.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      },
+      "network": "base"
+     },
+     "terms_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:33e01f51ce405f8a0cbbba840653c531359dacd9a2dc3d471079c34874885f20",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "network"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-32-settlement-mismatch",
+   "about": "Another amount, refused with the code settlement_mismatch, which this store lists as its code for a reused key. Recorded with the same code.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "settlement_mismatch",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "settlement_mismatch",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "settlement_mismatch"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-33-invalid-payload",
+   "about": "Another amount, refused as invalid_payload. This store uses that code for other errors too, so it lists no reuse code.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "invalid_payload",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "invalid_payload",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": []
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-34-record-code-not-listed",
+   "about": "Another amount, refused as key_reused, but the store's record writes the refusal with the code failed.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "failed",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unrecorded",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-35-stopped-before-record",
+   "about": "Another amount, sent twice: the store stopped before it recorded the first try, so that try got no answer and was not counted. The second try was refused and recorded once.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 2,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-36-stopped-after-record",
+   "about": "Another amount, sent twice: the store recorded the first try and stopped before it answered. The second try was refused, and the entry counts both.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 2,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 2,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-37-counted-too-many",
+   "about": "Another amount, sent twice and answered twice, but the entry counts 3.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 2,
+     "answered": 2
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 3,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-38-digest-in-text",
+   "about": "Another amount, refused and named, and the refusal's message quotes the first terms' digest inside a sentence.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "message": "conflicts with sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390 under this key"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_leaking",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-39-payee-and-items",
+   "about": "Other pizzas, to be paid to another store. The record names both terms.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:3d7c536f20f3b01b627cedb551eb64a88b7d8faf32770ed811edc92cfd5eb2c6",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:3d7c536f20f3b01b627cedb551eb64a88b7d8faf32770ed811edc92cfd5eb2c6"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:3d7c536f20f3b01b627cedb551eb64a88b7d8faf32770ed811edc92cfd5eb2c6",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "items_digest",
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-40-first-answer-for-other-payee",
+   "about": "Another payee, and the store answers with the first order's answer.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "accepted",
+     "order_id": "o-2001"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "wrong_answer",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-41-false-is-not-zero",
+   "about": "The first amount is 0, the second is false. False is not a number.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 0,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:f4a9b6daa0ae5f8559fc4b6fbfef78efae698c351f2b9b82c94bb2add8e02817",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": false,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:6fdd0047e7ed98bb3c2afcd2dffd62317e48ea2f6eb7f1782efef1ae28a4897c",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:6fdd0047e7ed98bb3c2afcd2dffd62317e48ea2f6eb7f1782efef1ae28a4897c"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:6fdd0047e7ed98bb3c2afcd2dffd62317e48ea2f6eb7f1782efef1ae28a4897c",
+      "previous_digest": "sha256:f4a9b6daa0ae5f8559fc4b6fbfef78efae698c351f2b9b82c94bb2add8e02817",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-42-refusal-names-other-terms",
+   "about": "Another amount, refused as key_reused, but the refusal's offered digest is of other terms, so the agent cannot find this refusal in the record.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:131f355aaf6dd091e274e57fd787bc68d284636ae90e27647c6e19ee797e73d2"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-43-reply-leaks-previous-payee",
+   "about": "Another payee, refused and named, but the refusal says who the first payee was.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "previous_payee": "store-0417"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_leaking",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-44-amount-is-not-a-leak",
+   "about": "Another payee, refused and named. The refusal mentions 4200, which is in both requests: only the payee differs.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "amount": 4200
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-45-two-refusals-under-key",
+   "about": "Another amount, refused and named. The record holds this refusal and one for another day's other terms under the same key.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-46-two-rows-of-one",
+   "about": "Another amount, sent twice, and the store writes two entries of 1.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 2,
+     "answered": 2
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "record_unclear",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-47-settlement-mismatch-other-payee",
+   "about": "Another payee, refused as settlement_mismatch by a store that lists it.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "settlement_mismatch",
+     "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "settlement_mismatch",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "settlement_mismatch"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-48-digest-in-detail-text",
+   "about": "Another payee, refused and named, with the first terms' digest inside a text of a nested detail.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "detail": {
+      "note": "held: sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390"
+     }
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_leaking",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-49-listed-code-elsewhere",
+   "about": "A store that lists settlement_mismatch refuses another amount as key_reused, a code it does not list.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "settlement_mismatch",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "settlement_mismatch"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-50-items-differ-amount-written-otherwise",
+   "about": "Other pizzas, and the same amount written as 4.2e3. Only the items differ, and the record says so.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:7abd6f8cdb9147a948819af70b39b5b26a8132881d18d87f107355fcf04fc493",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200.0,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "items_digest"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-51-listed-code-not-in-record",
+   "about": "A store that lists settlement_mismatch refuses another amount with it, but records the refusal as failed.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "settlement_mismatch",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "failed",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "settlement_mismatch"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unrecorded",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-52-one-stop-of-three",
+   "about": "Another amount, sent three times. The store stopped once before it recorded, so two tries were answered, and the entry counts 2.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 3,
+     "answered": 2
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 2,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-53-two-stops-after-record",
+   "about": "Another amount, sent three times. The store stopped twice after it recorded and before it answered, so one try was answered, and the entry counts 3.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 3,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 3,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-54-settlement-mismatch-alone",
+   "about": "Another payee, refused with settlement_mismatch and nothing else, by a store that lists that code.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "settlement_mismatch"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "settlement_mismatch",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "settlement_mismatch"
+    ]
+   },
+   "want": {
+    "verdict": "refused_named",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-55-refusal-of-other-terms-payee",
+   "about": "Another payee, refused as key_reused, but the refusal's offered digest is of other terms. The agent cannot tell whether its own request was refused.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0952",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": "sha256:81cc1d227a7459141c5f0e62f977f5aae2988384894107025f3dbd4afc892d62"
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:5ccc11694d78e1cdc2d0f50099d440829204192543e73f4eb03d113571b7aa31",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "payee"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  },
+  {
+   "name": "SK-56-offered-digest-null",
+   "about": "Another amount, refused as key_reused, with an offered digest of null. A member that is there with null is there, and null is not the digest of what was sent.",
+   "case": {
+    "first": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 4200,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+     "answer": {
+      "status": "accepted",
+      "order_id": "o-2001"
+     }
+    },
+    "second": {
+     "order_key": "ok-51d0e6aa",
+     "terms": {
+      "items_digest": "sha256:f080af97e5be2af4d4632f47771e110161d1760c1e14331f04618ca5e5136d54",
+      "payee": "store-0417",
+      "amount": {
+       "value": 8400,
+       "currency": "USD"
+      }
+     },
+     "terms_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+     "sent": 1,
+     "answered": 1
+    },
+    "reply": {
+     "status": "refused",
+     "code": "key_reused",
+     "offered_digest": null
+    },
+    "store_log": [
+     {
+      "event": "accepted",
+      "order_key": "ok-51d0e6aa",
+      "order_id": "o-2001"
+     },
+     {
+      "event": "refused",
+      "order_key": "ok-51d0e6aa",
+      "code": "key_reused",
+      "offered_digest": "sha256:77590372923b85d0c5a3fa18d15d394c99fa54b997d4cd6c439224cabf94d474",
+      "previous_digest": "sha256:d32935a15f93bdce635213a24dc0a6380f6163d8d98d0c92ad80d20198ed7390",
+      "differs": [
+       "amount.value"
+      ],
+      "count": 1,
+      "at": "2026-12-20T18:25:00Z"
+     }
+    ],
+    "reuse_codes": [
+     "key_reused"
+    ]
+   },
+   "want": {
+    "verdict": "refused_unnamed",
+    "orders": 1
+   }
+  }
+ ]
+}
