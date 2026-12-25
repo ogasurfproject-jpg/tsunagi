@@ -10,6 +10,11 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   running store to the same question, with a small SQLite example store and its wrong versions.
 - `tsunagi-preview` also runs when a pull request changes only `tools/order_lost_ack/`, `tools/order_second_approval/` or
   `tools/order_same_key/`, whose self-tests it runs.
+- `tools/order_same_key/run_race.py` sends requests to a running store at the same moment, in 50 rounds: one key with
+  the same terms, one key with two sets of terms, and eight keys. `--busy-codes` names a store's "still in progress"
+  codes, and `--big-amounts` adds two amounts above 2^53. The example store gains four wrong stores that are wrong only
+  when requests come at once, and `--in-progress`. A store that holds in every round has only not been seen to race.
+  `tsunagi-preview` runs `race_selftest.py`.
 - `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
   `board.json`, instead of calling it the sha256 of `board.json`.
 

@@ -103,7 +103,7 @@ without `code` has no code in `reuse_codes`, an `accepted` entry without `order_
 
 Amounts in the cases stay at or below 9007199254740991 (2^53 - 1). A sender cannot expect a receiver to treat an integer
 above it as an exact value (RFC 7493, section 2.2), and many JSON parsers read two such amounts as one. An amount there
-needs its own test.
+needs its own test (`run_race.py --big-amounts`, "Requests at once" below).
 
 The store's answers and record are taken as the agent received them. Whether they are the store's own is
 order-lost-ack-v0's question, not this corpus's.
@@ -165,6 +165,35 @@ them in `reuse_codes`. A store may send them with any HTTP status. The corpus lo
 On the order of writing: a store that commits the refusal entry before it answers is never caught holding no entry for a
 refusal the agent has. A store that answers first and writes after is caught that way whenever it stops in between. The
 example store's self-test shows both (README.md).
+
+## Requests at once
+
+`run_store.py` sends one request at a time. `run_race.py` sends requests to a running store at the same moment. It is
+not part of the corpus: no case, verdict or board row comes from it. In each round (50 by default) it runs three
+groups, each against a new, empty store:
+
+- **A**: eight requests under one key with the same terms, at once. The store holds one order under the key, every
+  answer is `accepted` with that order's id, and the record holds no refusal for the key.
+- **B**: under one key, two sets of terms that differ in `amount.value`, four requests each, at once. Which set gets the
+  order is the store's choice. The store holds one order. Every request with the terms that got it is answered with
+  its id. Every request with the other terms is refused as rule 5 asks of a second request: a code in R, no
+  `offered_digest` other than the digest of these terms, and no leak (rule 4) of the terms that got the order. The
+  record holds one refusal entry for the other terms. Its `count` lies between the refusals answered and the requests
+  sent, and its `differs` is `["amount.value"]`. The record holds no refusal of the terms that got the order.
+- **C**: eight keys, one request each, at once. Eight orders with eight different ids, and no refusal.
+
+With `--big-amounts` a fourth group runs: under one key, an amount of 9007199254740993 and then one of
+9007199254740992, one after the other. The second must read as `refused_named`. It is not run by default.
+
+A store may answer a request for a key whose first request is still in progress with a code of its own for that (the
+IETF draft's 409). `--busy-codes` names such codes. A request answered with one is sent again a little later, at most
+40 times, and only its last answer is judged. Those sends are not counted as sent for the refusal's `count`.
+
+A run holds when every group holds in every round. **A store that holds in every round has not been shown to have no
+race. It is only known that none was seen in the rounds that were tried.** Requests meet only when they arrive close
+enough together, and how often they do depends on the machine, its load and the store. The example store's wrong
+stores for this test wait 0.3 s at the point where another request can come in between, so that they are caught every
+time. A real store's window may be far shorter.
 
 ## What a pass shows
 

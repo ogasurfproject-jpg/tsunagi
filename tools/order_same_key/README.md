@@ -61,11 +61,37 @@ between, and then the agent holds a refusal that the store's record does not hav
 `python3 tools/order_same_key/selftest.py` checks all of this: both readers on every case, 26 wrong readers each caught
 by at least two cases, both readers alike on 4000 damaged answers and records, and `run_store.py` on the example store, its seven wrong stores and the stops.
 
+## Requests at once
+
+`run_store.py` sends one request at a time. `run_race.py` sends them at the same moment, in each of 50 rounds:
+
+- eight under one key with the same terms;
+- four and four under one key with two sets of terms;
+- eight under eight keys.
+
+It checks that the store holds one order per key and refuses the losing terms with one refusal entry (SPEC.md,
+"Requests at once"):
+
+    python3 tools/order_same_key/run_race.py --store "python3 my_store.py" --reuse-codes settlement_mismatch
+
+If your store answers "still in progress" with a code of its own, name it with `--busy-codes`: such answers are sent
+again and not judged. `--big-amounts` adds the amounts 9007199254740993 and 9007199254740992 under one key.
+
+**If your store holds in every round, that does not mean it has no race. It means that none was seen in those rounds.**
+
+The example store holds in every round. Its wrong stores `read-then-write`, `refusal-rows`, `lost-count` and
+`double-amounts` are right one request at a time and wrong at once. `--in-progress` makes it answer `in_progress` while
+it makes an order. `python3 tools/order_same_key/race_selftest.py` shows that the example store holds and that each
+wrong store is caught within 50 rounds. It also shows that `run_race.py` judges 4000 damaged answers and records
+without stopping.
+
 ## What a pass does not say
 
-- That your store behaves this way on requests other than these 13 pairs, under load, or with two requests at once.
+- That your store behaves this way on requests other than these 13 pairs, or under load. `run_race.py` sends requests
+  at once, and a store that holds there has only not been seen to fail in those rounds.
 - That your store tells two amounts above 9007199254740991 apart (a token with 18 decimals gets there quickly). Many JSON
   parsers read such numbers as the nearest double, `reader.mjs` among them, so no case and no pair uses one.
+  `run_race.py --big-amounts` tries one such pair.
 - That your answers or your record are signed, or are yours: that is `order-lost-ack-v0`'s question.
 - That a refusal gives none of the first terms away inside a longer text (`"amount was 4200"`): the leak check looks at
   values, not inside sentences, except for the first terms' digest.
