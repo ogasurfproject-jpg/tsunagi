@@ -12,7 +12,13 @@ the referee instead:
 
 ## Start here: one board made again, in five minutes of your time
 
-You need a public GitHub repository of your own (a new, empty one is fine) and the `gh` command, logged in. The
+The shortest way: [ogasurfproject-jpg/tsunagi-rederive-template](https://github.com/ogasurfproject-jpg/tsunagi-rederive-template).
+**Use this template** to make a public repository of your own, then **Actions**, **rederive**, **Run workflow** with
+nothing filled in: it finds the latest night itself. Its last job prints the one line for step 5 below. Its README says
+what runs, how long it takes and what the answer shows. This project's own run from that template is the `self` row of
+`ops/tsunagi/rederivations.json`.
+
+The same by hand, in a repository of your own: you need a public GitHub repository of your own (a new, empty one is fine) and the `gh` command, logged in. The
 work runs in your repository's GitHub Actions, on GitHub's runners. It runs the same row jobs as the nightly board.
 This project's own first re-derivation, of the night of 2026-12-24, took 4 minutes from its first job to its last, and
 31 runner minutes in all, for 51 rows. A public repository's Actions minutes are free.
@@ -21,7 +27,7 @@ This project's own first re-derivation, of the night of 2026-12-24, took 4 minut
    main:
 
    ```
-   gh api 'repos/ogasurfproject-jpg/tsunagi/commits?sha=main&path=ops/tsunagi/board.json&per_page=1' --jq '.[0].sha + " " + .[0].commit.message'
+   gh api 'repos/ogasurfproject-jpg/tsunagi/commits?sha=main&path=ops/tsunagi/board.json&per_page=50' --jq '[.[] | select(.commit.message | startswith("tsunagi: nightly board"))][0] | .sha + " " + .commit.message'
    gh api repos/ogasurfproject-jpg/tsunagi/commits/main --jq .sha
    ```
 
