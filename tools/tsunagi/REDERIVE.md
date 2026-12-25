@@ -224,8 +224,12 @@ first needs the network.
    present then scores the board from those records (`tape_gate.py`, `run_board.py --replay`) and compares its core with
    the night's (`rederive.py verdict`).
 
-What you need: Linux on x86-64, Docker, git and Python 3. The disk and the time it
-takes are measured on a GitHub runner by the workflow below, and are written here from its run.
+What you need: Linux on x86-64, Docker, git and Python 3. Measured on a GitHub runner
+(ubuntu-24.04), for the board of 2026-12-24 (51 rows), in
+[run 51787503882](https://github.com/ogasurfproject-jpg/tsunagi/actions/runs/51787503882): gather took 418 seconds and
+left 248 MB in the directory and 8.2 GB of images (58 images, as `docker system df` counted them); each run took 98
+and 97 seconds; the whole job, the offline tests included, took 13 minutes. On your own machine the numbers will be
+different.
 
 ```
 git clone https://github.com/ogasurfproject-jpg/tsunagi && cd tsunagi
@@ -248,7 +252,9 @@ only the result. `--engine podman` is accepted, but has not been tried.
 
 `.github/workflows/tsunagi-rederive-local.yml` runs this on a GitHub runner, used as that one machine: for every pull
 request that changes it, when started by hand, and every Sunday at 04:30 UTC (a path nobody uses breaks without a
-sound). It gathers, runs twice with no network, and is red unless both runs say `same`.
+sound). It gathers, runs twice with no network, and is red unless both runs say `same`. Its first run, on the pull request
+that added it, made the board of 2026-12-24 again: `same` both times, with the night's core
+`e32ff2f8d5f8885022c4bbe4d177639b1068dab155d002c7d1fc8ce51da14204`.
 
 What this does not say:
 
@@ -266,7 +272,7 @@ What this does not say:
   setup step changes what an earlier run of the same row reads would give a different answer here, and the verdict
   would name its cells.
 - A row whose commands read the network while they run gives a different answer here too, and the verdict names its
-  cells.
+  cells. For the board of 2026-12-24, none did.
 
 ## 3. Receipts: Re-derived by
 
