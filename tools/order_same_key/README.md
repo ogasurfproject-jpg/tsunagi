@@ -59,11 +59,13 @@ between, and then the agent holds a refusal that the store's record does not hav
 `at` to the latest refusal: only the pair sent three times catches it.
 
 `python3 tools/order_same_key/selftest.py` checks all of this: both readers on every case, 26 wrong readers each caught
-by at least two cases, and `run_store.py` on the example store, its seven wrong stores and the stops.
+by at least two cases, both readers alike on 4000 damaged answers and records, and `run_store.py` on the example store, its seven wrong stores and the stops.
 
 ## What a pass does not say
 
 - That your store behaves this way on requests other than these 13 pairs, under load, or with two requests at once.
+- That your store tells two amounts above 9007199254740991 apart (a token with 18 decimals gets there quickly). Many JSON
+  parsers read such numbers as the nearest double, `reader.mjs` among them, so no case and no pair uses one.
 - That your answers or your record are signed, or are yours: that is `order-lost-ack-v0`'s question.
 - That a refusal gives none of the first terms away inside a longer text (`"amount was 4200"`): the leak check looks at
   values, not inside sentences, except for the first terms' digest.

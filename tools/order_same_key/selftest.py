@@ -1,12 +1,15 @@
 """Self-test for order-same-key-v0: both readers answer every case as the corpus expects, each of twenty-six
 plausible wrong readers is caught by at least two cases (the table of which case catches which is printed), and
 run_store.py passes the example store, catches each of its wrong stores (one of them only by the time it keeps when a
-refusal is sent again), and reads it right when it stops in the middle. Run from the repository root:
+refusal is sent again), and reads it right when it stops in the middle. The two readers are
+also given 4000 damaged answers and records, and must give one answer to each. Run from the repository root:
 
     python3 tools/order_same_key/selftest.py
 """
+import copy
 import json
 import os
+import random
 import subprocess
 import sys
 import tempfile
@@ -137,6 +140,50 @@ def mutant(kind):
     return read
 
 
+def damaged(cases, n=4000):
+    """n cases whose answer or record is broken in one to three places: a member taken out, or a value that is not what
+    SPEC.md says. A stranger's store can answer or record anything, and a reader must not stop on it."""
+    rnd = random.Random(2646)
+    odd = [None, True, False, 0, 1, 1.0, 4200, "", "key_reused", "refused", "accepted", [], {}, ["amount.value"], "o-2001"]
+
+    def places(v, at=()):
+        items = v.items() if isinstance(v, dict) else enumerate(v) if isinstance(v, list) else ()
+        return [at] * bool(at) + [p for k, x in items for p in places(x, at + (k,))]
+    out = []
+    for i in range(n):
+        c = copy.deepcopy(rnd.choice(cases)["case"])
+        for _ in range(rnd.choice((1, 1, 2, 3))):
+            at = rnd.choice([p for p in places(c) if p[0] in ("reply", "store_log") and p != ("store_log",)])
+            inside = c
+            for k in at[:-1]:
+                inside = inside[k]
+            if len(at) > 1 and rnd.random() < 0.4:
+                del inside[at[-1]]
+            else:
+                inside[at[-1]] = copy.deepcopy(rnd.choice(odd + [c["first"]["terms_digest"], c["second"]["terms_digest"]]))
+            if c["store_log"] == [] and c["reply"] in odd:
+                break
+        out.append({"name": "D-%04d" % i, "case": c})
+    return out
+
+
+def both(batch):
+    """({name: python's answer}, {name: javascript's answer}) for a batch."""
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        with open(src, "w") as f:
+            json.dump(batch, f)
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
+        js = json.load(open(dst)) if r.returncode == 0 else {}
+    py = {}
+    for b in batch:
+        try:
+            py[b["name"]] = reader.read(b["case"])
+        except Exception as e:
+            py[b["name"]] = {"error": "%s: %s" % (type(e).__name__, e)}
+    return py, js
+
+
 def run_store(store, codes="key_reused"):
     """(exit status, {pair name: row}) of run_store.py against a store command."""
     with tempfile.TemporaryDirectory() as d:
@@ -218,6 +265,13 @@ def main():
     for n in sorted(n for n in want if js.get(n) != want[n]):
         print("     %s: %s, want %s" % (n, js.get(n), want[n]))
     t("javascript reader: one case from a file", js1 == one_case["want"])
+    batch = damaged(C["cases"])
+    py, js = both(batch)
+    apart = [n for n in py if py[n] != js.get(n) or "error" in py[n]]
+    t("both readers answer %d damaged answers and records alike, and stop on none (%d verdicts seen)" % (
+        len(batch), len({v.get("verdict") for v in py.values()})), len(py) == len(batch) and not apart)
+    for n in apart[:5]:
+        print("     %s: python %s, javascript %s" % (n, py[n], js.get(n)))
     print("     wrong reader                 caught by")
     for kind in WRONG:
         read = mutant(kind)
