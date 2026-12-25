@@ -97,8 +97,13 @@ A log entry is one of:
 
 Keys, order ids, codes and digests are text and compare as text. An answer or entry without the member a rule reads does
 not have the value that rule asks for: an `accepted` reply without `order_id` is not the first order's answer, a refusal
-without `code` has no code in `reuse_codes`, and an entry without `differs` does not name the terms. Members that no rule
-reads are not read.
+without `code` has no code in `reuse_codes`, an `accepted` entry without `order_id` is not counted, and an entry without
+`differs` does not name the terms. The same holds for a member that is there with a value of another kind, such as an
+`order_id` that is a number. Members that no rule reads are not read.
+
+Amounts in the cases stay at or below 9007199254740991 (2^53 - 1). A sender cannot expect a receiver to treat an integer
+above it as an exact value (RFC 7493, section 2.2), and many JSON parsers read two such amounts as one. An amount there
+needs its own test.
 
 The store's answers and record are taken as the agent received them. Whether they are the store's own is
 order-lost-ack-v0's question, not this corpus's.

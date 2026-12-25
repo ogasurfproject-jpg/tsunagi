@@ -105,7 +105,10 @@ def run_pair(store, codes, p, timeout):
             "second": {k: p["second"][k] for k in ("order_key", "terms", "terms_digest")},
             "reply": reply, "store_log": log, "reuse_codes": codes}
     case["second"].update(sent=sent, answered=answered)
-    got = reader.read(case)
+    try:
+        got = reader.read(case)
+    except (KeyError, TypeError, ValueError, AttributeError) as e:
+        raise Broken("the answers and the record cannot be read (%s: %s)" % (type(e).__name__, e))
     why = moved(before, entries(log, p["second"])) if before is not None else None
     if why and got["verdict"] == "refused_named":
         got = dict(got, verdict="record_unclear")

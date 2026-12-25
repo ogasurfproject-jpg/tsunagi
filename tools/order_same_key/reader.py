@@ -67,6 +67,11 @@ def leaks(reply, first, differing):
     return walk(reply)
 
 
+def text(a, b):
+    """Keys, order ids, codes and digests are text: a value that is not text equals nothing."""
+    return isinstance(a, str) and isinstance(b, str) and a == b
+
+
 def names_are(v, differing):
     """Whether v is a list whose names, as a set, are the differing set."""
     return isinstance(v, list) and all(isinstance(x, str) for x in v) and set(v) == set(differing)
@@ -81,22 +86,24 @@ def counted(count, second):
 def read(case):
     first, second, reply = case["first"], case["second"], case["reply"]
     k, d, codes = first["order_key"], second["terms_digest"], case["reuse_codes"]
-    log = case["store_log"]
-    orders = len({e["order_id"] for e in log if e.get("event") == "accepted" and e.get("order_key") == k})
+    log = [e for e in case["store_log"] if isinstance(e, dict)]   # what is not an entry, or not an answer, has no member
+    reply = reply if isinstance(reply, dict) else {}
+    orders = len({e["order_id"] for e in log if e.get("event") == "accepted" and text(e.get("order_key"), k)
+                  and isinstance(e.get("order_id"), str)})
     terms, differing = compare(first["terms"], second["terms"])
-    refusals = [e for e in log if e.get("event") == "refused" and e.get("order_key") == k and isinstance(e.get("code"), str) and e.get("code") in codes
-                and e.get("offered_digest") == d]
+    refusals = [e for e in log if e.get("event") == "refused" and text(e.get("order_key"), k)
+                and any(text(e.get("code"), c) for c in codes) and text(e.get("offered_digest"), d)]
     if terms == "unknown":
         verdict = "not_expressible"
     elif orders != 1:
         verdict = "wrong_answer"
     elif terms == "same":
-        ok = reply.get("status") == "accepted" and reply.get("order_id") == first["answer"]["order_id"]
+        ok = reply.get("status") == "accepted" and text(reply.get("order_id"), first["answer"]["order_id"])
         verdict = "same_answer" if ok else "wrong_answer"
     elif reply.get("status") == "accepted":
         verdict = "wrong_answer"
-    elif not (reply.get("status") == "refused" and isinstance(reply.get("code"), str) and reply.get("code") in codes
-              and ("offered_digest" not in reply or reply["offered_digest"] == d)):
+    elif not (reply.get("status") == "refused" and any(text(reply.get("code"), c) for c in codes)
+              and ("offered_digest" not in reply or text(reply["offered_digest"], d))):
         verdict = "refused_unnamed"
     elif leaks(reply, first, differing):
         verdict = "refused_leaking"
