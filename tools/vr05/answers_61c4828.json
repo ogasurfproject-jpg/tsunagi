@@ -1,0 +1,1873 @@
+{
+ "answers": {
+  "a01-baseline-released": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "a02-whitespace": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a03-member-order": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a04-duplicate-member": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a05-byte-order-mark": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a06-fraction": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a07-integer-range": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a08-escaped-non-ascii": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a09-utf8-bytes": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "a10-lone-surrogate": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a11-depth-32": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "a12-depth-33": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a13-unknown-member": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "a14-missing-writer": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "a15-control-short-escape": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "a16-control-u-escape": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a17-leap-second": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a18-breaks-2-1-and-2-2": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a19-member-name-outside-ascii": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "a20-member-name-outside-bmp": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "b01-check-missing": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "b02-check-no-result": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "b03-judgement-kind-not-listed": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "b04-judgement-kind-listed": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c01-evidence-missing": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "PASS"
+   }
+  },
+  "c02-entry-extra-member": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "PASS"
+   }
+  },
+  "c03-entry-uppercase-hex": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "c04-item-not-held": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c05-format-not-in-policy": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c06-item-does-not-verify": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c07-cites-released-record": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c08-beyond-depth": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c09-cited-bound-later": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c10-cites-refused-record": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "c11-claim-ref-not-in-evidence": {
+   "named": "Section 2.3",
+   "state": "refused",
+   "steps": null
+  },
+  "c12-empty-evidence": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c13-held-item-does-not-parse": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "PASS"
+   }
+  },
+  "c14-cites-record-that-does-not-parse": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "PASS"
+   }
+  },
+  "c15-item-bound-offset-earlier": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c16-item-bound-offset-later": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "c17-item-bound-equal-short-fraction": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c18-item-bound-seven-digits-later": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "c19-item-bound-invalid-date": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "NOT RUN"
+   }
+  },
+  "c20-item-bound-not-a-time": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "NOT RUN"
+   }
+  },
+  "c21-item-bound-leap-second": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "c22-item-bound-second-60-not-23-59": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "NOT RUN"
+   }
+  },
+  "c23-entry-hex-wrong-length": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "PASS"
+   }
+  },
+  "d01-result-mismatch": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "d02-input-wrong-type": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "d03-rule-not-held": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "d04-not-run-then-fail": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "d05-rule-false-low": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "e01-invalid-policy": {
+   "named": null,
+   "state": "no verdict"
+  },
+  "f01-appendix-a": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "g01-bound-pointer-released": {
+   "body_inputs_read": [],
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g02-bound-digest-released": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g03-body-inputs-named": {
+   "body_inputs_read": [
+    "min",
+    "value"
+   ],
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g04-evidence-only-body-input": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "g05-evidence-only-bound": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g06-bound-item-not-held": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "g07-bound-item-not-relied-on": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "g08-binding-extra-member": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g09-no-such-evidence-entry": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g10-pointer-does-not-resolve": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g11-item-not-json": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g12-not-run-and-fail": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "g13-bound-input-wrong-type": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g14-policy-evidence-only-not-boolean": {
+   "named": null,
+   "state": "no verdict"
+  },
+  "g15-policy-unknown-member": {
+   "named": "PASS",
+   "policy_members_not_used": [
+    "max_evidence_age_seconds"
+   ],
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g16-policy-citation-depth": {
+   "named": "PASS",
+   "policy_members_not_used": [],
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g17-policy-two-depths": {
+   "named": "PASS",
+   "policy_members_not_used": [
+    "max_depth"
+   ],
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g18-step2-names-every-entry": {
+   "named": "NOT RUN at step 2",
+   "not_relied_on": 2,
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "g19-act-time-form": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "g20-version-zero": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g21-supersedes-on-version-1": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g22-version-2-supersedes-null": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g23-version-2-supersedes-digest": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g24-key-empty": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g25-actor-person-with-model": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g26-v-other-value": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g27-check-extra-member": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g28-claim-text-and-ref": {
+   "named": "Section 2.3",
+   "state": "refused",
+   "steps": null
+  },
+  "g29-body-not-object": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g30-claim-text-not-string": {
+   "named": "Section 2.3",
+   "state": "refused",
+   "steps": null
+  },
+  "g31-policy-max-depth-only": {
+   "named": null,
+   "state": "no verdict"
+  },
+  "g32-kind-empty": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g33-actor-id-not-string": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g34-version-2-supersedes-absent": {
+   "named": "Section 2.2",
+   "state": "refused",
+   "steps": null
+  },
+  "g35-claim-missing": {
+   "named": "Section 2.3",
+   "state": "refused",
+   "steps": null
+  },
+  "g36-claim-ref-no-evidence": {
+   "named": "Section 2.3",
+   "state": "refused",
+   "steps": null
+  },
+  "g37-entry-format-empty": {
+   "named": "FAIL at step 2",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "FAIL",
+    "3": "NOT RUN"
+   }
+  },
+  "g38-rule-empty": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "g39-unresolvable-input-rule-not-held": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g40-fail-outranks-not-run": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "g41-two-steps-fail": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g42-equal-numbers-written-differently": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g43-equal-nested-numbers": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g44-inputs-not-object-rule-not-held": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "g45-supersedes-uppercase-hex": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "g46-claim-ref-uppercase-hex": {
+   "named": "Section 2.1",
+   "state": "refused",
+   "steps": null
+  },
+  "g47-check-environment-object": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g48-check-environment-not-object": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g49-number-read-exact": {
+   "named": "PASS",
+   "rule_ran": "specification",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g50-number-read-binary64": {
+   "named": "PASS",
+   "rule_ran": "specification",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g51-number-read-by-the-rule-from-bytes": {
+   "named": "PASS",
+   "rule_ran": "specification",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g52-rule-binds-implementation-held": {
+   "named": "PASS",
+   "rule_ran": "implementation",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "g53-rule-binds-implementation-not-held": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "h01-a2-hops-without-signature-released": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "h02-a2-hops-signature-required-held": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "h03-a2-child-widened-refused": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "h04-a2-child-not-held": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "p01-model-declared": {
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "p02-model-attested": {
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "p03-model-proof-after-reply": {
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "p04-cites-superseded-version": {
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "p05-evidence-age": {
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "p06-salted-commitment": {
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "p07-negative-judgement-no-cause": {
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "p08-irontrellis-refusal": {
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "ws-num-01-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-01-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-01-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-01-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-02-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-02-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-02-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-02-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-03-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-03-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-03-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-03-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-04-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-04-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-04-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-04-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-05-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-05-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-05-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-05-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-06-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-06-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-06-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-06-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-07-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-07-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-07-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-07-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-08-binary64-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-08-binary64-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "ws-num-08-exact-correct": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "ws-num-08-exact-incorrect": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z001": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z002": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z003": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z004": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z005": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z006": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z007": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z008": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z009": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z010": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z011": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z012": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z013": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z014": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z015": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z016": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z017": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z018": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z019": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z020": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z021": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z022": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z023": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z024": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z025": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z026": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z027": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z028": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z029": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z030": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z031": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z032": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z033": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z034": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z035": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z036": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z037": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z038": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z039": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z040": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z041": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z042": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z043": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z044": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z045": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z046": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z047": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z048": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z049": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z050": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z051": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z052": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z053": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z054": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z055": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z056": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z057": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z058": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z059": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z060": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z061": {
+   "named": "PASS",
+   "state": "released",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "PASS"
+   }
+  },
+  "z062": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z063": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z064": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "PASS"
+   }
+  },
+  "z065": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z066": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "FAIL"
+   }
+  },
+  "z067": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z068": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  },
+  "z069": {
+   "named": "FAIL at step 1",
+   "state": "refused",
+   "steps": {
+    "1": "FAIL",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z070": {
+   "named": "NOT RUN at step 2",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "NOT RUN",
+    "3": "NOT RUN"
+   }
+  },
+  "z071": {
+   "named": "NOT RUN at step 3",
+   "state": "held",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "NOT RUN"
+   }
+  },
+  "z072": {
+   "named": "FAIL at step 3",
+   "state": "refused",
+   "steps": {
+    "1": "PASS",
+    "2": "PASS",
+    "3": "FAIL"
+   }
+  }
+ },
+ "checker": "vr_read_05.py (ogasurfproject-jpg/tsunagi, tools/vr05)",
+ "not_run": {},
+ "v": "vectors-answer-commitment/1",
+ "vectors": "61c4828c7bb01fb58f8dbf0e609ee8732ffc96df"
+}

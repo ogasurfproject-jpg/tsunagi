@@ -19,6 +19,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   (`pairs_text.json`, 14 pairs, one of them two amounts of a token with 18 decimals), and `--unreadable-codes`, which
   counts a pair the store does not read apart from right and wrong. Each run says which form it sent. The example
   store gains the wrong store `text-as-double` and `--text-only`.
+- `tools/vr05`: a reader of draft-wright-verdict-record-04 and -05 written from the text, and its answers to 223 cases of
+  the author's test vectors, published before the reveal of the 72 cases whose answers were never public. No row of the
+  board uses it yet. `tsunagi-preview` runs its self-test and makes the answers again.
 - `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
   `board.json`, instead of calling it the sha256 of `board.json`.
 
