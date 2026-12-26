@@ -31,6 +31,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   a credential after an MPP `401` go out again without asking whether the server still keeps the id and whether the payment
   inside has expired. That stood in a note only. It is now `if_known` in the rule, and `next` alone is on the safe side.
   fed8eb-arch found it in aaif/wg-agentic-commerce#17.
+- New corpus `verdict-record-05-blind-61c4828` (72 cases): the blind cases of the verdict record test vectors by Sencor AI, S.L.,
+  whose answers were published only as salted commitments and opened on 2026-12-26. The board computes every commitment again
+  before it uses them. Two rows: this project's -05 reader, whose answers were public the day before, and the vectors' own checker.
 - New: `tools/approved_completion/`, a small seller written from the text of ACP SEP #325 (completion against the session the
   buyer approved), 34 wrong sellers with one rule left out each, and 13 further cases. The proposal's 32 cases let 14 of the
   34 through; with the 13 none.
