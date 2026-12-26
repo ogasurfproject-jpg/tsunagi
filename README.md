@@ -28,6 +28,9 @@ compared vector by vector, so a corpus is not only checked against frozen answer
   ([how](tools/tsunagi/common_form/README.md#in-your-own-ci)).
 - What the four official A2A servers write when they serve a signed card, and whether the four official clients accept
   it, measured every night: [`tools/tsunagi/served_card/`](tools/tsunagi/served_card/README.md).
+- What the answer to a repeated order means in ACP, UCP, AP2, x402, MPP and the IETF idempotency key draft, as one JSON file
+  an agent can read, with the source line behind every rule:
+  [`tools/order_second_answer/`](tools/order_second_answer/SPEC.md).
 - Releases: each tag fixes the corpora, their cases and the workflows in a manifest anyone can regenerate
   ([`releases/`](releases/), [CHANGELOG.md](CHANGELOG.md), [RELEASING.md](RELEASING.md)).
 
