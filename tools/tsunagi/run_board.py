@@ -31,7 +31,9 @@ answers {state, orders, may_send, tell_customer} (@out), and the board compares 
 (lostack_corpus.py). Since 2026-12-22 also order-second-approval-v0, eight cases of the customer's next approval
 (tools/order_second_approval/SPEC.md), answered with {first_state, second, orders}. Since 2026-12-25 also
 order-same-key-v0, 56 cases of a store's answer and record when a key comes back with the same or other terms
-(tools/order_same_key/SPEC.md), answered with {verdict, orders}.
+(tools/order_same_key/SPEC.md), answered with {verdict, orders}. Since 2026-12-26 also order-forgotten-key-v0, 26 cases of
+one approval whose store may no longer remember the key (tools/order_forgotten_key/SPEC.md), answered with
+{state, orders, resend}.
 
 Payments (parse "batch_payment_referee"): check-payment-v1 and -v0, seven EIP-3009 payments on Base from
 babyblueviper1/invinoveritas (b2f7257 and d860b8dc; v1 reviews a verdict checked without bound args as UNSCOPED, and adds

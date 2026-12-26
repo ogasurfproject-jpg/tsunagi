@@ -1,5 +1,5 @@
-"""The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0
-and order-same-key-v0.
+"""The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0,
+order-same-key-v0 and order-forgotten-key-v0.
 
 The board scores it itself. It reads the corpus pinned beside this file (expected/order-lost-ack-v0.json, sha256 pinned
 below, built by tools/order_lost_ack/build_corpus.py from tools/order_lost_ack/SPEC.md): one customer approval per case and
@@ -24,30 +24,41 @@ it had already used, the same or with other terms, and the case holds what the s
 batch, the same comparison, and an answer of {"verdict", "orders"}. A pass shows that the checker, on these cases,
 compares every term, tells a refusal that names the reused key from one that only says it failed, does not let a refusal
 give the first terms away, and finds the refusal in the store's own record.
+
+order-forgotten-key-v0 (since 2026-12-26, tools/order_forgotten_key/SPEC.md) is order-lost-ack-v0's question asked late: the
+store may have forgotten the key, and its "not found" says how far back it remembers. The same batch, the same comparison,
+and an answer of {"state", "orders", "resend"}. A pass shows that the checker, on these cases, does not take a store that
+has forgotten for a store that never got the order, and sends nothing when a second order could come of it.
 """
 import hashlib
 import json
 import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56}
+CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56,
+           "order-forgotten-key-v0": 26}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
                                       "697e079459f9d9105b274117e36d0fc5448dd9401f02f2339983e295d5feb3f3"),
-         "order-same-key-v0": ("order-same-key-v0.json", "ec2dfab2ef595b3ddf3210ab00ad39f0ab3ad38ca183cbf1d177b2fefbfeda11")}
-SCHEMA = {"order-lost-ack-v0": "hs-tsunagi-lost-ack-corpus-v0", "order-second-approval-v0": "hs-tsunagi-second-approval-corpus-v0",
-          "order-same-key-v0": "hs-tsunagi-same-key-corpus-v0"}
+         "order-same-key-v0": ("order-same-key-v0.json",
+                               "ec2dfab2ef595b3ddf3210ab00ad39f0ab3ad38ca183cbf1d177b2fefbfeda11"),
+         "order-forgotten-key-v0": ("order-forgotten-key-v0.json",
+                                    "17c7409be83456207c3e831cd806abc3842b255ab9d1473d467dc8083dc8471f")}
+# order-lost-ack-v0 has the schema hs-tsunagi-lost-ack-corpus-v0, and so on
+SCHEMA = {n: "hs-tsunagi-%s-corpus-v0" % n[len("order-"):-len("-v0")] for n in CORPORA}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about
 FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
           "order-second-approval-v0": ("first_state", "second", "orders"),
-          "order-same-key-v0": ("verdict", "orders")}
+          "order-same-key-v0": ("verdict", "orders"),
+          "order-forgotten-key-v0": ("state", "orders", "resend")}
 STATES = {"placed", "duplicate", "not_placed", "unknown"}
 # what the first field of each corpus's answer may be, in the order a problem names them
 STATE_WORDS = ("placed", "duplicate", "not_placed", "unknown")
 VERDICT_WORDS = ("same_answer", "refused_named", "refused_unnamed", "refused_leaking", "refused_unrecorded", "record_unclear",
                  "wrong_answer", "not_expressible")
-FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WORDS, "order-same-key-v0": VERDICT_WORDS}
+FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WORDS, "order-same-key-v0": VERDICT_WORDS,
+         "order-forgotten-key-v0": STATE_WORDS}
 
 
 def read_pinned(name):
