@@ -1,5 +1,5 @@
 """The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0,
-order-same-key-v0 and order-forgotten-key-v0.
+order-second-answer-v0, order-same-key-v0 and order-forgotten-key-v0.
 
 The board scores it itself. It reads the corpus pinned beside this file (expected/order-lost-ack-v0.json, sha256 pinned
 below, built by tools/order_lost_ack/build_corpus.py from tools/order_lost_ack/SPEC.md): one customer approval per case and
@@ -29,6 +29,12 @@ order-forgotten-key-v0 (since 2026-12-26, tools/order_forgotten_key/SPEC.md) is 
 store may have forgotten the key, and its "not found" says how far back it remembers. The same batch, the same comparison,
 and an answer of {"state", "orders", "resend"}. A pass shows that the checker, on these cases, does not take a store that
 has forgotten for a store that never got the order, and sends nothing when a second order could come of it.
+
+order-second-answer-v0 (since 2026-12-27, tools/order_second_answer/SPEC.md) is about the agent: what came back for an order
+it had sent before, at one of 14 places in ACP, UCP, AP2, x402, MPP and the IETF idempotency key draft, where one status
+has different meanings. The same batch, the same comparison, and an answer of {"means", "may_send"}. A pass shows that the
+checker, on these cases, keeps those meanings apart by protocol and lets nothing go out when a second order could come of
+it.
 """
 import hashlib
 import json
@@ -36,7 +42,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56,
-           "order-forgotten-key-v0": 26}
+           "order-forgotten-key-v0": 26, "order-second-answer-v0": 73}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
@@ -44,21 +50,26 @@ FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
          "order-same-key-v0": ("order-same-key-v0.json",
                                "ec2dfab2ef595b3ddf3210ab00ad39f0ab3ad38ca183cbf1d177b2fefbfeda11"),
          "order-forgotten-key-v0": ("order-forgotten-key-v0.json",
-                                    "17c7409be83456207c3e831cd806abc3842b255ab9d1473d467dc8083dc8471f")}
+                                    "17c7409be83456207c3e831cd806abc3842b255ab9d1473d467dc8083dc8471f"),
+         "order-second-answer-v0": ("order-second-answer-v0.json",
+                                    "932027b548c483311fd78d16af0b5906f571dba6d5b78ef7f04be3492cdb3786")}
 # order-lost-ack-v0 has the schema hs-tsunagi-lost-ack-corpus-v0, and so on
 SCHEMA = {n: "hs-tsunagi-%s-corpus-v0" % n[len("order-"):-len("-v0")] for n in CORPORA}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about
 FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
           "order-second-approval-v0": ("first_state", "second", "orders"),
           "order-same-key-v0": ("verdict", "orders"),
-          "order-forgotten-key-v0": ("state", "orders", "resend")}
+          "order-forgotten-key-v0": ("state", "orders", "resend"),
+          "order-second-answer-v0": ("means", "may_send")}
 STATES = {"placed", "duplicate", "not_placed", "unknown"}
 # what the first field of each corpus's answer may be, in the order a problem names them
 STATE_WORDS = ("placed", "duplicate", "not_placed", "unknown")
 VERDICT_WORDS = ("same_answer", "refused_named", "refused_unnamed", "refused_leaking", "refused_unrecorded", "record_unclear",
                  "wrong_answer", "not_expressible")
+MEANS_WORDS = ("answered", "first_answer", "still_running", "key_used_elsewhere", "key_missing", "already_taken",
+               "attempt_failed", "rejected", "not_taken", "unconfirmed", "spent_or_unknown", "no_answer", "unclear")
 FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WORDS, "order-same-key-v0": VERDICT_WORDS,
-         "order-forgotten-key-v0": STATE_WORDS}
+         "order-forgotten-key-v0": STATE_WORDS, "order-second-answer-v0": MEANS_WORDS}
 
 
 def read_pinned(name):
@@ -98,7 +109,7 @@ def _answer(a, fields, first=STATE_WORDS):
     st = fields[0]
     if not isinstance(a[st], str) or a[st] not in first:   # a list or an object here is not a state either
         return None, "%s is not one of %s" % (st, ", ".join(first))
-    if a["orders"] is not None and (isinstance(a["orders"], bool) or not isinstance(a["orders"], int)):
+    if "orders" in fields and a["orders"] is not None and (isinstance(a["orders"], bool) or not isinstance(a["orders"], int)):
         return None, "orders is not a whole number or null"
     words = [k for k in fields[1:] if k != "orders"]
     if not all(a[k] is None or isinstance(a[k], str) for k in words):
