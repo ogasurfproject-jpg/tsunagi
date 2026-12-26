@@ -93,7 +93,7 @@ def main(argv, get=fetch):
             print("%s%s: %s (%s)" % (MARK["unread"], name, where, e))
             continue
         bad += word in ("changed", "gone")
-        by = [r["id"] for r in rules["rules"] if name in r["sources"]]
+        by = [r["id"] for r in rules["rules"] if name in r["sources"]] + ["keeps, " + w for w, k in rules["keeps"].items() if name in k["sources"]]
         print("%s%s: %s%s%s" % (MARK[word], name, where, "" if word in ("same", "gone") else ", now line %d" % at,
                                 "" if word in ("same", "moved") else ". Rules to read again: " + ", ".join(by)))
     n = len(rules["sources"])

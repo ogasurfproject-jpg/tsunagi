@@ -24,13 +24,21 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   remembers, an order can be found by its checkout, and `resend` says whether a second order could come of sending again.
   fed8eb-arch asked for it in aaif/wg-agentic-commerce#16.
 - New: `tools/order_second_answer/rules.json`, what the answer to a repeated order means in ACP, UCP, AP2, x402, MPP and the
-  IETF idempotency key draft, as data that an agent can read: 48 rules for 14 places, each with the lines of the text it
+  IETF idempotency key draft, as data that an agent can read: 60 rules for 14 places, each with the lines of the text it
   rests on at a pinned commit. A `409` has three meanings there. `check_sources.py --head` says which of those lines have
-  changed since. With it the corpus `order-second-answer-v0` (79 cases, refereed by the board with the order corpora), two
+  changed since. With it the corpus `order-second-answer-v0` (105 cases, refereed by the board with the order corpora), two
   readers and a self-test. The first version, of the same night, had 73 cases and let an x402 request with a payment identifier and
   a credential after an MPP `401` go out again without asking whether the server still keeps the id and whether the payment
   inside has expired. That stood in a note only. It is now `if_known` in the rule, and `next` alone is on the safe side.
-  fed8eb-arch found it in aaif/wg-agentic-commerce#17.
+  fed8eb-arch found it in aaif/wg-agentic-commerce#17. Reading every rule again for the same fault gave 26 more cases: a
+  `202` from an MPP NEAR Intents session is not the end and not a reason to pay again, UCP over MCP and ACP can say
+  `complete_in_progress` in a `200`, the lost answer of every place has a rule, what a rule needs before the same request goes
+  out again is data in UCP, MPP, ACP's Delegate Authentication and the IETF draft as well, and `keeps` says for each place
+  how long the text makes a store remember a key, or that it does not say. The input of one earlier case, SA-49, has the shape
+  UCP gives it now (the checkout is the `structuredContent`); its answer is as before.
+- Making a night's board again no longer says `differs` because an author tagged a newer draft after that night. What a row
+  says about its author's repository in that hour is taken from the night, and listed apart (`tools/tsunagi/REDERIVE.md`,
+  section 1). The core and the verdict on every answer are as before.
 - New corpus `verdict-record-05-blind-61c4828` (72 cases): the blind cases of the verdict record test vectors by Sencor AI, S.L.,
   whose answers were published only as salted commitments and opened on 2026-12-26. The board computes every commitment again
   before it uses them. Two rows: this project's -05 reader, whose answers were public the day before, and the vectors' own checker.

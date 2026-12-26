@@ -52,7 +52,78 @@
  },
  "needs": {
   "remembered": "The store still keeps what it did under this key. Either the time it promises has not passed, or it says so.",
-  "still_valid": "The payment authorization or challenge inside the request has not expired."
+  "still_valid": "The payment authorization or challenge inside the request has not expired.",
+  "asked": "You asked what became of the first request, and the answer does not settle it.",
+  "takes_key": "The server takes an Idempotency-Key header and gives the first answer again under it. It says so itself."
+ },
+ "keeps": {
+  "acp/checkout/http": {
+   "at_least_hours": 24,
+   "sources": [
+    "acp-keeps"
+   ]
+  },
+  "acp/checkout/mcp": {
+   "at_least_hours": 24,
+   "sources": [
+    "acp-keeps"
+   ]
+  },
+  "acp/delegate-payment/http": {
+   "at_least_hours": 24,
+   "sources": [
+    "acp-pay-keeps"
+   ]
+  },
+  "acp/delegate-authentication/http": {
+   "at_least_hours": null,
+   "sources": [
+    "acp-auth"
+   ]
+  },
+  "ucp/checkout/http": {
+   "at_least_hours": 24,
+   "sources": [
+    "ucp-keys"
+   ]
+  },
+  "ucp/checkout/mcp": {
+   "at_least_hours": 24,
+   "sources": [
+    "ucp-keys"
+   ]
+  },
+  "x402/payment-identifier": {
+   "at_least_hours": null,
+   "sources": [
+    "x402-id"
+   ]
+  },
+  "mpp/core": {
+   "at_least_hours": null,
+   "sources": [
+    "mpp-key"
+   ]
+  },
+  "mpp/card-charge": {
+   "at_least_hours": null,
+   "while": "still_valid",
+   "sources": [
+    "mpp-card-ttl"
+   ]
+  },
+  "mpp/nearintents-session": {
+   "at_least_hours": 24,
+   "sources": [
+    "mpp-near-keeps"
+   ]
+  },
+  "ietf/idempotency-key-09": {
+   "at_least_hours": null,
+   "sources": [
+    "ietf-keeps"
+   ]
+  }
  },
  "rules": [
   {
@@ -114,7 +185,53 @@
    "next_from": "text",
    "sources": [
     "acp-errors"
-   ]
+   ],
+   "wait_within": "keeps"
+  },
+  {
+   "id": "acp-in-progress",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ],
+    "state": [
+     "complete_in_progress"
+    ]
+   },
+   "means": "still_running",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-status",
+    "acp-replay",
+    "acp-read"
+   ],
+   "note": "The schema lists this status and no text explains it. Its name says that the completion is running. A replay is the first answer again, so the word can be old. Retrieve the session."
+  },
+  {
+   "id": "acp-in-progress-bare",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ],
+    "state": [
+     "in_progress"
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-status",
+    "acp-read"
+   ],
+   "note": "The text lists this status beside complete_in_progress and explains neither."
   },
   {
    "id": "acp-replayed",
@@ -186,8 +303,10 @@
    "next": "ask_first",
    "next_from": "reading",
    "sources": [
-    "acp-read"
-   ]
+    "acp-read",
+    "acp-5xx"
+   ],
+   "note": "The answer that was lost may have been a 5xx, and after a 5xx the same key runs again."
   },
   {
    "id": "acp-mcp-key-missing",
@@ -242,7 +361,54 @@
    "sources": [
     "acp-errors",
     "acp-mcp"
-   ]
+   ],
+   "wait_within": "keeps"
+  },
+  {
+   "id": "acp-mcp-in-progress",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "has": [
+     "result"
+    ],
+    "state": [
+     "complete_in_progress"
+    ]
+   },
+   "means": "still_running",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-status",
+    "acp-mcp-result",
+    "acp-read"
+   ],
+   "note": "The schema lists this status and no text explains it. Its name says that the completion is running. Retrieve the session."
+  },
+  {
+   "id": "acp-mcp-in-progress-bare",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "has": [
+     "result"
+    ],
+    "state": [
+     "in_progress"
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-status",
+    "acp-mcp-result",
+    "acp-read"
+   ],
+   "note": "The text lists this status beside complete_in_progress and explains neither."
   },
   {
    "id": "acp-mcp-answered",
@@ -273,8 +439,10 @@
    "next": "ask_first",
    "next_from": "reading",
    "sources": [
-    "acp-read"
-   ]
+    "acp-read",
+    "acp-5xx"
+   ],
+   "note": "The answer that was lost may have been a 5xx, and after a 5xx the same key runs again."
   },
   {
    "id": "acp-pay-key-missing",
@@ -338,7 +506,8 @@
    "next_from": "text",
    "sources": [
     "acp-pay-errors"
-   ]
+   ],
+   "wait_within": "keeps"
   },
   {
    "id": "acp-pay-replayed",
@@ -396,6 +565,22 @@
    ]
   },
   {
+   "id": "acp-pay-lost",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-pay-5xx"
+   ],
+   "note": "The answer that was lost may have been a 5xx, and after a 5xx the same key runs again."
+  },
+  {
    "id": "acp-auth-conflict",
    "where": [
     "acp/delegate-authentication/http"
@@ -432,6 +617,28 @@
    "sources": [
     "acp-auth"
    ]
+  },
+  {
+   "id": "acp-auth-lost",
+   "where": [
+    "acp/delegate-authentication/http"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-auth"
+   ],
+   "if_known": {
+    "needs": [
+     "remembered"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   }
   },
   {
    "id": "ucp-conflict",
@@ -480,9 +687,9 @@
     "status": [
      "2xx"
     ],
-    "body": {
-     "status": "complete_in_progress"
-    }
+    "state": [
+     "complete_in_progress"
+    ]
    },
    "means": "still_running",
    "next": "ask_first",
@@ -525,7 +732,15 @@
    "sources": [
     "ucp-lost"
    ],
-   "note": "Get Checkout first. If it does not settle it, the identical request with the same key, never with a new one."
+   "if_known": {
+    "needs": [
+     "asked",
+     "remembered"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   },
+   "note": "Ask Get Checkout, and no longer than until the expires_at of the checkout. Never a new key."
   },
   {
    "id": "ucp-mcp-409",
@@ -545,6 +760,27 @@
     "ucp-errors"
    ],
    "note": "By the text a changed payload. But the body holds the JSON-RPC id, which a retry has to change, so the same order gets this answer as well: Universal-Commerce-Protocol/ucp#664, pull request 782."
+  },
+  {
+   "id": "ucp-mcp-in-progress",
+   "where": [
+    "ucp/checkout/mcp"
+   ],
+   "when": {
+    "has": [
+     "result"
+    ],
+    "state": [
+     "complete_in_progress"
+    ]
+   },
+   "means": "still_running",
+   "next": "ask_first",
+   "next_from": "text",
+   "sources": [
+    "ucp-running"
+   ],
+   "note": "Ask Get Checkout. Complete Checkout is not for polling."
   },
   {
    "id": "ucp-mcp-answered",
@@ -619,8 +855,7 @@
     ],
     "next": "send_same",
     "next_from": "text"
-   },
-   "note": "The text does not say how long the server keeps an id."
+   }
   },
   {
    "id": "x402-pending",
@@ -667,6 +902,24 @@
    "sources": [
     "x402-response"
    ]
+  },
+  {
+   "id": "x402-settle-lost",
+   "where": [
+    "x402/settle",
+    "x402/batch-settlement-svm"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "x402-pending",
+    "x402-batch"
+   ],
+   "note": "The transaction may have gone out and may still confirm. Look for it on its network."
   },
   {
    "id": "x402-duplicate",
@@ -809,7 +1062,8 @@
    "next_from": "reading",
    "sources": [
     "mpp-near"
-   ]
+   ],
+   "wait_within": "keeps"
   },
   {
    "id": "mpp-near-conflict",
@@ -833,6 +1087,45 @@
    "note": "A used key with another request, or any other bad request: the problem type is the same."
   },
   {
+   "id": "mpp-near-pending",
+   "where": [
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     202
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "text",
+   "sources": [
+    "mpp-near-202"
+   ],
+   "note": "No fresh challenge and no second deposit for it. The deposit's own hash, and not the key, keeps this from counting twice."
+  },
+  {
+   "id": "mpp-accepted",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge"
+   ],
+   "when": {
+    "status": [
+     202
+    ],
+    "without": "payment-receipt"
+   },
+   "means": "still_running",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "mpp-receipt",
+    "mpp-202"
+   ],
+   "note": "Accepted is not done, and there is no receipt, which a settled payment brings. The text for this place does not say what the client does then. The NEAR Intents charge method lets a server answer 202 and leaves the rest open."
+  },
+  {
    "id": "mpp-answered",
    "where": [
     "mpp/core",
@@ -852,10 +1145,33 @@
    ]
   },
   {
+   "id": "mpp-card-lost",
+   "where": [
+    "mpp/card-charge"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "mpp-card",
+    "mpp-card-ttl"
+   ],
+   "if_known": {
+    "needs": [
+     "still_valid"
+    ],
+    "next": "send_same",
+    "next_from": "reading"
+   },
+   "note": "The challenge itself is the key here. After it expires, the same credential brings a fresh bill."
+  },
+  {
    "id": "mpp-lost",
    "where": [
     "mpp/core",
-    "mpp/card-charge",
     "mpp/nearintents-session"
    ],
    "when": {
@@ -868,6 +1184,15 @@
     "mpp-key",
     "mpp-used"
    ],
+   "if_known": {
+    "needs": [
+     "takes_key",
+     "remembered",
+     "still_valid"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   },
    "note": "Under the same Idempotency-Key the first answer comes again, but only if the server takes that header, and it need not."
   },
   {
@@ -949,7 +1274,8 @@
    "sources": [
     "ietf-errors-409",
     "ietf-retry"
-   ]
+   ],
+   "wait_within": "keeps"
   },
   {
    "id": "ietf-conflict",
@@ -986,6 +1312,29 @@
    "sources": [
     "ietf-done"
    ]
+  },
+  {
+   "id": "ietf-lost",
+   "where": [
+    "ietf/idempotency-key-09"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "ietf-why",
+    "ietf-done"
+   ],
+   "if_known": {
+    "needs": [
+     "remembered"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   }
   }
  ],
  "otherwise": {
@@ -1032,6 +1381,17 @@
    "first": "### 6.4 Error Responses",
    "last": "| `idempotency_in_flight` | Yes"
   },
+  "acp-keeps": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.agentic_checkout.md",
+   "lines": [
+    304,
+    307
+   ],
+   "first": "### 6.6 Key Retention",
+   "last": "a reused key is treated as a **new request**"
+  },
   "acp-mcp": {
    "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
    "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
@@ -1042,6 +1402,17 @@
    ],
    "first": "useful error semantics are in ACP's `Error` object",
    "last": "JSON-RPC error code. Clients that display"
+  },
+  "acp-mcp-result": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "docs/mcp-binding.md",
+   "lines": [
+    131,
+    133
+   ],
+   "first": "Successful REST responses (2xx) map to JSON-RPC `result`",
+   "last": "is returned as-is:"
   },
   "acp-pay-5xx": {
    "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
@@ -1076,6 +1447,17 @@
    "first": "### 5.4 Error Responses",
    "last": "| `idempotency_in_flight` | Yes"
   },
+  "acp-pay-keeps": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_payment.md",
+   "lines": [
+    258,
+    261
+   ],
+   "first": "### 5.6 Key Retention",
+   "last": "a reused key is treated as a **new request**"
+  },
   "acp-pay-replay": {
    "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
    "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
@@ -1108,6 +1490,17 @@
    ],
    "first": "### 6.3 Replay Behavior",
    "last": "header `Idempotent-Replayed: true`"
+  },
+  "acp-status": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "spec/2026-04-17/json-schema/schema.agentic_checkout.json",
+   "lines": [
+    3178,
+    3181
+   ],
+   "first": "\"complete_in_progress\",",
+   "last": "\"in_progress\","
   },
   "ap2-one": {
    "repo": "google-agentic-commerce/AP2",
@@ -1175,6 +1568,17 @@
    "first": "If there is an attempt to reuse an idempotency key",
    "last": "If there is an attempt to reuse an idempotency key"
   },
+  "ietf-keeps": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    91,
+    91
+   ],
+   "first": "The resource MAY require time based idempotency keys",
+   "last": "The resource MAY require time based idempotency keys"
+  },
   "ietf-retry": {
    "repo": "ietf-wg-httpapi/idempotency",
    "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
@@ -1185,6 +1589,28 @@
    ],
    "first": "Clients MUST correct the requests (with the exception of 409",
    "last": "Clients MUST correct the requests (with the exception of 409"
+  },
+  "ietf-why": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    53,
+    53
+   ],
+   "first": "Let's say a client of an HTTP API wants to create",
+   "last": "Let's say a client of an HTTP API wants to create"
+  },
+  "mpp-202": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/nearintents/draft-nearintents-charge-01.md",
+   "lines": [
+    606,
+    609
+   ],
+   "first": "settlements, servers MAY return `202 Accepted`",
+   "last": "scope for this document."
   },
   "mpp-401": {
    "repo": "tempoxyz/mpp-specs",
@@ -1219,6 +1645,17 @@
    "first": "Replay behavior:",
    "last": "HTTP 409 Conflict."
   },
+  "mpp-card-ttl": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/card/draft-card-charge-00.md",
+   "lines": [
+    635,
+    637
+   ],
+   "first": "- Servers MUST store challenge state with a TTL",
+   "last": "expiry + 5 minutes)."
+  },
   "mpp-gone": {
    "repo": "tempoxyz/mpp-specs",
    "commit": "79040523362718e3c864c9465b7725e985406e73",
@@ -1251,6 +1688,39 @@
    ],
    "first": "finds an `in progress` record MUST NOT execute",
    "last": "HTTP 409 Conflict. A reuse of the key"
+  },
+  "mpp-near-202": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/nearintents/draft-nearintents-session-00.md",
+   "lines": [
+    1143,
+    1147
+   ],
+   "first": "Clients MUST treat a 202 as undecided",
+   "last": "before expiry remains claimable"
+  },
+  "mpp-near-keeps": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/nearintents/draft-nearintents-session-00.md",
+   "lines": [
+    1189,
+    1194
+   ],
+   "first": "`in progress`. The record is retained for at least 24 hours",
+   "last": "duplicate that finds a completed record receives the stored response"
+  },
+  "mpp-receipt": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    824,
+    824
+   ],
+   "first": "Servers SHOULD include a `Payment-Receipt` header on successful responses",
+   "last": "Servers SHOULD include a `Payment-Receipt` header on successful responses"
   },
   "mpp-used": {
    "repo": "tempoxyz/mpp-specs",
