@@ -1,0 +1,1425 @@
+{
+ "cases": [
+  {
+   "about": "ACP says the first request is still running.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_in_flight",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {
+      "Retry-After": "5"
+     },
+     "status": 409
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-01-acp-409",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "UCP answers the same status for a key that came with another body.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "conflict",
+      "content": "Idempotency key reused"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-02-ucp-409",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "The payment identifier was used for another request.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-03-x402-409",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "MPP's card charge: the earlier attempt failed.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-04-mpp-card-409",
+   "want": {
+    "may_send": "new",
+    "means": "attempt_failed"
+   }
+  },
+  {
+   "about": "MPP's NEAR Intents session: the first request is in progress.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "where": "mpp/nearintents-session"
+   },
+   "name": "SA-05-mpp-near-409",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "The IETF draft keeps 409 for a request that is still being processed.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "A request is outstanding"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-06-ietf-409",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "ACP's Delegate Authentication has the older pairing: 409 with idempotency_conflict.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_conflict",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/delegate-authentication/http"
+   },
+   "name": "SA-07-acp-auth-409",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "UCP over MCP: a changed payload by the text, and what every retry with a new JSON-RPC id gets.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-08-ucp-mcp-409",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "A 409 from ACP without a body.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-09-acp-409-no-body",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "ACP pairs idempotency_conflict with 422 and not with 409.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_conflict",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-10-acp-409-conflict",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Another body came under the key.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_conflict",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 422
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-11-acp-422",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "A 422 that is about something else.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "invalid_card",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 422
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-12-acp-422-other",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The request carried no key.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_key_required",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 400
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-13-acp-400",
+   "want": {
+    "may_send": "same_key",
+    "means": "key_missing"
+   }
+  },
+  {
+   "about": "A 400 that is about something else.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "missing",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 400
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-14-acp-400-other",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Delegate Payment pairs idempotency_conflict with 422 in one section and with 409 in another.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_conflict",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-15-acp-pay-409-conflict",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "Delegate Payment: still running.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_in_flight",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-16-acp-pay-409-running",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "Delegate Payment: another body came under the key.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_conflict",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 422
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-17-acp-pay-422",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "Delegate Payment: the request carried no key.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_key_required",
+      "message": "see the code",
+      "type": "invalid_request"
+     },
+     "headers": {},
+     "status": 400
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-18-acp-pay-400",
+   "want": {
+    "may_send": "same_key",
+    "means": "key_missing"
+   }
+  },
+  {
+   "about": "A code that is not text is no code.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": [
+       "idempotency_in_flight"
+      ]
+     },
+     "headers": {},
+     "status": 409
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-19-acp-code-is-not-text",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The first answer again, and marked.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "order": {
+       "id": "o-1001"
+      },
+      "status": "completed"
+     },
+     "headers": {
+      "Idempotent-Replayed": "true"
+     },
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-20-acp-replayed",
+   "want": {
+    "may_send": "no",
+    "means": "first_answer"
+   }
+  },
+  {
+   "about": "Header names have no case.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "order": {
+       "id": "o-1001"
+      },
+      "status": "completed"
+     },
+     "headers": {
+      "IDEMPOTENT-REPLAYED": "true"
+     },
+     "status": 201
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-21-acp-header-case",
+   "want": {
+    "may_send": "no",
+    "means": "first_answer"
+   }
+  },
+  {
+   "about": "The mark says false.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "order": {
+       "id": "o-1001"
+      },
+      "status": "completed"
+     },
+     "headers": {
+      "Idempotent-Replayed": "false"
+     },
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-22-acp-not-replayed",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "The mark is not there. It is a SHOULD.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "order": {
+       "id": "o-1001"
+      },
+      "status": "completed"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-23-acp-unmarked",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "Delegate Payment: the first answer again, and marked.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "vt_1"
+     },
+     "headers": {
+      "Idempotent-Replayed": "true"
+     },
+     "status": 201
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-24-acp-pay-replayed",
+   "want": {
+    "may_send": "no",
+    "means": "first_answer"
+   }
+  },
+  {
+   "about": "Delegate Payment: a normal answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "vt_1"
+     },
+     "headers": {},
+     "status": 201
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-25-acp-pay-unmarked",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "Delegate Authentication: a normal answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "das_1"
+     },
+     "headers": {},
+     "status": 201
+    },
+    "where": "acp/delegate-authentication/http"
+   },
+   "name": "SA-26-acp-auth-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "UCP does not mark a replay.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "order": {
+       "id": "o-1001"
+      },
+      "status": "completed"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-27-ucp-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "The cached answer, or the first one.",
+   "case": {
+    "answer": {
+     "body": {
+      "data": 1
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-28-x402-id-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "MPP: the paid resource.",
+   "case": {
+    "answer": {
+     "body": {
+      "data": 1
+     },
+     "headers": {
+      "Payment-Receipt": "eyJz"
+     },
+     "status": 200
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-29-mpp-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "A service that follows the IETF draft: a normal answer.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 204
+    },
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-30-ietf-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "ACP does not remember a 5xx: the same key runs again.",
+   "case": {
+    "answer": {
+     "body": {
+      "type": "processing_error"
+     },
+     "headers": {},
+     "status": 500
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-31-acp-500",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The same for 503.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 503
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-32-acp-503",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The same in Delegate Payment.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 502
+    },
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-33-acp-pay-502",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "UCP refuses with 503 when it cannot keep the key.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {
+      "Retry-After": "30"
+     },
+     "status": 503
+    },
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-34-ucp-503",
+   "want": {
+    "may_send": "after_wait",
+    "means": "not_taken"
+   }
+  },
+  {
+   "about": "UCP's 500 says nothing about the order.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 500
+    },
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-35-ucp-500",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "ACP: no answer.",
+   "case": {
+    "answer": null,
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-36-acp-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "UCP: no answer to Complete Checkout. Get Checkout comes first.",
+   "case": {
+    "answer": null,
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-37-ucp-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The same over MCP.",
+   "case": {
+    "answer": null,
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-38-ucp-mcp-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "x402: the client uses the same id again.",
+   "case": {
+    "answer": null,
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-39-x402-id-lost",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "MPP: the server need not take an Idempotency-Key.",
+   "case": {
+    "answer": null,
+    "where": "mpp/core"
+   },
+   "name": "SA-40-mpp-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "AP2: no receipt, so no further mandate.",
+   "case": {
+    "answer": null,
+    "where": "ap2/receipt"
+   },
+   "name": "SA-41-ap2-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "ACP over MCP: no answer.",
+   "case": {
+    "answer": null,
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-42-acp-mcp-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "ACP over MCP: still running.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "data": {
+        "code": "idempotency_in_flight",
+        "message": "see the code",
+        "type": "invalid_request"
+       },
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-43-acp-mcp-running",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "ACP over MCP: another payload came under the key.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "data": {
+        "code": "idempotency_conflict",
+        "message": "see the code",
+        "type": "invalid_request"
+       },
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-44-acp-mcp-conflict",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "ACP over MCP: no key.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "data": {
+        "code": "idempotency_key_required",
+        "message": "see the code",
+        "type": "invalid_request"
+       },
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-45-acp-mcp-no-key",
+   "want": {
+    "may_send": "same_key",
+    "means": "key_missing"
+   }
+  },
+  {
+   "about": "ACP over MCP: -32000 and nothing else.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-46-acp-mcp-bare",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The code stands beside the error and not in error.data.",
+   "case": {
+    "answer": {
+     "body": {
+      "code": "idempotency_in_flight",
+      "error": {
+       "code": -32000,
+       "message": "x"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-47-acp-mcp-code-outside",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "ACP over MCP: a normal answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "id": "co_52b1",
+       "order": {
+        "id": "o-1001"
+       },
+       "status": "completed"
+      }
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-48-acp-mcp-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "UCP over MCP: a normal answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "structuredContent": {
+        "checkout": {
+         "id": "co_52b1",
+         "order": {
+          "id": "o-1001"
+         },
+         "status": "completed"
+        }
+       }
+      }
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-49-ucp-mcp-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "UCP over MCP: -32000 stands for five refusals.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": {
+       "code": -32000,
+       "message": "Server error"
+      },
+      "id": 8,
+      "jsonrpc": "2.0"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-50-ucp-mcp-32000",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Complete Checkout was accepted and is not done.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "co_52b1",
+      "status": "complete_in_progress"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-51-ucp-in-progress",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "Broadcast, and not confirmed.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "settlement_pending",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": "0x7d3f5a0c9be14e2f8a6b1c0d4e5f60718293a4b5c6d7e8f9010203040506a7b8"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/settle"
+   },
+   "name": "SA-52-x402-pending",
+   "want": {
+    "may_send": "no",
+    "means": "unconfirmed"
+   }
+  },
+  {
+   "about": "The pending answer has to name the transaction, and this one does not.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "settlement_pending",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": ""
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/settle"
+   },
+   "name": "SA-53-x402-pending-no-tx",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Settled.",
+   "case": {
+    "answer": {
+     "body": {
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": true,
+      "transaction": "0x7d3f5a0c9be14e2f8a6b1c0d4e5f60718293a4b5c6d7e8f9010203040506a7b8"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/settle"
+   },
+   "name": "SA-54-x402-settled",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "A failure that says nothing about an earlier attempt.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "insufficient_funds",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": ""
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/settle"
+   },
+   "name": "SA-55-x402-no-funds",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The request id is running or done, and this is not its answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "duplicate_settlement",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": ""
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/batch-settlement-svm"
+   },
+   "name": "SA-56-x402-batch-duplicate",
+   "want": {
+    "may_send": "no",
+    "means": "already_taken"
+   }
+  },
+  {
+   "about": "The word belongs to the batch scheme's text, not to every settlement.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "duplicate_settlement",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": ""
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/settle"
+   },
+   "name": "SA-57-x402-duplicate-elsewhere",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The batch scheme takes settlement_pending from the main text.",
+   "case": {
+    "answer": {
+     "body": {
+      "errorReason": "settlement_pending",
+      "network": "eip155:8453",
+      "payer": "0x857b06519E91e3A54538791bDbb0E22373e36b66",
+      "success": false,
+      "transaction": "0x7d3f5a0c9be14e2f8a6b1c0d4e5f60718293a4b5c6d7e8f9010203040506a7b8"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "x402/batch-settlement-svm"
+   },
+   "name": "SA-58-x402-batch-pending",
+   "want": {
+    "may_send": "no",
+    "means": "unconfirmed"
+   }
+  },
+  {
+   "about": "A 402 with a fresh challenge: the old one was used before, or is not known.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "invalid-challenge",
+      "type": "https://paymentauth.org/problems/invalid-challenge"
+     },
+     "headers": {},
+     "status": 402
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-59-mpp-used-challenge",
+   "want": {
+    "may_send": "no",
+    "means": "spent_or_unknown"
+   }
+  },
+  {
+   "about": "Another 402 is not a reason to pay again either.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "verification-failed",
+      "type": "https://paymentauth.org/problems/verification-failed"
+     },
+     "headers": {},
+     "status": 402
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-60-mpp-402-other",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The card charge takes the core's 402.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "invalid-challenge",
+      "type": "https://paymentauth.org/problems/invalid-challenge"
+     },
+     "headers": {},
+     "status": 402
+    },
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-61-mpp-card-used",
+   "want": {
+    "may_send": "no",
+    "means": "spent_or_unknown"
+   }
+  },
+  {
+   "about": "A 401 never follows a settlement.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 401
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-62-mpp-401",
+   "want": {
+    "may_send": "same_key",
+    "means": "not_taken"
+   }
+  },
+  {
+   "about": "A 403 does not say whether the payment went through.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 403
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-63-mpp-403",
+   "want": {
+    "may_send": "no",
+    "means": "unconfirmed"
+   }
+  },
+  {
+   "about": "The resource is gone, and nothing was paid.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 410
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-64-mpp-410",
+   "want": {
+    "may_send": "no",
+    "means": "not_taken"
+   }
+  },
+  {
+   "about": "The core text has no 409.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-65-mpp-409",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "A used key with another request has the same problem type as any bad request.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "bad-request",
+      "type": "https://paymentauth.org/problems/bad-request"
+     },
+     "headers": {},
+     "status": 400
+    },
+    "where": "mpp/nearintents-session"
+   },
+   "name": "SA-66-mpp-near-400",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "The card charge: the cached answer.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {
+      "Payment-Receipt": "eyJz"
+     },
+     "status": 200
+    },
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-67-mpp-card-ok",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "The verifier rejected the mandate, in the words of the text.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": "invalid_mandate",
+      "iss": "https://shop.example",
+      "reference": "k3J9",
+      "result": "error"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ap2/receipt"
+   },
+   "name": "SA-68-ap2-error",
+   "want": {
+    "may_send": "new",
+    "means": "rejected"
+   }
+  },
+  {
+   "about": "The same in the words of the schema.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": "invalid_mandate",
+      "error_description": "x",
+      "iss": "https://shop.example",
+      "reference": "k3J9",
+      "status": "Error"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ap2/receipt"
+   },
+   "name": "SA-69-ap2-status-error",
+   "want": {
+    "may_send": "new",
+    "means": "rejected"
+   }
+  },
+  {
+   "about": "The verifier accepted.",
+   "case": {
+    "answer": {
+     "body": {
+      "iss": "https://shop.example",
+      "order_id": "o-1001",
+      "reference": "k3J9",
+      "status": "Success"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ap2/receipt"
+   },
+   "name": "SA-70-ap2-success",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "A receipt that says neither.",
+   "case": {
+    "answer": {
+     "body": {
+      "error": "invalid_mandate",
+      "iss": "https://shop.example",
+      "reference": "k3J9"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ap2/receipt"
+   },
+   "name": "SA-71-ap2-neither",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Another payload came under the key.",
+   "case": {
+    "answer": {
+     "body": {
+      "title": "Idempotency-Key is already used"
+     },
+     "headers": {},
+     "status": 422
+    },
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-72-ietf-422",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "The draft gives 400 for a missing key, and a service gives it for much else.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 400
+    },
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-73-ietf-400",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  }
+ ],
+ "corpus": "order-second-answer-v0",
+ "schema": "hs-tsunagi-second-answer-corpus-v0",
+ "spec": "tools/order_second_answer/SPEC.md"
+}
