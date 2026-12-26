@@ -67,6 +67,8 @@ answer (`result`) beside the expected value (`want`).
   two cases are Nathan Strickland's. Since 2026-12-25 also `order-same-key-v0`, 56 cases of what a store answered and
   recorded when a key came back with the same terms or other ones (`tools/order_same_key/SPEC.md`; the answer is
   `{"verdict", "orders"}`). A running store can be put to the same question with `tools/order_same_key/run_store.py`.
+  Since 2026-12-26 also `order-forgotten-key-v0`, 26 cases of a lost confirmation at a store that may have forgotten the
+  key (`tools/order_forgotten_key/SPEC.md`; the answer is `{"state", "orders", "resend"}`).
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in

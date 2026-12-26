@@ -87,6 +87,7 @@ def main():
 
     second(lc)
     same_key(lc)
+    forgotten_key(lc)
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
 
@@ -157,6 +158,41 @@ def same_key(lc):
         s = lc.score(name, cases, dict(cases, **change), total)
         e = s["per_vector"][list(change)[0]]
         check("same key: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
+
+
+def forgotten_key(lc):
+    """order-forgotten-key-v0, a store that no longer remembers the key (tools/order_forgotten_key)."""
+    name, total, where = "order-forgotten-key-v0", 26, os.path.join(ROOT, "tools", "order_forgotten_key")
+    cases, batch = lc.load(name)
+    check("forgotten key: the corpus loads with 26 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("forgotten key: the corpus's own self-test passes (tools/order_forgotten_key/selftest.py)", r.returncode == 0,
+          r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("forgotten key: the %s reader reproduces 26 of 26" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    forgot = "FK-02-forgot"
+    s = lc.score(name, cases, dict(cases), total)
+    check("forgotten key: right answers score 26 of 26, and a cell reads state/orders/resend",
+          s["reproduced"] == total and s["per_vector"][forgot]["result"] == "unknown/null/wait")
+    for what, change, why in (
+            ("taking a store that forgot for a store with no order is a miss",
+             {forgot: {"state": "not_placed", "orders": 0, "resend": "same_key"}}, None),
+            ("sending again when a second order could come of it is a miss", {forgot: dict(cases[forgot], resend="same_key")}, None),
+            ("an answer in the shape of order-lost-ack-v0 is a miss",
+             {forgot: {"state": "unknown", "orders": None, "may_send": "lookup_first", "tell_customer": "checking"}},
+             "not {state, orders, resend}"),
+            ("a resend that is a list is a miss, not an exception", {forgot: dict(cases[forgot], resend=["wait"])}, "resend is not")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        check("forgotten key: " + what,
+              s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,1238 @@
+{
+ "cases": [
+  {
+   "about": "The store says not found, and its memory reaches back before the order.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:02:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "d88893bd857897f5c488ceb06551456cade5110053b82c365ffe9156df7af9f1fb5e797df6cf6b5137d432dcac72506651cfe86f57eefb0f3af69de25037fe03"
+     }
+    ],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-01-remembers",
+   "want": {
+    "orders": 0,
+    "resend": "same_key",
+    "state": "not_placed"
+   }
+  },
+  {
+   "about": "A day later the store says not found, but it only remembers the last 24 hours.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-02-forgot",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The store says not found and does not say how far back it remembers.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:02:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": null,
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "5cbd23311d4550e4917884d38c233fb1514a5fd79be6fa07bf61437f9a9ab7ee491d6d7cb69e27880857bb626bdcbb8a5409a2bec7bf81c258fe989e8d03630b"
+     }
+    ],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-03-does-not-say",
+   "want": {
+    "orders": null,
+    "resend": "same_key",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "No answer came back. The store still remembers the key, so the same request is safe.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-04-lost-key-kept",
+   "want": {
+    "orders": null,
+    "resend": "same_key",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "No answer came back, and the store no longer remembers the key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-05-lost-key-forgotten",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The key is forgotten. Asked for the checkout, the store finds the order.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     },
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "checkout_id",
+       "found": true,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001"
+       ],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "59150589fb97ec03777c12171af42f65e4edbd21a8c5b3740505a5bb0e03afad3551cc5713ea146fbb45c05cc6a35d6b7366f9b04befe1ee8662a723a9627e0b"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-06-found-by-checkout",
+   "want": {
+    "orders": 1,
+    "resend": "no",
+    "state": "placed"
+   }
+  },
+  {
+   "about": "The key is forgotten. Asked for the checkout, the store remembers it and has no order.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     },
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "6631fae5dfe601187eeeed748230ffe3593f474453ccd46ad021bc99c2ca1259f0cda3039e2713f78c327c5c19e4680ec3f982cb4f78ad209b0013aa4b619a08"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-07-none-by-checkout",
+   "want": {
+    "orders": 0,
+    "resend": "same_key",
+    "state": "not_placed"
+   }
+  },
+  {
+   "about": "The key is forgotten, and so is the checkout, which the store kept for six hours.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     },
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-27T05:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "3a159bca9a603c441378da57d81fd0ebcf21f6b860bbbb919d5a077fb3be33fb0a39ac6b3b58218577ace5e9ffa184e550892fec12ff81130d55e39fae8ae709"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-08-both-forgotten",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Both are forgotten, but the store's own message about the order arrived in the meantime.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     },
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-27T05:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "3a159bca9a603c441378da57d81fd0ebcf21f6b860bbbb919d5a077fb3be33fb0a39ac6b3b58218577ace5e9ffa184e550892fec12ff81130d55e39fae8ae709"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-26T09:00:00Z",
+       "checkout_id": "co-52b1",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "304dab79da5826a7f603471d6a03d657f849287cdd7670f5e31c8fa020a26373470fe82d047897def9bb5a07f20a18cc1852b929c8966308704c5828d0fcaf08"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-09-late-receipt",
+   "want": {
+    "orders": 1,
+    "resend": "no",
+    "state": "placed"
+   }
+  },
+  {
+   "about": "No answer came back, and the store has never said how long it remembers a key.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": null,
+    "lookups": [],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-10-never-said-how-long",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent under two keys, and neither got an answer. Either may be an order already.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-c84e0d55",
+      "sent_at": "2026-12-26T09:02:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-11-two-keys-lost",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent under two keys. The store's not found speaks for the second one only.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-c84e0d55",
+      "sent_at": "2026-12-26T09:02:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:05:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-c84e0d55"
+      },
+      "sig_hex": "ca6cc12bed6fac7f842078af35eafa049d149c13a291ae6f15046d67938b38fdacfd5689392d4572a24ee68074b463b869d54dbb470453ae2e05c3d2cf5f720c"
+     }
+    ],
+    "now": "2026-12-26T09:10:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-12-one-of-two-keys",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent under two keys. The store has no order for the checkout they share.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-c84e0d55",
+      "sent_at": "2026-12-26T09:02:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:05:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "65537f1df02ab5e8838a9c0baa757ac2126c14a73436da426e8766b100c089c76a5c784ad5ac5b251ae2b427b3161daed84f1ec53b40e79d07befb61867a4003"
+     }
+    ],
+    "now": "2026-12-26T09:10:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-13-two-keys-one-checkout",
+   "want": {
+    "orders": 0,
+    "resend": "same_key",
+    "state": "not_placed"
+   }
+  },
+  {
+   "about": "Sent under two keys. The store has two orders for one checkout.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-c84e0d55",
+      "sent_at": "2026-12-26T09:02:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:05:00Z",
+       "by": "checkout_id",
+       "found": true,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001",
+        "o-1002"
+       ],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "e3aff0d9e7472a3e50b7f6eefa9aec56e8c22668a512eb263f52b4661ed36050f7950100ed7bff4b794cd4a92807a08836e7250db7b38afed926ac7b92a79709"
+     }
+    ],
+    "now": "2026-12-26T09:10:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-14-two-keys-two-orders",
+   "want": {
+    "orders": 2,
+    "resend": "no",
+    "state": "duplicate"
+   }
+  },
+  {
+   "about": "The store's not found was made before the last attempt.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:10:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:05:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "ba135af10fa960446b231ee7931102ea537c89ecd16dfa5ac48453475813053b657a86f0b8d18942a8a334c1c4a95ed7cbe98621dc2de74fb5902496f1dfbf0c"
+     }
+    ],
+    "now": "2026-12-26T09:11:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-15-asked-too-early",
+   "want": {
+    "orders": null,
+    "resend": "same_key",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The store's memory starts at the very second of the attempt.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:02:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T09:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "e08ac9538a130dc21d192adba10f754f44c551cccd3337220d0f6bf352783d7e2aa6db7f9c388130496f5a5ee10ffc2ed9dfb924d63861b9a5bee4f086055002"
+     }
+    ],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-16-memory-starts-there",
+   "want": {
+    "orders": 0,
+    "resend": "same_key",
+    "state": "not_placed"
+   }
+  },
+  {
+   "about": "The store remembers a key for 24 hours, and exactly 24 hours have passed.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-27T09:00:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-17-last-second",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent again under the same key 26 hours later: the store had forgotten it and made a second one.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-27T11:00:00Z",
+      "transport": "sent"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:01:00Z",
+       "by": "checkout_id",
+       "found": true,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001",
+        "o-1002"
+       ],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "78da9cf8f3d53ed668e12969afea31c5eb5a2e405c05c557cbdea304791e48b1f45bbfed77b3cc83f3a9c7e18a4a77df8a51e7a25048ed6a99da7d97d4121c01"
+     }
+    ],
+    "now": "2026-12-27T11:05:00Z",
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-27T11:00:00Z",
+       "checkout_id": "co-52b1",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1002",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "5e5b70a48af1e50d43e02200022ca88a8259cc48616612175b8124eaf43aae6e5c29f3519eeef43b7f05f302e9861598dae8eed19f03fef0b91079d8c198a707"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-18-same-key-two-orders",
+   "want": {
+    "orders": 2,
+    "resend": "no",
+    "state": "duplicate"
+   }
+  },
+  {
+   "about": "The store's not found is about another checkout.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:02:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b2"
+      },
+      "sig_hex": "1db0fff2a5f06d8a571ddeaf51300c93d2992f064cbfbda64b119f10e3aa16b9eee9e7fe228589c69d083ae89b0a89e3d2d8c4a86b3befe3419fdf90213f9c0c"
+     }
+    ],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-19-other-checkout",
+   "want": {
+    "orders": null,
+    "resend": "same_key",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "A not found names the store, but another key signed it.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "checkout_id",
+       "found": false,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "co-52b1"
+      },
+      "sig_hex": "4173a3df56c3bbbd80311ad205fd80f4cb7bdccf9cb16660f005ad62ba78231b0ea894e9edcc8328405d664ddf539d650e2d1ae505292085b9c7af4e1925ca09"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-20-not-the-store",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent twice under one key. The store's memory reaches back to the second attempt only.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-27T05:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "2026-12-26T11:00:00Z",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "c1f15271299cc0e9eed89090ada93198421e39eab38462840f384141880d9bdd25721838cfda593bb3a481ef5e2e1ee09935a738e4008a9fd59d0eee09b77002"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-21-forgot-the-first",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The agent's own transport says the request never left.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "not_sent"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-22-never-left",
+   "want": {
+    "orders": 0,
+    "resend": "same_key",
+    "state": "not_placed"
+   }
+  },
+  {
+   "about": "The store found the order once. Then the agent sent again and got no answer.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:10:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-26T09:05:00Z",
+       "by": "order_key",
+       "found": true,
+       "kept_from": "2026-12-01T00:00:00Z",
+       "kid": "store-1",
+       "order_ids": [
+        "o-1001"
+       ],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "02281c05101e18fd6493bc5b35e415276cbe6e5326a065c5f4ee85c7017be65f0c4d588ae5f1ca99f0a894c52088acdf517065166c8b248f3241d36126104806"
+     }
+    ],
+    "now": "2026-12-26T09:11:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-23-found-earlier",
+   "want": {
+    "orders": 1,
+    "resend": "no",
+    "state": "placed"
+   }
+  },
+  {
+   "about": "The store says that it remembers 'always', which is not a time.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [
+     {
+      "payload": {
+       "as_of": "2026-12-27T11:00:00Z",
+       "by": "order_key",
+       "found": false,
+       "kept_from": "always",
+       "kid": "store-1",
+       "order_ids": [],
+       "type": "lookup",
+       "value": "ok-7f3a91c2"
+      },
+      "sig_hex": "a49ed3ef03a72c362d5fd565319d7103ce537672be16627a7643135c1f95452a2ed113df58c694c9fce7d623a7f52210d53b9284a39c6b690ea5ec91cb99d80b"
+     }
+    ],
+    "now": "2026-12-27T11:01:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-24-not-a-time",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "A receipt under the same key names another checkout.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-26T09:03:00Z",
+    "receipts": [
+     {
+      "payload": {
+       "accepted_at": "2026-12-26T09:00:00Z",
+       "checkout_id": "co-52b2",
+       "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+       "kid": "store-1",
+       "order_id": "o-1001",
+       "order_key": "ok-7f3a91c2",
+       "type": "receipt"
+      },
+      "sig_hex": "87a5d820511f6eb884044cb90d35a6fd9b21e1017a4f065595ab7d34bfa086e409ac85ee2480f4ee0cef0e9964e7346f3eaa263bc8eb5845e1528106aabaac03"
+     }
+    ],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-25-receipt-for-another",
+   "want": {
+    "orders": null,
+    "resend": "same_key",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Sent twice under one key. The first attempt is more than 24 hours old, the second is not.",
+   "case": {
+    "approval": {
+     "approval_id": "ap-2026-12-26-001",
+     "checkout_id": "co-52b1",
+     "items_digest": "sha256:f84ffb353a9b70d9533c6b784e82207eaf4be8ad52731ebcee9cfb841ebac136",
+     "order_key": "ok-7f3a91c2"
+    },
+    "attempts": [
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T09:00:00Z",
+      "transport": "timeout"
+     },
+     {
+      "order_key": "ok-7f3a91c2",
+      "sent_at": "2026-12-26T11:00:00Z",
+      "transport": "timeout"
+     }
+    ],
+    "key_kept_seconds": 86400,
+    "lookups": [],
+    "now": "2026-12-27T10:00:00Z",
+    "receipts": [],
+    "store_key": {
+     "ed25519_public_hex": "4feb5b4176c4035469807e060791bb99f2fb3cceeb8c7f879229d68241c0ea57",
+     "kid": "store-1"
+    }
+   },
+   "name": "FK-26-counts-from-the-first",
+   "want": {
+    "orders": null,
+    "resend": "wait",
+    "state": "unknown"
+   }
+  }
+ ],
+ "corpus": "order-forgotten-key-v0",
+ "keys": "test keys made from fixed seeds in tools/order_forgotten_key/build_corpus.py; they sign nothing else",
+ "schema": "hs-tsunagi-forgotten-key-corpus-v0",
+ "spec": "tools/order_forgotten_key/SPEC.md"
+}

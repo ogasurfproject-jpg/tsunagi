@@ -67,3 +67,6 @@ order exists, it only fails to show that one does.
 That the checker, on these cases, keeps "no confirmation" apart from "no order", refuses evidence that is not the store's
 or is older than the attempt it would speak for, and counts an order placed twice under two keys as two orders. It does
 not show that any store keeps such a record, nor anything about cases this corpus does not contain.
+
+Every case takes it that the store still remembers the key. A store that has forgotten it says "not found" too, although it
+may hold the order: `order-forgotten-key-v0` (`tools/order_forgotten_key/SPEC.md`) is about that.

@@ -2025,6 +2025,53 @@
       ]
     },
     {
+      "id": "hs-order-forgotten-key-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-forgotten-key-v0 (tools/order_forgotten_key/reader.py), written from SPEC.md beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-forgotten-key-v0",
+          "cwd": "@hs/tools/order_forgotten_key",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 26
+        }
+      ]
+    },
+    {
+      "id": "hs-order-forgotten-key-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-forgotten-key-v0 (tools/order_forgotten_key/reader.mjs), written from SPEC.md beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-forgotten-key-v0",
+          "cwd": "@hs/tools/order_forgotten_key",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 26
+        }
+      ]
+    },
+    {
       "id": "babyblueviper1-invinoveritas-receipt-check",
       "ours": false,
       "author": "babyblueviper1",
