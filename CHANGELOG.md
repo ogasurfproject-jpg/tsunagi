@@ -19,6 +19,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   (`pairs_text.json`, 14 pairs, one of them two amounts of a token with 18 decimals), and `--unreadable-codes`, which
   counts a pair the store does not read apart from right and wrong. Each run says which form it sent. The example
   store gains the wrong store `text-as-double` and `--text-only`.
+- `run_store.py` takes `--same bytes`, for a store that takes only the same bytes for the same request, as UCP asks. The
+  pair P-02 (the same terms with their members in another order) then wants a recorded refusal, `refused_bytes`, instead
+  of the first answer. The example store gains `--raw-bytes`. `SPEC.md` says what ACP, UCP and x402 take for the same
+  request, and that 409 means "still being processed" in the first and "this key is used up" in the other two.
 - `tools/vr05`: a reader of draft-wright-verdict-record-04 and -05 written from the text, and its answers to 223 cases of
   the author's test vectors, published before the reveal of the 72 cases whose answers were never public. No row of the
   board uses it yet. `tsunagi-preview` runs its self-test and makes the answers again.

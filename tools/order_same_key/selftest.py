@@ -234,6 +234,7 @@ def stores():
         t("example store stopped %s: sent again, still right, the record counts %d" % (point, count),
           rc == 0 and (p4.get("sent"), p4.get("answered")) == (2, 1) and counts == [count])
     texts()
+    raw_bytes()
     rc, rows = run_store("%s -I -c print(1)" % sys.executable)
     t("a store that answers no JSON object: every pair is one wrong row, and all are run",
       rc == 1 and len(rows) == n and all(x["got"] == "error" for x in rows.values()))
@@ -267,6 +268,45 @@ def texts():
     t("the same store without --unreadable-codes: its refusals are wrong rows", rc == 1)
     rc, rows = run_store("%s --text-only" % ex, "key_reused", "--amounts", "text", "--unreadable-codes", "amount_not_text")
     t("the same store, sent text: all pairs as SPEC.md asks", rc == 0 and all(x["ok"] for x in rows.values()))
+
+
+def raw_bytes():
+    """run_store.py --same bytes, for a store that takes only the same bytes for the same request."""
+    ex = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
+    bad = lambda rows: sorted(k[:4] for k, x in rows.items() if not x["ok"])
+    for amounts, n in (("number", 13), ("text", 14)):
+        rc, rows = run_store(ex + " --raw-bytes", "key_reused", "--same", "bytes", "--amounts", amounts)
+        p2 = rows.get("P-02-same-written-otherwise", {})
+        t("a store that compares bytes, --same bytes, amounts as %s: all %d pairs as SPEC.md asks, P-02 refused" % (amounts, n),
+          rc == 0 and len(rows) == n and all(x["ok"] for x in rows.values()) and p2.get("got") == "refused_bytes"
+          and rows["P-01-same-again"]["got"] == "same_answer")
+    rc, rows = run_store(ex + " --raw-bytes --code-only", "key_reused", "--same", "bytes")
+    t("the same store, refusing with its code and nothing else: right too", rc == 0)
+    rc, rows = run_store(ex + " --raw-bytes")
+    t("the same store without --same bytes: P-02 is wrong, and only P-02", rc == 1 and bad(rows) == ["P-02"]
+      and rows["P-02-same-written-otherwise"]["got"] == "wrong_answer")
+    rc, rows = run_store(ex, "key_reused", "--same", "bytes")
+    t("a store that compares terms, with --same bytes: P-02 is wrong, and only P-02", rc == 1 and bad(rows) == ["P-02"]
+      and rows["P-02-same-written-otherwise"]["got"] == "same_answer")
+    for name, want in (("no-record", "refused_unrecorded"), ("unnamed", "refused_unnamed")):
+        rc, rows = run_store("%s --raw-bytes --wrong %s" % (ex, name), "key_reused", "--same", "bytes")
+        t("wrong store '%s' that compares bytes: P-02 is %s" % (name, want), rc == 1
+          and rows["P-02-same-written-otherwise"]["got"] == want)
+    sys.path.insert(0, HERE)
+    import run_store as rs
+    d, e = "sha256:d", {"event": "refused", "order_key": "k", "code": "x", "offered_digest": "sha256:d", "differs": [], "count": 1}
+    sec, no = {"order_key": "k", "terms_digest": d, "sent": 2, "answered": 1}, {"status": "refused", "code": "x"}
+
+    def v(reply=no, log=(e,), orders=1):
+        return rs.by_bytes({"reply": reply, "second": sec, "store_log": list(log), "first": {"answer": {"order_id": "o"}}},
+                           {"orders": orders}, ["x"])
+    got = [v(), v(log=[dict(e, count=2)]), v(log=[{k: x for k, x in e.items() if k != "differs"}]), v(orders=2), v({"status": "accepted", "order_id": "o"}),
+           v({"status": "accepted", "order_id": "p"}), v({"status": "refused", "code": "y"}), v(dict(no, offered_digest="sha256:e")),
+           v({"status": "pending"}), v({"status": "pending", "code": "x"}), v(log=[]), v(log=[dict(e, code="y")]), v(log=[e, e]), v(log=[dict(e, count=3)]),
+           v(log=[dict(e, count=0)]), v(log=[dict(e, count=True)]), v(log=[dict(e, count="1")]), v(log=[dict(e, differs=["payee"])])]
+    t("--same bytes, answers and records one at a time (%d)" % len(got), got == ["refused_bytes"] * 3 + ["wrong_answer", "same_answer",
+      "wrong_answer"] + ["refused_unnamed"] * 4 + ["refused_unrecorded"] * 2
+      + ["record_unclear"] * 6)
 
 
 def as_text(cases):

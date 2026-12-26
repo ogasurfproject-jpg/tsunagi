@@ -3,8 +3,8 @@
 A request comes to your store under an idempotency key it has already used. If it is the same request again, the store
 gives the first answer back. If it carries other terms (other items, another amount, asset, payee or network), the store
 refuses it, says in its answer that the key was used for other terms, and records the refusal, so that it can be counted
-later. [SPEC.md](SPEC.md) gives the rules, what the IETF draft, Stripe and Square say, and where the question came from
-(a2aproject/A2A#2646, with VoiceScapee and drosi94).
+later. [SPEC.md](SPEC.md) gives the rules, what the IETF draft, Stripe, Square, ACP, UCP and x402 say, and where the
+question came from (a2aproject/A2A#2646, with VoiceScapee and drosi94).
 
 Two ways to use it:
 
@@ -45,6 +45,17 @@ A small wrapper around your own code is usually enough. Then:
 `--reuse-codes` lists the codes your store uses only for "this key was used for other terms". Leave it empty
 (`--reuse-codes ""`) if your code also means other errors: then no refusal of yours reads as named. The exit status is 0
 when all 13 pairs come out as SPEC.md asks.
+
+## Stores that compare bytes
+
+If your store takes only the same bytes for the same request, as UCP asks, add `--same bytes`. The pair P-02 sends the
+same terms with their members in another order. By default the first answer is right for it, as in ACP and x402. With
+`--same bytes` your store has to refuse it and record the refusal. SPEC.md ("What counts as the same request") says what
+the three protocols do.
+
+    python3 tools/order_same_key/run_store.py --store "python3 my_store.py" --reuse-codes settlement_mismatch --same bytes
+
+`--raw-bytes` makes the example store compare bytes.
 
 ## Amounts as numbers or as text
 
