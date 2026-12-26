@@ -200,9 +200,9 @@ def forgotten_key(lc):
 
 def second_answer(lc):
     """order-second-answer-v0, what came back for an order the agent had sent before (tools/order_second_answer)."""
-    name, total, where = "order-second-answer-v0", 73, os.path.join(ROOT, "tools", "order_second_answer")
+    name, total, where = "order-second-answer-v0", 79, os.path.join(ROOT, "tools", "order_second_answer")
     cases, batch = lc.load(name)
-    check("second answer: the corpus loads with 73 cases and a batch without answers",
+    check("second answer: the corpus loads with 79 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
     r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
     check("second answer: the corpus's own self-test passes (tools/order_second_answer/selftest.py)", r.returncode == 0,
@@ -215,11 +215,11 @@ def second_answer(lc):
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
             p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
             s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
-            check("second answer: the %s reader reproduces 73 of 73" % label, s["reproduced"] == total, s)
+            check("second answer: the %s reader reproduces 79 of 79" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     acp, ucp = "SA-01-acp-409", "SA-02-ucp-409"
     s = lc.score(name, cases, dict(cases), total)
-    check("second answer: right answers score 73 of 73, and a cell reads means/may_send",
+    check("second answer: right answers score 79 of 79, and a cell reads means/may_send",
           s["reproduced"] == total and s["per_vector"][acp]["result"] == "still_running/after_wait")
     for what, change, why in (
             ("reading UCP's 409 as ACP's is a miss", {ucp: dict(cases[acp])}, None),

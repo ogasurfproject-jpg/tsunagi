@@ -33,7 +33,7 @@ answers {state, orders, may_send, tell_customer} (@out), and the board compares 
 order-same-key-v0, 56 cases of a store's answer and record when a key comes back with the same or other terms
 (tools/order_same_key/SPEC.md), answered with {verdict, orders}. Since 2026-12-26 also order-forgotten-key-v0, 26 cases of
 one approval whose store may no longer remember the key (tools/order_forgotten_key/SPEC.md), answered with
-{state, orders, resend}. Since 2026-12-27 also order-second-answer-v0, 73 answers to an order an agent had sent before, in ACP,
+{state, orders, resend}. Since 2026-12-27 also order-second-answer-v0, 79 answers to an order an agent had sent before, in ACP,
 UCP, AP2, x402, MPP and the IETF idempotency key draft (tools/order_second_answer/SPEC.md), answered with {means, may_send}.
 
 Payments (parse "batch_payment_referee"): check-payment-v1 and -v0, seven EIP-3009 payments on Base from
