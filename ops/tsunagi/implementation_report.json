@@ -1,8 +1,8 @@
 {
   "board": {
-    "board_sha256": "3e0070174a7ad3fee9c80968bf4ccb0cfe7d756205640d59dc0a34c08764ff57",
-    "measured_at": "2026-12-25T18:58:53Z",
-    "repository_commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+    "board_sha256": "7f3d81d48c8505da22a650581113b34d0420ecd13804241dd9c2c3b0790d2865",
+    "measured_at": "2026-12-26T19:00:15Z",
+    "repository_commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
     "schema": "hs-tsunagi-board-v1"
   },
   "corpora": [
@@ -48,7 +48,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 5,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -67,7 +67,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 5,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -86,7 +86,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 5,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -204,7 +204,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 13,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -223,7 +223,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 13,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -242,7 +242,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 13,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -369,7 +369,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 36,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -388,7 +388,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 36,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -407,7 +407,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 36,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -534,7 +534,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -553,7 +553,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -572,7 +572,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -671,7 +671,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -690,7 +690,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -709,7 +709,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -770,7 +770,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -789,7 +789,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -808,7 +808,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -857,7 +857,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 45,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -876,7 +876,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 45,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -895,7 +895,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 45,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -925,7 +925,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -944,7 +944,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -963,7 +963,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -1005,7 +1005,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -1024,7 +1024,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -1043,7 +1043,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -1062,7 +1062,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-ledger-trace-pin",
           "language": "JavaScript",
@@ -1111,7 +1111,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -1130,7 +1130,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -1149,7 +1149,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 28,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -1179,7 +1179,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 16,
           "implementation": "hs-nenrin-reference",
           "language": "JavaScript",
@@ -1198,7 +1198,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 16,
           "implementation": "hs-nenrin-go",
           "language": "Go",
@@ -1217,7 +1217,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 16,
           "implementation": "hs-nenrin-pypi",
           "language": "Python",
@@ -1306,7 +1306,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-settle-v1.10-approval",
           "language": "Python",
@@ -1325,7 +1325,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-settle-v1.10-approval",
           "language": "Python",
@@ -1357,7 +1357,7 @@
       "rows": [
         {
           "author": "astrogilda, Probity AI",
-          "commit": "15763854d654751650dd37b32bff6a11fda351e8",
+          "commit": "f88917724909702b305a05bad48050221d57d95a",
           "expected_total": 13,
           "implementation": "probity-a2a-card-readers",
           "language": "Python",
@@ -1376,7 +1376,7 @@
         },
         {
           "author": "astrogilda, Probity AI",
-          "commit": "15763854d654751650dd37b32bff6a11fda351e8",
+          "commit": "f88917724909702b305a05bad48050221d57d95a",
           "expected_total": 13,
           "implementation": "probity-a2a-card-readers",
           "language": "Python",
@@ -1408,7 +1408,7 @@
       "rows": [
         {
           "author": "astrogilda, Probity AI",
-          "commit": "15763854d654751650dd37b32bff6a11fda351e8",
+          "commit": "f88917724909702b305a05bad48050221d57d95a",
           "expected_total": 5,
           "implementation": "probity-a2a-card-readers",
           "language": "Python",
@@ -1427,7 +1427,7 @@
         },
         {
           "author": "astrogilda, Probity AI",
-          "commit": "15763854d654751650dd37b32bff6a11fda351e8",
+          "commit": "f88917724909702b305a05bad48050221d57d95a",
           "expected_total": 5,
           "implementation": "probity-a2a-card-readers",
           "language": "Python",
@@ -2160,7 +2160,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 38,
           "implementation": "hs-rvr-reader",
           "language": "Python",
@@ -2296,7 +2296,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 109,
           "implementation": "hs-erc8404-v4-reader",
           "language": "Python",
@@ -2338,7 +2338,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 12,
           "implementation": "hs-x402-receipt-reader",
           "language": "Python",
@@ -2357,7 +2357,7 @@
         },
         {
           "author": "babyblueviper1",
-          "commit": "1da2f117934fb839a91074f5cafefa15699a2d18",
+          "commit": "f16034baead1a3b4fcb908f3062d194035070a3c",
           "expected_total": 12,
           "implementation": "babyblueviper1-invinoveritas-receipt-check",
           "language": "Python",
@@ -2399,7 +2399,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 14,
           "implementation": "hs-x402-receipt-reader",
           "language": "Python",
@@ -2418,7 +2418,7 @@
         },
         {
           "author": "babyblueviper1",
-          "commit": "1da2f117934fb839a91074f5cafefa15699a2d18",
+          "commit": "f16034baead1a3b4fcb908f3062d194035070a3c",
           "expected_total": 14,
           "implementation": "babyblueviper1-invinoveritas-receipt-check",
           "language": "Python",
@@ -2448,7 +2448,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 10,
           "implementation": "hs-order-lost-ack-python",
           "language": "Python",
@@ -2467,7 +2467,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 10,
           "implementation": "hs-order-lost-ack-js",
           "language": "JavaScript",
@@ -2497,7 +2497,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 8,
           "implementation": "hs-order-second-approval-python",
           "language": "Python",
@@ -2516,7 +2516,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 8,
           "implementation": "hs-order-second-approval-js",
           "language": "JavaScript",
@@ -2546,7 +2546,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 56,
           "implementation": "hs-order-same-key-python",
           "language": "Python",
@@ -2565,7 +2565,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 56,
           "implementation": "hs-order-same-key-js",
           "language": "JavaScript",
@@ -2578,6 +2578,104 @@
           "reason": null,
           "repo": null,
           "reproduced": 56,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        }
+      ]
+    },
+    {
+      "all_reproduced": true,
+      "cases": 26,
+      "corpus": "order-forgotten-key-v0",
+      "implementations": 2,
+      "implementations_outside": 0,
+      "outside_authors": [],
+      "pairs": [],
+      "rows": [
+        {
+          "author": "ogasurfproject-jpg",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
+          "expected_total": 26,
+          "implementation": "hs-order-forgotten-key-python",
+          "language": "Python",
+          "license": null,
+          "mode": "rerun",
+          "of": 26,
+          "ours": true,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": null,
+          "reproduced": 26,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        },
+        {
+          "author": "ogasurfproject-jpg",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
+          "expected_total": 26,
+          "implementation": "hs-order-forgotten-key-js",
+          "language": "JavaScript",
+          "license": null,
+          "mode": "rerun",
+          "of": 26,
+          "ours": true,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": null,
+          "reproduced": 26,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        }
+      ]
+    },
+    {
+      "all_reproduced": true,
+      "cases": 105,
+      "corpus": "order-second-answer-v0",
+      "implementations": 2,
+      "implementations_outside": 0,
+      "outside_authors": [],
+      "pairs": [],
+      "rows": [
+        {
+          "author": "ogasurfproject-jpg",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
+          "expected_total": 105,
+          "implementation": "hs-order-second-answer-python",
+          "language": "Python",
+          "license": null,
+          "mode": "rerun",
+          "of": 105,
+          "ours": true,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": null,
+          "reproduced": 105,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        },
+        {
+          "author": "ogasurfproject-jpg",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
+          "expected_total": 105,
+          "implementation": "hs-order-second-answer-js",
+          "language": "JavaScript",
+          "license": null,
+          "mode": "rerun",
+          "of": 105,
+          "ours": true,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": null,
+          "reproduced": 105,
           "scored_by": "board",
           "status": "ran",
           "written_from": null
@@ -2607,7 +2705,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-x402-check-payment-reader",
           "language": "Python",
@@ -2668,7 +2766,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 9,
           "implementation": "hs-x402-check-payment-reader",
           "language": "Python",
@@ -2687,7 +2785,7 @@
         },
         {
           "author": "babyblueviper1",
-          "commit": "1da2f117934fb839a91074f5cafefa15699a2d18",
+          "commit": "f16034baead1a3b4fcb908f3062d194035070a3c",
           "expected_total": 9,
           "implementation": "babyblueviper1-invinoveritas-check-payment",
           "language": "Python",
@@ -2717,7 +2815,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-a2a-task-evidence-canon",
           "language": "Python",
@@ -2759,7 +2857,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-a2a-task-evidence-canon",
           "language": "Python",
@@ -2778,7 +2876,7 @@
         },
         {
           "author": "action-state-group",
-          "commit": "75dc14e93acc78972268753741b5f5f79701795a",
+          "commit": "7e068999cd5db785e79045b09f2312d2442b46b9",
           "expected_total": 7,
           "implementation": "action-state-group-capsule-emit-task-evidence",
           "language": "Python",
@@ -2829,7 +2927,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 7,
           "implementation": "hs-a2a-task-evidence-canon",
           "language": "Python",
@@ -2848,7 +2946,7 @@
         },
         {
           "author": "zambodotdev",
-          "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
+          "commit": "5c0c653595e6408128cc0c240db0989fcc8f5598",
           "expected_total": 7,
           "implementation": "zambodotdev-aer-1-python",
           "language": "Python",
@@ -2867,7 +2965,7 @@
         },
         {
           "author": "zambodotdev",
-          "commit": "24bbcb83b58ca7d96c64b81ffb6dc60007860c9f",
+          "commit": "5c0c653595e6408128cc0c240db0989fcc8f5598",
           "expected_total": 7,
           "implementation": "zambodotdev-aer-1-js",
           "language": "JavaScript",
@@ -2956,7 +3054,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 27,
           "implementation": "hs-trace-anchor-reader",
           "language": "Python",
@@ -3036,7 +3134,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 4,
           "implementation": "hs-trace-signature-reader",
           "language": "Python",
@@ -3097,7 +3195,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 13,
           "implementation": "hs-trace-policy-reader",
           "language": "Python",
@@ -3158,7 +3256,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 16,
           "implementation": "hs-trace-anchor-reader",
           "language": "Python",
@@ -3219,7 +3317,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 4,
           "implementation": "hs-trace-signature-reader",
           "language": "Python",
@@ -3280,7 +3378,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 3,
           "implementation": "hs-trace-checkpoint-reader",
           "language": "Python",
@@ -3341,7 +3439,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 2,
           "implementation": "hs-trace-checkpoint-reader",
           "language": "Python",
@@ -3402,7 +3500,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 3,
           "implementation": "hs-trace-checkpoint-reader",
           "language": "Python",
@@ -3463,7 +3561,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 14,
           "implementation": "hs-trace-checkpoint-reader",
           "language": "Python",
@@ -3524,7 +3622,7 @@
         },
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 12,
           "implementation": "hs-trace-checkpoint-reader",
           "language": "Python",
@@ -3554,7 +3652,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 26,
           "implementation": "hs-cll-signed-checkpoint-reader",
           "language": "Python",
@@ -3584,7 +3682,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 54,
           "implementation": "hs-cll-signed-checkpoint-reader",
           "language": "Python",
@@ -3614,7 +3712,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 14,
           "implementation": "hs-cll-signed-checkpoint-reader",
           "language": "Python",
@@ -3644,7 +3742,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 90,
           "implementation": "hs-cll-signed-checkpoint-reader",
           "language": "Python",
@@ -3674,7 +3772,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 537,
           "implementation": "hs-cll-signed-checkpoint-reader",
           "language": "Python",
@@ -3706,7 +3804,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 10,
           "implementation": "hs-mhw0-reader",
           "language": "Python",
@@ -3757,7 +3855,7 @@
       "rows": [
         {
           "author": "ogasurfproject-jpg",
-          "commit": "28ff57fccbd51a1fd33a55e96abf6f5a02cdaf04",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
           "expected_total": 91,
           "implementation": "hs-vr03-reader",
           "language": "Python",
@@ -3789,6 +3887,57 @@
           "reason": null,
           "repo": "https://github.com/diggertydog/verdict-record-test-vectors.git",
           "reproduced": 91,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        }
+      ]
+    },
+    {
+      "all_reproduced": true,
+      "cases": 72,
+      "corpus": "verdict-record-05-blind-61c4828",
+      "implementations": 2,
+      "implementations_outside": 1,
+      "outside_authors": [
+        "diggertydog"
+      ],
+      "pairs": [],
+      "rows": [
+        {
+          "author": "ogasurfproject-jpg",
+          "commit": "e49db519d6f95d3b9aa999bd8cc8a4de00fb9013",
+          "expected_total": 72,
+          "implementation": "hs-vr05-reader",
+          "language": "Python",
+          "license": null,
+          "mode": "rerun",
+          "of": 72,
+          "ours": true,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": null,
+          "reproduced": 72,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": "Sections 1 to 7 of the posted text and the parts of the vectors' README that describe the case files, the held modules and the test-only formats and rules (tools/vr05/README.md). The reference checker was not read. The answers were fixed in public before the reveal"
+        },
+        {
+          "author": "diggertydog",
+          "commit": "61c4828c7bb01fb58f8dbf0e609ee8732ffc96df",
+          "expected_total": 72,
+          "implementation": "diggertydog-vrcheck-05",
+          "language": "Python",
+          "license": "BSD-3-Clause",
+          "mode": "rerun",
+          "of": 72,
+          "ours": false,
+          "passed": true,
+          "pinned": true,
+          "reason": null,
+          "repo": "https://github.com/diggertydog/verdict-record-test-vectors.git",
+          "reproduced": 72,
           "scored_by": "board",
           "status": "ran",
           "written_from": null
@@ -3859,7 +4008,7 @@
         },
         {
           "author": "pipavlo82",
-          "commit": "fe635086fb6b5b8a5fcef4e62277aab92ea5c63d",
+          "commit": "fce6c6f380d14d9e0d2ad9d0de9f9083e7d29857",
           "expected_total": 3,
           "implementation": "pipavlo82-receiptos-v1-current",
           "language": "Python and JavaScript (Node)",
@@ -3910,7 +4059,7 @@
         },
         {
           "author": "AgentAvow",
-          "commit": "7777f60e7da608598b2776216c4befbe304daa34",
+          "commit": "7b00e54b9ac74df25be2eb0898379b77ec827b6b",
           "expected_total": 6,
           "implementation": "agentavow-nosai-2026-12-current",
           "language": "JavaScript (Node)",
@@ -3928,13 +4077,64 @@
           "written_from": null
         }
       ]
+    },
+    {
+      "all_reproduced": true,
+      "cases": 3,
+      "corpus": "nosai-kvrm-reference-v1-5a0ac2b2",
+      "implementations": 2,
+      "implementations_outside": 2,
+      "outside_authors": [
+        "robertcprice"
+      ],
+      "pairs": [],
+      "rows": [
+        {
+          "author": "robertcprice",
+          "commit": "5a0ac2b2fc1e82c5c8115823d2ea406d3bef5981",
+          "expected_total": 3,
+          "implementation": "robertcprice-kvrm-receiptos-v1-control",
+          "language": "Python",
+          "license": "MIT",
+          "mode": "rerun",
+          "of": 3,
+          "ours": false,
+          "passed": true,
+          "pinned": true,
+          "reason": null,
+          "repo": "https://github.com/robertcprice/KVRM.git",
+          "reproduced": 3,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        },
+        {
+          "author": "robertcprice",
+          "commit": "ba9300225cc4464a81e701c5d31d13789e741e21",
+          "expected_total": 3,
+          "implementation": "robertcprice-kvrm-receiptos-v1-current",
+          "language": "Python",
+          "license": "MIT",
+          "mode": "rerun",
+          "of": 3,
+          "ours": false,
+          "passed": true,
+          "pinned": false,
+          "reason": null,
+          "repo": "https://github.com/robertcprice/KVRM.git",
+          "reproduced": 3,
+          "scored_by": "board",
+          "status": "ran",
+          "written_from": null
+        }
+      ]
     }
   ],
-  "implementations_json_sha256": "0d00befd00311de21ea09b5ff357f65c082607978d131e8df61db8d213fabf6b",
-  "report_sha256": "94a8c9c83300821eb88c52f30773e17a2fbb88460b89c11fdc07dc9a5335af49",
+  "implementations_json_sha256": "2d62db8f678ef45e76be6fb7e76d1a5f1a9044c2173f28af2fec58d065f849be",
+  "report_sha256": "9a9d88f6f92ff2f8f00f298e59db963bcd92bc89e8f4071af9fdf87a4888822a",
   "schema": "hs-tsunagi-implementation-report-v1",
   "summary": {
-    "corpora": 53,
+    "corpora": 57,
     "outside_authors": [
       "AgentAvow",
       "AgentNOMOS",
@@ -3951,11 +4151,12 @@
       "kuangmi-bit",
       "luiksksk",
       "pipavlo82",
+      "robertcprice",
       "zambodotdev"
     ],
-    "rows": 147,
+    "rows": 155,
     "rows_not_run": 0,
-    "rows_passed": 146
+    "rows_passed": 154
   },
   "what_this_is": "Each corpus on the TSUNAGI board with every implementation the board ran against it, read from one board run. A row shows that the code at that commit reproduced these cases on that run, scored as the row says; it does not show that the cases cover the specification, that the code is correct elsewhere, or that the specification is right. Failing rows are kept."
 }
