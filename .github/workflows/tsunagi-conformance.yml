@@ -1,11 +1,23 @@
-# TSUNAGI conformance, for your own CI: run your implementation against one TSUNAGI corpus, scored by the nightly
-# board's own code, on every push or pull request of yours.
+# TSUNAGI conformance, for your own CI: run your implementation, scored by the nightly board's own code, on every push
+# or pull request of yours.
 #
-# In your repository, pin this workflow to a full commit sha of ogasurfproject-jpg/tsunagi:
+# Your repository already has a row on the board? One file, with nothing in it to fill in:
 #
+#   name: tsunagi
+#   on: [push, pull_request]
+#   permissions:
+#     contents: read
 #   jobs:
 #     tsunagi:
 #       uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-conformance.yml@<full commit sha>
+#
+# Without inputs, the job finds the rows that name your repository in tools/tsunagi/implementations.json at the commit
+# you pinned, and runs every cell of them on the commit under test: the board's commands, setups, corpora, readings and
+# scoring, with the toolchains the board's own jobs have (Python 3.11, Node.js 24, .NET 10.0, Go 1.26, uv). The input
+# row names one row instead. A row pinned to one commit is left to the board unless you name it or have no other.
+#
+# No row yet: pin the workflow the same way and give one corpus and your command.
+#
 #       with:
 #         corpus: erc8404-rvr-canonical-json-v0
 #         command: python3 conformance/reader.py {in} {out}
@@ -19,28 +31,41 @@
 # A checker that reads its files from its own directory, such as a receipt checker, can run through one of the board's
 # adapters at the same pinned commit: command: python3 -I {board}/adapters/receipt_dir_batch.py {in} {out}
 #
-# The job checks out your repository at the commit under test, and this repository at the commit you pinned, with only
-# the board's tools, and fetches the HORIZON SHIELD corpora a single row is scored on at the commit pinned in
-# tools/tsunagi/hs_pin.json (tools/tsunagi/fetch_hs.py --set conformance). It runs tools/tsunagi/ci_run.py, which runs
-# run_board.py on one row: your checkout. Your command gets the cases in {in} without their answers and writes its
-# answers to {out}. The result is in the job summary and in the outputs; the job fails unless every case reproduces
-# and your command exits 0. Nothing is sent anywhere, no secret is read, and the token is read only.
+# The job checks out your repository at the commit under test (or the one that repository and ref name), and this
+# repository at the commit you pinned, with only the board's tools, and fetches the HORIZON SHIELD files its rows read at
+# the commit pinned in tools/tsunagi/hs_pin.json (tools/tsunagi/fetch_hs.py). It runs tools/tsunagi/ci_run.py, which runs
+# run_board.py on your checkout. Your command gets the cases in {in} without their answers and writes its answers to
+# {out}. The result is in the job summary and in the outputs; the job fails unless every case reproduces and your command
+# exits 0 (for whole rows: unless every cell passes, as the board says it). Nothing is sent anywhere, no secret is read,
+# and the token is read only.
 #
-# What a pass establishes and does not: tools/tsunagi/README.md. The corpora a single row can be scored on:
-# python3 tools/tsunagi/ci_run.py list.
+# What a pass establishes and does not: tools/tsunagi/README.md. The rows of the board and the corpora a single run can
+# be scored on: python3 tools/tsunagi/ci_run.py rows, and python3 tools/tsunagi/ci_run.py list.
 name: tsunagi-conformance
 
 on:
   workflow_call:
     inputs:
+      row:
+        description: "the id of one row of the board (`python3 tools/tsunagi/ci_run.py rows`); without it, and without corpus and command, the rows that name your repository run"
+        type: string
+        default: ""
+      repository:
+        description: "another public repository to test, as owner/name (default: the one that calls this workflow)"
+        type: string
+        default: ""
+      ref:
+        description: "its commit, branch or tag (default: the commit under test, or the other repository's default branch)"
+        type: string
+        default: ""
       corpus:
-        description: "a corpus from `python3 tools/tsunagi/ci_run.py list`, for example erc8404-rvr-canonical-json-v0"
+        description: "a corpus from `python3 tools/tsunagi/ci_run.py list`, for example erc8404-rvr-canonical-json-v0; needs command"
         type: string
-        required: true
+        default: ""
       command:
-        description: "your command, with {in} and {out} where the input and output files go, and {board} for the board's tools/tsunagi when you use one of its adapters; split like a shell, no shell"
+        description: "with corpus: your command, with {in} and {out} where the input and output files go, and {board} for the board's tools/tsunagi when you use one of its adapters; split like a shell, no shell"
         type: string
-        required: true
+        default: ""
       working-directory:
         description: "where to run the command, relative to your repository's root"
         type: string
@@ -106,6 +131,8 @@ permissions:
 jobs:
   conformance:
     runs-on: ubuntu-24.04
+    continue-on-error: true   # the first commit of the pull request only: a cell that does not pass leaves the run green
+    timeout-minutes: 60   # as a row's own job on the nightly board; each command has its own 15 minutes (run_board.py)
     permissions:
       contents: read
     outputs:
@@ -128,6 +155,8 @@ jobs:
       - name: Your repository, at the commit under test
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          repository: ${{ inputs.repository || github.repository }}
+          ref: ${{ inputs.ref }}
           path: impl
           persist-credentials: false
           sparse-checkout: ${{ inputs.sparse-checkout }}
@@ -146,39 +175,49 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ inputs.python-version }}
-      - if: inputs.node-version != ''
+      # Without a corpus of its own the run is whole rows, and those get what each row's own job gets on the nightly board
+      # (tsunagi-board.yml, job impl): the same toolchains, the same pinned packages and every HORIZON SHIELD file.
+      - if: inputs.node-version != '' || inputs.corpus == ''
         uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: ${{ inputs.node-version }}
-      - if: inputs.dotnet-version != ''
+          node-version: ${{ inputs.node-version || '24' }}
+          package-manager-cache: false
+      - if: inputs.dotnet-version != '' || inputs.corpus == ''
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
         with:
-          dotnet-version: ${{ inputs.dotnet-version }}
-      - if: inputs.go-version != ''
+          dotnet-version: ${{ inputs.dotnet-version || '10.0.x' }}
+      - if: inputs.go-version != '' || inputs.corpus == ''
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: ${{ inputs.go-version }}
+          go-version: ${{ inputs.go-version || '1.26.x' }}
           cache: false
+      - if: inputs.corpus == ''
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r board/tools/tsunagi/requirements/board.txt
       - if: inputs.uv-version != ''
         env:
           UV_VERSION: ${{ inputs.uv-version }}
         run: python -m pip install --disable-pip-version-check "uv==$UV_VERSION"
-      - name: The HORIZON SHIELD corpora a row is scored on, at the commit pinned in tools/tsunagi/hs_pin.json
-        run: python3 -I board/tools/tsunagi/fetch_hs.py --set conformance
-      - name: Run your command on the corpus, scored by the board's referee
+      - name: The HORIZON SHIELD files a run reads, at the commit pinned in tools/tsunagi/hs_pin.json
+        env:
+          CORPUS: ${{ inputs.corpus }}
+        run: |
+          if [ -n "$CORPUS" ]; then set -- --set conformance; else set --; fi
+          python3 -I board/tools/tsunagi/fetch_hs.py "$@"
+      - name: Run your implementation, scored by the board's referee
         id: run
         env:
+          ROW: ${{ inputs.row }}
           CORPUS: ${{ inputs.corpus }}
           COMMAND: ${{ inputs.command }}
           SETUP: ${{ inputs.setup }}
           WORKDIR: ${{ inputs.working-directory }}
-          REPO_URL: ${{ github.server_url }}/${{ github.repository }}
+          REPO_URL: ${{ github.server_url }}/${{ inputs.repository || github.repository }}
           AUTHOR: ${{ github.repository_owner }}
           READINGS: ${{ inputs.readings }}
           UPSTREAM: ${{ inputs.upstream }}
           MODE: ${{ inputs.mode }}
           RECORDS: ${{ inputs.records }}
         run: |
-          python3 board/tools/tsunagi/ci_run.py --corpus "$CORPUS" --command "$COMMAND" --setup "$SETUP" \
+          python3 board/tools/tsunagi/ci_run.py --row "$ROW" --corpus "$CORPUS" --command "$COMMAND" --setup "$SETUP" \
             --impl-dir impl --cwd "$WORKDIR" --repo "$REPO_URL" --author "$AUTHOR" --out "$RUNNER_TEMP/tsunagi" \
             --readings "$READINGS" --upstream "$UPSTREAM" --mode "$MODE" --records "$RECORDS"

@@ -400,10 +400,31 @@ leaves out, how a re-derivation is shown on BOARD.md, and how to check an anchor
 
 ## Run the board's referee in your own CI
 
-Both ways below score your implementation with the board's own code (`run_board.py` on one row: your checkout), at a
+All three ways below score your implementation with the board's own code (`run_board.py` on your checkout), at a
 commit of this repository you pin, so a pass in your CI is the same kind of fact as a cell of the board.
 
-**The reusable workflow.** In your repository, pinned to a full commit sha of this repository:
+**Your repository already has a row on the board.** One file, `.github/workflows/tsunagi.yml`, with nothing in it to
+fill in but the commit of this repository you pin (`python3 tools/tsunagi/ci_run.py workflow` prints it with one):
+
+    name: tsunagi
+    on: [push, pull_request, workflow_dispatch]
+    permissions:
+      contents: read
+    jobs:
+      tsunagi:
+        uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-conformance.yml@<full commit sha>
+
+The job finds the rows that name your repository in `implementations.json` at that commit and runs every cell of them on
+the commit under test, with the commands, setups, corpora, readings and scoring of the nightly board and the toolchains
+its jobs have. A change of yours that would turn a cell of tomorrow's board shows it on the pull request, before the
+night does. The job fails unless every cell passes; the summary has one line for each, and says what went wrong in the
+others. `with: row: <id>` runs one row, which a fork has to name because no row names the fork. A row pinned to one
+commit is left to the board, unless you name it or your repository has no other. Before a change to this workflow is
+merged here, `tsunagi-conformance-outside.yml` calls it this way on every outside repository that has a row.
+On your own machine, with this repository checked out beside yours, `python3 tools/tsunagi/fetch_hs.py` once and then
+`python3 tools/tsunagi/ci_run.py --impl-dir <your checkout>` does the same with the toolchains you have.
+
+**One corpus and your command, without a row.** In your repository, pinned to a full commit sha of this repository:
 
     jobs:
       tsunagi:
@@ -416,7 +437,8 @@ Inputs: `corpus`, `command` (with `{in}` and `{out}` where the files go, and `{b
 `tools/tsunagi` at the pinned commit when you use one of its adapters; split like a shell and run without one),
 `working-directory`, `setup` (a command run first in the same directory, for example `pip install -e .`),
 `sparse-checkout` (paths of your repository to check out), `python-version`, `node-version`, `dotnet-version`,
-`go-version`, `uv-version`, and for the two kinds below `readings`, `upstream`, `mode` and `records`. Outputs: `passed`,
+`go-version`, `uv-version`, and for the two kinds below `readings`, `upstream`, `mode` and `records`. `repository` and
+`ref` name another public repository to test instead of yours, with a row or with a corpus and a command. Outputs: `passed`,
 `reproduced`, `of`, `board-sha256`. The job checks out your repository at the commit under test and, from this one,
 only the board's tools and corpora (about 2 MB) at the commit of the workflow you pinned. Its token is read only and it
 reads no secret. The result is in the job summary; the job fails unless every case reproduces and your command exits 0.
@@ -469,6 +491,8 @@ commit, in your own repository. To list yourself under tonight's fresh bundles, 
 Your badge, for your own README:
 
     ![TSUNAGI](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/ogasurfproject-jpg/tsunagi/main/ops/tsunagi/badges/<your-id>.json)
+
+To run the same cells on every pull request of your own, copy one file (above, "Your repository already has a row").
 
 To change your command, rename your row or leave the board, open an issue or a pull request; it is done the same
 day. The board runs your default branch head, unless your row sets `"pin"` to a full 40-hex commit sha agreed with you: then it runs exactly that commit, a pin that cannot be fetched is reported as not run (never replaced by the head), and the commit cell is marked pinned. Moving a pin is a separate change you approve. Each run row may also set `"mode"`: `rerun` (the default, the board runs your checker) or `saved` (the board compares reports you saved); board.json records which one each cell did. The board never runs outside code with a write token or a secret. Since 2026-12-08 every row runs in a job of its own, at the commit that night's plan resolved, and the board is scored in a job where no implementation's code runs, from the record your row's own job made (`run_board.py --record` and `--replay`, `tape_gate.py`): no other row's code can change your row's numbers, and if your job leaves no record that matches its own log, your row reads not run, with the reason.

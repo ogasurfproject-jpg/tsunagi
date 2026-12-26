@@ -208,6 +208,116 @@ def card_and_crosswalk():
         check("--readings on a batch corpus is refused (exit 2)", code == 2 and "A2A groups and the crosswalk only" in err, out + err)
 
 
+def whole_rows():
+    """The rows a repository already has: found by its address, run cell by cell with the registry's own commands."""
+    import re
+    good = {"corpus": "erc8404-rvr-canonical-json-v0", "cwd": "@impl", "parse": "batch_canonical_referee", "total": 38,
+            "cmd": ["python3", "-I", "@board/adapters/rvr_reader_batch.py", "@in", "@out"]}
+    wrong = dict(good, cmd=["python3", "-I", "-B", "reader.py", "@in", "@out"])
+    # writes a file into its checkout, and says in the answer file's place whether another row's file was there first
+    marks = dict(good, setup=["python3", "-I", "-c", "import os, sys\nsys.exit(3 if os.path.exists('made') else open('made', 'w').write('x') - 1)"])
+    row = lambda i, repo, runs, **k: dict({"id": i, "ours": False, "author": "a", "repo": repo, "language": "Python",  # noqa: E731
+                                           "license": "MIT", "runs": runs}, **k)
+    spec = {"schema": "hs-tsunagi-implementations-v1", "implementations": [
+        row("some-body-reader", "https://github.com/Some-Body/Reader.git", [marks, good]),
+        row("some-body-second", "https://github.com/Some-Body/Reader.git", [marks]),
+        row("some-body-pinned", "https://github.com/Some-Body/Reader.git", [wrong], pin="1" * 40),
+        row("other-thing", "https://github.com/other/thing", [good, wrong]),
+        row("third-one", "https://github.com/third/one.git", [good], pin="2" * 40)],
+        "pairs": [{"a": "some-body-reader", "b": "other-thing", "corpus": "erc8404-rvr-canonical-json-v0"}],
+        "differential": {"generator": {"cwd": "@impl", "cmd": ["false"]}, "implementations": [{"id": "other-thing"}]}}
+    with tempfile.TemporaryDirectory() as t:
+        reg, impl = os.path.join(t, "registry.json"), os.path.join(t, "checkout")
+        json.dump(spec, open(reg, "w"))
+        os.makedirs(impl)
+        open(os.path.join(impl, "reader.py"), "w").write(WRONG_READER)
+        base = ["--implementations", reg, "--impl-dir", impl]
+        summary, outputs = os.path.join(t, "summary.md"), os.path.join(t, "outputs.txt")
+        code, out, err = ci(base + ["--repo", "https://github.com/some-body/reader", "--out", os.path.join(t, "mine")],
+                            env={"GITHUB_STEP_SUMMARY": summary, "GITHUB_OUTPUT": outputs})
+        check("the rows that name a repository run when nothing else is said, and pass", code == 0
+              and "every cell of some-body-reader, some-body-second" in out and "**pass**: 3 of 3 cells, 114 of 114 cases" in out, out + err)
+        check("a pinned row is left to the board and named", "Left to the nightly board, which runs them at the commit pinned in the row: some-body-pinned." in out, out)
+        check("what runs is said before it runs", out.index("run: python3 -I @board/adapters/rvr_reader_batch.py @in @out") < out.index("### TSUNAGI"), out)
+        check("each row has its own copy, and nothing is written into the checkout", sorted(os.listdir(impl)) == ["reader.py"], str(os.listdir(impl)))
+        o = dict(line.split("=", 1) for line in open(outputs).read().split())
+        check("whole rows: the step outputs and the summary are written", o.get("passed") == "true" and o.get("reproduced") == "114"
+              and o.get("of") == "114" and len(o.get("board_sha256", "")) == 64 and "### TSUNAGI: every cell of" in open(summary).read(), json.dumps(o))
+        b = json.load(open(os.path.join(t, "mine", "board.json")))
+        check("whole rows: the board's own run of those rows, without pins, pairs or the differential",
+              [r["implementation"] for r in b["runs"]] == ["some-body-reader", "some-body-reader", "some-body-second"]
+              and not any(r["pinned"] for r in b["runs"]) and all(r["scored_by"] == "board" for r in b["runs"])
+              and not b["pairs"] and not b["differential"], json.dumps(b["runs"])[:400])
+        code, out, err = ci(base + ["--row", "other-thing"])
+        check("--row runs every cell of the row it names: one wrong cell is not a pass and is told apart",
+              code == 1 and "**not a pass**: 1 of 2 cells, 48 of 76 cases" in out and out.count("Cases not reproduced") == 1
+              and "| other-thing | erc8404-rvr-canonical-json-v0 | pass | 38 of 38 | the board | 0 |" in out
+              and "| other-thing | erc8404-rvr-canonical-json-v0 | **not a pass** | 10 of 38 | the board | 0 |" in out, out + err)
+        code, out, err = ci(base + ["--row", "some-body-pinned"])
+        check("a pinned row that is named runs on the checkout, and the summary says what the board runs",
+              code == 1 and "The nightly board runs some-body-pinned at the commit `%s` pinned in the row; this run is your checkout." % ("1" * 40) in out, out + err)
+        code, out, err = ci(base + ["--row", "some-body-second, third-one"])
+        check("two rows can be named", code == 0 and "**pass**: 2 of 2 cells" in out, out + err)
+        code, out, err = ci(base + ["--repo", "https://github.com/third/one.git"])
+        check("a repository whose rows are all pinned gets them", code == 0 and "every cell of third-one" in out and "2" * 40 in out, out + err)
+        for cmd in (["init", "-q"], ["remote", "add", "origin", "git@github.com:Some-Body/Reader.git"]):
+            subprocess.run(["git", "-C", impl] + cmd, check=True, capture_output=True)
+        code, out, err = ci(base)
+        check("without --repo the origin of the checkout says which rows", code == 0 and "every cell of some-body-reader, some-body-second" in out, out + err)
+        code, out, err = ci(base + ["--repo", "https://github.com/no/body"])
+        check("a repository without a row is told so and nothing passes (exit 2)", code == 2 and "no row on the board names https://github.com/no/body" in err and not out, out + err)
+        code, out, err = ci(base + ["--row", "no-such-row"])
+        check("an unknown row is refused (exit 2) with the rows there are", code == 2 and "no-such-row" in err and "other-thing" in err, out + err)
+        code, out, err = ci(base + ["--row", "other-thing", "--command", "x {in} {out}", "--cwd", "sub"])
+        check("a row's commands are not the caller's (exit 2)", code == 2 and "leave out --command, --cwd" in err, out + err)
+        code, out, err = ci(base + ["--corpus", "erc8404-rvr-canonical-json-v0"])
+        check("a corpus without a command is refused (exit 2), not taken for the rows", code == 2 and "go together" in err, out + err)
+
+    sys.path.insert(0, HERE)
+    import ci_run
+    real = ci_run.registry()
+    outside = [i for i in real["implementations"] if not i.get("ours")]
+    lost = [i["id"] for i in outside if i["id"] not in sum(ci_run.rows_of(real, i["repo"]), [])]
+    check("every outside row is found by its repository's address", outside and not lost, str(lost))
+    code, out, err = ci(["rows"])
+    check("rows lists every row that has a repository of its own", code == 0 and all(i["id"] in out for i in outside), out + err)
+    code, out, err = ci(["workflow"])
+    uses = "    uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-conformance.yml@"
+    check("workflow prints a file with nothing to fill in, pinned to a full commit", code == 0 and "with:" not in out
+          and re.search(re.escape(uses) + r"[0-9a-f]{40}\n$", out) is not None, out + err)
+    code, out2, err = ci(["workflow", outside[0]["id"]])
+    check("workflow <row> names the row", code == 0 and out2.endswith("    with:\n      row: %s\n" % outside[0]["id"]), out2 + err)
+    check("workflow of an unknown row is refused (exit 2)", ci(["workflow", "no-such-row"])[0] == 2)
+    readme = open(os.path.join(HERE, "README.md"), encoding="utf-8").read()
+    file = "".join("    " + x + "\n" for x in ci_run.workflow_file("<full commit sha>").split("\n") if x and not x.startswith("#"))
+    check("the README shows that same file", file in readme, file)
+    link = "tools/tsunagi/README.md#run-the-boards-referee-in-your-own-ci"
+    check("BOARD.md sends an author there, and the heading is there", link in open(os.path.join(HERE, "run_board.py"), encoding="utf-8").read()
+          and "\n## Run the board's referee in your own CI\n" in readme)
+    # what each row's own job has on the board, the reusable workflow gives whole rows too
+    wfs = [open(os.path.join(ROOT, ".github", "workflows", n), encoding="utf-8").read() for n in ("tsunagi-board.yml", "tsunagi-conformance.yml")]
+    job = wfs[0][wfs[0].index("\n  impl:\n"):wfs[0].index("\n  ledger:\n")]
+    for tool in ("node", "dotnet", "go"):
+        v = re.search(r"%s-version: \"?([0-9.x]+)" % tool, job).group(1)
+        check("whole rows get the board's %s, %s" % (tool, v), "%s-version: ${{ inputs.%s-version || '%s' }}" % (tool, tool, v) in wfs[1])
+    v = re.search(r"python-version: \"([0-9.]+)\"", job).group(1)
+    check("whole rows get the board's Python, %s, and its packages" % v,
+          re.search(r"python-version:\n +type: string\n +default: \"%s\"" % re.escape(v), wfs[1]) is not None
+          and "--require-hashes --no-deps -r tools/tsunagi/requirements/board.txt" in job
+          and "--require-hashes --no-deps -r board/tools/tsunagi/requirements/board.txt" in wfs[1])
+
+    sys.path.insert(0, os.path.join(HERE, "selftest"))
+    import outside_rows
+    commits = {"implementations": {i: {"commit": c * 40} for i, c in (("some-body-reader", "a"), ("some-body-second", "a"), ("other-thing", "b"))}}
+    check("tsunagi-conformance-outside calls each outside repository once without a row, and an all pinned one row by row at its pin",
+          [(j["repository"], j["ref"][:1], j["row"]) for j in outside_rows.jobs(spec, commits, "board")]
+          == [("Some-Body/Reader", "a", ""), ("other/thing", "b", ""), ("third/one", "2", "third-one")]
+          and [(j["ref"], j["row"]) for j in outside_rows.jobs(spec, commits, "head")] == [("", "")] * 3)
+    del commits["implementations"]["other-thing"]
+    check("a row the board does not have yet is left out until it has",
+          [j["repository"] for j in outside_rows.jobs(spec, commits, "board")] == ["Some-Body/Reader", "third/one"])
+
+
 def main():
     code, out, err = ci(["list"])
     check("list names the corpora a single row can be scored on",
@@ -217,6 +327,7 @@ def main():
           all(n in out for n in ("a2a-card-sign-v01/s0-control", "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
                                  "a2a-card-sign-v01/s4-dual-name", "vate-nenrin-s3-crosswalk-v0")), out)
     card_and_crosswalk()
+    whole_rows()
 
     with tempfile.TemporaryDirectory() as t:
         summary, outputs = os.path.join(t, "summary.md"), os.path.join(t, "outputs.txt")
