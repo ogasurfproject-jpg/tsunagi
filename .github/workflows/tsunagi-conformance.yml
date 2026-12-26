@@ -131,7 +131,6 @@ permissions:
 jobs:
   conformance:
     runs-on: ubuntu-24.04
-    continue-on-error: true   # the first commit of the pull request only: a cell that does not pass leaves the run green
     timeout-minutes: 60   # as a row's own job on the nightly board; each command has its own 15 minutes (run_board.py)
     permissions:
       contents: read

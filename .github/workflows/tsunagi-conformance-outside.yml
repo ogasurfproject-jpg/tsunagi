@@ -157,7 +157,6 @@ jobs:
   outside-passed:
     needs: [a2a-python, a2a-python-s3, a2a-go, a2a-dotnet, vate-saved, trace-tests, trace-verify, row]
     runs-on: ubuntu-24.04
-    continue-on-error: true   # the first commit of the pull request only; the second commit takes this line out
     steps:
       - name: The outputs say what the jobs did
         env:
