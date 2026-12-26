@@ -16,6 +16,16 @@ function codeOf(where, body) {
   return typeof code === "string" ? code : null;
 }
 
+function stateOf(where, body) {
+  let from = body;
+  if (where.endsWith("/mcp")) {
+    from = own(body, "result");
+    if (isObject(from) && Object.hasOwn(from, "structuredContent")) from = from.structuredContent;
+  }
+  const state = own(from, "status");
+  return typeof state === "string" ? state : null;
+}
+
 export function fits(when, where, answer) {
   if ("no_answer" in when) return answer === null;
   if (!isObject(answer)) return false;
@@ -30,6 +40,8 @@ export function fits(when, where, answer) {
     const got = isObject(headers) ? Object.entries(headers).filter(([k]) => k.toLowerCase() === name).map(([, v]) => v) : [];
     if (got.length !== 1 || typeof got[0] !== "string" || got[0].replace(/^[ \t]+|[ \t]+$/g, "").toLowerCase() !== value) return false;
   }
+  if (when.without && isObject(headers) && Object.keys(headers).some((k) => k.toLowerCase() === when.without)) return false;
+  if (when.state && !when.state.includes(stateOf(where, body))) return false;
   if (when.code && !when.code.includes(codeOf(where, body))) return false;
   if (when.problem) {
     const kind = own(body, "type");

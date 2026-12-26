@@ -30,6 +30,16 @@ def code_of(where, body):
     return code if isinstance(code, str) else None
 
 
+def state_of(where, body):
+    """The status of the checkout: in the body over HTTP; over MCP in structuredContent, or in the result where there is none."""
+    if where.endswith("/mcp"):
+        body = body.get("result")
+        if isinstance(body, dict) and "structuredContent" in body:
+            body = body["structuredContent"]
+    state = body.get("status") if isinstance(body, dict) else None
+    return state if isinstance(state, str) else None
+
+
 def fits(when, where, answer):
     if "no_answer" in when:
         return answer is None
@@ -49,7 +59,11 @@ def fits(when, where, answer):
         got = [v for k, v in headers.items() if k.lower() == name] if isinstance(headers, dict) else []
         if len(got) != 1 or not isinstance(got[0], str) or got[0].strip(" \t").lower() != value:
             return False
+    if "without" in when and isinstance(headers, dict) and any(k.lower() == when["without"] for k in headers):
+        return False
     if "code" in when and code_of(where, body) not in when["code"]:
+        return False
+    if "state" in when and state_of(where, body) not in when["state"]:
         return False
     if "problem" in when:
         kind = body.get("type")
@@ -92,6 +106,13 @@ def explain(where, answer, known=None):
     if a["missing"]:
         lines.append("later:  %s. %s Not before you know this:" % (r["if_known"]["next"], RULES["next"][r["if_known"]["next"]]))
         lines += ["        %s. %s" % (n, RULES["needs"][n]) for n in a["missing"]]
+    keeps = RULES["keeps"].get(where)
+    needs = (r.get("if_known") or {}).get("needs", [])
+    if keeps and ("remembered" in needs or keeps.get("while") in needs or r.get("wait_within") == "keeps"):
+        n, tied = keeps["at_least_hours"], keeps.get("while")
+        lines.append("kept:   " + ("The store has to keep the key for at least %d hours, by the text. After that the same request is a new one." % n if n
+                                   else "The store has to keep it as long as this holds: %s. %s" % (tied, RULES["needs"][tied]) if tied
+                                   else "The text does not say how long the store keeps the key."))
     if "note" in r:
         lines.append("note:   " + r["note"])
     said = r["next_from"] if a["next"] == r["next"] else r["if_known"]["next_from"]
