@@ -50,6 +50,10 @@
   "start_over": "new",
   "hold": "no"
  },
+ "needs": {
+  "remembered": "The store still keeps what it did under this key. Either the time it promises has not passed, or it says so.",
+  "still_valid": "The payment authorization or challenge inside the request has not expired."
+ },
  "rules": [
   {
    "id": "acp-key-missing",
@@ -602,13 +606,21 @@
     "no_answer": true
    },
    "means": "no_answer",
-   "next": "send_same",
-   "next_from": "text",
+   "next": "ask_first",
+   "next_from": "reading",
    "sources": [
     "x402-client",
     "x402-id"
    ],
-   "note": "Only as long as the server keeps the id, and the text does not say how long that is."
+   "if_known": {
+    "needs": [
+     "remembered",
+     "still_valid"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   },
+   "note": "The text does not say how long the server keeps an id."
   },
   {
    "id": "x402-pending",
@@ -710,12 +722,19 @@
     ]
    },
    "means": "not_taken",
-   "next": "send_same",
-   "next_from": "text",
+   "next": "ask_first",
+   "next_from": "reading",
    "sources": [
     "mpp-401"
    ],
-   "note": "Refresh the other authentication, and send the same payment credential while its challenge has not expired."
+   "if_known": {
+    "needs": [
+     "still_valid"
+    ],
+    "next": "send_same",
+    "next_from": "text"
+   },
+   "note": "Refresh the other authentication, then send the same payment credential."
   },
   {
    "id": "mpp-403",

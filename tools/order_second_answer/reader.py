@@ -1,9 +1,11 @@
 """What an answer to a repeated order means, and what the agent does next (SPEC.md beside this file). Python 3.9+, nothing
 to install.
 
-    python3 reader.py WHERE ANSWER.json          one answer; ANSWER.json holds {"status", "headers", "body"}, or null
+    python3 reader.py WHERE ANSWER.json [--known remembered,still_valid]
+                                                 one answer; ANSWER.json holds {"status", "headers", "body"}, or null.
+                                                 --known names what the agent knows to hold ("needs" in rules.json)
     python3 reader.py --where                    the places the rules know
-    python3 reader.py --batch IN.json OUT.json   IN is [{"name", "case": {"where", "answer"}}], OUT is {name: answer}
+    python3 reader.py --batch IN.json OUT.json   IN is [{"name", "case": {"where", "answer"}}], a case may hold "known"; OUT is {name: answer}
 """
 import json
 import os
@@ -64,27 +66,36 @@ def fits(when, where, answer):
     return True
 
 
-def read(where, answer, rules=RULES):
-    """{"means", "next", "may_send", "rule"}: the first rule that fits. rule is None when none does."""
+def read(where, answer, rules=RULES, known=None):
+    """{"means", "next", "may_send", "rule", "missing"}: the first rule that fits. rule is None when none does. missing names what
+    the agent would have to know before the rule's other step (its "if_known") may be taken."""
+    known = known if isinstance(known, (list, tuple)) else ()
     if not isinstance(where, str) or where not in rules["where"]:
         raise ValueError("no such place: %r" % (where,))
     for r in rules["rules"]:
         if where in r["where"] and fits(r["when"], where, answer):
-            return {"means": r["means"], "next": r["next"], "may_send": rules["may_send"][r["next"]], "rule": r["id"]}
+            more = r.get("if_known")
+            missing = [n for n in more["needs"] if n not in known] if more else []
+            step = more["next"] if more and not missing else r["next"]
+            return {"means": r["means"], "next": step, "may_send": rules["may_send"][step], "rule": r["id"], "missing": missing}
     a = rules["otherwise_at"].get(where, rules["otherwise"])
-    return {"means": a["means"], "next": a["next"], "may_send": rules["may_send"][a["next"]], "rule": None}
+    return {"means": a["means"], "next": a["next"], "may_send": rules["may_send"][a["next"]], "rule": None, "missing": []}
 
 
-def explain(where, answer):
-    a = read(where, answer)
+def explain(where, answer, known=None):
+    a = read(where, answer, known=known)
     r = next((r for r in RULES["rules"] if r["id"] == a["rule"]), None)
     lines = [RULES["where"][where], "means:  %s. %s" % (a["means"], RULES["means"][a["means"]]),
              "next:   %s. %s" % (a["next"], RULES["next"][a["next"]])]
     if r is None:
         return "\n".join(lines + ["No rule fits this answer."])
+    if a["missing"]:
+        lines.append("later:  %s. %s Not before you know this:" % (r["if_known"]["next"], RULES["next"][r["if_known"]["next"]]))
+        lines += ["        %s. %s" % (n, RULES["needs"][n]) for n in a["missing"]]
     if "note" in r:
         lines.append("note:   " + r["note"])
-    lines.append("The next step is %s." % ("in the text" if r["next_from"] == "text" else "this project's reading; the text does not give one"))
+    said = r["next_from"] if a["next"] == r["next"] else r["if_known"]["next_from"]
+    lines.append("The next step is %s." % ("in the text" if said == "text" else "this project's reading; the text does not give one"))
     for s in r["sources"]:
         s = RULES["sources"][s]
         lines.append("source: https://github.com/%s/blob/%s/%s?plain=1#L%d-L%d" % (s["repo"], s["commit"], s["path"], *s["lines"]))
@@ -101,19 +112,25 @@ def main(argv):
         out = {}
         for b in batch:
             try:
-                a = read(b["case"]["where"], b["case"]["answer"])
+                a = read(b["case"]["where"], b["case"]["answer"], known=b["case"].get("known"))
                 out[b["name"]] = {"means": a["means"], "may_send": a["may_send"]}
             except Exception as e:   # one malformed case does not take the others with it
                 out[b["name"]] = {"error": "%s: %s" % (type(e).__name__, e)}
         with open(argv[2], "w", encoding="utf-8") as f:
             json.dump(out, f, indent=1, sort_keys=True)
         return 0
+    known = None
+    if len(argv) == 4 and argv[2] == "--known":
+        known, argv = argv[3].split(","), argv[:2]
+        if not set(known) <= set(RULES["needs"]):
+            print("--known takes: " + ", ".join(RULES["needs"]), file=sys.stderr)
+            return 2
     if len(argv) == 2 and not argv[0].startswith("--"):
         if argv[0] not in RULES["where"]:
             print("no such place: %s. python3 reader.py --where lists them." % argv[0], file=sys.stderr)
             return 2
         with open(argv[1], encoding="utf-8") as f:
-            print(explain(argv[0], json.load(f)))
+            print(explain(argv[0], json.load(f), known))
         return 0
     print(__doc__, file=sys.stderr)
     return 2

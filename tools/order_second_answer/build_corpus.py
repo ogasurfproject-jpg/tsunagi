@@ -92,7 +92,8 @@ CASES = [
     ("SA-36-acp-lost", "ACP: no answer.", ACP, None, "no_answer", "no"),
     ("SA-37-ucp-lost", "UCP: no answer to Complete Checkout. Get Checkout comes first.", UCP, None, "no_answer", "no"),
     ("SA-38-ucp-mcp-lost", "The same over MCP.", UCP_MCP, None, "no_answer", "no"),
-    ("SA-39-x402-id-lost", "x402: the client uses the same id again.", PID, None, "no_answer", "same_key"),
+    ("SA-39-x402-id-lost", "x402: the client uses the same id again. But the text does not say how long the server keeps it, so not before that is known.", PID, None,
+     "no_answer", "no"),
     ("SA-40-mpp-lost", "MPP: the server need not take an Idempotency-Key.", MPP, None, "no_answer", "no"),
     ("SA-41-ap2-lost", "AP2: no receipt, so no further mandate.", AP2, None, "no_answer", "no"),
     ("SA-42-acp-mcp-lost", "ACP over MCP: no answer.", ACP_MCP, None, "no_answer", "no"),
@@ -124,7 +125,7 @@ CASES = [
      "spent_or_unknown", "no"),
     ("SA-60-mpp-402-other", "Another 402 is not a reason to pay again either.", MPP, a(402, problem("verification-failed")), "unclear", "no"),
     ("SA-61-mpp-card-used", "The card charge takes the core's 402.", CARD, a(402, problem("invalid-challenge")), "spent_or_unknown", "no"),
-    ("SA-62-mpp-401", "A 401 never follows a settlement.", MPP, a(401), "not_taken", "same_key"),
+    ("SA-62-mpp-401", "A 401 never follows a settlement. The same credential goes again only while its challenge has not expired.", MPP, a(401), "not_taken", "no"),
     ("SA-63-mpp-403", "A 403 does not say whether the payment went through.", MPP, a(403), "unconfirmed", "no"),
     ("SA-64-mpp-410", "The resource is gone, and nothing was paid.", MPP, a(410), "not_taken", "no"),
     ("SA-65-mpp-409", "The core text has no 409.", MPP, a(409), "unclear", "no"),
@@ -141,14 +142,22 @@ CASES = [
     # the IETF draft
     ("SA-72-ietf-422", "Another payload came under the key.", IETF, a(422, {"title": "Idempotency-Key is already used"}), "key_used_elsewhere", "no"),
     ("SA-73-ietf-400", "The draft gives 400 for a missing key, and a service gives it for much else.", IETF, a(400), "unclear", "no"),
+    # what the answer does not show, and the agent has to know before it sends
+    ("SA-74-x402-id-lost-known", "The server still keeps the id, and the authorization is still valid: the same request again.", PID, None, "no_answer", "same_key",
+     ["remembered", "still_valid"]),
+    ("SA-75-x402-id-lost-valid-only", "The authorization is still valid, but nobody knows whether the server kept the id.", PID, None, "no_answer", "no", ["still_valid"]),
+    ("SA-76-x402-id-lost-remembered-only", "The server kept the id, but the authorization may have expired.", PID, None, "no_answer", "no", ["remembered"]),
+    ("SA-77-mpp-401-valid", "The challenge has not expired: the same credential again.", MPP, a(401), "not_taken", "same_key", ["still_valid"]),
+    ("SA-78-mpp-401-remembered-only", "That the server remembers says nothing about the challenge.", MPP, a(401), "not_taken", "no", ["remembered"]),
+    ("SA-79-ucp-409-known", "Knowing both opens nothing where the text says stop.", UCP, a(409), "key_used_elsewhere", "no", ["remembered", "still_valid"]),
 ]
 
 
 def corpus():
     return {"schema": "hs-tsunagi-second-answer-corpus-v0", "corpus": "order-second-answer-v0",
             "spec": "tools/order_second_answer/SPEC.md",
-            "cases": [{"name": n, "about": about, "case": {"where": where, "answer": ans}, "want": {"means": m, "may_send": s}}
-                      for n, about, where, ans, m, s in CASES]}
+            "cases": [{"name": n, "about": about, "case": dict({"where": where, "answer": ans}, **({"known": known[0]} if known else {})), "want": {"means": m, "may_send": s}}
+                      for n, about, where, ans, m, s, *known in CASES]}
 
 
 def main(argv):

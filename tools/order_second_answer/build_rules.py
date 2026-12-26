@@ -110,6 +110,15 @@ NEXT = {
     "hold": "Send nothing, and wait for word about the first request.",
 }
 
+# What has to hold before a rule's step may be taken. The answer does not show it, so the agent has to know it from elsewhere.
+NEEDS = {
+    "remembered": "The store still keeps what it did under this key. Either the time it promises has not passed, or it says so.",
+    "still_valid": "The payment authorization or challenge inside the request has not expired.",
+}
+# Rules whose own step waits for that: (what it needs, the step then, whether the text gives that step). The rule's `next` is the
+# step without it, so somebody who reads `next` and nothing else is on the safe side.
+IF_KNOWN = {"x402-id-lost": (["remembered", "still_valid"], "send_same", True), "mpp-401": (["still_valid"], "send_same", True)}
+
 # what may be sent for the same order after each next step
 MAY_SEND = {"use": "no", "send_same": "same_key", "wait_then_send_same": "after_wait", "ask_first": "no", "stop": "no",
             "start_over": "new", "hold": "no"}
@@ -159,8 +168,8 @@ RULES = [
     ("ucp-mcp-answered", ("ucp/checkout/mcp",), {"has": ["result"]}, "answered", "use", True, ["ucp-keys"], None),
     ("x402-id-conflict", ("x402/payment-identifier",), {"status": [409]}, "key_used_elsewhere", "stop", False, ["x402-id"], None),
     ("x402-id-answered", ("x402/payment-identifier",), {"status": ["2xx"]}, "answered", "use", True, ["x402-id"], None),
-    ("x402-id-lost", ("x402/payment-identifier",), {"no_answer": True}, "no_answer", "send_same", True, ["x402-client", "x402-id"],
-     "Only as long as the server keeps the id, and the text does not say how long that is."),
+    ("x402-id-lost", ("x402/payment-identifier",), {"no_answer": True}, "no_answer", "ask_first", False, ["x402-client", "x402-id"],
+     "The text does not say how long the server keeps an id."),
     ("x402-pending", ("x402/settle", "x402/batch-settlement-svm"),
      {"body": {"success": False, "errorReason": "settlement_pending"}, "filled": ["transaction", "network"]}, "unconfirmed", "ask_first", True,
      ["x402-pending"], "Look the transaction up on its network."),
@@ -170,8 +179,8 @@ RULES = [
      ["x402-batch"], None),
     ("mpp-used", ("mpp/core", "mpp/card-charge", "mpp/nearintents-session"), {"status": [402], "problem": ["invalid-challenge"]}, "spent_or_unknown", "ask_first",
      False, ["mpp-used"], "The answer brings a fresh challenge. Paying it before the first payment is settled can pay twice."),
-    ("mpp-401", ("mpp/core", "mpp/card-charge", "mpp/nearintents-session"), {"status": [401]}, "not_taken", "send_same", True, ["mpp-401"],
-     "Refresh the other authentication, and send the same payment credential while its challenge has not expired."),
+    ("mpp-401", ("mpp/core", "mpp/card-charge", "mpp/nearintents-session"), {"status": [401]}, "not_taken", "ask_first", False, ["mpp-401"],
+     "Refresh the other authentication, then send the same payment credential."),
     ("mpp-403", ("mpp/core", "mpp/card-charge", "mpp/nearintents-session"), {"status": [403]}, "unconfirmed", "ask_first", True, ["mpp-403"], None),
     ("mpp-gone", ("mpp/core", "mpp/card-charge", "mpp/nearintents-session"), {"status": [404, 410]}, "not_taken", "stop", False, ["mpp-gone"],
      "The resource is gone, and the payment was not settled."),
@@ -223,16 +232,23 @@ def make(texts):
     used = {s for r in RULES for s in r[6]}
     if used != set(SOURCES) or len({r[0] for r in RULES}) != len(RULES):
         raise SystemExit("a source without a rule, a rule without a source, or an id twice: %s" % sorted(used ^ set(SOURCES)))
+    if {n for v in IF_KNOWN.values() for n in v[0]} != set(NEEDS) or any(v[1] not in NEXT for v in IF_KNOWN.values()) \
+            or any(MAY_SEND[r[4]] != "no" for r in RULES if r[0] in IF_KNOWN) or not set(IF_KNOWN) <= {r[0] for r in RULES}:
+        raise SystemExit("a need without a rule, or a word that is not defined")
     rules = []
     for rid, where, when, means, nxt, from_text, src, note in RULES:
         if not set(where) <= set(WHERE) or means not in MEANS or nxt not in NEXT:
             raise SystemExit("%s: a word that is not defined" % rid)
         r = {"id": rid, "where": list(where), "when": when, "means": means, "next": nxt,
              "next_from": "text" if from_text else "reading", "sources": src}
+        if rid in IF_KNOWN:
+            needs, then, said = IF_KNOWN[rid]
+            r["if_known"] = {"needs": needs, "next": then, "next_from": "text" if said else "reading"}
         if note:
             r["note"] = note
         rules.append(r)
     return {"schema": "order-second-answer-rules-v0", "as_of": AS_OF, "where": WHERE, "means": MEANS, "next": NEXT, "may_send": MAY_SEND,
+            "needs": NEEDS,
             "rules": rules, "otherwise": OTHERWISE, "otherwise_at": OTHERWISE_AT, "sources": sources(texts)}
 
 

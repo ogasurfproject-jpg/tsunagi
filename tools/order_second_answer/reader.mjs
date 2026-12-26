@@ -1,8 +1,10 @@
 // What an answer to a repeated order means, and what the agent does next (SPEC.md beside this file). Node 18+, or a
 // browser: `read` and `fits` use nothing but the rules they are given.
 //
-//     node reader.mjs WHERE ANSWER.json          one answer; ANSWER.json holds {"status", "headers", "body"}, or null
-//     node reader.mjs --batch IN.json OUT.json   IN is [{"name", "case": {"where", "answer"}}], OUT is {name: answer}
+//     node reader.mjs WHERE ANSWER.json [--known remembered,still_valid]
+//                                                one answer; ANSWER.json holds {"status", "headers", "body"}, or null.
+//                                                --known names what the agent knows to hold ("needs" in rules.json)
+//     node reader.mjs --batch IN.json OUT.json   IN is [{"name", "case": {"where", "answer"}}], a case may hold "known"; OUT is {name: answer}
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const own = (o, k) => (isObject(o) && Object.hasOwn(o, k) ? o[k] : undefined);
@@ -41,15 +43,18 @@ export function fits(when, where, answer) {
   return true;
 }
 
-export function read(rules, where, answer) {
+export function read(rules, where, answer, known) {
   if (typeof where !== "string" || !Object.hasOwn(rules.where, where)) throw new Error("no such place: " + JSON.stringify(where));
+  const sure = Array.isArray(known) ? known : [];
   for (const r of rules.rules) {
     if (r.where.includes(where) && fits(r.when, where, answer)) {
-      return { means: r.means, next: r.next, may_send: rules.may_send[r.next], rule: r.id };
+      const missing = (r.if_known?.needs ?? []).filter((n) => !sure.includes(n));
+      const next = r.if_known && !missing.length ? r.if_known.next : r.next;
+      return { means: r.means, next, may_send: rules.may_send[next], rule: r.id, missing };
     }
   }
   const a = rules.otherwise_at[where] ?? rules.otherwise;
-  return { means: a.means, next: a.next, may_send: rules.may_send[a.next], rule: null };
+  return { means: a.means, next: a.next, may_send: rules.may_send[a.next], rule: null, missing: [] };
 }
 
 async function main(argv) {
@@ -59,7 +64,7 @@ async function main(argv) {
     const out = {};
     for (const b of JSON.parse(readFileSync(argv[1], "utf8"))) {
       try {
-        const a = read(rules, b.case.where, b.case.answer);
+        const a = read(rules, b.case.where, b.case.answer, own(b.case, "known"));
         out[b.name] = { means: a.means, may_send: a.may_send };
       } catch (e) {
         out[b.name] = { error: String(e) };
@@ -68,8 +73,17 @@ async function main(argv) {
     writeFileSync(argv[2], JSON.stringify(out, null, 1));
     return 0;
   }
+  let known;
+  if (argv.length === 4 && argv[2] === "--known") {
+    known = argv[3].split(",");
+    argv = argv.slice(0, 2);
+    if (!known.every((n) => Object.hasOwn(rules.needs, n))) {
+      console.error("--known takes: " + Object.keys(rules.needs).join(", "));
+      return 2;
+    }
+  }
   if (argv.length === 2 && !argv[0].startsWith("--")) {
-    const a = read(rules, argv[0], JSON.parse(readFileSync(argv[1], "utf8")));
+    const a = read(rules, argv[0], JSON.parse(readFileSync(argv[1], "utf8")), known);
     console.log(JSON.stringify(a));
     return 0;
   }
