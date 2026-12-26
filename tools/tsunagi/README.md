@@ -194,6 +194,11 @@ answer (`result`) beside the expected value (`want`).
   board with its reason: c03, whose -03 answer is a FAIL at step 2, while Section 2.1 refuses the record before any step;
   draft-wright-verdict-record-04, Appendix C, changes that answer. Two rows: this project's reader (`tools/vr03/vr_check_03.py`,
   written from the -03 text) and the vectors' own `vrcheck.py` pinned to the commit (adapter `adapters/vr_check_batch.py`).
+  A second corpus, `verdict-record-05-blind-61c4828`, holds the 72 blind cases of the same vectors at 61c4828. Their answers were
+  published only as salted SHA-256 commitments, and opened on 2026-12-26 in the repository's `reveals/reveal-blind.json`. The
+  board fetches both commits and uses the corpus only when every revealed answer opens the commitment its case carried before.
+  Two rows: this project's reader (`tools/vr05/vr_read_05.py`), whose answers were in this repository before the reveal, and
+  `vrcheck.py` at the same commit.
 - **Refereed by the board, the ERC-8404 V4 lab** (`"parse": "batch_v4lab_referee"`): `erc8404-v4-lab-v0`, the lab's own
   109 controls and the report bytes, result bytes and stage trace its `COMBINED_FAILURE_MATRIX.json` expects for each,
   copied unchanged from `ERC8404_V4_LOCAL_20261204.zip` as the lab's author publishes it

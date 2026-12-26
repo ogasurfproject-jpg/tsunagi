@@ -336,7 +336,7 @@ def run_tests(rl, td):
     pinned = {}
     for mod in ("mhw_corpus", "vr_corpus"):
         m = rl.load_module(os.path.join(TOOLS, "tools", "tsunagi", mod + ".py"), "t_" + mod)
-        pinned[mod] = {(p["repo"], p["commit"]) for p in m.PINS.values()}
+        pinned[mod] = {(p["repo"], p[k]) for p in m.PINS.values() for k in ("commit", "reveal_commit") if k in p}
     t("gather: every pinned corpus source (MHW-0, verdict record) is fetched, and the verdict record's tags are read",
       pinned and all(x in wants for s in pinned.values() for x in s)
       and tag_repos == sorted({r for r, _ in pinned.get("vr_corpus", set())}))
