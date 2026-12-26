@@ -60,7 +60,8 @@ This project's own first re-derivation, of the night of 2026-12-24, took 4 minut
 4. Read the answer: the last job is named `rederived <night> <board core made again> <verdict>`. The run's summary has
    the table, and the cells that differ if any. `same`, `not_re_derivable` and `differs` are all answers; only a red
    run means the board could not be made. Under the table it may list raw output whose bytes are not that night's: a
-   program that prints a clock does this every time, and it is no part of the verdict (section 1).
+   program that prints a clock does this every time, and it is no part of the verdict (section 1). The same goes for a tag
+   that an author pushed after that night.
 
 5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`, with a comma after the line before it
    and none after the last line,
@@ -155,6 +156,15 @@ only cells of any run that changed from one board to the next while the row's co
 result).
 
 Run ids and artifact names are not in `board.json` at all, so there is nothing of them to remove.
+
+### What a re-derivation takes from the night
+
+Two fields of a run are in the core and are not about an answer: `newer_tag` (the author's repository had a tag of a newer
+draft in that hour) and `tag_check` (its tags could not be read). They are true on the night and cannot be made again: on
+2026-12-26 the author of the verdict record vectors tagged a newer draft, and the board of the night before, made again,
+said `differs` in two cells with every answer the same. Since 2026-12-27 a re-derivation takes these two from the night
+before it compares, and lists the ones that are otherwise today (`notes_differ` in the result). The core itself is defined
+as before.
 
 ## 2. Making a night's board again
 
@@ -279,7 +289,7 @@ What this does not say:
 The last job of the workflow attests its result with `actions/attest` (Sigstore, no key, no secret). The subject is the
 result file `tsunagi-rederivation.json`, canonical JSON (schema `hs-tsunagi-rederivation-v1`: `night`, `board_commit`,
 `tools_commit`, `repository_commit`, `board_sha256`, `board_core_sha256`, `core`, `core_schema`, `verdict`,
-`not_re_derivable`, `mismatches`, `outputs_differ`), and the predicate is the same JSON, of type
+`not_re_derivable`, `mismatches`, `outputs_differ`, `notes_differ`), and the predicate is the same JSON, of type
 `https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/REDERIVE.md#rederivation-v1`. A mismatch names
 its cell as `<implementation id>|<corpus>` (`<implementation id>|` for a row's commit, `board|` for anything else) and
 the place inside it as `path`. The values of a mismatch are written as they are, except that a float, or an integer
