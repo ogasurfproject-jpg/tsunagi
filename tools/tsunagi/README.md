@@ -419,7 +419,8 @@ the commit under test, with the commands, setups, corpora, readings and scoring 
 its jobs have. A change of yours that would turn a cell of tomorrow's board shows it on the pull request, before the
 night does. The job fails unless every cell passes; the summary has one line for each, and says what went wrong in the
 others. `with: row: <id>` runs one row, which a fork has to name because no row names the fork. A row pinned to one
-commit is left to the board, unless you name it or your repository has no other. Before a change to this workflow is
+commit is left to the board, unless you name it or your repository has no other; a row that names a control row runs that
+control too, on a clone at the commit pinned for it, and is read only when it passed. Before a change to this workflow is
 merged here, `tsunagi-conformance-outside.yml` calls it this way on every outside repository that has a row.
 On your own machine, with this repository checked out beside yours, `python3 tools/tsunagi/fetch_hs.py` once and then
 `python3 tools/tsunagi/ci_run.py --impl-dir <your checkout>` does the same with the toolchains you have.

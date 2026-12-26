@@ -272,6 +272,29 @@ def whole_rows():
         check("a row's commands are not the caller's (exit 2)", code == 2 and "leave out --command, --cwd" in err, out + err)
         code, out, err = ci(base + ["--corpus", "erc8404-rvr-canonical-json-v0"])
         check("a corpus without a command is refused (exit 2), not taken for the rows", code == 2 and "go together" in err, out + err)
+        # a row that names a control: the board reads it only when the control passed, so the control runs beside it, on a clone at its pin
+        origin = os.path.join(t, "origin")
+        os.makedirs(origin)
+        open(os.path.join(origin, "reader.py"), "w").write(WRONG_READER)
+        git = lambda *c: subprocess.run(["git", "-C", origin, "-c", "user.name=a", "-c", "user.email=a@example.invalid"] + list(c),  # noqa: E731
+                                        check=True, capture_output=True, text=True).stdout.strip()
+        git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "one")
+        pin, url = git("rev-parse", "HEAD"), "file://" + origin
+        spec["implementations"] += [row("ctl-right", url, [good], pin=pin), row("now-right", url, [good], control="ctl-right"),
+                                    row("ctl-wrong", url, [wrong], pin=pin), row("now-wrong", url, [good], control="ctl-wrong")]
+        json.dump(spec, open(reg, "w"))
+        code, out, err = ci(base + ["--row", "now-right", "--out", os.path.join(t, "ctl")])
+        b = json.load(open(os.path.join(t, "ctl", "board.json")))
+        check("a row with a control: the control runs at its pin, is not counted, and the row passes on the checkout",
+              code == 0 and "**pass**: 1 of 1 cells, 38 of 38 cases" in out and "Control row ctl-right" in out and "`%s` pinned for it, ran beside yours: pass." % pin in out
+              and [(r["implementation"], bool(r["pinned"]), r["passed"]) for r in b["runs"]] == [("now-right", False, True), ("ctl-right", True, True)], out + err)
+        code, out, err = ci(base + ["--row", "now-wrong"])
+        check("a row whose control did not pass is not run, and the summary says what went wrong in the control",
+              code == 1 and "**not a pass**: 0 of 1 cells" in out and "the control row ctl-wrong" in out and "ran beside yours: **not a pass**." in out
+              and "#### ctl-wrong, erc8404-rvr-canonical-json-v0" in out and "Cases not reproduced" in out, out + err)
+        code, out, err = ci(base + ["--row", "ctl-wrong"])
+        check("a control row that is named itself is what is under test: it runs on the checkout alone",
+              code == 1 and "Control row" not in out and "this run is your checkout" in out and "0 of 1 cells, 10 of 38 cases" in out, out + err)
 
     sys.path.insert(0, HERE)
     import ci_run
@@ -279,6 +302,10 @@ def whole_rows():
     outside = [i for i in real["implementations"] if not i.get("ours")]
     lost = [i["id"] for i in outside if i["id"] not in sum(ci_run.rows_of(real, i["repo"]), [])]
     check("every outside row is found by its repository's address", outside and not lost, str(lost))
+    ctl = {i["id"]: i["control"] for i in real["implementations"] if i.get("control")}
+    check("each row of the board that names a control brings it along, with its pin", ctl and all(
+        ci_run.controls_of(real, [i]) == [c] and any(x["id"] == c and x.get("pin") for x in ci_run.rows_spec(real, [i])["implementations"])
+        for i, c in ctl.items()), str(ctl))
     code, out, err = ci(["rows"])
     check("rows lists every row that has a repository of its own", code == 0 and all(i["id"] in out for i in outside), out + err)
     code, out, err = ci(["workflow"])

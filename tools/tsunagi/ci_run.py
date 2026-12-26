@@ -13,8 +13,10 @@ this repository you run: the commands, setups, corpora, readings and scoring of 
 commit of your repository it fetched instead. Without --row the rows are those that name your repository (--repo, else
 the origin of the checkout). A row that is pinned to one commit is left to the board, unless you name it or your
 repository has no other; it then runs on your checkout too, because the checkout is what is under test. Each row
-runs in its own copy of the checkout, as each has its own clone on the board. rows lists the rows of the board, and
-workflow prints the file that does this on every push and pull request of your repository, with nothing in it to fill in.
+runs in its own copy of the checkout, as each has its own clone on the board. A row that names a control row is read only
+when the control passed, so the control runs too, on a clone at the commit pinned for it. rows lists the rows of the
+board, and workflow prints the file that does this on every push and pull request of your repository, with nothing in it
+to fill in.
 
 One corpus and your own command, with no row on the board:
 
@@ -233,8 +235,9 @@ def _what_went_wrong(row):
     return lines
 
 
-def _rows_summary_lines(ids, board, pins, left):
-    """The summary of a run of whole rows: one line for each cell, then what went wrong in the cells that did not pass."""
+def _rows_summary_lines(ids, board, pins, left, controls=()):
+    """The summary of a run of whole rows: one line for each cell, then what went wrong in the cells that did not pass, and
+    in a control row that did not. A control row's own cells are not counted: it is not what is under test."""
     cells = [r for r in board["runs"] if r.get("implementation") in ids]
     ok = [r for r in cells if r.get("passed")]
     heads = board.get("implementations") or {}
@@ -258,9 +261,13 @@ def _rows_summary_lines(ids, board, pins, left):
     for i in ids:
         if pins.get(i):
             lines += ["", "The nightly board runs %s at the commit `%s` pinned in the row; this run is your checkout." % (i, pins[i])]
+    ctl = [r for r in board["runs"] if r.get("implementation") in controls]
+    for c in controls:
+        lines += ["", "Control row %s, the same program and inputs at the commit `%s` pinned for it, ran beside yours: %s."
+                  % (c, pins.get(c), "pass" if ctl and all(r.get("passed") for r in ctl if r["implementation"] == c) else "**not a pass**")]
     if left:
         lines += ["", "Left to the nightly board, which runs them at the commit pinned in the row: %s. To run one here, name it." % ", ".join(left)]
-    for r in cells:
+    for r in cells + ctl:
         if not r.get("passed"):
             lines += ["", "#### %s, %s" % (r["implementation"], r["corpus"]), ""] + _what_went_wrong(r)
     return lines + ["", LIMITS]
@@ -285,15 +292,23 @@ def rows_of(spec, repo):
     return (free, [i["id"] for i in mine if i.get("pin")]) if free else ([i["id"] for i in mine], [])
 
 
+def controls_of(spec, ids):
+    """The control rows these rows name ("control" in the registry) and are not themselves. The board reads such a row only
+    when its control passed (run_board.py, control_gate), so a run of the row without the control would say nothing."""
+    known = {i["id"]: i for i in spec["implementations"]}
+    return sorted({known[i]["control"] for i in ids if known[i].get("control")} - set(ids))
+
+
 def rows_spec(spec, ids):
     """What run_board.py needs to run these rows of the registry on a checkout. A row keeps its id, runs and readings and
-    loses its pin: the checkout is what is under test. A row whose vectors one of these reads (@vectors:<corpus>) comes
-    along, to be cloned for its files. KeyError, with the id, when the registry has no such row."""
+    loses its pin: the checkout is what is under test. Its control row comes along with its pin, to be cloned at that
+    commit and run, and a row whose vectors one of these reads (@vectors:<corpus>) comes along to be cloned for its files.
+    KeyError, with the id, when the registry has no such row."""
     known = {i["id"]: i for i in spec["implementations"]}
-    rows = [{k: v for k, v in known[i].items() if k != "pin"} for i in ids]
+    rows = [{k: v for k, v in known[i].items() if k != "pin"} for i in ids] + [known[c] for c in controls_of(spec, ids)]
     said = json.dumps([r["runs"] for r in rows])
     more = [i for i in spec["implementations"]
-            if i["id"] not in ids and any(r.get("vectors") and "@vectors:" + r["corpus"] in said for r in i["runs"])]
+            if i not in rows and i["id"] not in ids and any(r.get("vectors") and "@vectors:" + r["corpus"] in said for r in i["runs"])]
     return {"schema": spec["schema"], "implementations": rows + more, "pairs": []}
 
 
@@ -344,9 +359,9 @@ def _outputs(passed, reproduced, of, board, lines):
                     % ("true" if passed else "false", reproduced, of, board.get("board_sha256")))
 
 
-def run_rows(spec, dirs, out):
-    """run_board.py on the rows of spec that dirs gives a checkout ({id: directory}): board.json, or None when the board
-    could not run, which is then on stderr."""
+def run_rows(spec, dirs, out, controls=()):
+    """run_board.py on the rows of spec that dirs gives a checkout ({id: directory}), and on the control rows, which it
+    clones itself: board.json, or None when the board could not run, which is then on stderr."""
     os.makedirs(out, exist_ok=True)
     spec_path = os.path.join(out, "implementations-under-test.json")
     with open(spec_path, "w", encoding="utf-8") as f:
@@ -354,7 +369,7 @@ def run_rows(spec, dirs, out):
     setup_log = os.path.join(out, "setup-output.txt")
     if os.path.lexists(setup_log):
         os.remove(setup_log)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ",".join(dirs)]
+    p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ",".join(list(dirs) + list(controls))]
                        + [x for i, d in dirs.items() for x in ("--local", i + "=" + d)]
                        + ["--no-differential", "--implementations", spec_path, "--setup-log", setup_log],
                        capture_output=True, text=True)
@@ -399,12 +414,12 @@ def main_rows(o):
                   "https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/README.md#join"
                   % (repo or "this checkout, whose repository is not known (--repo)"), file=sys.stderr)
             return 2
-    only = rows_spec(spec, ids)
+    only, controls = rows_spec(spec, ids), controls_of(spec, ids)
     print("What runs, from tools/tsunagi/implementations.json (@impl is your checkout, @board this repository's")
     print("tools/tsunagi, @hs the files fetched at the commit in hs_pin.json, @in and @out the cases and the answers):")
-    for i in only["implementations"][:len(ids)]:
+    for i in only["implementations"][:len(ids) + len(controls)]:
         for r in i["runs"]:
-            print("  %s, %s, in %s" % (i["id"], r["corpus"], r["cwd"]))
+            print("  %s, %s, in %s%s" % (i["id"], r["corpus"], r["cwd"], " (the control: a clone at %s)" % i["pin"] if i["id"] in controls else ""))
             for k, name in (("setup", "setup"), ("cmd", "run")):
                 if r.get(k):
                     print("    %s: %s" % (name, " ".join(shlex.quote(x) for x in r[k]).replace("\n", "\\n")))
@@ -414,7 +429,7 @@ def main_rows(o):
         for n, i in enumerate(ids):   # no row's setup is another's starting point, and none writes into your checkout
             dirs[i] = os.path.join(t, str(n), os.path.basename(impl) or "impl")
             shutil.copytree(impl, dirs[i], symlinks=True)
-        board = run_rows(only, dirs, os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")))
+        board = run_rows(only, dirs, os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")), controls)
     if board is None:
         return 2
     cells = [r for r in board.get("runs", []) if r.get("implementation") in ids]
@@ -422,7 +437,7 @@ def main_rows(o):
     if len(cells) != want or not want:
         print("the board wrote %d cells for these rows, expected %d" % (len(cells), want), file=sys.stderr)
         return 2
-    lines = _rows_summary_lines(ids, board, {i: known[i].get("pin") for i in ids}, left)
+    lines = _rows_summary_lines(ids, board, {i: known[i].get("pin") for i in ids + controls}, [i for i in left if i not in controls], controls)
     print("\n".join(lines))
     passed = all(r.get("passed") for r in cells)
     _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines)
