@@ -103,16 +103,19 @@ def main(argv):
         git("init", "-q", src)
         git("remote", "add", "origin", pin["repo"], cwd=src)
         git("sparse-checkout", "set", "--no-cone", *[sparse_pattern(p) for p in paths], cwd=src)
-        for attempt in (1, 2):
+        # The checkout fetches the files' contents (--filter=blob:none), so it can meet the network's failures too: both
+        # are tried again, and the last failure says why.
+        for attempt in (1, 2, 3):
             try:
                 git("fetch", "-q", "--no-tags", "--depth", "1", "--filter=blob:none", "origin", pin["commit"], cwd=src)
+                git("checkout", "-q", "--detach", pin["commit"], cwd=src)
                 break
             except subprocess.CalledProcessError as e:
-                if attempt == 2:
-                    raise SystemExit("fetch_hs: fetch failed: %s" % (e.stderr or "").strip()[-300:])
-                say("fetch failed once; trying again in 15 seconds")
-                time.sleep(15)
-        git("checkout", "-q", "--detach", pin["commit"], cwd=src)
+                why = (e.stderr or "").strip()[-300:]
+                if attempt == 3:
+                    raise SystemExit("fetch_hs: fetch failed three times: %s" % why)
+                say("fetch failed (%s); trying again in %d seconds" % (why, 15 * attempt))
+                time.sleep(15 * attempt)
         head = git("rev-parse", "HEAD", cwd=src).strip()
         if head != pin["commit"]:
             raise SystemExit("fetch_hs: HEAD is %s, not the pinned %s" % (head, pin["commit"]))
