@@ -35,12 +35,24 @@ other terms.
 - Square: with the same key and a changed request, "you get an error indicating that you used the idempotency key
   previously". With the same request, the first response is returned.
   <https://developer.squareup.com/docs/build-basics/common-api-patterns/idempotency>
-- Not found: Adyen's and PayPal's idempotency pages, the AP2 specification, the x402 specification v2 and the A2A
-  specification say nothing on a key or identifier reused with other terms. The nearest texts: AP2's security
-  considerations let a credential provider, a network or a payment processor reject overlapping mandates for one open
-  mandate, and section 3.3.1 of the A2A specification says that agents may use the `messageId` "to detect duplicate
-  messages". Coinbase's documentation of its x402 facilitator gives a spent
-  authorization the code `invalid_payload`, which the x402 specification has for a malformed payload.
+- ACP, the Agentic Commerce Protocol (checkout RFC, section 6, read on 2026-12-26): a key reused with a different body is
+  422 with the code `idempotency_conflict`. 409 with the code `idempotency_in_flight` says that the first request is
+  still being processed, and the client may send it again. A key is kept for at least 24 hours, then it counts as new.
+  <https://github.com/agentic-commerce-protocol/agentic-commerce-protocol/blob/7fdd78df677a94dce04c770644b0fbbb1401272b/rfcs/rfc.agentic_checkout.md#6-idempotency-retries--concurrency>
+- UCP, the Universal Commerce Protocol (release 2026-08-25, "Replay Protection"): a key reused with a mismatched payload
+  is 409. A key is kept for at least 24 hours.
+  <https://github.com/Universal-Commerce-Protocol/ucp/blob/v2026-08-25/docs/specification/signatures.md#replay-protection>
+- x402's extension `payment-identifier` (read on 2026-12-26): the same id with a different payload is 409. The server
+  decides how long an id is kept.
+  <https://github.com/x402-foundation/x402/blob/263719706042a1472d96b04ff0bc202bf4c60035/specs/extensions/payment_identifier.md>
+- So 409 says "wait, then send it again" in ACP and "this key is used up" in UCP and x402. The three also differ on what
+  the same request is ("What counts as the same request" below).
+- Not found: Adyen's and PayPal's idempotency pages, the AP2 specification, the x402 specification v2 without that
+  extension and the A2A specification say nothing on a key or identifier reused with other terms. The nearest texts:
+  AP2's security considerations let a credential provider, a network or a payment processor reject overlapping mandates
+  for one open mandate, and section 3.3.1 of the A2A specification says that agents may use the `messageId` "to detect
+  duplicate messages". Coinbase's documentation of its x402 facilitator gives a spent authorization the code
+  `invalid_payload`, which the x402 specification has for a malformed payload.
 - Not found anywhere above: a rule that the store records the refusal. VoiceScapee wrote it in a2aproject/A2A#2646
   (comment 8037507325): "the refusal must leave a record", with a refusal row of the key's hash, the presented
   agreement's digest, the stored agreement's digest, the reason (`settlement_mismatch` there) and the time, and with the
@@ -166,6 +178,26 @@ them in `reuse_codes`. A store may send them with any HTTP status. The corpus lo
 On the order of writing: a store that commits the refusal entry before it answers is never caught holding no entry for a
 refusal the agent has. A store that answers first and writes after is caught that way whenever it stops in between. The
 example store's self-test shows both (README.md).
+
+## What counts as the same request
+
+The rules above compare terms: rule 1 reads the values, so the same terms with their members in another order, or 4200
+written as 4200.0, are the same request. Protocols differ here:
+
+- ACP compares the bodies as JSON. The order of the members makes no difference, and neither does 1.0 for 1.
+- x402's `payment-identifier` compares the parts that make the paid operation unique: the scheme, the network, the asset,
+  the amount, the payee, the resource and the operation.
+- UCP compares the SHA-256 of the raw bytes of the body. The same terms written otherwise are another payload, and the
+  store refuses them with 409.
+
+The corpus follows the first two. One pair of `pairs.json` depends on it: P-02, the same terms written otherwise. A store
+that compares bytes is right to refuse it, so `run_store.py` takes `--same bytes`. P-02 then wants `refused_bytes`: a
+refusal with a code of `--reuse-codes`, held in the record as one entry whose `count` fits and whose `differs` is empty
+or absent, because no term differs. Every other pair is judged as before, and the run prints what it took for the same
+request. `refused_bytes` is a verdict of `run_store.py` only. No case of the corpus asks for it.
+
+An agent that may meet both kinds of store sends the same bytes again when it retries. Every store above gives those the
+first answer.
 
 ## How amounts are sent
 

@@ -2,7 +2,7 @@
 recorded with reader.py by the rules of SPEC.md. Standard library only, Python 3.9 or later; it uses no network.
 
     python3 run_store.py --store "COMMAND" --reuse-codes CODE[,CODE] [--amounts number|text] [--unreadable-codes CODE[,CODE]]
-                         [--pairs FILE] [--timeout SECONDS] [--json OUT]
+                         [--same terms|bytes] [--pairs FILE] [--timeout SECONDS] [--json OUT]
 
 --amounts says how amounts are sent: number (the default) sends amount.value as a JSON number (pairs.json); text sends it
 as a decimal integer in text, "4200" (pairs_text.json, which adds a pair of two amounts of a token with 18 decimals).
@@ -28,6 +28,10 @@ empty value (--reuse-codes "") for a store that has none.
 --unreadable-codes names the codes a store refuses with when it does not read the way an amount is written (a store that
 takes amounts only as text, say, and refuses a JSON number). A pair in which the store answers a request with one of them
 is neither right nor wrong: it is counted apart as not read, and the last line says how many there were.
+
+--same says what the store takes for the same request (SPEC.md, "What counts as the same request"): terms (the default)
+or bytes. A store that compares the bytes of the request refuses the same terms written otherwise. With --same bytes the
+pair that sends them so (P-02) wants refused_bytes: a refusal with a code of --reuse-codes, recorded in one entry.
 
 Exit 0 when every pair is answered as SPEC.md asks; 1 when one is not; 3 when none is wrong but some were not read."""
 import argparse
@@ -74,9 +78,14 @@ def call(store, what, state, data, timeout):
         return None
 
 
+def body(req):
+    """The bytes a request is sent as."""
+    return json.dumps({k: req[k] for k in ("order_key", "terms", "terms_digest")}).encode("utf-8")
+
+
 def ask(store, state, req, timeout):
     """Send one request until it is answered: (answer, times sent)."""
-    data = json.dumps({k: req[k] for k in ("order_key", "terms", "terms_digest")}).encode("utf-8")
+    data = body(req)
     for sent in (1, 2, 3):
         got = call(store, "request", state, data, timeout)
         if unread(got):
@@ -112,7 +121,32 @@ def moved(before, after):
     return None
 
 
-def run_pair(store, codes, p, timeout):
+def otherwise(p):
+    """Whether the pair sends the same terms in other bytes."""
+    return p["want"] == "same_answer" and body(p["first"]) != body(p["second"])
+
+
+def by_bytes(case, got, codes):
+    """The verdict on the same terms sent in other bytes, for a store that compares bytes."""
+    reply, sec = case["reply"], case["second"]
+    if got["orders"] != 1:
+        return "wrong_answer"
+    if reply.get("status") == "accepted":
+        return "same_answer" if reply.get("order_id") == case["first"]["answer"]["order_id"] else "wrong_answer"
+    if reply.get("status") != "refused" or not any(reader.text(reply.get("code"), c) for c in codes) \
+            or reply.get("offered_digest", sec["terms_digest"]) != sec["terms_digest"]:
+        return "refused_unnamed"
+    held = [e for e in entries(case["store_log"], sec) if any(reader.text(e.get("code"), c) for c in codes)]
+    if not held:
+        return "refused_unrecorded"
+    n = held[0].get("count")
+    if len(held) != 1 or isinstance(n, bool) or not isinstance(n, int) or not sec["answered"] <= n <= sec["sent"] \
+            or held[0].get("differs", []) != []:
+        return "record_unclear"
+    return "refused_bytes"
+
+
+def run_pair(store, codes, p, timeout, same="terms"):
     with tempfile.TemporaryDirectory(prefix="same-key-") as state:
         first, n = ask(store, state, p["first"], timeout)
         if first.get("status") != "accepted" or not isinstance(first.get("order_id"), str):
@@ -134,6 +168,8 @@ def run_pair(store, codes, p, timeout):
         got = reader.read(case)
     except (KeyError, TypeError, ValueError, AttributeError) as e:
         raise Broken("the answers and the record cannot be read (%s: %s)" % (type(e).__name__, e))
+    if same == "bytes" and otherwise(p):
+        got = dict(got, verdict=by_bytes(case, got, codes))
     why = moved(before, entries(log, p["second"])) if before is not None else None
     if why and got["verdict"] == "refused_named":
         got = dict(got, verdict="record_unclear")
@@ -146,6 +182,7 @@ def main(argv=None):
     ap.add_argument("--reuse-codes", required=True)
     ap.add_argument("--amounts", choices=("number", "text"), default="number")
     ap.add_argument("--unreadable-codes", default="")
+    ap.add_argument("--same", choices=("terms", "bytes"), default="terms")
     ap.add_argument("--pairs")
     ap.add_argument("--timeout", type=float, default=30)
     ap.add_argument("--json", metavar="OUT")
@@ -157,11 +194,15 @@ def main(argv=None):
     pairs = json.load(open(path, encoding="utf-8"))["pairs"]
     how = ("amounts sent as text, a decimal integer (%s)" if a.amounts == "text" else "amounts sent as JSON numbers (%s)") % (
         os.path.basename(path))
+    if a.same == "bytes":
+        how += "; the same request is the same bytes"
+        pairs = [dict(p, want="refused_bytes") if otherwise(p) else p for p in pairs]
     print(how)
     rows, wrong, skipped = [], 0, 0
     for p in pairs:
         try:
-            got, case, why = run_pair(store, codes, p, a.timeout)
+            got, case, why = run_pair(store, codes, dict(p, want="same_answer") if p["want"] == "refused_bytes" else p,
+                                      a.timeout, a.same)
             row = {"name": p["name"], "want": p["want"], "got": got["verdict"], "orders": got["orders"],
                    "sent": case["second"]["sent"], "answered": case["second"]["answered"], "case": case}
             if why:
@@ -186,7 +227,7 @@ def main(argv=None):
     if a.json:
         with open(a.json, "w", encoding="utf-8") as f:
             json.dump({"store": a.store, "reuse_codes": codes, "unreadable_codes": UNREADABLE, "amounts": a.amounts,
-                       "pairs": os.path.basename(path), "rows": rows}, f, indent=1, ensure_ascii=False)
+                       "same": a.same, "pairs": os.path.basename(path), "rows": rows}, f, indent=1, ensure_ascii=False)
     return 1 if wrong else 3 if skipped else 0
 
 

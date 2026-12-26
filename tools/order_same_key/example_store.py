@@ -2,7 +2,7 @@
 3.9 or later. It writes a refusal to its record, and commits it, before it answers. The same terms sent again are
 refused from the same entry: its count goes up, its at stays the time of the first refusal, and last_at is the latest.
 
-    python3 example_store.py [--code-only] [--in-progress] [--text-only] [--wrong NAME] [--die-once POINT] request STATE_DIR   one request on stdin, the answer on stdout
+    python3 example_store.py [--code-only] [--in-progress] [--text-only] [--raw-bytes] [--wrong NAME] [--die-once POINT] request STATE_DIR   one request on stdin, the answer on stdout
     python3 example_store.py log STATE_DIR                                          the store's record, as SPEC.md writes it
 
 --wrong NAME makes one of the plausible wrong stores that run_store.py must catch:
@@ -28,9 +28,12 @@ The store compares amounts as they come, as text or as numbers (SPEC.md, "How am
 --in-progress keeps a new order "in progress" for 0.3 s before it answers, and answers any request for the key in that
 time with {"status": "refused", "code": "in_progress"} (the IETF draft's 409); run_race.py --busy-codes in_progress
 sends those again.
+--raw-bytes takes only the same bytes for the same request (SPEC.md, "What counts as the same request"): it refuses the
+same terms written otherwise, with its reuse code, and records that no term differs (run_store.py --same bytes).
 --code-only refuses with the code and nothing else (SPEC.md asks for no more).
 --die-once POINT stops the process once, at the first refusal in STATE_DIR: before-record or after-record.
 Its reuse code is key_reused."""
+import hashlib
 import json
 import os
 import sqlite3
@@ -90,6 +93,7 @@ def db(state):
     c.execute("CREATE TABLE IF NOT EXISTS orders (order_key TEXT PRIMARY KEY, terms TEXT, digest TEXT, answer TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS refusals (order_key TEXT, offered_digest TEXT, previous_digest TEXT, code TEXT,"
               " differs TEXT, count INTEGER, at TEXT, last_at TEXT, PRIMARY KEY (order_key, offered_digest))")
+    c.execute("CREATE TABLE IF NOT EXISTS bodies (order_key TEXT PRIMARY KEY, sha256 TEXT)")
     c.execute("CREATE TABLE IF NOT EXISTS loose (order_key TEXT, offered_digest TEXT, previous_digest TEXT, code TEXT,"
               " differs TEXT, count INTEGER, at TEXT, last_at TEXT)")
     return c
@@ -108,8 +112,9 @@ def say(answer):
     sys.stdout.flush()
 
 
-def request(state, wrong, point, code_only, in_progress=False, text_only=False):
-    req = json.load(sys.stdin)
+def request(state, wrong, point, code_only, in_progress=False, text_only=False, raw_bytes=False):
+    sent = sys.stdin.buffer.read()
+    req, sent = json.loads(sent.decode("utf-8")), hashlib.sha256(sent).hexdigest()
     key, terms, digest = req["order_key"], req["terms"], req["terms_digest"]
     v = get(terms, ("amount", "value"))
     if text_only and isinstance(v, (int, float)) and not isinstance(v, bool):
@@ -127,6 +132,7 @@ def request(state, wrong, point, code_only, in_progress=False, text_only=False):
     if row is None:
         n = c.execute("SELECT COUNT(*) FROM orders").fetchone()[0] + 2001
         answer = {"status": "accepted", "order_id": "o-%d" % n}
+        c.execute("INSERT INTO bodies VALUES (?, ?)", (key, sent))
         if in_progress:
             c.execute("INSERT INTO orders VALUES (?, ?, ?, NULL)", (key, json.dumps(terms), digest))
             c.execute("COMMIT")
@@ -143,7 +149,8 @@ def request(state, wrong, point, code_only, in_progress=False, text_only=False):
     if wrong == "text-as-double":
         held, terms = as_double(held), as_double(terms)
     diff = differing(held, terms, wrong == "items-only", wrong in ("double-amounts", "text-as-double"))
-    if not diff or wrong == "first-answer":
+    other = raw_bytes and c.execute("SELECT sha256 FROM bodies WHERE order_key = ?", (key,)).fetchone()[0] != sent
+    if not (diff or other) or wrong == "first-answer":
         c.execute("COMMIT")
         return say(first)
     code = "failed" if wrong == "unnamed" else "key_reused"
@@ -210,8 +217,9 @@ def log(state):
 def main(argv):
     wrong = point = None
     flags = set()
-    while argv[:1] in (["--wrong"], ["--die-once"], ["--code-only"], ["--in-progress"], ["--text-only"]) and len(argv) >= 2:
-        if argv[0] in ("--code-only", "--in-progress", "--text-only"):
+    while argv[:1] in (["--wrong"], ["--die-once"], ["--code-only"], ["--in-progress"], ["--text-only"], ["--raw-bytes"]) \
+            and len(argv) >= 2:
+        if argv[0] in ("--code-only", "--in-progress", "--text-only", "--raw-bytes"):
             flags.add(argv[0])
             argv = argv[1:]
             continue
@@ -225,7 +233,8 @@ def main(argv):
         print(__doc__, file=sys.stderr)
         return 2
     if argv[0] == "request":
-        request(argv[1], wrong, point, "--code-only" in flags, "--in-progress" in flags, "--text-only" in flags)
+        request(argv[1], wrong, point, "--code-only" in flags, "--in-progress" in flags, "--text-only" in flags,
+                "--raw-bytes" in flags)
     else:
         log(argv[1])
     return 0
