@@ -713,14 +713,14 @@
    }
   },
   {
-   "about": "x402: the client uses the same id again.",
+   "about": "x402: the client uses the same id again. But the text does not say how long the server keeps it, so not before that is known.",
    "case": {
     "answer": null,
     "where": "x402/payment-identifier"
    },
    "name": "SA-39-x402-id-lost",
    "want": {
-    "may_send": "same_key",
+    "may_send": "no",
     "means": "no_answer"
    }
   },
@@ -1200,7 +1200,7 @@
    }
   },
   {
-   "about": "A 401 never follows a settlement.",
+   "about": "A 401 never follows a settlement. The same credential goes again only while its challenge has not expired.",
    "case": {
     "answer": {
      "body": null,
@@ -1211,7 +1211,7 @@
    },
    "name": "SA-62-mpp-401",
    "want": {
-    "may_send": "same_key",
+    "may_send": "no",
     "means": "not_taken"
    }
   },
@@ -1416,6 +1416,110 @@
    "want": {
     "may_send": "no",
     "means": "unclear"
+   }
+  },
+  {
+   "about": "The server still keeps the id, and the authorization is still valid: the same request again.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered",
+     "still_valid"
+    ],
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-74-x402-id-lost-known",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The authorization is still valid, but nobody knows whether the server kept the id.",
+   "case": {
+    "answer": null,
+    "known": [
+     "still_valid"
+    ],
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-75-x402-id-lost-valid-only",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The server kept the id, but the authorization may have expired.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered"
+    ],
+    "where": "x402/payment-identifier"
+   },
+   "name": "SA-76-x402-id-lost-remembered-only",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The challenge has not expired: the same credential again.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 401
+    },
+    "known": [
+     "still_valid"
+    ],
+    "where": "mpp/core"
+   },
+   "name": "SA-77-mpp-401-valid",
+   "want": {
+    "may_send": "same_key",
+    "means": "not_taken"
+   }
+  },
+  {
+   "about": "That the server remembers says nothing about the challenge.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 401
+    },
+    "known": [
+     "remembered"
+    ],
+    "where": "mpp/core"
+   },
+   "name": "SA-78-mpp-401-remembered-only",
+   "want": {
+    "may_send": "no",
+    "means": "not_taken"
+   }
+  },
+  {
+   "about": "Knowing both opens nothing where the text says stop.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 409
+    },
+    "known": [
+     "remembered",
+     "still_valid"
+    ],
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-79-ucp-409-known",
+   "want": {
+    "may_send": "no",
+    "means": "key_used_elsewhere"
    }
   }
  ],

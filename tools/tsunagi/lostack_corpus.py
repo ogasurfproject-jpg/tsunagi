@@ -42,7 +42,7 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56,
-           "order-forgotten-key-v0": 26, "order-second-answer-v0": 73}
+           "order-forgotten-key-v0": 26, "order-second-answer-v0": 79}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
@@ -52,7 +52,7 @@ FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
          "order-forgotten-key-v0": ("order-forgotten-key-v0.json",
                                     "17c7409be83456207c3e831cd806abc3842b255ab9d1473d467dc8083dc8471f"),
          "order-second-answer-v0": ("order-second-answer-v0.json",
-                                    "932027b548c483311fd78d16af0b5906f571dba6d5b78ef7f04be3492cdb3786")}
+                                    "e7e81f912820e37bd2214caf07229cb5a18e0bb28f6f38e477622858d576d7ec")}
 # order-lost-ack-v0 has the schema hs-tsunagi-lost-ack-corpus-v0, and so on
 SCHEMA = {n: "hs-tsunagi-%s-corpus-v0" % n[len("order-"):-len("-v0")] for n in CORPORA}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about

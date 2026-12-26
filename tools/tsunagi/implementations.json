@@ -2091,7 +2091,7 @@
             "@out"
           ],
           "parse": "batch_lostack_referee",
-          "total": 73
+          "total": 79
         }
       ]
     },
@@ -2114,7 +2114,7 @@
             "@out"
           ],
           "parse": "batch_lostack_referee",
-          "total": 73
+          "total": 79
         }
       ]
     },

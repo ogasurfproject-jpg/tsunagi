@@ -23,7 +23,7 @@ rest on the same lines.
 
 ## Inputs
 
-A case is `{where, answer}`.
+A case is `{where, answer}`, and may hold `known`.
 
 - `where` is one of the 14 places, for example `acp/checkout/http` or `ucp/checkout/mcp`. The same status means different
   things in different places, so an answer without its place cannot be read.
@@ -32,6 +32,9 @@ A case is `{where, answer}`.
   JSON that came back, or null. Over MCP it is the JSON-RPC answer. For `x402/settle` it is the settlement response, taken
   out of its header where it came in one. For `ap2/receipt` it is the payload of the receipt, after its signature has been
   checked; this corpus checks no signature.
+- `known` lists what the agent knows and the answer does not show. `remembered`: the store still keeps what it did under this
+  key, because the time it promises has not passed or because it says so. `still_valid`: the payment authorization or
+  challenge inside the request has not expired. Without `known`, neither is known.
 
 ## Rules
 
@@ -51,6 +54,12 @@ The answer for a case is `{means, may_send}`.
 `next` is the step that follows, and `may_send` says what it lets the agent send for the same order: `no`, `same_key` (the
 identical request under the same key), `after_wait` (the same, later) or `new` (a new attempt, which is a new decision to
 buy).
+
+Two rules have `if_known` as well: another step, and what the agent has to know before it takes that step. After a lost
+answer the x402 text lets a client send the same id again, but it does not say how long a server keeps one. So the rule says
+`ask_first`, and `send_same` only when `remembered` and `still_valid` are both known. `next` by itself is always the careful
+step, for somebody who reads nothing else. (fed8eb-arch pointed out in aaif/wg-agentic-commerce#17 that this condition stood
+in a note, where no program reads it.)
 
 When no rule fits, the answer is `unclear` and the agent sends nothing.
 
@@ -86,6 +95,6 @@ A reader that takes a batch, `[{"name", "case"}]`, and writes `{name: {means, ma
 
 ## What a pass shows
 
-That the reader, on these 73 cases, keeps the meanings of one status apart by protocol, reads the code where the protocol
+That the reader, on these 79 cases, keeps the meanings of one status apart by protocol, reads the code where the protocol
 puts it, and lets nothing go out when a second order could come of it. It does not show that a store follows its protocol,
 nor that an agent does what its reader says, nor anything about answers this corpus does not contain.
