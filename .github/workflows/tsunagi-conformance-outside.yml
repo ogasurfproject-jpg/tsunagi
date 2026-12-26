@@ -6,9 +6,15 @@
 # setup first puts that repository, at the commit a nightly board scored (2026-12-07 for the A2A SDKs and VATE,
 # 2026-12-19 for TRACE), into a directory of this checkout and runs the repository's own
 # setup there (tools/tsunagi/selftest/fetch_at.py, which fetches a commit the way run_board.py does). The corpus, the
-# command and the scoring are the ones that repository's CI would use, with the directory named in the command. All must
-# pass. tsunagi-conformance-selftest covers this repository's own readers; this workflow runs when the reusable
-# workflow, ci_run.py, these adapters or this file change, and by hand.
+# command and the scoring are the ones that repository's CI would use, with the directory named in the command.
+#
+# Then the file an author copies when his repository already has a row (tools/tsunagi/README.md): row calls the reusable
+# workflow without a corpus or a command on every outside repository of the board, at the commit the last nightly board
+# ran, so that no author is the first to try it (tools/tsunagi/selftest/outside_rows.py). By hand it can take each
+# repository's default branch instead (at: head), which shows what its author would see today.
+#
+# All must pass. ci_run_test.py covers this repository's own readers; this workflow runs when the reusable workflow,
+# ci_run.py, these adapters or this file change, and by hand.
 name: tsunagi-conformance-outside
 
 on:
@@ -25,7 +31,15 @@ on:
       - "tools/tsunagi/adapters/trace_tests_anchor_batch.py"
       - "tools/tsunagi/adapters/trace_verify_cli_batch.py"
       - "tools/tsunagi/hs_pin.json"
+      - "tools/tsunagi/fetch_hs.py"
+      - "tools/tsunagi/requirements/board.txt"
   workflow_dispatch:
+    inputs:
+      at:
+        description: "board: the commits the last nightly board ran; head: each repository's default branch now"
+        type: choice
+        options: [board, head]
+        default: board
 
 permissions:
   contents: read
@@ -113,8 +127,35 @@ jobs:
       sparse-checkout: |
         /tools/tsunagi/selftest/
 
+  # Every outside repository with a row on the board, called the way its own file would call it: no corpus, no command.
+  rows:
+    runs-on: ubuntu-24.04
+    outputs:
+      rows: ${{ steps.rows.outputs.rows }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - id: rows
+        env:
+          AT: ${{ inputs.at || 'board' }}
+        run: python3 -I tools/tsunagi/selftest/outside_rows.py --at "$AT" >> "$GITHUB_OUTPUT"
+
+  row:
+    needs: rows
+    name: row (${{ matrix.name }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include: ${{ fromJSON(needs.rows.outputs.rows) }}
+    uses: ./.github/workflows/tsunagi-conformance.yml
+    with:
+      row: ${{ matrix.row }}
+      repository: ${{ matrix.repository }}
+      ref: ${{ matrix.ref }}
+
   outside-passed:
-    needs: [a2a-python, a2a-python-s3, a2a-go, a2a-dotnet, vate-saved, trace-tests, trace-verify]
+    needs: [a2a-python, a2a-python-s3, a2a-go, a2a-dotnet, vate-saved, trace-tests, trace-verify, row]
     runs-on: ubuntu-24.04
     steps:
       - name: The outputs say what the jobs did
@@ -126,7 +167,8 @@ jobs:
           want = {"a2a-python": 5, "a2a-python-s3": 13, "a2a-go": 5, "a2a-dotnet": 5, "vate-saved": 3,
                   "trace-tests": 27, "trace-verify": 27}
           needs = json.loads(os.environ["NEEDS"])
-          bad = []
+          # every job of the matrix row passed, or this job would not run; one of them says here what a whole repository gave
+          bad = [] if (needs.get("row") or {}).get("result") == "success" else ["row"]
           for job, n in want.items():
               o = (needs.get(job) or {}).get("outputs") or {}
               print("%s: passed=%s %s/%s board %s" % (job, o.get("passed"), o.get("reproduced"), o.get("of"), o.get("board-sha256")))

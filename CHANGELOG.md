@@ -28,6 +28,14 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   apart, and they change no verdict. The core an older board names is still checked, by `board_core.py --named`.
 - `implementation_report.py` and `rederive.py` name a board run by its `board_sha256`, the value written inside
   `board.json`, instead of calling it the sha256 of `board.json`.
+- An author whose repository has a row on the board can run the same cells in his own CI with one workflow file and
+  nothing in it to fill in: `tsunagi-conformance.yml` called without inputs finds the rows that name the calling
+  repository and runs every cell of them on the commit under test, with the board's commands, corpora, readings and
+  toolchains. `row` names one row instead, `repository` and `ref` name another repository to test. `corpus` and `command`
+  are no longer required. `ci_run.py` does the same outside GitHub, and `ci_run.py workflow` prints the file.
+  `tsunagi-conformance-outside` calls it this way on every outside repository of the board.
+- The summary of a conformance run names the repository its corpora and referee come from. It still said
+  ogasurfproject-jpg/horizon-shield, where the board was until 2026-12-19, beside a commit of this repository.
 
 ## v0.2.0
 

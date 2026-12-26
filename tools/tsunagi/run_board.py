@@ -2089,6 +2089,8 @@ def to_md(board, hist=None):
          "Scored by: **board** means the board compared every answer the implementation wrote (a verdict signature, an "
          "approval, a crosswalk finding, canonical bytes) with the frozen expectations itself; **self** means the cell "
          "repeats the count the implementation printed.", "",
+         "Is one of these yours? One workflow file, with nothing in it to fill in, runs the same cells on every pull request "
+         "of your own repository: [how](../../tools/tsunagi/README.md#run-the-boards-referee-in-your-own-ci).", "",
          "| implementation | author | corpus | result | scored by | passing runs in a row | commit |", "|---|---|---|---|---|---|---|"]
     heads = board["implementations"]
     for r in board["runs"]:

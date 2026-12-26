@@ -1,5 +1,24 @@
 #!/usr/bin/env python3
-"""TSUNAGI in your own CI: run one implementation against one corpus, scored by the nightly board's own code.
+"""TSUNAGI in your own CI: run your implementation, scored by the nightly board's own code.
+
+Your repository already has a row on the board. Its commands, corpora and readings are then written down already:
+
+    python3 tools/tsunagi/ci_run.py --impl-dir /path/to/your/checkout
+    python3 tools/tsunagi/ci_run.py --impl-dir /path/to/your/checkout --row <the id of one row>
+    python3 tools/tsunagi/ci_run.py rows
+    python3 tools/tsunagi/ci_run.py workflow
+
+This runs every cell of your rows on your checkout, with what implementations.json states for them at the commit of
+this repository you run: the commands, setups, corpora, readings and scoring of the nightly board, which runs the
+commit of your repository it fetched instead. Without --row the rows are those that name your repository (--repo, else
+the origin of the checkout). A row that is pinned to one commit is left to the board, unless you name it or your
+repository has no other; it then runs on your checkout too, because the checkout is what is under test. Each row
+runs in its own copy of the checkout, as each has its own clone on the board. A row that names a control row is read only
+when the control passed, so the control runs too, on a clone at the commit pinned for it. rows lists the rows of the
+board, and workflow prints the file that does this on every push and pull request of your repository, with nothing in it
+to fill in.
+
+One corpus and your own command, with no row on the board:
 
     python3 tools/tsunagi/ci_run.py list
     python3 tools/tsunagi/ci_run.py --corpus erc8404-rvr-canonical-json-v0 \
@@ -9,7 +28,7 @@
     python3 tools/tsunagi/ci_run.py --corpus vate-nenrin-s3-crosswalk-v0 --mode saved \
         --records reference/third_party/nenrin/records --command "python3 crosswalk.py --out {out}" --impl-dir ...
 
-This writes a one-row implementations file for your checkout and runs run_board.py on it (--only, --local,
+Both write an implementations file for your checkout and run run_board.py on it (--only, --local,
 --no-differential, --implementations). The corpus, the referee, the guard that restores the corpora if a run changes
 them, and the scoring are therefore the board's own, at the commit of this repository you run. Your command gets the
 cases in {in} without their answers and writes its answers to {out}, in the shape the corpus's contract states
@@ -27,7 +46,8 @@ The VATE and NENRIN S3 crosswalk (vate-nenrin-s3-crosswalk-v0): your command wri
 compared with this repository's pinned expectations; as agreed in VATE #84, the tool's exit code is recorded but is not
 the result, for this corpus and for the A2A groups alike, as on the board.
 
-Exit 0 only when every case reproduces and the command exits 0 (for the two kinds above: when every case reproduces); 1 when it does not; 2 when the request is wrong or the
+Exit 0 only when every case reproduces and the command exits 0 (for the two kinds above: when every case reproduces;
+for your rows: when every cell passes, as the board says it); 1 when it does not; 2 when the request is wrong or the
 board itself could not run. In GitHub Actions it also writes the result to the job summary and to the step outputs
 passed, reproduced, of and board_sha256. The reusable workflow .github/workflows/tsunagi-conformance.yml runs it for you.
 
@@ -35,7 +55,7 @@ What a pass establishes and what it does not are the same as for a cell of the b
 reproduced these cases on this run. Not that the cases cover the specification, nor that the code is correct elsewhere.
 Nothing is sent anywhere; the result stays in your CI unless you publish it.
 """
-import argparse, json, os, secrets, shlex, subprocess, sys, tempfile
+import argparse, json, os, re, secrets, shlex, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROW_ID = "under-test"
@@ -180,8 +200,26 @@ def _summary_lines(corpus, row, impl, board):
              "| result | %s: %s of %s cases reproduced, scored by the board's referee |" % (res, row.get("reproduced", 0), row.get("expected_total")),
              "| your command exited | %s |" % row.get("exit", "did not run"),
              "| your commit | `%s` |" % (impl.get("commit") or "not recorded"),
-             "| corpus and referee | ogasurfproject-jpg/horizon-shield at `%s` |" % (board.get("repository_commit") or "not a git checkout"),
+             "| corpus and referee | %s |" % _board_commit(board),
              "| board.json sha256 | `%s` |" % board.get("board_sha256"), ""]
+    return lines + _what_went_wrong(row) + ["", LIMITS]
+
+
+LIMITS = ("A pass shows that this code, at this commit, reproduced these cases on this run. It does not show that the "
+          "cases cover the specification, or that the code is correct beyond them.")
+
+
+def _board_commit(board):
+    """Whose corpora and referee these were: this repository's commit, and the commit that HORIZON SHIELD's own vectors
+    were fetched at (hs_pin.json)."""
+    pin = json.load(open(os.path.join(HERE, "hs_pin.json"), encoding="utf-8"))["commit"]
+    return "ogasurfproject-jpg/tsunagi at `%s`, with the vectors of ogasurfproject-jpg/horizon-shield at `%s`" % (
+        board.get("repository_commit") or "not a git checkout", pin)
+
+
+def _what_went_wrong(row):
+    """The lines that say why one cell is not a pass; none for a cell that passed without a word."""
+    lines = []
     if row.get("status") == "not_run":
         lines.append("Not run: %s" % row.get("reason"))
     bad = [(k, v) for k, v in (row.get("per_vector") or {}).items() if not v.get("ok")]
@@ -194,9 +232,105 @@ def _summary_lines(corpus, row, impl, board):
     if row.get("stderr_tail"):
         lines += ["", "End of your command's output (stderr, then stdout, where it wrote both):", "", "```", row["stderr_tail"],
                   "```"]
-    lines += ["", "A pass shows that this code, at this commit, reproduced these cases on this run. It does not show that the "
-              "cases cover the specification, or that the code is correct beyond them."]
     return lines
+
+
+def _rows_summary_lines(ids, board, pins, left, controls=()):
+    """The summary of a run of whole rows: one line for each cell, then what went wrong in the cells that did not pass, and
+    in a control row that did not. A control row's own cells are not counted: it is not what is under test."""
+    cells = [r for r in board["runs"] if r.get("implementation") in ids]
+    ok = [r for r in cells if r.get("passed")]
+    heads = board.get("implementations") or {}
+    lines = ["### TSUNAGI: every cell of %s" % ", ".join(ids), "",
+             "| | |", "|---|---|",
+             "| result | %s: %d of %d cells, %d of %d cases reproduced |"
+             % ("**pass**" if len(ok) == len(cells) else "**not a pass**", len(ok), len(cells),
+                sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells)),
+             "| your commit | `%s` |" % ((heads.get(ids[0]) or {}).get("commit") or "not recorded"),
+             "| commands, corpora and referee | %s |" % _board_commit(board),
+             "| board.json sha256 | `%s` |" % board.get("board_sha256"), "",
+             "| row | corpus | result | cases | scored by | your command exited |", "|---|---|---|---|---|---|"]
+    for r in cells:
+        name = r["corpus"] + (", %s" % r["mode"] if r.get("mode_declared") else "")
+        if r.get("readings") and r["readings"] != ["*"]:
+            name += ", under " + " and ".join(r["readings"])
+        lines.append("| %s | %s | %s | %s of %s | %s | %s |" % (
+            r["implementation"], name, "pass" if r.get("passed") else "**not run**" if r.get("status") == "not_run" else "**not a pass**",
+            r.get("reproduced") or 0, r.get("expected_total"),
+            "the board" if r.get("scored_by") == "board" else "your own run's report", r.get("exit", "did not run")))
+    for i in ids:
+        if pins.get(i):
+            lines += ["", "The nightly board runs %s at the commit `%s` pinned in the row; this run is your checkout." % (i, pins[i])]
+    ctl = [r for r in board["runs"] if r.get("implementation") in controls]
+    for c in controls:
+        lines += ["", "Control row %s, the same program and inputs at the commit `%s` pinned for it, ran beside yours: %s."
+                  % (c, pins.get(c), "pass" if ctl and all(r.get("passed") for r in ctl if r["implementation"] == c) else "**not a pass**")]
+    if left:
+        lines += ["", "Left to the nightly board, which runs them at the commit pinned in the row: %s. To run one here, name it." % ", ".join(left)]
+    for r in cells + ctl:
+        if not r.get("passed"):
+            lines += ["", "#### %s, %s" % (r["implementation"], r["corpus"]), ""] + _what_went_wrong(r)
+    return lines + ["", LIMITS]
+
+
+def registry(path=""):
+    return json.load(open(path or os.path.join(HERE, "implementations.json"), encoding="utf-8"))
+
+
+def repo_key(url):
+    """owner/name in lower case, as GitHub compares them, from the address of a repository there; None for another."""
+    m = re.fullmatch(r"(?:https://github\.com/|git@github\.com:|ssh://git@github\.com/)([A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+?)(?:\.git)?/?", (url or "").strip())
+    return m.group(1).lower() if m else None
+
+
+def rows_of(spec, repo):
+    """(the ids of the rows that name this repository, those left to the board). A row pinned to one commit is left to
+    the board, unless the repository has no other."""
+    key = repo_key(repo)
+    mine = [i for i in spec["implementations"] if key and repo_key(i.get("repo")) == key]
+    free = [i["id"] for i in mine if not i.get("pin")]
+    return (free, [i["id"] for i in mine if i.get("pin")]) if free else ([i["id"] for i in mine], [])
+
+
+def controls_of(spec, ids):
+    """The control rows these rows name ("control" in the registry) and are not themselves. The board reads such a row only
+    when its control passed (run_board.py, control_gate), so a run of the row without the control would say nothing."""
+    known = {i["id"]: i for i in spec["implementations"]}
+    return sorted({known[i]["control"] for i in ids if known[i].get("control")} - set(ids))
+
+
+def rows_spec(spec, ids):
+    """What run_board.py needs to run these rows of the registry on a checkout. A row keeps its id, runs and readings and
+    loses its pin: the checkout is what is under test. Its control row comes along with its pin, to be cloned at that
+    commit and run, and a row whose vectors one of these reads (@vectors:<corpus>) comes along to be cloned for its files.
+    KeyError, with the id, when the registry has no such row."""
+    known = {i["id"]: i for i in spec["implementations"]}
+    rows = [{k: v for k, v in known[i].items() if k != "pin"} for i in ids] + [known[c] for c in controls_of(spec, ids)]
+    said = json.dumps([r["runs"] for r in rows])
+    more = [i for i in spec["implementations"]
+            if i not in rows and i["id"] not in ids and any(r.get("vectors") and "@vectors:" + r["corpus"] in said for r in i["runs"])]
+    return {"schema": spec["schema"], "implementations": rows + more, "pairs": []}
+
+
+WORKFLOW = """\
+# The cells of our row on the TSUNAGI board, on every push and pull request here, with the board's own commands, corpora
+# and scoring: https://github.com/ogasurfproject-jpg/tsunagi/blob/main/ops/tsunagi/BOARD.md
+# The job fails when one of them no longer passes. It reads no secret and sends nothing anywhere; the result is in the
+# job summary. What it runs is what tools/tsunagi/implementations.json states for %s at the commit below.
+name: tsunagi
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  tsunagi:
+    uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-conformance.yml@%s
+"""
+
+
+def workflow_file(commit, rid=""):
+    """The file that runs a repository's rows in its own CI, pinned to one commit of this repository. Nothing is left to
+    fill in: without a row it runs the rows that name the repository it is in."""
+    return WORKFLOW % (rid or "this repository", commit) + ("    with:\n      row: %s\n" % rid if rid else "")
 
 
 def print_setup_log(path):
@@ -215,29 +349,147 @@ def print_setup_log(path):
     sys.stdout.flush()
 
 
+def _outputs(passed, reproduced, of, board, lines):
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+            f.write("\n".join(lines) + "\n")
+    if os.environ.get("GITHUB_OUTPUT"):
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+            f.write("passed=%s\nreproduced=%s\nof=%s\nboard_sha256=%s\n"
+                    % ("true" if passed else "false", reproduced, of, board.get("board_sha256")))
+
+
+def run_rows(spec, dirs, out, controls=()):
+    """run_board.py on the rows of spec that dirs gives a checkout ({id: directory}), and on the control rows, which it
+    clones itself: board.json, or None when the board could not run, which is then on stderr."""
+    os.makedirs(out, exist_ok=True)
+    spec_path = os.path.join(out, "implementations-under-test.json")
+    with open(spec_path, "w", encoding="utf-8") as f:
+        json.dump(spec, f, indent=2)
+    setup_log = os.path.join(out, "setup-output.txt")
+    if os.path.lexists(setup_log):
+        os.remove(setup_log)
+    p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ",".join(list(dirs) + list(controls))]
+                       + [x for i, d in dirs.items() for x in ("--local", i + "=" + d)]
+                       + ["--no-differential", "--implementations", spec_path, "--setup-log", setup_log],
+                       capture_output=True, text=True)
+    print_setup_log(setup_log)
+    if p.returncode != 0:
+        print("the board could not run (exit %d):\n%s" % (p.returncode, (p.stderr or p.stdout)[-2000:]), file=sys.stderr)
+        return None
+    return json.load(open(os.path.join(out, "board.json"), encoding="utf-8"))
+
+
+def main_rows(o):
+    """Every cell of the rows this repository has on the board, or of the row --row names, on this checkout."""
+    said = [n for n in ("corpus", "command", "setup", "readings", "upstream", "mode", "records") if getattr(o, n)]
+    if o.cwd.strip("/") not in ("", "."):
+        said.append("cwd")
+    if said:
+        print("a row's commands, corpora, readings and directories are those of the board's registry; leave out --%s"
+              % ", --".join(said), file=sys.stderr)
+        return 2
+    impl = os.path.abspath(o.impl_dir)
+    if not os.path.isdir(impl):
+        print("--impl-dir %s is not a directory" % impl, file=sys.stderr)
+        return 2
+    spec, left = registry(o.implementations), []
+    known = {i["id"]: i for i in spec["implementations"]}
+    if o.row:
+        ids = [x.strip() for x in o.row.split(",") if x.strip()]
+        no = [i for i in ids if i not in known]
+        if no or not ids or len(set(ids)) != len(ids):
+            print("no row %s on the board at this commit, or one named twice. The rows: %s" % (
+                ", ".join(no) or repr(o.row), ", ".join(sorted(i for i in known if known[i].get("repo")))), file=sys.stderr)
+            return 2
+    else:
+        repo = o.repo
+        if not repo:
+            g = subprocess.run(["git", "-C", impl, "remote", "get-url", "origin"], capture_output=True, text=True)
+            repo = g.stdout.strip() if g.returncode == 0 else ""
+        ids, left = rows_of(spec, repo)
+        if not ids:
+            print("no row on the board names %s at this commit, so nothing ran. Name a row (--row, in the workflow row:), as a "
+                  "fork must; or give a corpus and your command (--corpus and --command); or add a row: "
+                  "https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/README.md#join"
+                  % (repo or "this checkout, whose repository is not known (--repo)"), file=sys.stderr)
+            return 2
+    only, controls = rows_spec(spec, ids), controls_of(spec, ids)
+    print("What runs, from tools/tsunagi/implementations.json (@impl is your checkout, @board this repository's")
+    print("tools/tsunagi, @hs the files fetched at the commit in hs_pin.json, @in and @out the cases and the answers):")
+    for i in only["implementations"][:len(ids) + len(controls)]:
+        for r in i["runs"]:
+            print("  %s, %s, in %s%s" % (i["id"], r["corpus"], r["cwd"], " (the control: a clone at %s)" % i["pin"] if i["id"] in controls else ""))
+            for k, name in (("setup", "setup"), ("cmd", "run")):
+                if r.get(k):
+                    print("    %s: %s" % (name, " ".join(shlex.quote(x) for x in r[k]).replace("\n", "\\n")))
+    sys.stdout.flush()
+    with tempfile.TemporaryDirectory(prefix="tsunagi-rows-") as t:
+        dirs = {}
+        for n, i in enumerate(ids):   # no row's setup is another's starting point, and none writes into your checkout
+            dirs[i] = os.path.join(t, str(n), os.path.basename(impl) or "impl")
+            shutil.copytree(impl, dirs[i], symlinks=True)
+        board = run_rows(only, dirs, os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")), controls)
+    if board is None:
+        return 2
+    cells = [r for r in board.get("runs", []) if r.get("implementation") in ids]
+    want = sum(len(known[i]["runs"]) for i in ids)
+    if len(cells) != want or not want:
+        print("the board wrote %d cells for these rows, expected %d" % (len(cells), want), file=sys.stderr)
+        return 2
+    lines = _rows_summary_lines(ids, board, {i: known[i].get("pin") for i in ids + controls}, [i for i in left if i not in controls], controls)
+    print("\n".join(lines))
+    passed = all(r.get("passed") for r in cells)
+    _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines)
+    return 0 if passed else 1
+
+
 def main(argv=None):
     a = list(sys.argv[1:] if argv is None else argv)
-    rb = board_module()
-    known = corpora(rb)
+    if a == ["rows"]:
+        for i in registry()["implementations"]:
+            if i.get("repo"):
+                print("%-52s %2d cells  %s%s" % (i["id"], len(i["runs"]), i["repo"], "  pinned" if i.get("pin") else ""))
+        return 0
+    if a[:1] == ["workflow"]:
+        rid = a[1] if len(a) > 1 else ""
+        if len(a) > 2 or (rid and rid not in {i["id"] for i in registry()["implementations"]}):
+            print("ci_run.py workflow, or ci_run.py workflow <the id of one row>; ci_run.py rows lists them", file=sys.stderr)
+            return 2
+        g = subprocess.run(["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True)
+        print(workflow_file(g.stdout.strip() if g.returncode == 0 else "<full commit sha>", rid), end="")
+        return 0
     if a[:1] == ["list"]:
+        known = corpora(board_module())
         for name in sorted(known):
             print("%-40s %3d cases  (%s)" % (name, known[name][1], known[name][0]))
         return 0
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0], formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--corpus", required=True)
-    ap.add_argument("--command", required=True, help='your command, with {in} and {out}, for example "python3 reader.py {in} {out}"')
+    ap.add_argument("--row", default="", help="the id of a row of the board (ci_run.py rows): run every cell of it on your checkout "
+                                              "(default, without --corpus: the rows that name your repository)")
+    ap.add_argument("--corpus", default="")
+    ap.add_argument("--command", default="", help='your command, with {in} and {out}, for example "python3 reader.py {in} {out}"')
     ap.add_argument("--impl-dir", required=True, help="your checkout")
     ap.add_argument("--cwd", default="", help="where to run the command, relative to --impl-dir (default: --impl-dir)")
     ap.add_argument("--setup", default="", help="a command to run first in the same directory, for example to install dependencies")
     ap.add_argument("--author", default="")
-    ap.add_argument("--repo", default="")
+    ap.add_argument("--repo", default="", help="your repository's address (default, for your rows: the origin of --impl-dir)")
     ap.add_argument("--language", default="")
     ap.add_argument("--out", default="", help="where run_board.py writes board.json and BOARD.md (default: a temporary directory)")
     ap.add_argument("--readings", default="", help="A2A groups: the readings your code follows, comma separated")
     ap.add_argument("--upstream", default="", help="A2A groups: your own frozen copy of the group, relative to --impl-dir")
     ap.add_argument("--mode", default="", help="the crosswalk: saved or rerun")
     ap.add_argument("--records", default="", help="the crosswalk: the NENRIN records your checkout compared, relative to --impl-dir")
+    ap.add_argument("--implementations", default="", help="your rows: read them from this file (default: the registry beside this script)")
     o = ap.parse_args(a)
+    if o.row or not (o.corpus or o.command):
+        return main_rows(o)
+    if not (o.corpus and o.command):
+        print("--corpus and --command go together (ci_run.py list names the corpora); without both, the rows that name your "
+              "repository run", file=sys.stderr)
+        return 2
+    rb = board_module()
+    known = corpora(rb)
     if o.corpus not in known:
         print("unknown corpus %r. Corpora a single row can be scored on: %s" % (o.corpus, ", ".join(sorted(known))), file=sys.stderr)
         return 2
@@ -270,23 +522,10 @@ def main(argv=None):
         return 2
     row = build_row(o.corpus, kind, total, cmd, o.setup or None, o.cwd, o.author, o.repo, o.language,
                     readings, o.upstream or None, o.mode or None, o.records or None)
-    out = os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-"))
-    os.makedirs(out, exist_ok=True)
-    spec_path = os.path.join(out, "implementations-under-test.json")
-    with open(spec_path, "w", encoding="utf-8") as f:
-        json.dump({"schema": "hs-tsunagi-implementations-v1", "implementations": [row], "pairs": []}, f, indent=2)
-    setup_log = os.path.join(out, "setup-output.txt")
-    if os.path.lexists(setup_log):
-        os.remove(setup_log)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ROW_ID,
-                        "--local", ROW_ID + "=" + impl, "--no-differential", "--implementations", spec_path,
-                        "--setup-log", setup_log],
-                       capture_output=True, text=True)
-    print_setup_log(setup_log)
-    if p.returncode != 0:
-        print("the board could not run (exit %d):\n%s" % (p.returncode, (p.stderr or p.stdout)[-2000:]), file=sys.stderr)
+    board = run_rows({"schema": "hs-tsunagi-implementations-v1", "implementations": [row], "pairs": []}, {ROW_ID: impl},
+                     os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")))
+    if board is None:
         return 2
-    board = json.load(open(os.path.join(out, "board.json"), encoding="utf-8"))
     runs = [r for r in board.get("runs", []) if r.get("implementation") == ROW_ID]
     if len(runs) != 1:
         print("the board wrote %d rows for this run, expected 1" % len(runs), file=sys.stderr)
@@ -296,13 +535,7 @@ def main(argv=None):
     lines = _summary_lines(o.corpus, r, impl_head, board)
     print("\n".join(lines))
     passed = bool(r.get("passed"))
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
-            f.write("\n".join(lines) + "\n")
-    if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
-            f.write("passed=%s\nreproduced=%s\nof=%s\nboard_sha256=%s\n"
-                    % ("true" if passed else "false", r.get("reproduced", 0), r.get("expected_total"), board.get("board_sha256")))
+    _outputs(passed, r.get("reproduced", 0), r.get("expected_total"), board, lines)
     return 0 if passed else 1
 
 
