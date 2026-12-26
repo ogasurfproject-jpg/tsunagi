@@ -3089,6 +3089,16 @@
           "parse": "expectation_lines",
           "total": 12
         }
+      ],
+      "own_ci": [
+        {
+          "corpus": "nomos-trust-chain-verifier/test-vectors (the author's own)",
+          "workflow": "https://github.com/AgentNOMOS/nomos-trust-chain-verifier/blob/main/.github/workflows/tsunagi.yml",
+          "board_commit": "e29cfc8afc78e77b6b7c88dcd5465e0848c78c78",
+          "run": "https://github.com/AgentNOMOS/nomos-trust-chain-verifier/actions/runs/51976148139",
+          "result": "12/12",
+          "named": "2026-12-26"
+        }
       ]
     },
     {
