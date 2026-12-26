@@ -68,7 +68,10 @@ answer (`result`) beside the expected value (`want`).
   recorded when a key came back with the same terms or other ones (`tools/order_same_key/SPEC.md`; the answer is
   `{"verdict", "orders"}`). A running store can be put to the same question with `tools/order_same_key/run_store.py`.
   Since 2026-12-26 also `order-forgotten-key-v0`, 26 cases of a lost confirmation at a store that may have forgotten the
-  key (`tools/order_forgotten_key/SPEC.md`; the answer is `{"state", "orders", "resend"}`).
+  key (`tools/order_forgotten_key/SPEC.md`; the answer is `{"state", "orders", "resend"}`). Since 2026-12-27 also
+  `order-second-answer-v0`, 73 answers to an order that an agent had sent before, where one status means different things in
+  ACP, UCP, AP2, x402, MPP and the IETF idempotency key draft (`tools/order_second_answer/SPEC.md`; the answer is
+  `{"means", "may_send"}`). The meanings are data there, `rules.json`, each with the lines of the text it rests on.
 - **Refereed by the board, receipts** (`"parse": "batch_receipt_referee"`): `x402-delivered-resource-v0`, the
   delivered-resource x402 payment receipt of babyblueviper1/invinoveritas as recorded, and eleven copies of it changed one
   way each, and `x402-delivered-resource-v1`, the same and two more copies the receipt's author asked for, pinned in

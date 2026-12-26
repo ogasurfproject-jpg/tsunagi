@@ -2072,6 +2072,53 @@
       ]
     },
     {
+      "id": "hs-order-second-answer-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-second-answer-v0 (tools/order_second_answer/reader.py) and of the rules beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-answer-v0",
+          "cwd": "@hs/tools/order_second_answer",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 73
+        }
+      ]
+    },
+    {
+      "id": "hs-order-second-answer-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-second-answer-v0 (tools/order_second_answer/reader.mjs) and of the rules beside it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-answer-v0",
+          "cwd": "@hs/tools/order_second_answer",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 73
+        }
+      ]
+    },
+    {
       "id": "babyblueviper1-invinoveritas-receipt-check",
       "ours": false,
       "author": "babyblueviper1",

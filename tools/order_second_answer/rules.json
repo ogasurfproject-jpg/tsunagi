@@ -1,0 +1,1358 @@
+{
+ "schema": "order-second-answer-rules-v0",
+ "as_of": "2026-12-26",
+ "where": {
+  "acp/checkout/http": "ACP, Agentic Checkout over HTTP",
+  "acp/checkout/mcp": "ACP, Agentic Checkout as MCP tools",
+  "acp/delegate-payment/http": "ACP, Delegate Payment",
+  "acp/delegate-authentication/http": "ACP, Delegate Authentication",
+  "ucp/checkout/http": "UCP, Checkout over REST",
+  "ucp/checkout/mcp": "UCP, Checkout as MCP tools",
+  "x402/payment-identifier": "x402, a request that carries a payment identifier",
+  "x402/settle": "x402, a settlement response (the body of /settle, or the PAYMENT-RESPONSE header decoded)",
+  "x402/batch-settlement-svm": "x402, the batch settlement scheme on Solana, a settlement response",
+  "mpp/core": "MPP, a paid request under the core text",
+  "mpp/card-charge": "MPP, the card charge method",
+  "mpp/nearintents-session": "MPP, the NEAR Intents session method",
+  "ap2/receipt": "AP2, the payload of a mandate receipt whose signature has been checked",
+  "ietf/idempotency-key-09": "Any service that follows draft-ietf-httpapi-idempotency-key-header-09"
+ },
+ "means": {
+  "answered": "A normal answer. If the first request was finished, this is its answer again.",
+  "first_answer": "The answer to the first request, given again, and it says so.",
+  "still_running": "The first request is still being worked on.",
+  "key_used_elsewhere": "This key belongs to a request that the other side reads as a different one.",
+  "key_missing": "The request carried no key, and nothing was done.",
+  "already_taken": "A request with this id is running or done. This is not its answer.",
+  "attempt_failed": "The earlier attempt was processed and failed.",
+  "rejected": "The other side refused, in a receipt it signed.",
+  "not_taken": "Refused before anything was taken.",
+  "unconfirmed": "The payment may or may not have gone through.",
+  "spent_or_unknown": "The challenge was used before, or the server does not know it.",
+  "no_answer": "Nothing came back.",
+  "unclear": "The text does not say what this means, or it says two things."
+ },
+ "next": {
+  "use": "Read this as the answer to your request.",
+  "send_same": "Send the identical request again under the same key.",
+  "wait_then_send_same": "Wait (Retry-After, when it is there), then send the identical request again under the same key.",
+  "ask_first": "Send nothing that could have an effect. Find out what became of the first request.",
+  "stop": "Do not send this request again, under this key or a new one. Compare it with what you sent first. If it is the same order, ask what became of the first request.",
+  "start_over": "Nothing is outstanding. A new attempt is a new purchase decision, with its own key, challenge or mandate.",
+  "hold": "Send nothing, and wait for word about the first request."
+ },
+ "may_send": {
+  "use": "no",
+  "send_same": "same_key",
+  "wait_then_send_same": "after_wait",
+  "ask_first": "no",
+  "stop": "no",
+  "start_over": "new",
+  "hold": "no"
+ },
+ "rules": [
+  {
+   "id": "acp-key-missing",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     400
+    ],
+    "code": [
+     "idempotency_key_required"
+    ]
+   },
+   "means": "key_missing",
+   "next": "send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-errors"
+   ],
+   "note": "Add the key, then send."
+  },
+  {
+   "id": "acp-conflict",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     422
+    ],
+    "code": [
+     "idempotency_conflict"
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "text",
+   "sources": [
+    "acp-errors"
+   ]
+  },
+  {
+   "id": "acp-running",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     409
+    ],
+    "code": [
+     "idempotency_in_flight"
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-errors"
+   ]
+  },
+  {
+   "id": "acp-replayed",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ],
+    "header": [
+     "idempotent-replayed",
+     "true"
+    ]
+   },
+   "means": "first_answer",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-replay"
+   ]
+  },
+  {
+   "id": "acp-answered",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-replay"
+   ],
+   "note": "The header that marks a replay is a SHOULD."
+  },
+  {
+   "id": "acp-5xx",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "5xx"
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-5xx",
+    "acp-read"
+   ],
+   "note": "The same key runs again after a 5xx. If the first request took the payment before it failed, it could be taken twice."
+  },
+  {
+   "id": "acp-lost",
+   "where": [
+    "acp/checkout/http"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-read"
+   ]
+  },
+  {
+   "id": "acp-mcp-key-missing",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "code": [
+     "idempotency_key_required"
+    ]
+   },
+   "means": "key_missing",
+   "next": "send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-errors",
+    "acp-mcp"
+   ],
+   "note": "Add meta.idempotency_key, then send."
+  },
+  {
+   "id": "acp-mcp-conflict",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "code": [
+     "idempotency_conflict"
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "text",
+   "sources": [
+    "acp-errors",
+    "acp-mcp"
+   ]
+  },
+  {
+   "id": "acp-mcp-running",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "code": [
+     "idempotency_in_flight"
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-errors",
+    "acp-mcp"
+   ]
+  },
+  {
+   "id": "acp-mcp-answered",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "has": [
+     "result"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-replay"
+   ]
+  },
+  {
+   "id": "acp-mcp-lost",
+   "where": [
+    "acp/checkout/mcp"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-read"
+   ]
+  },
+  {
+   "id": "acp-pay-key-missing",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     400
+    ],
+    "code": [
+     "idempotency_key_required"
+    ]
+   },
+   "means": "key_missing",
+   "next": "send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-pay-errors"
+   ],
+   "note": "Add the key, then send."
+  },
+  {
+   "id": "acp-pay-conflict",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     422,
+     409
+    ],
+    "code": [
+     "idempotency_conflict"
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "text",
+   "sources": [
+    "acp-pay-errors",
+    "acp-pay-conflict"
+   ],
+   "note": "Section 5.4 pairs this code with 422, section 2.6 with 409. The code decides."
+  },
+  {
+   "id": "acp-pay-running",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     409
+    ],
+    "code": [
+     "idempotency_in_flight"
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "text",
+   "sources": [
+    "acp-pay-errors"
+   ]
+  },
+  {
+   "id": "acp-pay-replayed",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ],
+    "header": [
+     "idempotent-replayed",
+     "true"
+    ]
+   },
+   "means": "first_answer",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-pay-replay"
+   ]
+  },
+  {
+   "id": "acp-pay-answered",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-pay-replay"
+   ]
+  },
+  {
+   "id": "acp-pay-5xx",
+   "where": [
+    "acp/delegate-payment/http"
+   ],
+   "when": {
+    "status": [
+     "5xx"
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "acp-pay-5xx"
+   ]
+  },
+  {
+   "id": "acp-auth-conflict",
+   "where": [
+    "acp/delegate-authentication/http"
+   ],
+   "when": {
+    "status": [
+     409
+    ],
+    "code": [
+     "idempotency_conflict"
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "reading",
+   "sources": [
+    "acp-auth"
+   ],
+   "note": "The older pairing, a 409 where Checkout has a 422: agentic-commerce-protocol#342."
+  },
+  {
+   "id": "acp-auth-answered",
+   "where": [
+    "acp/delegate-authentication/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "acp-auth"
+   ]
+  },
+  {
+   "id": "ucp-conflict",
+   "where": [
+    "ucp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "reading",
+   "sources": [
+    "ucp-keys",
+    "ucp-same",
+    "ucp-errors"
+   ],
+   "note": "The same order written out again, with its members in another order, gets this answer too."
+  },
+  {
+   "id": "ucp-storage",
+   "where": [
+    "ucp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     503
+    ]
+   },
+   "means": "not_taken",
+   "next": "wait_then_send_same",
+   "next_from": "reading",
+   "sources": [
+    "ucp-keys",
+    "ucp-errors"
+   ]
+  },
+  {
+   "id": "ucp-in-progress",
+   "where": [
+    "ucp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ],
+    "body": {
+     "status": "complete_in_progress"
+    }
+   },
+   "means": "still_running",
+   "next": "ask_first",
+   "next_from": "text",
+   "sources": [
+    "ucp-running"
+   ],
+   "note": "Ask Get Checkout. Complete Checkout is not for polling."
+  },
+  {
+   "id": "ucp-answered",
+   "where": [
+    "ucp/checkout/http"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "ucp-keys"
+   ],
+   "note": "UCP does not mark a replay."
+  },
+  {
+   "id": "ucp-lost",
+   "where": [
+    "ucp/checkout/http",
+    "ucp/checkout/mcp"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "text",
+   "sources": [
+    "ucp-lost"
+   ],
+   "note": "Get Checkout first. If it does not settle it, the identical request with the same key, never with a new one."
+  },
+  {
+   "id": "ucp-mcp-409",
+   "where": [
+    "ucp/checkout/mcp"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "ucp-same",
+    "ucp-errors"
+   ],
+   "note": "By the text a changed payload. But the body holds the JSON-RPC id, which a retry has to change, so the same order gets this answer as well: Universal-Commerce-Protocol/ucp#664, pull request 782."
+  },
+  {
+   "id": "ucp-mcp-answered",
+   "where": [
+    "ucp/checkout/mcp"
+   ],
+   "when": {
+    "has": [
+     "result"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "ucp-keys"
+   ]
+  },
+  {
+   "id": "x402-id-conflict",
+   "where": [
+    "x402/payment-identifier"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "reading",
+   "sources": [
+    "x402-id"
+   ]
+  },
+  {
+   "id": "x402-id-answered",
+   "where": [
+    "x402/payment-identifier"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "x402-id"
+   ]
+  },
+  {
+   "id": "x402-id-lost",
+   "where": [
+    "x402/payment-identifier"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "send_same",
+   "next_from": "text",
+   "sources": [
+    "x402-client",
+    "x402-id"
+   ],
+   "note": "Only as long as the server keeps the id, and the text does not say how long that is."
+  },
+  {
+   "id": "x402-pending",
+   "where": [
+    "x402/settle",
+    "x402/batch-settlement-svm"
+   ],
+   "when": {
+    "body": {
+     "success": false,
+     "errorReason": "settlement_pending"
+    },
+    "filled": [
+     "transaction",
+     "network"
+    ]
+   },
+   "means": "unconfirmed",
+   "next": "ask_first",
+   "next_from": "text",
+   "sources": [
+    "x402-pending"
+   ],
+   "note": "Look the transaction up on its network."
+  },
+  {
+   "id": "x402-settled",
+   "where": [
+    "x402/settle",
+    "x402/batch-settlement-svm"
+   ],
+   "when": {
+    "body": {
+     "success": true
+    },
+    "filled": [
+     "transaction",
+     "network"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "x402-response"
+   ]
+  },
+  {
+   "id": "x402-duplicate",
+   "where": [
+    "x402/batch-settlement-svm"
+   ],
+   "when": {
+    "body": {
+     "success": false,
+     "errorReason": "duplicate_settlement"
+    }
+   },
+   "means": "already_taken",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "x402-batch"
+   ]
+  },
+  {
+   "id": "mpp-used",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     402
+    ],
+    "problem": [
+     "invalid-challenge"
+    ]
+   },
+   "means": "spent_or_unknown",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "mpp-used"
+   ],
+   "note": "The answer brings a fresh challenge. Paying it before the first payment is settled can pay twice."
+  },
+  {
+   "id": "mpp-401",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     401
+    ]
+   },
+   "means": "not_taken",
+   "next": "send_same",
+   "next_from": "text",
+   "sources": [
+    "mpp-401"
+   ],
+   "note": "Refresh the other authentication, and send the same payment credential while its challenge has not expired."
+  },
+  {
+   "id": "mpp-403",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     403
+    ]
+   },
+   "means": "unconfirmed",
+   "next": "ask_first",
+   "next_from": "text",
+   "sources": [
+    "mpp-403"
+   ]
+  },
+  {
+   "id": "mpp-gone",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     404,
+     410
+    ]
+   },
+   "means": "not_taken",
+   "next": "stop",
+   "next_from": "reading",
+   "sources": [
+    "mpp-gone"
+   ],
+   "note": "The resource is gone, and the payment was not settled."
+  },
+  {
+   "id": "mpp-card-failed",
+   "where": [
+    "mpp/card-charge"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "attempt_failed",
+   "next": "start_over",
+   "next_from": "reading",
+   "sources": [
+    "mpp-card"
+   ],
+   "note": "The third meaning of 409. Under discussion in tempoxyz/mpp-specs#330."
+  },
+  {
+   "id": "mpp-near-running",
+   "where": [
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "reading",
+   "sources": [
+    "mpp-near"
+   ]
+  },
+  {
+   "id": "mpp-near-conflict",
+   "where": [
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     400
+    ],
+    "problem": [
+     "bad-request"
+    ]
+   },
+   "means": "unclear",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "mpp-near"
+   ],
+   "note": "A used key with another request, or any other bad request: the problem type is the same."
+  },
+  {
+   "id": "mpp-answered",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "mpp-key"
+   ]
+  },
+  {
+   "id": "mpp-lost",
+   "where": [
+    "mpp/core",
+    "mpp/card-charge",
+    "mpp/nearintents-session"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "ask_first",
+   "next_from": "reading",
+   "sources": [
+    "mpp-key",
+    "mpp-used"
+   ],
+   "note": "Under the same Idempotency-Key the first answer comes again, but only if the server takes that header, and it need not."
+  },
+  {
+   "id": "ap2-rejected",
+   "where": [
+    "ap2/receipt"
+   ],
+   "when": {
+    "body_any": [
+     {
+      "result": "error"
+     },
+     {
+      "status": "Error"
+     }
+    ]
+   },
+   "means": "rejected",
+   "next": "start_over",
+   "next_from": "text",
+   "sources": [
+    "ap2-receipt",
+    "ap2-schema",
+    "ap2-one"
+   ],
+   "note": "The text calls the field result, the schema calls it status."
+  },
+  {
+   "id": "ap2-accepted",
+   "where": [
+    "ap2/receipt"
+   ],
+   "when": {
+    "body_any": [
+     {
+      "result": "success"
+     },
+     {
+      "status": "Success"
+     }
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "ap2-receipt",
+    "ap2-schema"
+   ]
+  },
+  {
+   "id": "ap2-no-receipt",
+   "where": [
+    "ap2/receipt"
+   ],
+   "when": {
+    "no_answer": true
+   },
+   "means": "no_answer",
+   "next": "hold",
+   "next_from": "text",
+   "sources": [
+    "ap2-one"
+   ]
+  },
+  {
+   "id": "ietf-running",
+   "where": [
+    "ietf/idempotency-key-09"
+   ],
+   "when": {
+    "status": [
+     409
+    ]
+   },
+   "means": "still_running",
+   "next": "wait_then_send_same",
+   "next_from": "text",
+   "sources": [
+    "ietf-errors-409",
+    "ietf-retry"
+   ]
+  },
+  {
+   "id": "ietf-conflict",
+   "where": [
+    "ietf/idempotency-key-09"
+   ],
+   "when": {
+    "status": [
+     422
+    ]
+   },
+   "means": "key_used_elsewhere",
+   "next": "stop",
+   "next_from": "reading",
+   "sources": [
+    "ietf-errors-422",
+    "ietf-retry"
+   ],
+   "note": "A service may use 422 for other mistakes in a request as well."
+  },
+  {
+   "id": "ietf-answered",
+   "where": [
+    "ietf/idempotency-key-09"
+   ],
+   "when": {
+    "status": [
+     "2xx"
+    ]
+   },
+   "means": "answered",
+   "next": "use",
+   "next_from": "text",
+   "sources": [
+    "ietf-done"
+   ]
+  }
+ ],
+ "otherwise": {
+  "means": "unclear",
+  "next": "ask_first"
+ },
+ "otherwise_at": {
+  "ap2/receipt": {
+   "means": "unclear",
+   "next": "hold"
+  }
+ },
+ "sources": {
+  "acp-5xx": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.agentic_checkout.md",
+   "lines": [
+    299,
+    302
+   ],
+   "first": "### 6.5 Server Error Caching",
+   "last": "as a **fresh request**"
+  },
+  "acp-auth": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_authentication.md",
+   "lines": [
+    203,
+    211
+   ],
+   "first": "## 7. Idempotency & Retries",
+   "last": "\"code\": \"idempotency_conflict\""
+  },
+  "acp-errors": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.agentic_checkout.md",
+   "lines": [
+    271,
+    279
+   ],
+   "first": "### 6.4 Error Responses",
+   "last": "| `idempotency_in_flight` | Yes"
+  },
+  "acp-mcp": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "docs/mcp-binding.md",
+   "lines": [
+    175,
+    177
+   ],
+   "first": "useful error semantics are in ACP's `Error` object",
+   "last": "JSON-RPC error code. Clients that display"
+  },
+  "acp-pay-5xx": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_payment.md",
+   "lines": [
+    253,
+    256
+   ],
+   "first": "### 5.5 Server Error Caching",
+   "last": "as a **fresh request**"
+  },
+  "acp-pay-conflict": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_payment.md",
+   "lines": [
+    72,
+    72
+   ],
+   "first": "- `409` idempotency conflict",
+   "last": "- `409` idempotency conflict"
+  },
+  "acp-pay-errors": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_payment.md",
+   "lines": [
+    225,
+    233
+   ],
+   "first": "### 5.4 Error Responses",
+   "last": "| `idempotency_in_flight` | Yes"
+  },
+  "acp-pay-replay": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.delegate_payment.md",
+   "lines": [
+    219,
+    222
+   ],
+   "first": "### 5.3 Replay Behavior",
+   "last": "header `Idempotent-Replayed: true`"
+  },
+  "acp-read": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.agentic_checkout.md",
+   "lines": [
+    45,
+    45
+   ],
+   "first": "3. **Retrieve**",
+   "last": "3. **Retrieve**"
+  },
+  "acp-replay": {
+   "repo": "agentic-commerce-protocol/agentic-commerce-protocol",
+   "commit": "7fdd78df677a94dce04c770644b0fbbb1401272b",
+   "path": "rfcs/rfc.agentic_checkout.md",
+   "lines": [
+    264,
+    267
+   ],
+   "first": "### 6.3 Replay Behavior",
+   "last": "header `Idempotent-Replayed: true`"
+  },
+  "ap2-one": {
+   "repo": "google-agentic-commerce/AP2",
+   "commit": "e1ea56db72a6385bce3e5c1112b3a56ce60acb43",
+   "path": "docs/ap2/specification.md",
+   "lines": [
+    237,
+    239
+   ],
+   "first": "Shopping Agents MUST NOT present any subsequent",
+   "last": "prevent an Agent approving multiple"
+  },
+  "ap2-receipt": {
+   "repo": "google-agentic-commerce/AP2",
+   "commit": "e1ea56db72a6385bce3e5c1112b3a56ce60acb43",
+   "path": "docs/ap2/agent_authorization.md",
+   "lines": [
+    496,
+    508
+   ],
+   "first": "Upon acceptance or rejection of the Mandate",
+   "last": "indicating the result of the action authorization"
+  },
+  "ap2-schema": {
+   "repo": "google-agentic-commerce/AP2",
+   "commit": "e1ea56db72a6385bce3e5c1112b3a56ce60acb43",
+   "path": "code/sdk/schemas/ap2/types/receipt_status.json",
+   "lines": [
+    7,
+    9
+   ],
+   "first": "\"enum\": [",
+   "last": "\"Error\""
+  },
+  "ietf-done": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    150,
+    150
+   ],
+   "first": "The request was retried after the original request completed",
+   "last": "The request was retried after the original request completed"
+  },
+  "ietf-errors-409": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    204,
+    204
+   ],
+   "first": "If the request is retried, while the original request",
+   "last": "If the request is retried, while the original request"
+  },
+  "ietf-errors-422": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    181,
+    181
+   ],
+   "first": "If there is an attempt to reuse an idempotency key",
+   "last": "If there is an attempt to reuse an idempotency key"
+  },
+  "ietf-retry": {
+   "repo": "ietf-wg-httpapi/idempotency",
+   "commit": "67864a221b7a59435d19b61f15a395a0031b02b8",
+   "path": "draft-ietf-httpapi-idempotency-key-header.md",
+   "lines": [
+    226,
+    226
+   ],
+   "first": "Clients MUST correct the requests (with the exception of 409",
+   "last": "Clients MUST correct the requests (with the exception of 409"
+  },
+  "mpp-401": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    328,
+    333
+   ],
+   "first": "A 401 never follows settlement",
+   "last": "challenge has not expired. This lets a client"
+  },
+  "mpp-403": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    341,
+    343
+   ],
+   "first": "A 403 does not by itself tell the client",
+   "last": "credential to recover from a 403"
+  },
+  "mpp-card": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/card/draft-card-charge-00.md",
+   "lines": [
+    622,
+    628
+   ],
+   "first": "Replay behavior:",
+   "last": "HTTP 409 Conflict."
+  },
+  "mpp-gone": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    187,
+    189
+   ],
+   "first": "When a Credential passes validation but the resource no longer exists",
+   "last": "respond 404 or 410 without a Challenge"
+  },
+  "mpp-key": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    1168,
+    1172
+   ],
+   "first": "For non-idempotent methods (POST, PUT, DELETE)",
+   "last": "successful request without re-executing"
+  },
+  "mpp-near": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/methods/nearintents/draft-nearintents-session-00.md",
+   "lines": [
+    1196,
+    1198
+   ],
+   "first": "finds an `in progress` record MUST NOT execute",
+   "last": "HTTP 409 Conflict. A reuse of the key"
+  },
+  "mpp-used": {
+   "repo": "tempoxyz/mpp-specs",
+   "commit": "79040523362718e3c864c9465b7725e985406e73",
+   "path": "specs/core/draft-httpauth-payment-01.md",
+   "lines": [
+    175,
+    175
+   ],
+   "first": "| Unknown or already-used challenge `id`",
+   "last": "| Unknown or already-used challenge `id`"
+  },
+  "ucp-errors": {
+   "repo": "Universal-Commerce-Protocol/ucp",
+   "commit": "7358f35d075dcd28e4a4898d528c2897965160bf",
+   "path": "docs/specification/overview/index.md",
+   "lines": [
+    1156,
+    1170
+   ],
+   "first": "**Protocol Errors:**",
+   "last": "responses."
+  },
+  "ucp-keys": {
+   "repo": "Universal-Commerce-Protocol/ucp",
+   "commit": "7358f35d075dcd28e4a4898d528c2897965160bf",
+   "path": "docs/specification/signatures.md",
+   "lines": [
+    842,
+    851
+   ],
+   "first": "**Idempotency Key Requirements:**",
+   "last": "**On storage failure**"
+  },
+  "ucp-lost": {
+   "repo": "Universal-Commerce-Protocol/ucp",
+   "commit": "7358f35d075dcd28e4a4898d528c2897965160bf",
+   "path": "docs/specification/shopping/checkout/index.md",
+   "lines": [
+    1122,
+    1128
+   ],
+   "first": "The Platform **MUST NOT** use Complete Checkout to poll",
+   "last": "key. The Platform **MUST NOT** use a new idempotency key"
+  },
+  "ucp-running": {
+   "repo": "Universal-Commerce-Protocol/ucp",
+   "commit": "7358f35d075dcd28e4a4898d528c2897965160bf",
+   "path": "docs/specification/shopping/checkout/index.md",
+   "lines": [
+    437,
+    445
+   ],
+   "first": "`complete_in_progress` means Complete Checkout was accepted",
+   "last": "| Complete Checkout | The Platform **MUST NOT** start"
+  },
+  "ucp-same": {
+   "repo": "Universal-Commerce-Protocol/ucp",
+   "commit": "7358f35d075dcd28e4a4898d528c2897965160bf",
+   "path": "docs/specification/signatures.md",
+   "lines": [
+    853,
+    864
+   ],
+   "first": "**Payload Matching:** Businesses",
+   "last": "other change to the request body."
+  },
+  "x402-batch": {
+   "repo": "x402-foundation/x402",
+   "commit": "263719706042a1472d96b04ff0bc202bf4c60035",
+   "path": "specs/schemes/batch-settlement/scheme_batch_settlement_svm.md",
+   "lines": [
+    1870,
+    1875
+   ],
+   "first": "replay defense. Reuse of a running or completed",
+   "last": "a lost response SHOULD use the payment identifier extension."
+  },
+  "x402-client": {
+   "repo": "x402-foundation/x402",
+   "commit": "263719706042a1472d96b04ff0bc202bf4c60035",
+   "path": "specs/extensions/payment_identifier.md",
+   "lines": [
+    121,
+    121
+   ],
+   "first": "- **Client**: Generates unique `id`",
+   "last": "- **Client**: Generates unique `id`"
+  },
+  "x402-id": {
+   "repo": "x402-foundation/x402",
+   "commit": "263719706042a1472d96b04ff0bc202bf4c60035",
+   "path": "specs/extensions/payment_identifier.md",
+   "lines": [
+    80,
+    87
+   ],
+   "first": "## Idempotency Behavior",
+   "last": "Return 400 Bad Request"
+  },
+  "x402-pending": {
+   "repo": "x402-foundation/x402",
+   "commit": "263719706042a1472d96b04ff0bc202bf4c60035",
+   "path": "specs/x402-specification-v2.md",
+   "lines": [
+    613,
+    613
+   ],
+   "first": "- **`settlement_pending`**",
+   "last": "- **`settlement_pending`**"
+  },
+  "x402-response": {
+   "repo": "x402-foundation/x402",
+   "commit": "263719706042a1472d96b04ff0bc202bf4c60035",
+   "path": "specs/x402-specification-v2.md",
+   "lines": [
+    225,
+    250
+   ],
+   "first": "### 5.3 SettlementResponse Schema",
+   "last": "| `transaction` | `string`"
+  }
+ }
+}

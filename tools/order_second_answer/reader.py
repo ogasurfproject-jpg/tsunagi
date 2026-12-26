@@ -1,0 +1,123 @@
+"""What an answer to a repeated order means, and what the agent does next (SPEC.md beside this file). Python 3.9+, nothing
+to install.
+
+    python3 reader.py WHERE ANSWER.json          one answer; ANSWER.json holds {"status", "headers", "body"}, or null
+    python3 reader.py --where                    the places the rules know
+    python3 reader.py --batch IN.json OUT.json   IN is [{"name", "case": {"where", "answer"}}], OUT is {name: answer}
+"""
+import json
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+with open(os.path.join(HERE, "rules.json"), encoding="utf-8") as _f:
+    RULES = json.load(_f)
+
+
+def same(a, b):
+    """JSON equality for text, true and false. A number is neither, so 1 is not true."""
+    return type(a) is type(b) and a == b
+
+
+def code_of(where, body):
+    """The error code: in the body over HTTP, in error.data of the JSON-RPC answer over MCP."""
+    if where.endswith("/mcp"):
+        error = body.get("error")
+        body = error.get("data") if isinstance(error, dict) else None
+    code = body.get("code") if isinstance(body, dict) else None
+    return code if isinstance(code, str) else None
+
+
+def fits(when, where, answer):
+    if "no_answer" in when:
+        return answer is None
+    if not isinstance(answer, dict):
+        return False
+    status, headers = answer.get("status"), answer.get("headers")
+    if isinstance(status, float) and status.is_integer():
+        status = int(status)   # JSON does not tell 409 from 409.0
+    body = answer["body"] if isinstance(answer.get("body"), dict) else {}
+    if "status" in when:
+        if isinstance(status, bool) or not isinstance(status, int):
+            return False
+        if not any(status // 100 == int(s[0]) if isinstance(s, str) else status == s for s in when["status"]):
+            return False
+    if "header" in when:
+        name, value = when["header"]
+        got = [v for k, v in headers.items() if k.lower() == name] if isinstance(headers, dict) else []
+        if len(got) != 1 or not isinstance(got[0], str) or got[0].strip(" \t").lower() != value:
+            return False
+    if "code" in when and code_of(where, body) not in when["code"]:
+        return False
+    if "problem" in when:
+        kind = body.get("type")
+        if not isinstance(kind, str) or kind.rsplit("/", 1)[-1] not in when["problem"]:
+            return False
+    if "has" in when and not all(isinstance(body.get(k), dict) for k in when["has"]):
+        return False
+    if "filled" in when and not all(isinstance(body.get(k), str) and body[k] for k in when["filled"]):
+        return False
+    if "body" in when and not all(same(body.get(k), v) for k, v in when["body"].items()):
+        return False
+    if "body_any" in when and sum(all(same(body.get(k), v) for k, v in one.items()) for one in when["body_any"]) == 0:
+        return False
+    return True
+
+
+def read(where, answer, rules=RULES):
+    """{"means", "next", "may_send", "rule"}: the first rule that fits. rule is None when none does."""
+    if not isinstance(where, str) or where not in rules["where"]:
+        raise ValueError("no such place: %r" % (where,))
+    for r in rules["rules"]:
+        if where in r["where"] and fits(r["when"], where, answer):
+            return {"means": r["means"], "next": r["next"], "may_send": rules["may_send"][r["next"]], "rule": r["id"]}
+    a = rules["otherwise_at"].get(where, rules["otherwise"])
+    return {"means": a["means"], "next": a["next"], "may_send": rules["may_send"][a["next"]], "rule": None}
+
+
+def explain(where, answer):
+    a = read(where, answer)
+    r = next((r for r in RULES["rules"] if r["id"] == a["rule"]), None)
+    lines = [RULES["where"][where], "means:  %s. %s" % (a["means"], RULES["means"][a["means"]]),
+             "next:   %s. %s" % (a["next"], RULES["next"][a["next"]])]
+    if r is None:
+        return "\n".join(lines + ["No rule fits this answer."])
+    if "note" in r:
+        lines.append("note:   " + r["note"])
+    lines.append("The next step is %s." % ("in the text" if r["next_from"] == "text" else "this project's reading; the text does not give one"))
+    for s in r["sources"]:
+        s = RULES["sources"][s]
+        lines.append("source: https://github.com/%s/blob/%s/%s?plain=1#L%d-L%d" % (s["repo"], s["commit"], s["path"], *s["lines"]))
+    return "\n".join(lines)
+
+
+def main(argv):
+    if argv == ["--where"]:
+        print("\n".join("%-34s %s" % kv for kv in RULES["where"].items()))
+        return 0
+    if argv[:1] == ["--batch"] and len(argv) == 3:
+        with open(argv[1], encoding="utf-8") as f:
+            batch = json.load(f)
+        out = {}
+        for b in batch:
+            try:
+                a = read(b["case"]["where"], b["case"]["answer"])
+                out[b["name"]] = {"means": a["means"], "may_send": a["may_send"]}
+            except Exception as e:   # one malformed case does not take the others with it
+                out[b["name"]] = {"error": "%s: %s" % (type(e).__name__, e)}
+        with open(argv[2], "w", encoding="utf-8") as f:
+            json.dump(out, f, indent=1, sort_keys=True)
+        return 0
+    if len(argv) == 2 and not argv[0].startswith("--"):
+        if argv[0] not in RULES["where"]:
+            print("no such place: %s. python3 reader.py --where lists them." % argv[0], file=sys.stderr)
+            return 2
+        with open(argv[1], encoding="utf-8") as f:
+            print(explain(argv[0], json.load(f)))
+        return 0
+    print(__doc__, file=sys.stderr)
+    return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv[1:]))

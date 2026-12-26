@@ -88,6 +88,7 @@ def main():
     second(lc)
     same_key(lc)
     forgotten_key(lc)
+    second_answer(lc)
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
 
@@ -193,6 +194,41 @@ def forgotten_key(lc):
         e = s["per_vector"][list(change)[0]]
         check("forgotten key: " + what,
               s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
+
+
+
+def second_answer(lc):
+    """order-second-answer-v0, what came back for an order the agent had sent before (tools/order_second_answer)."""
+    name, total, where = "order-second-answer-v0", 73, os.path.join(ROOT, "tools", "order_second_answer")
+    cases, batch = lc.load(name)
+    check("second answer: the corpus loads with 73 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("second answer: the corpus's own self-test passes (tools/order_second_answer/selftest.py)", r.returncode == 0,
+          r.stdout + r.stderr)
+    with open(os.path.join(where, "rules.json"), encoding="utf-8") as f:
+        check("second answer: the referee knows the words the rules explain", set(json.load(f)["means"]) == set(lc.MEANS_WORDS))
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("second answer: the %s reader reproduces 73 of 73" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    acp, ucp = "SA-01-acp-409", "SA-02-ucp-409"
+    s = lc.score(name, cases, dict(cases), total)
+    check("second answer: right answers score 73 of 73, and a cell reads means/may_send",
+          s["reproduced"] == total and s["per_vector"][acp]["result"] == "still_running/after_wait")
+    for what, change, why in (
+            ("reading UCP's 409 as ACP's is a miss", {ucp: dict(cases[acp])}, None),
+            ("the right meaning with a request that may not go out is a miss", {ucp: dict(cases[ucp], may_send="same_key")}, None),
+            ("an answer with orders in it is a miss", {ucp: dict(cases[ucp], orders=1)}, "not {means, may_send}"),
+            ("a meaning no text has is a miss", {ucp: dict(cases[ucp], means="placed")}, "means is not one of answered"),
+            ("a may_send that is a list is a miss, not an exception", {ucp: dict(cases[ucp], may_send=["no"])}, "may_send is not")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][ucp]
+        check("second answer: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
 
 
 if __name__ == "__main__":
