@@ -26,8 +26,11 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - New: `tools/order_second_answer/rules.json`, what the answer to a repeated order means in ACP, UCP, AP2, x402, MPP and the
   IETF idempotency key draft, as data that an agent can read: 48 rules for 14 places, each with the lines of the text it
   rests on at a pinned commit. A `409` has three meanings there. `check_sources.py --head` says which of those lines have
-  changed since. With it the corpus `order-second-answer-v0` (73 cases, refereed by the board with the order corpora), two
-  readers and a self-test.
+  changed since. With it the corpus `order-second-answer-v0` (79 cases, refereed by the board with the order corpora), two
+  readers and a self-test. The first version, of the same night, had 73 cases and let an x402 request with a payment identifier and
+  a credential after an MPP `401` go out again without asking whether the server still keeps the id and whether the payment
+  inside has expired. That stood in a note only. It is now `if_known` in the rule, and `next` alone is on the safe side.
+  fed8eb-arch found it in aaif/wg-agentic-commerce#17.
 - New: `tools/approved_completion/`, a small seller written from the text of ACP SEP #325 (completion against the session the
   buyer approved), 34 wrong sellers with one rule left out each, and 13 further cases. The proposal's 32 cases let 14 of the
   34 through; with the 13 none.
