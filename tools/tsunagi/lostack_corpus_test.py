@@ -89,6 +89,7 @@ def main():
     same_key(lc)
     forgotten_key(lc)
     second_answer(lc)
+    approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
 
@@ -229,6 +230,37 @@ def second_answer(lc):
         s = lc.score(name, cases, dict(cases, **change), total)
         e = s["per_vector"][ucp]
         check("second answer: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
+
+
+LET_THROUGH = (
+    "6.2 compares only the revision, not approved_purchase, on the same key",
+    "6.2 compares only approved_purchase, not the revision",
+    "6.9 a recorded 409 is not kept: the same key runs again",
+    "4.4.1 the update carried by complete is dropped",
+    "4.4.1 checks run before the update carried by complete",
+    "4.4.1 the currency is not compared",
+    "4.4.1 only the amount going up is refused",
+    "4.4.1 an update that changes nothing ends the hold",
+    "4.4.1 the hold ignores the expiry of a mandate",
+    "4.4.1 the checks are skipped on the complete with authentication_result",
+    "4.4 while held, a complete without a result is treated as new",
+    "6.9 the approved snapshot is not kept",
+    "6.9 the refusal record leaves both revisions out",
+    "4.4.1 the 409 comes without the current session",
+)
+
+
+def approved_completion():
+    """The seller for ACP SEP #325 and the further cases beside it (tools/approved_completion). The proposal's own file is not
+    copied here, so this runs offline on the further cases only."""
+    where = os.path.join(ROOT, "tools", "approved_completion")
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "more_cases.json"], cwd=where, capture_output=True, text=True)
+    check("approved completion: the seller follows the 13 further cases", r.returncode == 0 and r.stdout.endswith("13 of 13\n"),
+          r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "more_cases.json"], cwd=where, capture_output=True, text=True)
+    left = [line for line in r.stdout.splitlines() if line.startswith("caught")]
+    check("approved completion: the further cases catch the 14 wrong sellers the proposal's file lets through",
+          all(any(name in line for line in left) for name in LET_THROUGH), r.stdout + r.stderr)
 
 
 if __name__ == "__main__":
