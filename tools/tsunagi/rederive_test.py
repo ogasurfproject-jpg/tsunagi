@@ -77,6 +77,25 @@ t("other bytes printed by a run, the same answers: same, with no mismatch, and e
   and all(x["rederived"] == "5" * 64 for x in vc["outputs_differ"]) and BC.core_sha256(clk, "hs-tsunagi-board-core-v1") != BC.core_sha256(board, "hs-tsunagi-board-core-v1"))
 t("...and the summary says so, outside the verdict", "Outside the core, and no part of the verdict" in RD.md(vc) and "Cells that differ" not in RD.md(vc)
   and "Outside the core" not in RD.md(v1))
+# On 2026-12-26 the author of the verdict record vectors tagged a newer draft. The night before had no such tag, and its board
+# made again said "differs" in two cells, with every answer the same.
+tag = copy.deepcopy(again)
+two = [r for r in tag["runs"] if isinstance(r.get("per_vector"), dict)][:2]
+two[0]["newer_tag"], two[1]["tag_check"] = "draft-x-05 exists", "the repository's tags could not be read: OSError"
+vn = RD.verdict(board, tag, "a" * 40, "b" * 40)
+t("a tag that came after the night, or tags that cannot be read today: same, and each such note listed apart",
+  vn["verdict"] == "same" and vn["core"] == vn["board_core_sha256"] and vn["mismatches"] == []
+  and [(x["cell"], x["path"], x["board"], x["rederived"]) for x in vn["notes_differ"]]
+  == [("%s|%s" % (r["implementation"], r.get("corpus")), f, None, r[f]) for r, f in zip(two, ("newer_tag", "tag_check"))])
+t("...and the summary says so", "Taken from the night, and no part of the verdict" in RD.md(vn) and "Taken from the night" not in RD.md(v1))
+had = copy.deepcopy(board)
+next(r for r in had["runs"] if r["implementation"] == two[0]["implementation"] and r.get("corpus") == two[0].get("corpus"))["newer_tag"] = "draft-x-04 exists"
+vh = RD.verdict(had, again)
+t("a note the night had and today does not: same as well, and the core is the night's",
+  vh["verdict"] == "same" and vh["core"] == BC.core_sha256(had) != BC.core_sha256(board) and [x["rederived"] for x in vh["notes_differ"]] == [None])
+two[0]["per_vector"][sorted(two[0]["per_vector"])[0]]["ok"] = "no"
+vm = RD.verdict(board, tag)
+t("a note and an answer that differ: differs, and only the answer is a mismatch", vm["verdict"] == "differs" and len(vm["mismatches"]) == 1 and len(vm["notes_differ"]) == 2)
 t("the result names the definition of the core it used", v1["core_schema"] == BC.SCHEMA)
 
 one = copy.deepcopy(again)

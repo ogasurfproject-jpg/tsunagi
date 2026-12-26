@@ -21,6 +21,10 @@ The sha256 of what a run printed or wrote is outside the core, since a program m
 are listed apart (outputs_differ), and change no verdict.
 A cell the night cut to a note so the board fit the run's outputs (run_board.py fit()) is cut the same way in R before
 the comparison; the note carries the byte length of the answer, so a cut cell still compares that length.
+Two fields of a run do not say how an implementation answered. They say what the author's repository looked like in that
+hour: newer_tag (a tag of a newer draft was there) and tag_check (the tags could not be read). A tag that is pushed the
+next day is not a reason to call the night different. So R takes these two from the night before the comparison, and the
+ones that were otherwise when R was made are listed apart (notes_differ). They change no verdict.
 Standard library only. No implementation's code runs here: this reads two board.json files and a registry.
 """
 import argparse, copy, importlib.util, json, os, re, sys
@@ -91,6 +95,34 @@ def align_cuts(orig, again):
     return again
 
 
+NOTES = ("newer_tag", "tag_check")   # what a run says about the author's repository in that hour, and not about an answer
+
+
+def notes_of_the_night(orig, again):
+    """(again with the night's NOTES, the ones that were otherwise in it). A run is known by its implementation, its corpus
+    and, when there is more than one of these, by its place among them."""
+    again, seen, night, apart = copy.deepcopy(again), {}, {}, []
+
+    def key(r):
+        k = (r.get("implementation"), r.get("corpus"))
+        seen[k] = seen.get(k, 0) + 1
+        return k + (seen[k],)
+    for r in orig.get("runs") or []:
+        night[key(r)] = r
+    seen.clear()
+    for r in again.get("runs") or []:
+        k = key(r)
+        for f in NOTES:
+            was, now = night.get(k, r).get(f), r.get(f)
+            if was == now:
+                continue
+            apart.append({"cell": "%s|%s" % k[:2], "path": ("#%d " % k[2] if k[2] > 1 else "") + f, "board": stable(was), "rederived": stable(now)})
+            r.pop(f, None)
+            if was is not None:
+                r[f] = was
+    return again, apart
+
+
 def gone_rows(orig, again):
     """{id: reason} for rows the night made and that could not be made again because their commit cannot be fetched."""
     out = {}
@@ -134,7 +166,7 @@ def stable(v):
 
 
 def verdict(orig, again, board_commit=None, tools_commit=None):
-    again = align_cuts(orig, again)
+    again, notes = notes_of_the_night(orig, align_cuts(orig, again))
     a, b = BC.core_sha256(orig), BC.core_sha256(again)
     gone = gone_rows(orig, again)
     cells = BC.compare(orig, again, limit=100000)
@@ -167,7 +199,7 @@ def verdict(orig, again, board_commit=None, tools_commit=None):
             "board_core_sha256": a, "core": b, "core_schema": BC.SCHEMA, "verdict": v,
             "not_re_derivable": [{"implementation": k, "why": gone[k]} for k in sorted(gone)],
             "mismatches": mism, "mismatches_total": len(rest), "excluded": [list(x[:2]) for x in BC.EXCLUDED],
-            "outputs_differ": listed(printed), "outputs_differ_total": len(printed)}
+            "outputs_differ": listed(printed), "outputs_differ_total": len(printed), "notes_differ": notes}
 
 
 def result_bytes(res):
@@ -196,6 +228,12 @@ def md(res):
                   "that prints a clock does this every time; the answers and grades read from it are in the core." % res["outputs_differ_total"], ""]
         for c in res["outputs_differ"][:50]:
             lines.append("- `%s` `%s`" % (c["cell"].replace("`", "?"), c["path"].replace("`", "?")))
+    if res["notes_differ"]:
+        lines += ["", "Taken from the night, and no part of the verdict: what a row says about its author's repository in that hour (%d)."
+                  % len(res["notes_differ"]), ""]
+        for c in res["notes_differ"][:50]:
+            lines.append("- `%s` `%s`: night %s, again %s" % (c["cell"].replace("`", "?"), c["path"].replace("`", "?"),
+                                                           json.dumps(c["board"])[:200].replace("`", "?"), json.dumps(c["rederived"])[:200].replace("`", "?")))
     return "\n".join(lines) + "\n"
 
 

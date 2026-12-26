@@ -165,10 +165,12 @@ def patch_offline(rb, fetch_dir):
         mod = getattr(rb, mod_name, None)
         if mod is None:
             continue
-        for name, pin in mod.PINS.items():
-            src = commits.get((pin["repo"], pin["commit"]))
-            if src:
-                os.environ[env] = src
+        have = {c: commits[(pin["repo"], c)] for pin in mod.PINS.values() for c in (pin["commit"], pin.get("reveal_commit"))
+                if (pin["repo"], c) in commits}
+        if len(have) == 1:
+            os.environ[env] = next(iter(have.values()))
+        elif have:   # one "commit=directory" to a line, which vr_corpus.py reads
+            os.environ[env] = "\n".join("%s=%s" % kv for kv in sorted(have.items()))
     vr = getattr(rb, "VR", None)
     if vr is not None:
         orig_note = vr.tag_note
@@ -373,13 +375,14 @@ def read_gather_line(log_path, iid):
 
 
 def corpus_pins(path):
-    """(repo, commit) of each PINS entry of a corpus module, read as data (ast), never imported."""
+    """(repo, commit) of each PINS entry of a corpus module, and of the commit that holds its reveal where it names one, read as
+    data (ast), never imported."""
     if not os.path.isfile(path):
         return []
     for node in ast.parse(open(path, encoding="utf-8").read()).body:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "PINS" for t in node.targets):
             pins = ast.literal_eval(node.value)
-            return [(p["repo"], p["commit"]) for p in pins.values() if HEX40.fullmatch(p.get("commit") or "")]
+            return [(p["repo"], p[k]) for p in pins.values() for k in ("commit", "reveal_commit") if HEX40.fullmatch(p.get(k) or "")]
     return []
 
 

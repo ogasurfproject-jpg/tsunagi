@@ -2367,6 +2367,16 @@
           "parse": "batch_canonical_referee",
           "total": 7
         }
+      ],
+      "own_ci": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+          "workflow": "https://github.com/zambodotdev/aer-1/blob/main/.github/workflows/tsunagi.yml",
+          "board_commit": "e29cfc8afc78e77b6b7c88dcd5465e0848c78c78",
+          "run": "https://github.com/zambodotdev/aer-1/actions/runs/51961884714",
+          "result": "7/7",
+          "named": "2026-12-26"
+        }
       ]
     },
     {
@@ -2390,6 +2400,16 @@
           ],
           "parse": "batch_canonical_referee",
           "total": 7
+        }
+      ],
+      "own_ci": [
+        {
+          "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
+          "workflow": "https://github.com/zambodotdev/aer-1/blob/main/.github/workflows/tsunagi.yml",
+          "board_commit": "e29cfc8afc78e77b6b7c88dcd5465e0848c78c78",
+          "run": "https://github.com/zambodotdev/aer-1/actions/runs/51961884714",
+          "result": "7/7",
+          "named": "2026-12-26"
         }
       ]
     },
@@ -2995,6 +3015,57 @@
           ],
           "parse": "batch_vr_referee",
           "total": 91
+        }
+      ]
+    },
+    {
+      "id": "hs-vr05-reader",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of draft-wright-verdict-record-05 (tools/vr05/vr_read_05.py, standard library only, through tools/vr05/vr_batch.py), on the 72 blind cases of Sencor AI, S.L. Each case published its answer only as a salted SHA-256. This reader's answers (tools/vr05/answers_61c4828.json) were in this repository on 2026-12-25; the salts and the plain answers came out on 2026-12-26. The board computes every commitment again before it uses the corpus. A green cell says the reader still gives those answers. It does not say that the draft is right.",
+      "written_from": "Sections 1 to 7 of the posted text and the parts of the vectors' README that describe the case files, the held modules and the test-only formats and rules (tools/vr05/README.md). The reference checker was not read. The answers were fixed in public before the reveal",
+      "runs": [
+        {
+          "corpus": "verdict-record-05-blind-61c4828",
+          "cwd": "@hs/tools/vr05",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "vr_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_vr_referee",
+          "total": 72
+        }
+      ]
+    },
+    {
+      "id": "diggertydog-vrcheck-05",
+      "ours": false,
+      "author": "diggertydog",
+      "repo": "https://github.com/diggertydog/verdict-record-test-vectors.git",
+      "language": "Python",
+      "license": "BSD-3-Clause",
+      "pin": "61c4828c7bb01fb58f8dbf0e609ee8732ffc96df",
+      "note": "The reference checker of the test vectors (vrcheck.py, Sencor AI, S.L.) at 61c4828, the commit the blind cases are pinned to, run on the board's copy of those 72 cases. The adapter (tools/tsunagi/adapters/vr_check_batch.py) calls the checker's run_vector unchanged on each case's inputs. The answers of these cases were written from the draft's rules by the generator that made them, not by this checker. It runs only in the board's GitHub Actions jobs.",
+      "runs": [
+        {
+          "corpus": "verdict-record-05-blind-61c4828",
+          "cwd": "@impl",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/vr_check_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_vr_referee",
+          "total": 72
         }
       ]
     },
