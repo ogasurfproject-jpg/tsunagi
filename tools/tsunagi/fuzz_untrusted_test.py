@@ -224,6 +224,12 @@ def correct(label, cases):
                     "claims": {x["claim_id"]: {"outcome": x["outcome"], "reason_codes": x["reason_codes"]} for x in w["claims"]},
                     "own_comparison": {"pass": 2 + len(w["claims"]), "fail": 0}, "commitment": w["commitment"],
                     "result": w["result_line"], "exits": {"verify.mjs": 0}} for k, w in cases.items()}
+    if label == "kvrmref":
+        return {k: {"run_id": w["run_id"], "status": w["status"], "checks": [list(x) for x in w["checks"]],
+                    "not_run": list(w.get("not_run", [])), "four_column_checks": dict(w["four_column_checks"]),
+                    "receipt_sha256": w["receipt_sha256"], "registry_recomputed_digest": w["registry_recomputed_digest"],
+                    "registry_file": w["registry_file"], "runtime_supplied": w["runtime_supplied"],
+                    "receipt_id": w["receipt_id"], "exit": 0} for k, w in cases.items()}
     if label == "approval":
         return {k: {"result": w["result"], "reason": w["reason"]} for k, w in cases.items()}
     return {k: ({"rejected": True, "why": "x"} if "rejected" in w else {"canonical_hex": w["canonical_hex"]}) for k, w in cases.items()}
@@ -232,7 +238,7 @@ def correct(label, cases):
 SCORED = 0
 for label, mod in (("receipt", rb.RECEIPT), ("lostack", rb.LOSTACK), ("payment", rb.PAYMENT), ("cll", rb.CLL),
                    ("trace", rb.TRACE), ("v4lab", rb.V4LAB), ("receiptos", rb.RECEIPTOS),
-                   ("avow", rb.AVOW)):
+                   ("avow", rb.AVOW), ("kvrmref", rb.KVRMREF)):
     for name in list(mod.CORPORA)[:2]:
         cases = mod.load(name)[0]
         check_score("%s.score(%s)" % (label, name), lambda res, m=mod, n=name, c=cases: m.score(n, c, res, len(c)), cases,

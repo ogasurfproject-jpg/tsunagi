@@ -36,6 +36,7 @@ FILES = [
     "tools/tsunagi/requirements/adequacy.txt",
     "tools/tsunagi/requirements/board.txt",
     "tools/tsunagi/requirements/checker.txt",
+    "tools/tsunagi/requirements/kvrm.txt",
 ]
 
 
@@ -74,7 +75,8 @@ def _loaders(rb):
     for label, mod in (("batch_receipt_referee", rb.RECEIPT), ("batch_lostack_referee", rb.LOSTACK),
                        ("batch_payment_referee", rb.PAYMENT), ("batch_v4lab_referee", rb.V4LAB),
                        ("batch_trace_referee", rb.TRACE), ("batch_cll_referee", rb.CLL),
-                       ("batch_receiptos_referee", rb.RECEIPTOS), ("batch_avow_referee", rb.AVOW)):
+                       ("batch_receiptos_referee", rb.RECEIPTOS), ("batch_avow_referee", rb.AVOW),
+                       ("batch_kvrm_reference_referee", rb.KVRMREF)):
         for name in mod.CORPORA:
             out.append((name, label, lambda n=name, m=mod: m.load(n)[0]))
     return out

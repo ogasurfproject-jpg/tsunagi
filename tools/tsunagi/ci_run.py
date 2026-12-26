@@ -111,6 +111,9 @@ def corpora(rb):
     for name in rb.AVOW.CORPORA:
         cases, _ = rb.AVOW.load(name)
         out[name] = ("batch_avow_referee", len(cases))
+    for name in rb.KVRMREF.CORPORA:
+        cases, _ = rb.KVRMREF.load(name)
+        out[name] = ("batch_kvrm_reference_referee", len(cases))
     for name in rb.MHW.CORPORA:   # counted from the pin: the corpus is built from the author's repository only in a run
         out[name] = ("batch_mhw_referee", rb.MHW.CORPORA[name])
     for name in rb.VR.CORPORA:   # counted from the pin, as MHW-0
