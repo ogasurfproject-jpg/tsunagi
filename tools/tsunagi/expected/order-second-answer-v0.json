@@ -926,13 +926,11 @@
       "jsonrpc": "2.0",
       "result": {
        "structuredContent": {
-        "checkout": {
-         "id": "co_52b1",
-         "order": {
-          "id": "o-1001"
-         },
-         "status": "completed"
-        }
+        "id": "co_52b1",
+        "order": {
+         "id": "o-1001"
+        },
+        "status": "completed"
        }
       }
      },
@@ -1520,6 +1518,463 @@
    "want": {
     "may_send": "no",
     "means": "key_used_elsewhere"
+   }
+  },
+  {
+   "about": "Get Checkout did not settle it, and the key is less than a day old: the identical request again.",
+   "case": {
+    "answer": null,
+    "known": [
+     "asked",
+     "remembered"
+    ],
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-80-ucp-lost-asked",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The key is less than a day old, but nobody has asked yet.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered"
+    ],
+    "where": "ucp/checkout/http"
+   },
+   "name": "SA-81-ucp-lost-not-asked",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "Get Checkout did not settle it, and the store may have forgotten the key.",
+   "case": {
+    "answer": null,
+    "known": [
+     "asked"
+    ],
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-82-ucp-mcp-lost-too-old",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The server takes the key and still keeps it, and the credential is valid.",
+   "case": {
+    "answer": null,
+    "known": [
+     "takes_key",
+     "remembered",
+     "still_valid"
+    ],
+    "where": "mpp/core"
+   },
+   "name": "SA-83-mpp-lost-known",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The credential is valid, but nobody knows whether the server takes the key.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered",
+     "still_valid"
+    ],
+    "where": "mpp/nearintents-session"
+   },
+   "name": "SA-84-mpp-near-lost-no-key",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The card charge keeps an answer under the challenge itself, for as long as the challenge lasts.",
+   "case": {
+    "answer": null,
+    "known": [
+     "still_valid"
+    ],
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-85-mpp-card-lost-valid",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The challenge may have expired. Then the same credential brings a fresh bill.",
+   "case": {
+    "answer": null,
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-86-mpp-card-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "Knowing all of it is not enough in ACP: the lost answer may have been a 5xx, and then the same key runs again.",
+   "case": {
+    "answer": null,
+    "known": [
+     "asked",
+     "remembered",
+     "still_valid",
+     "takes_key"
+    ],
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-87-acp-lost-known",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The deposit is not visible yet, or the swap is running: the same credential again after the wait.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {
+      "Retry-After": "10"
+     },
+     "status": 202
+    },
+    "where": "mpp/nearintents-session"
+   },
+   "name": "SA-88-mpp-near-202",
+   "want": {
+    "may_send": "after_wait",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "Accepted, and no receipt.",
+   "case": {
+    "answer": {
+     "body": null,
+     "headers": {},
+     "status": 202
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-89-mpp-202",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "A 202 with a receipt: the payment is settled, and this is the paid answer.",
+   "case": {
+    "answer": {
+     "body": {
+      "job": "j-1"
+     },
+     "headers": {
+      "PAYMENT-RECEIPT": "eyJz"
+     },
+     "status": 202
+    },
+    "where": "mpp/core"
+   },
+   "name": "SA-90-mpp-202-paid",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "The card charge, accepted and without a receipt.",
+   "case": {
+    "answer": {
+     "body": {
+      "job": "j-1"
+     },
+     "headers": {},
+     "status": 202
+    },
+    "where": "mpp/card-charge"
+   },
+   "name": "SA-91-mpp-card-202",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "Complete Checkout was accepted and is not done, over MCP.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "structuredContent": {
+        "id": "co_52b1",
+        "status": "complete_in_progress"
+       }
+      }
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-92-ucp-mcp-in-progress",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "The word stands beside the checkout and not in it.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "status": "complete_in_progress",
+       "structuredContent": {
+        "id": "co_52b1",
+        "order": {
+         "id": "o-1001"
+        },
+        "status": "completed"
+       }
+      },
+      "status": "complete_in_progress"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "ucp/checkout/mcp"
+   },
+   "name": "SA-93-ucp-mcp-in-progress-outside",
+   "want": {
+    "may_send": "no",
+    "means": "answered"
+   }
+  },
+  {
+   "about": "ACP: the checkout is being completed.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "cs_1",
+      "status": "complete_in_progress"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-94-acp-in-progress",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "The first answer again, and it says that the checkout is being completed. The word can be old.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "cs_1",
+      "status": "complete_in_progress"
+     },
+     "headers": {
+      "Idempotent-Replayed": "true"
+     },
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-95-acp-replayed-in-progress",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "ACP lists in_progress as well and does not say what it means.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": "cs_1",
+      "status": "in_progress"
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/http"
+   },
+   "name": "SA-96-acp-in-progress-bare",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "ACP over MCP has the checkout in the result itself.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "id": "cs_1",
+       "status": "complete_in_progress"
+      }
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-97-acp-mcp-in-progress",
+   "want": {
+    "may_send": "no",
+    "means": "still_running"
+   }
+  },
+  {
+   "about": "The same over MCP for in_progress.",
+   "case": {
+    "answer": {
+     "body": {
+      "id": 8,
+      "jsonrpc": "2.0",
+      "result": {
+       "id": "cs_1",
+       "status": "in_progress"
+      }
+     },
+     "headers": {},
+     "status": 200
+    },
+    "where": "acp/checkout/mcp"
+   },
+   "name": "SA-98-acp-mcp-in-progress-bare",
+   "want": {
+    "may_send": "no",
+    "means": "unclear"
+   }
+  },
+  {
+   "about": "Delegate Payment: no answer. It may have been a 5xx, so knowing that the key is remembered is not enough.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered"
+    ],
+    "where": "acp/delegate-payment/http"
+   },
+   "name": "SA-99-acp-pay-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "Delegate Authentication: no answer, and the text names no time.",
+   "case": {
+    "answer": null,
+    "where": "acp/delegate-authentication/http"
+   },
+   "name": "SA-100-acp-auth-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The store says that it still keeps the key: the same request brings the original result.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered"
+    ],
+    "where": "acp/delegate-authentication/http"
+   },
+   "name": "SA-101-acp-auth-lost-known",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "A service that follows the IETF draft: no answer, and nobody knows its expiration policy.",
+   "case": {
+    "answer": null,
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-102-ietf-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "Its documentation says that it still keeps the key.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered"
+    ],
+    "where": "ietf/idempotency-key-09"
+   },
+   "name": "SA-103-ietf-lost-known",
+   "want": {
+    "may_send": "same_key",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "No settlement response. The transaction may have gone out.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered",
+     "still_valid"
+    ],
+    "where": "x402/settle"
+   },
+   "name": "SA-104-x402-settle-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
+   }
+  },
+  {
+   "about": "The same in the batch scheme, which never gives the first answer again.",
+   "case": {
+    "answer": null,
+    "known": [
+     "remembered",
+     "still_valid"
+    ],
+    "where": "x402/batch-settlement-svm"
+   },
+   "name": "SA-105-x402-batch-lost",
+   "want": {
+    "may_send": "no",
+    "means": "no_answer"
    }
   }
  ],
