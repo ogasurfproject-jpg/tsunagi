@@ -103,6 +103,8 @@ jobs:
         run: python3 -I tools/tsunagi/receiptos_corpus_test.py
       - name: How the board referees a repeated exercise (AgentAvow's reveal, a pinned control beside the release's verifier), offline
         run: python3 -I tools/tsunagi/avow_corpus_test.py
+      - name: How the board referees a repeated exercise (KVRM's reference runner, a pinned control beside the newest code), offline
+        run: python3 -I tools/tsunagi/kvrm_reference_corpus_test.py
       - name: How the board referees TRACE's anchor inclusion vectors, offline
         run: python3 -I tools/tsunagi/trace_corpus_test.py
       - name: This project's TRACE anchor reader on TRACE's vectors and on its own checks, offline

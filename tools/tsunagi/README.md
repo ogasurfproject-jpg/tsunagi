@@ -242,6 +242,28 @@ answer (`result`) beside the expected value (`want`).
   be another row, so it never shows as a change in this one. The control gate is the same as above. A pass does not show
   that the answers are right; the rows detect changes. They are not an independent assessment, a certification or a
   ranking.
+- **Refereed by the board, a repeated exercise run by the author's own reference runner**
+  (`"parse": "batch_kvrm_reference_referee"`): `nosai-kvrm-reference-v1-5a0ac2b2`. The question is again whether the
+  author's program gave, tonight, the answers its author published. The corpus is what KVRM (robertcprice/KVRM) published
+  for the NOSAI KVRM x ReceiptOS v1 fixture at commit `5a0ac2b2`, folder `docs/attribution/fixtures/kvrm-receiptos-v1`:
+  three runs of `kvrm_ai.receipt.verify_receipt` over the same `receipt.json` (the matching registry with the runtime, the
+  runtime withheld, a drifted registry with the runtime), and for each the status, each check's name and whether it
+  passed, the four-column projection, the receipt's sha256, the registry digest the runner recomputed, the registry file
+  and whether a runtime was supplied (pinned in `tools/tsunagi/expected/`, sha256 in `kvrm_reference_corpus.py`). Messages
+  are not compared. `adapters/kvrm_reference.py` checks the pinned fixture's nine files, installs the packages the
+  author's code imports at the versions of the author's `requirements-lock.txt` (`requirements/kvrm.txt`, every file pinned
+  by sha256, wheels only), runs `run_kvrm_reference.py --write-expected` in a copy of the fixture laid out as the
+  repository is, and hands back the file the runner wrote. The corpus holds two answer sets, and a run names the one it is
+  compared with (`"answers"`): `published`, the fixture's own `expected_kvrm_results.json`, and `after-d66aa464`, the
+  author's answer after commit `d66aa464` (KVRM-COR-003: a report is never `PASS` when a check that applies did not run),
+  where run 02 is `VERIFY_PARTIAL` with `not_run` replay and scores and runs 01 and 03 are unchanged. The author left the
+  fixture's files as published, so comparing the newest program with them would show the author's own fix as a
+  difference every night. Two rows run it, as agreed in NOSAI-Federation/community#17: a control,
+  `robertcprice-kvrm-receiptos-v1-control`, with the code, the runner and the inputs at the pinned commit, compared with
+  `published`; and `robertcprice-kvrm-receiptos-v1-current`, `kvrm-core/src`, `kvrm-ai/src` and the runner from the
+  author's newest commit over the same pinned inputs, compared with `after-d66aa464`. The control gate is the same as
+  above. Another fixture from the author would be another row. A pass does not show that the answers are right; the rows
+  detect changes. They are not an independent assessment, a certification or a ranking.
 - **Refereed by the board, A2A Agent Card signatures** (`"parse": "a2a_card_readings"`, the groups of
   `a2a-card-sign-v01` in `workers/a2a-card-sign/interop-matrix/vectors`). Your command reads every signed card of one
   group and prints one JSON report, `{"results": [{"id": "<case>", "admitted": true}]}` for a run that declares one

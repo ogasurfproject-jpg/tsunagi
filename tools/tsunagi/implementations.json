@@ -3071,6 +3071,79 @@
           "total": 6
         }
       ]
+    },
+    {
+      "id": "robertcprice-kvrm-receiptos-v1-control",
+      "ours": false,
+      "author": "robertcprice",
+      "repo": "https://github.com/robertcprice/KVRM.git",
+      "language": "Python",
+      "license": "MIT",
+      "pin": "5a0ac2b2fc1e82c5c8115823d2ea406d3bef5981",
+      "note": "A repeated exercise: KVRM's own reference runner on the NOSAI KVRM x ReceiptOS v1 fixture (docs/attribution/fixtures/kvrm-receiptos-v1), with the question whether the author's program gives, tonight, the answers its author published. This is the control row: kvrm-core, kvrm-ai, run_kvrm_reference.py and the inputs, all at the pinned commit 5a0ac2b2fc1e, which shows that the job itself still works. The board installs the packages the code imports at the versions of the author's requirements-lock.txt (requirements/kvrm.txt, every file pinned by sha256), runs run_kvrm_reference.py --write-expected over a copy of the fixture, and compares, for each of the three runs over the same receipt.json, the status of verify_receipt, each check's name and whether it passed, the four columns, the receipt's sha256, the registry digest and whether a runtime was supplied with the fixture's expected_kvrm_results.json (01 PASS, 02 PASS, 03 FAIL_INTEGRITY). A pass does not show that the answers are right; the row detects changes, and it is not an independent assessment, a certification or a ranking. Agreed with the author in NOSAI-Federation/community#17. Another fixture from the author would be another row.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-reference-v1-5a0ac2b2",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/kvrm_reference.py",
+            "setup",
+            "@board/expected/nosai-kvrm-reference-v1-5a0ac2b2.json"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/kvrm_reference.py",
+            "run",
+            "@board/expected/nosai-kvrm-reference-v1-5a0ac2b2.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_kvrm_reference_referee",
+          "total": 3
+        }
+      ]
+    },
+    {
+      "id": "robertcprice-kvrm-receiptos-v1-current",
+      "ours": false,
+      "author": "robertcprice",
+      "repo": "https://github.com/robertcprice/KVRM.git",
+      "language": "Python",
+      "license": "MIT",
+      "control": "robertcprice-kvrm-receiptos-v1-control",
+      "note": "The current row of the same repeated exercise: kvrm-core/src, kvrm-ai/src and run_kvrm_reference.py from the author's newest commit, laid over a copy of the inputs at the pinned commit 5a0ac2b2fc1e, so a change in the author's own answer shows here. It is compared with the author's answer after commit d66aa464efdf (KVRM-COR-003: verify_receipt no longer reports PASS when a check that applies did not run), under which run 02 is VERIFY_PARTIAL with replay and scores not run, and runs 01 and 03 are unchanged. The fixture's files were left as published, so its expected_kvrm_results.json still says PASS for run 02, and the control row is compared with that file. This row is read only on a night the control row robertcprice-kvrm-receiptos-v1-control passed; on any other night it is not checked and says nothing about the project. A pass does not show that the answers are right, and it is not a certification or a ranking.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-reference-v1-5a0ac2b2",
+          "cwd": "@impl",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/kvrm_reference.py",
+            "setup",
+            "@board/expected/nosai-kvrm-reference-v1-5a0ac2b2.json"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/kvrm_reference.py",
+            "run",
+            "@board/expected/nosai-kvrm-reference-v1-5a0ac2b2.json",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_kvrm_reference_referee",
+          "total": 3,
+          "answers": "after-d66aa464"
+        }
+      ]
     }
   ],
   "pairs": [

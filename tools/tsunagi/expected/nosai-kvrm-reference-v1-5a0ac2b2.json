@@ -1,0 +1,267 @@
+{
+ "schema": "hs-tsunagi-kvrm-reference-corpus-v0",
+ "corpus": "nosai-kvrm-reference-v1-5a0ac2b2",
+ "what": "The answers KVRM's own reference runner gives for the NOSAI KVRM x ReceiptOS v1 fixture (nosai-kvrm-receiptos-v1), as its author published them at the pinned commit: for each of three runs over the same receipt.json, the status of kvrm_ai.receipt.verify_receipt, each check's name and whether it passed, the four-column projection, the receipt's sha256, the registry digest the runner recomputed and whether a runtime was supplied.",
+ "source": {
+  "repo": "https://github.com/robertcprice/KVRM.git",
+  "commit": "5a0ac2b2fc1e82c5c8115823d2ea406d3bef5981",
+  "folder": "docs/attribution/fixtures/kvrm-receiptos-v1",
+  "files": {
+   "MANIFEST.json": {
+    "sha256": "27a6e09d7c9263841e5af411b9eb2786b8455a80cf90eb79e6d2f94865b23b32",
+    "bytes": 2419
+   },
+   "expected_kvrm_results.json": {
+    "sha256": "8ecf0a1406be9d00a90d1383f088b5c71bf6dc950a4d7e5169f523e7df907d96",
+    "bytes": 4594
+   },
+   "receipt.json": {
+    "sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+    "bytes": 2548
+   },
+   "registry_drifted.json": {
+    "sha256": "faaa802a1a9dec7e6a7bdf49a449f9bf3513b33fb6e726b7ea3959309e475e0c",
+    "bytes": 1937
+   },
+   "registry_match.json": {
+    "sha256": "67aeee5308a9d8abdca17e48e5f337a8d536d7e9f9c00eddcd4e754c7a666aea",
+    "bytes": 1857
+   },
+   "run_kvrm_reference.py": {
+    "sha256": "a0031770800ba3f1455367c5f5c3d3058337198d938bc1ff93c0692d41643da4",
+    "bytes": 7183
+   },
+   "runtime.py": {
+    "sha256": "da9b222b2d1733f43ce682dc5eaeac4baa13296d05a6e542fed31209c10b3dc2",
+    "bytes": 8850
+   },
+   "runtime_config.json": {
+    "sha256": "1aa7dea3e0fdfca1f30415f1d5f57acea82c5b5d9c9980364e5371bb59b133c7",
+    "bytes": 163
+   },
+   "README.md": {
+    "sha256": "433424114ff54b2fe7e0a6935418991f1456dae034efe46044ea8d0e3207a17a",
+    "bytes": 7732
+   }
+  },
+  "inputs": [
+   "MANIFEST.json",
+   "README.md",
+   "receipt.json",
+   "registry_drifted.json",
+   "registry_match.json",
+   "runtime.py",
+   "runtime_config.json"
+  ],
+  "runner": "run_kvrm_reference.py",
+  "code": [
+   "kvrm-core/src",
+   "kvrm-ai/src"
+  ],
+  "license": "MIT"
+ },
+ "fixture_id": "nosai-kvrm-receiptos-v1",
+ "receipt_id": "kvrx-f03661a42af5915ac4a0a8543acb0def8408e175557f8e28e6e679ae23c05968",
+ "default_answers": "published",
+ "answers": {
+  "published": {
+   "what": "expected_kvrm_results.json at 5a0ac2b2fc1e, as published. Messages are not compared; a report has no not_run field.",
+   "cases": [
+    {
+     "name": "01",
+     "run_id": "run_01_matching_registry_and_runtime",
+     "registry_file": "registry_match.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       true
+      ],
+      [
+       "gate_trace",
+       true
+      ],
+      [
+       "replay",
+       true
+      ],
+      [
+       "scores",
+       true
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "passed",
+      "gate_trace": "passed",
+      "selector_scores": "passed"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "f5d2b041ef6dfb7ff09b560596cb257c723f75c9de059905c38208484b522bce",
+     "runtime_supplied": true,
+     "status": "PASS"
+    },
+    {
+     "name": "02",
+     "run_id": "run_02_runtime_withheld",
+     "registry_file": "registry_match.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       true
+      ],
+      [
+       "gate_trace",
+       true
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "passed",
+      "gate_trace": "passed",
+      "selector_scores": "never_ran"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "f5d2b041ef6dfb7ff09b560596cb257c723f75c9de059905c38208484b522bce",
+     "runtime_supplied": false,
+     "status": "PASS"
+    },
+    {
+     "name": "03",
+     "run_id": "run_03_drifted_registry_with_runtime",
+     "registry_file": "registry_drifted.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       false
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "failed",
+      "gate_trace": "never_ran",
+      "selector_scores": "never_ran"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "0baabe15ed1e6b8bf45876414d0712cfe1d86ec3427626f7a6df3e2e95a27b70",
+     "runtime_supplied": true,
+     "status": "FAIL_INTEGRITY"
+    }
+   ]
+  },
+  "after-d66aa464": {
+   "what": "The author's own answer after commit d66aa464efdfab51bbe6a1dab006ffa10e5ad3d1 (fix(kvrm-ai): never report PASS when a receipt check did not run, KVRM-COR-003), which says that on this fixture runs 01 and 03 are unchanged and run 02 moves from PASS to VERIFY_PARTIAL, listing the checks that did not run in a new not_run field (present only when not empty). The fixture's files are left as published, so expected_kvrm_results.json still says PASS for run 02.",
+   "commit": "d66aa464efdfab51bbe6a1dab006ffa10e5ad3d1",
+   "cases": [
+    {
+     "name": "01",
+     "run_id": "run_01_matching_registry_and_runtime",
+     "registry_file": "registry_match.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       true
+      ],
+      [
+       "gate_trace",
+       true
+      ],
+      [
+       "replay",
+       true
+      ],
+      [
+       "scores",
+       true
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "passed",
+      "gate_trace": "passed",
+      "selector_scores": "passed"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "f5d2b041ef6dfb7ff09b560596cb257c723f75c9de059905c38208484b522bce",
+     "runtime_supplied": true,
+     "status": "PASS",
+     "not_run": []
+    },
+    {
+     "name": "02",
+     "run_id": "run_02_runtime_withheld",
+     "registry_file": "registry_match.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       true
+      ],
+      [
+       "gate_trace",
+       true
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "passed",
+      "gate_trace": "passed",
+      "selector_scores": "never_ran"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "f5d2b041ef6dfb7ff09b560596cb257c723f75c9de059905c38208484b522bce",
+     "runtime_supplied": false,
+     "status": "VERIFY_PARTIAL",
+     "not_run": [
+      "replay",
+      "scores"
+     ]
+    },
+    {
+     "name": "03",
+     "run_id": "run_03_drifted_registry_with_runtime",
+     "registry_file": "registry_drifted.json",
+     "checks": [
+      [
+       "digest",
+       true
+      ],
+      [
+       "registry",
+       false
+      ]
+     ],
+     "four_column_checks": {
+      "receipt_digest": "passed",
+      "registry_binding": "failed",
+      "gate_trace": "never_ran",
+      "selector_scores": "never_ran"
+     },
+     "receipt_sha256": "b832f329be76f29934e1a9054b10e2bb232f253f987a682f942f378ad25cae7d",
+     "registry_recomputed_digest": "0baabe15ed1e6b8bf45876414d0712cfe1d86ec3427626f7a6df3e2e95a27b70",
+     "runtime_supplied": true,
+     "status": "FAIL_INTEGRITY",
+     "not_run": []
+    }
+   ]
+  }
+ }
+}

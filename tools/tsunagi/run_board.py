@@ -105,6 +105,16 @@ comparison, the commitment it recomputed and its last line (avow_corpus.py). Two
 verify.mjs, and the verify.mjs attached to the same release tonight, over the same pinned inputs; the current row is read
 only on a night its control passed (control_gate).
 
+A repeated exercise (parse "batch_kvrm_reference_referee"): nosai-kvrm-reference-v1-5a0ac2b2, the answers KVRM
+(robertcprice/KVRM) published for the NOSAI KVRM x ReceiptOS v1 fixture at commit 5a0ac2b2, pinned in expected/.
+adapters/kvrm_reference.py installs the packages the author's code imports (requirements/kvrm.txt, pinned by sha256) and
+runs the author's run_kvrm_reference.py --write-expected over a copy of the pinned inputs; the board compares, for each of
+the three runs, the status, each check's name and result, the four columns, the receipt's sha256, the registry digest and
+whether a runtime was supplied (kvrm_reference_corpus.py). The corpus holds the published answers and the author's answer
+after commit d66aa464 (run 02 VERIFY_PARTIAL, with not_run); a run names the set it is compared with ("answers"). Two rows
+run it: a control at the pinned commit against the published answers, and the author's newest code and runner over the
+same pinned inputs against the answers after d66aa464; the current row is read only on a night its control passed.
+
 A2A Agent Card signatures (parse "a2a_card_readings"): the groups of a2a-card-sign-v01 in workers/a2a-card-sign. The
 implementation prints one report with a verdict per case under each reading its run declares; the board compares every
 verdict with this repository's pinned copy of the group, checks the frozen copy the run reads (if the row names one)
@@ -778,6 +788,18 @@ def _avow():
 
 
 AVOW = _avow()
+
+
+def _kvrmref():
+    """kvrm_reference_corpus.py beside this file: a repeated exercise, the answers KVRM published, pinned here and refereed
+    by the board (parse "batch_kvrm_reference_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_kvrm_reference_corpus", os.path.join(HERE, "kvrm_reference_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+KVRMREF = _kvrmref()
 
 
 def _board_core():
@@ -1622,6 +1644,8 @@ def run_board(spec, ext_dir, local=None, providers=None):
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
     receiptos = {n: RECEIPTOS.load(n) for n in RECEIPTOS.CORPORA}
     avow = {n: AVOW.load(n) for n in AVOW.CORPORA}
+    # every answer set of the corpus, so a run that names one ("answers") is compared with it and any other is refused
+    kvrmref = {(n, a): KVRMREF.load(n, a) for n in KVRMREF.CORPORA for a in KVRMREF.answers_of(n)}
     # only the groups a row here uses: a run for one row in someone else's CI (ci_run.py, the reusable conformance
     # workflow) checks out the board without workers/a2a-card-sign
     a2a_card = {n: load_a2a_card_corpus(n) for n in A2A_CARD_CORPORA
@@ -1743,7 +1767,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 if run["parse"] in ("batch_referee", "batch_approval_referee", "batch_canonical_referee",
                                     "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
                                     "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee",
-                                    "batch_avow_referee", "batch_vr_referee"):
+                                    "batch_avow_referee", "batch_vr_referee", "batch_kvrm_reference_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1793,6 +1817,15 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_avow_referee":
                             cases, batch = avow[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: AVOW.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_kvrm_reference_referee":
+                            which = run.get("answers") or KVRMREF.answers_of(run["corpus"])[0]
+                            if (run["corpus"], which) not in kvrmref:
+                                row.update({"status": "not_run",
+                                            "reason": "the registry names answers %r, which the corpus does not hold" % plain(str(which), 60)})
+                                rows.append(row)
+                                continue
+                            cases, batch = kvrmref[(run["corpus"], which)]
+                            score = lambda c, r, t, name=run["corpus"]: KVRMREF.score(name, c, r, t)  # noqa: E731
                         else:
                             cases, batch = canon[run["corpus"]]
                             score = score_canonical
@@ -1986,7 +2019,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
                 "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee",
-                "batch_vr_referee")
+                "batch_vr_referee", "batch_kvrm_reference_referee")
 
 
 def cell_key(r):
