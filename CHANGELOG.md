@@ -28,6 +28,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   rests on at a pinned commit. A `409` has three meanings there. `check_sources.py --head` says which of those lines have
   changed since. With it the corpus `order-second-answer-v0` (73 cases, refereed by the board with the order corpora), two
   readers and a self-test.
+- New: `tools/approved_completion/`, a small seller written from the text of ACP SEP #325 (completion against the session the
+  buyer approved), 34 wrong sellers with one rule left out each, and 13 further cases. The proposal's 32 cases let 14 of the
+  34 through; with the 13 none.
 - `run_store.py` takes `--same bytes`, for a store that takes only the same bytes for the same request, as UCP asks. The
   pair P-02 (the same terms with their members in another order) then wants a recorded refusal, `refused_bytes`, instead
   of the first answer. The example store gains `--raw-bytes`. `SPEC.md` says what ACP, UCP and x402 take for the same
