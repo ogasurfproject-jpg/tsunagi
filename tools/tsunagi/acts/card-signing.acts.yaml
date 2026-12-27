@@ -7,8 +7,9 @@ metadata:
     The verifier of the SDK under test on five signed Agent Cards. All five are
     independent of the open question about section 8.4.1 (a2aproject/A2A#2122):
     every reading of it gives the same bytes for them. The sixth test sends the
-    first card again without its key. Signing is optional in A2A, so every test here
-    is `may`. The key set is a test key and must never be trusted.
+    first card again without its key, and the seventh signs it under an algorithm no
+    SDK has. Signing is optional in A2A, so every test here is `may`. The key set is
+    a test key and must never be trusted.
 
 suites:
   - id: card-signing
@@ -369,6 +370,67 @@ suites:
                           x: "f83OJ3D2xF1Bg8vub9tLe1gHMzV76e8Tus9uPHvRVEU"
                           y: "x_FEzRu9m36HLN_tue659LNpXW6pCyStikYjKIWI5a0"
                           kid: "not-the-key-of-this-card"
+                          alg: "ES256"
+                          use: "sig"
+            expect:
+              status: 200
+              body:
+                task:
+                  status:
+                    state: TASK_STATE_FAILED
+
+      - id: CLIENT-SIGN-007
+        name: "A card whose algorithm the SDK does not have gets no verdict"
+        description: >
+          The card and the key of CLIENT-SIGN-001 under an `alg` that no SDK
+          has: a name under example.com, which RFC 7515 allows and nobody can
+          register. Some verifiers report an algorithm they do not have and a
+          refused signature as the same error. The agent has to tell them
+          apart: nothing was checked, there is no verdict, and the task fails.
+          An agent that answers `verified: false` here would report a gap in
+          the SDK as a refusal. The signature is the ES256 signature of these
+          bytes, so a verifier that passes over `alg` and goes by the key alone
+          would accept the card, and that answer is wrong too.
+        spec_ref: "specification.md#8.4.3"
+        level: may
+        tags: [client, card, signature]
+        requires_behaviors: ["tck-card-verify"]
+        steps:
+          - id: verify
+            operation: send_message
+            params:
+              message:
+                role: ROLE_USER
+                parts:
+                  - text: "tck-card-verify"
+                  - data:
+                      agentCard:
+                        name: "Interop Probe"
+                        description: "Probe card for cross-SDK signature checks"
+                        version: "1.0.0"
+                        supportedInterfaces:
+                          - url: "https://example.com/a2a/v1"
+                            protocolBinding: "JSONRPC"
+                            protocolVersion: "1.0"
+                        capabilities:
+                          streaming: true
+                          pushNotifications: false
+                        defaultInputModes: ["text/plain"]
+                        defaultOutputModes: ["text/plain"]
+                        skills:
+                          - id: "probe"
+                            name: "Probe"
+                            description: "Answers a probe"
+                            tags: ["probe"]
+                        signatures:
+                          - protected: "eyJhbGciOiJodHRwczovL2V4YW1wbGUuY29tL2EyYS1jYXJkLXNpZ24tdjAxL25vLXN1Y2gtYWxnIiwiamt1IjoiaHR0cHM6Ly9leGFtcGxlLmNvbS9hMmEtY2FyZC1zaWduLXYwMS90ZXN0a2V5X2p3a3MuanNvbiIsImtpZCI6ImhzLWludGVyb3AtdGVzdC12MSIsInR5cCI6IkpPU0UifQ"
+                            signature: "Fa4KrQvCUlaGODQuSCCyfRl4Ys96Xav0T9eTmTMLq2fa6fwuqOQklq0TkIl987BuDtRzp_jr8-TWnimGfXS2tw"
+                      keys:
+                        - kty: "EC"
+                          crv: "P-256"
+                          x: "khLaGq9LmIvsjFv8YF0N4IJwRGvldb36SwqntLYct04"
+                          y: "XCMP49DgLRfdGJKDr5MacrOCNaDXIwSvoFjID8ORkmQ"
+                          kid: "hs-interop-test-v1"
                           alg: "ES256"
                           use: "sig"
             expect:

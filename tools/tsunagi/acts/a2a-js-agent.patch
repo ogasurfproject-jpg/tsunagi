@@ -84,10 +84,10 @@ index 73cc48f..543710d 100644
        const said = firstText(context.userMessage).trim().toLowerCase();
 diff --git a/itk/acts_card_verify.ts b/itk/acts_card_verify.ts
 new file mode 100644
-index 0000000..60a7ca5
+index 0000000..9ccd21a
 --- /dev/null
 +++ b/itk/acts_card_verify.ts
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,105 @@
 +/**
 + * The `tck-card-verify` behaviour: does this SDK's client accept a signed card?
 + *
@@ -98,11 +98,18 @@ index 0000000..60a7ca5
 + * as `verifySignature`, and answers `{verified: true}` or `{verified: false}`.
 + *
 + * Only a refusal by the verifier is an answer of `false`. A card the resolver
-+ * could not read, or a signature whose key the test did not send, is raised, so
-+ * it never looks like a card the SDK refused.
++ * could not read, a signature whose key the test did not send, or one whose `alg`
++ * the SDK does not have, is raised, so it never looks like a card the SDK refused.
 + */
 +
-+import type { JWK } from 'jose';
++import {
++  decodeProtectedHeader,
++  errors,
++  generateKeyPair,
++  generateSecret,
++  type JWK,
++  type ProtectedHeaderParameters,
++} from 'jose';
 +
 +import { verifyAgentCardSignature } from '../src/index.js';
 +import { DefaultAgentCardResolver } from '../src/client/index.js';
@@ -123,6 +130,35 @@ index 0000000..60a7ca5
 +  const { agentCard, keys } = data as Record<string, unknown>;
 +  if (typeof agentCard !== 'object' || agentCard === null || !Array.isArray(keys)) return undefined;
 +  return { card: agentCard, keys: keys as JWK[] };
++}
++
++/** Whether `jose`, which the SDK uses, has the algorithm: it can make a key for it. */
++async function supported(alg: string): Promise<boolean> {
++  for (const make of [generateSecret, generateKeyPair]) {
++    try {
++      await make(alg);
++      return true;
++    } catch (err) {
++      if (!(err instanceof errors.JOSENotSupported)) throw err;
++    }
++  }
++  return false;
++}
++
++/** The first `alg` of the signatures that `jose` does not have. */
++async function unsupportedAlgorithm(
++  signatures: { protected: string }[]
++): Promise<string | undefined> {
++  for (const signature of signatures) {
++    let header: ProtectedHeaderParameters;
++    try {
++      header = decodeProtectedHeader(signature);
++    } catch {
++      continue; // Not a header, so the verifier's refusal stands.
++    }
++    if (typeof header.alg === 'string' && !(await supported(header.alg))) return header.alg;
++  }
++  return undefined;
 +}
 +
 +/** Resolve `card` as the SDK's client would and report the verdict. */
@@ -151,6 +187,8 @@ index 0000000..60a7ca5
 +    await verifySignature(resolved);
 +  } catch (err) {
 +    if (missing !== undefined) throw new Error(`no key '${missing}' in the test`, { cause: err });
++    const alg = await unsupportedAlgorithm(resolved.signatures);
++    if (alg !== undefined) throw new Error(`no algorithm '${alg}'`, { cause: err });
 +    return { verified: false, refusal: err instanceof Error ? err.message : String(err) };
 +  }
 +  return { verified: true };

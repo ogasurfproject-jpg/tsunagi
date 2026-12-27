@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """For .github/workflows/tsunagi-acts-card-signing.yml, a proposal: run a client-side Agent Card signature test
-(card-signing.acts.yaml, six tests) with the official ACTS runner (a2aproject/a2a-itk) against the ITK agents of three
-official SDKs (a2aproject/a2a-python, a2a-js, a2a-go), one SDK at a time, and show in the same run that the six tests
+(card-signing.acts.yaml, seven tests) with the official ACTS runner (a2aproject/a2a-itk) against the ITK agents of three
+official SDKs (a2aproject/a2a-python, a2a-js, a2a-go), one SDK at a time, and show in the same run that the seven tests
 tell a working verifier from a broken one. SDK below is python, js or go.
 
     acts_card_sign.py pins SDK ITK_DIR SDK_DIR         the two checkouts are at the pinned commits, the suite and the
                                                        SDK's patch are the pinned bytes; prints them
     acts_card_sign.py mutate SDK AGENT_DIR KIND        make a broken agent out of a patched one: true or false answers one
-                                                       fixed verdict, no-key takes a missing key for a refusal
+                                                       fixed verdict, no-key takes a missing key for a refusal,
+                                                       no-alg an algorithm the SDK does not have for one
     acts_card_sign.py judge SDK RUNS_DIR [--json OUT] [--itk-dir ITK_DIR]
                                                        read the runner's reports, print the table, exit 0 only when
                                                        every expectation below held
@@ -16,14 +17,15 @@ RUNS_DIR holds one directory per run, named <agent>-<A2A version> (patched-1.0, 
 runner's report files (acts-report-*.json, one per binding), console.txt and exit_code. The expectations, all at A2A
 1.0 and on each of the three bindings (jsonrpc, grpc, rest):
 
-    patched       the SDK's own resolver and verifier       CLIENT-SIGN-001 to 006 pass
-    always-true   tck-card-verify always says verified      001 to 004 pass, 005 and 006 fail
-    always-false  tck-card-verify always says not verified  001 to 004 fail, 005 passes, 006 fails
-    no-key        a missing key is answered as a refusal    001 to 005 pass, 006 fails
-    bare          the SDK as it is, no tck-card-verify      all six fail because the behavior is not declared
+    patched       the SDK's own resolver and verifier       CLIENT-SIGN-001 to 007 pass
+    always-true   tck-card-verify always says verified      001 to 004 pass, 005 to 007 fail
+    always-false  tck-card-verify always says not verified  005 passes, the other six fail
+    no-key        a missing key is answered as a refusal    006 fails, the other six pass
+    no-alg        an unknown algorithm, answered likewise   001 to 006 pass, 007 fails
+    bare          the SDK as it is, no tck-card-verify      all seven fail because the behavior is not declared
 
 A run at A2A 1.1 (patched-1.1) is reported beside them and does not decide the exit code: whether the agent serves
-1.1 is the agent's question, not the tests'. The runner's own exit code says nothing here (all six tests are `may`,
+1.1 is the agent's question, not the tests'. The runner's own exit code says nothing here (all seven tests are `may`,
 and the runner's verdict counts `must` only), so this script reads every test result itself. Nothing is sent anywhere.
 """
 import glob
@@ -37,46 +39,54 @@ ITK_SHA = "04aed595bbcf5eeb445507e2363a4724948b7b5f"
 HERE = os.path.dirname(os.path.abspath(__file__))
 SUITE = "card-signing.acts.yaml"
 PINNED = {
-    SUITE: "ad3f443ddebd24b98f2088cd63be29671686534c8940a446d5bfecf42f92dec1",
-    "a2a-python-agent.patch": "4db5037097bcf060e83b222f3c3ff1c138d46d7f56805a928157959553e4bef1",
-    "a2a-js-agent.patch": "e3106b3af08f0b1e8580d33302aad714b3fda602e313d44e648c9fe3532a0404",
-    "a2a-go-agent.patch": "6e144107b5370e31d928b78567f5203e298e227b685089675a1c2e957971b812",
+    SUITE: "d7feabe498bc6a3d9cbfdfa1cf941e6c83ba99c58eabdbd4e87e73774929e77e",
+    "a2a-python-agent.patch": "c19b40d0234c18310b2033f643b306f817a78dea033bc6aa475e50900272a5b6",
+    "a2a-js-agent.patch": "6d5df715db13521b6efc6cf62ad18e25d726ed0f3781c563ba0b742f90fb5090",
+    "a2a-go-agent.patch": "d4b2d6b36580f4db0d87fd4f4aecffb215d1c7e7ba9410ada64f88c98f7ddd2f",
 }
 # For each SDK: its repository and pinned commit, the patch, the file the patch adds, and how a mutant answers. "entry" is
 # the first line of the function that gives the verdict; the fixed answer is put right after it. Python has no entry: a
 # second definition of verify() at the end of the module replaces the first. "no_key" is the line that keeps a missing key
-# apart from a refusal, and what an agent without that care would have in its place.
+# apart from a refusal, "no_alg" the line that does the same for an algorithm the SDK does not have, each with what an agent
+# without that care would have in its place.
 SDKS = {
     "python": {"repo": "a2aproject/a2a-python", "name": "the official Python SDK",
                "sha": "b0a9bde5d50840d72147b729830fc09628fb84a7", "patch": "a2a-python-agent.patch",
                "file": "itk/acts_card_verify.py", "entry": None,
                "no_key": ("            if missing:\n",
-                          "            if False:  # tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n")},
+                          "            if False:  # tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n"),
+               "no_alg": ("            if unsupported:\n",
+                          "            if False:  # tsunagi-acts-card-signing: a mutant agent, an unknown algorithm is a refusal\n")},
     "js": {"repo": "a2aproject/a2a-js", "name": "the official JavaScript SDK",
            "sha": "e324a1c57ebedc0eda1d66871883cb9959ed1dc4", "patch": "a2a-js-agent.patch",
            "file": "itk/acts_card_verify.ts",
            "entry": "export async function verify(card: unknown, keys: JWK[]): Promise<CardVerdict> {\n",
            "answer": "  return { verified: %s }; // tsunagi-acts-card-signing: a mutant agent, one fixed verdict\n",
            "no_key": ("    if (missing !== undefined) throw new Error(`no key '${missing}' in the test`, { cause: err });\n",
-                      "    // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n")},
+                      "    // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n"),
+           "no_alg": ("    if (alg !== undefined) throw new Error(`no algorithm '${alg}'`, { cause: err });\n",
+                      "    // tsunagi-acts-card-signing: a mutant agent, an unknown algorithm is a refusal\n")},
     "go": {"repo": "a2aproject/a2a-go", "name": "the official Go SDK",
            "sha": "1f826801fc882c45a65dc83cc4f0e1253dfb8206", "patch": "a2a-go-agent.patch",
            "file": "itk/acts_card_verify.go",
            "entry": "func actsVerifyCard(ctx context.Context, card, jwks []byte) (map[string]any, error) {\n",
            "answer": "\treturn map[string]any{\"verified\": %s}, nil // tsunagi-acts-card-signing: a mutant agent, one fixed verdict\n",
            "no_key": ("\tcase keys.missing != nil && err != nil:\n",
-                      "\tcase false: // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n")},
+                      "\tcase false: // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n"),
+           "no_alg": ("\tcase err != nil && strings.Contains(err.Error(), actsUnsupportedAlg):\n",
+                      "\tcase false && strings.Contains(err.Error(), actsUnsupportedAlg): // tsunagi-acts-card-signing: a mutant agent, an unknown algorithm is a refusal\n")},
 }
-TESTS = ["CLIENT-SIGN-%03d" % i for i in range(1, 7)]
+TESTS = ["CLIENT-SIGN-%03d" % i for i in range(1, 8)]
 BINDINGS = ["jsonrpc", "grpc", "rest"]
 BEHAVIOR = "tck-card-verify"
 NOT_DECLARED = "does not declare behavior"
 EXPECT = {
-    "patched": ("the SDK's own resolver and verifier", ["pass"] * 6),
-    "always-true": ("tck-card-verify always says verified", ["pass"] * 4 + ["fail"] * 2),
-    "always-false": ("tck-card-verify always says not verified", ["fail"] * 4 + ["pass", "fail"]),
-    "no-key": ("tck-card-verify answers a missing key as a refusal", ["pass"] * 5 + ["fail"]),
-    "bare": ("the SDK as it is, with no tck-card-verify", ["fail"] * 6),
+    "patched": ("the SDK's own resolver and verifier", ["pass"] * 7),
+    "always-true": ("tck-card-verify always says verified", ["pass"] * 4 + ["fail"] * 3),
+    "always-false": ("tck-card-verify always says not verified", ["fail"] * 4 + ["pass", "fail", "fail"]),
+    "no-key": ("tck-card-verify answers a missing key as a refusal", ["pass"] * 5 + ["fail", "pass"]),
+    "no-alg": ("tck-card-verify answers an algorithm the SDK does not have as a refusal", ["pass"] * 6 + ["fail"]),
+    "bare": ("the SDK as it is, with no tck-card-verify", ["fail"] * 7),
 }
 DECIDING_VERSION = "1.0"
 SIDE_RUNS = ["patched-1.1"]
@@ -117,20 +127,21 @@ def pins(sdk, itk_dir, sdk_dir):
 
 def mutate(sdk, agent_dir, kind):
     """Break the patched agent in agent_dir: `true` and `false` answer one fixed verdict, `no-key` takes a missing key for a
-    refusal. Returns the file changed."""
-    if kind not in ("true", "false", "no-key"):
-        raise ValueError("a mutant is true, false or no-key, not %r" % kind)
+    refusal, `no-alg` an algorithm the SDK does not have. Returns the file changed."""
+    if kind not in ("true", "false", "no-key", "no-alg"):
+        raise ValueError("a mutant is true, false, no-key or no-alg, not %r" % kind)
     s = SDKS[sdk]
     path = os.path.join(agent_dir, *s["file"].split("/"))
     with open(path, encoding="utf-8") as f:
         text = f.read()
     if "tsunagi-acts-card-signing: a mutant" in text:
         raise ValueError("%s is a mutant already" % path)
-    entry = s["no_key"][0] if kind == "no-key" else s["entry"] or "async def verify("
+    care = {"no-key": s["no_key"], "no-alg": s["no_alg"]}.get(kind)
+    entry = care[0] if care else s["entry"] or "async def verify("
     if BEHAVIOR not in text or text.count(entry) != 1:
         raise ValueError("%s is not the patched agent's tck-card-verify module" % path)
-    if kind == "no-key":
-        text = text.replace(entry, s["no_key"][1])
+    if care:
+        text = text.replace(entry, care[1])
     elif s["entry"] is None:
         text += MUTANT % ("True" if kind == "true" else "False")
     else:
@@ -192,7 +203,7 @@ def check(label, version, run):
             bad.append("%s: the report says A2A %s, not %s" % (b, (run.get("spec_version") or {}).get(b), version))
         extra = sorted(set(got) - set(TESTS))
         if extra:
-            bad.append("%s: tests that are not the six: %s" % (b, ", ".join(extra)))
+            bad.append("%s: tests that are not the seven: %s" % (b, ", ".join(extra)))
         for tid, w in zip(TESTS, want):
             r = got.get(tid)
             if r is None:
@@ -211,7 +222,7 @@ def side_state(run):
     """A side run in one word and a reason: passed, differs, or not run."""
     if run["bindings"] and all(b in run["bindings"] for b in BINDINGS) and all(
             run["bindings"][b].get(t, {}).get("result") == "pass" for b in BINDINGS for t in TESTS):
-        return "passed", "all six on all three bindings"
+        return "passed", "all seven on all three bindings"
     if not run["bindings"]:
         reason = next((l for l in reversed(run["tail"]) if l.startswith(("error (", "skipped (", "nothing ran"))), None)
         return "not run", reason or ("exit code %s; see console.txt" % run["exit_code"])
@@ -226,7 +237,7 @@ def cell(run, b, t):
 def judge(sdk, runs_dir, itk_dir=None):
     """(exit code, markdown lines, result object)."""
     s = SDKS[sdk]
-    lines = ["## ACTS card signing (proposal): six tests, the official runner, %s" % s["name"], ""]
+    lines = ["## ACTS card signing (proposal): seven tests, the official runner, %s" % s["name"], ""]
     result = {"itk": ITK_SHA, "sdk": s["repo"], "sdk_commit": s["sha"], "files": {n: PINNED[n] for n in (SUITE, s["patch"])},
               "runs": {}, "checks": []}
     lines += ["| agent | A2A | binding | " + " | ".join(t[-3:] for t in TESTS) + " |",
@@ -245,7 +256,7 @@ def judge(sdk, runs_dir, itk_dir=None):
         held, bad = check(label, DECIDING_VERSION, result["runs"][name])
         ok = ok and held
         why, want = EXPECT[label]
-        said = "all six %s" % want[0] if len(set(want)) == 1 else ", ".join(
+        said = "all seven %s" % want[0] if len(set(want)) == 1 else ", ".join(
             "%s %s" % (t[-3:], w) for t, w in zip(TESTS, want))
         result["checks"].append({"run": name, "expected": said, "held": held, "problems": bad})
         lines.append("- %s (%s), A2A %s: expected %s on every binding: **%s**" % (
@@ -264,9 +275,9 @@ def judge(sdk, runs_dir, itk_dir=None):
         lines.append("- a2a-itk's own files after the runs: **%s**" % (
             "unchanged" if not changed else "CHANGED: " + ", ".join(changed[:5])))
     result["verdict"] = "shown" if ok else "not shown"
-    lines += ["", "**%s**: %s" % (result["verdict"].upper(), "the six tests pass on the SDK's verifier and tell it apart from an agent that "
-              "always accepts, one that always refuses, one that takes a missing key for a refusal, and one that does not declare "
-              "the behavior"
+    lines += ["", "**%s**: %s" % (result["verdict"].upper(), "the seven tests pass on the SDK's verifier and tell it apart from an agent that "
+              "always accepts, one that always refuses, one that takes a missing key for a refusal, one that takes "
+              "an algorithm it does not have for a refusal, and one that does not declare the behavior"
               if ok else "at least one expectation above did not hold; the table and the reports say which")]
     return (0 if ok else 1), lines, result
 

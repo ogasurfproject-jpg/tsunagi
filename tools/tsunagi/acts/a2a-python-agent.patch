@@ -79,10 +79,10 @@ index eead94c..41640e3 100644
      said = _first_text(context.message).strip().lower()
 diff --git a/itk/acts_card_verify.py b/itk/acts_card_verify.py
 new file mode 100644
-index 0000000..4ad393e
+index 0000000..1ef9fbf
 --- /dev/null
 +++ b/itk/acts_card_verify.py
-@@ -0,0 +1,81 @@
+@@ -0,0 +1,102 @@
 +"""The `tck-card-verify` behaviour: does this SDK's client accept a signed card?
 +
 +The runner sends `{agentCard, keys}` in a data part: a signed Agent Card as an
@@ -92,17 +92,21 @@ index 0000000..4ad393e
 +`{verified: false}`.
 +
 +Only a `SignatureVerificationError` is an answer of `false`, and only when every
-+key the signatures name was in the test. A missing key, like a card the SDK could
-+not read, is raised, so it never looks like a card the SDK refused.
++key the signatures name was in the test and every `alg` they name is one the SDK
++has. A missing key or an unknown `alg`, like a card the SDK could not read, is
++raised, so it never looks like a card the SDK refused.
 +"""
 +
 +from __future__ import annotations
++
++import json
 +
 +from typing import Any
 +
 +import httpx
 +
-+from jwt import PyJWK, PyJWTError
++from jwt import PyJWK, PyJWS, PyJWTError
++from jwt.utils import base64url_decode
 +
 +from a2a.client.card_resolver import A2ACardResolver
 +from a2a.utils.signing import (
@@ -127,6 +131,20 @@ index 0000000..4ad393e
 +    if not isinstance(card, dict) or not isinstance(keys, list):
 +        return None
 +    return card, keys
++
++
++def unsupported_algorithms(card: dict[str, Any]) -> list[str]:
++    """List the signatures' `alg`s that PyJWT, the SDK's library, lacks."""
++    known = PyJWS().get_algorithms()
++    unsupported: list[str] = []
++    for signature in card.get('signatures') or []:
++        try:
++            alg = json.loads(base64url_decode(signature['protected']))['alg']
++        except (KeyError, TypeError, ValueError):
++            continue  # Not a header, so the verifier's refusal stands.
++        if isinstance(alg, str) and alg not in known:
++            unsupported.append(alg)
++    return unsupported
 +
 +
 +async def verify(
@@ -159,11 +177,14 @@ index 0000000..4ad393e
 +        except SignatureVerificationError as exc:
 +            if missing:
 +                raise ValueError(f'no key {missing[0]!r} in the test') from exc
++            unsupported = unsupported_algorithms(card)
++            if unsupported:
++                raise ValueError(f'no algorithm {unsupported[0]!r}') from exc
 +            return {'verified': False, 'refusal': type(exc).__name__}
 +    return {'verified': True}
 +
 +
-+__all__ = ['BEHAVIOR', 'request_from', 'verify']
++__all__ = ['BEHAVIOR', 'request_from', 'unsupported_algorithms', 'verify']
 diff --git a/itk/pyproject.toml b/itk/pyproject.toml
 index f8dfa8e..4728155 100644
 --- a/itk/pyproject.toml

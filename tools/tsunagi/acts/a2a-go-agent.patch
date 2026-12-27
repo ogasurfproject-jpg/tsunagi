@@ -30,10 +30,10 @@ index ef0e53a..41de0d0 100644
  		parts := actsArtifactParts(behavior)
 diff --git a/itk/acts_card_verify.go b/itk/acts_card_verify.go
 new file mode 100644
-index 0000000..2269ca9
+index 0000000..c9cf7d7
 --- /dev/null
 +++ b/itk/acts_card_verify.go
-@@ -0,0 +1,118 @@
+@@ -0,0 +1,126 @@
 +// The tck-card-verify behaviour: does this SDK's client accept a signed card?
 +//
 +// The runner sends {agentCard, keys} in a data part: a signed Agent Card as an
@@ -43,8 +43,8 @@ index 0000000..2269ca9
 +// {verified: false}.
 +//
 +// Only a refusal by the verifier is an answer of false. A card the client could
-+// not read, or a signature whose key the test did not send, fails the task, so
-+// it never looks like a card the SDK refused.
++// not read, a signature whose key the test did not send, or one whose alg the SDK
++// does not have, fails the task, so it never looks like a card the SDK refused.
 +
 +package main
 +
@@ -54,6 +54,7 @@ index 0000000..2269ca9
 +	"encoding/json"
 +	"errors"
 +	"fmt"
++	"strings"
 +
 +	"github.com/a2aproject/a2a-go/v2/a2a"
 +	"github.com/a2aproject/a2a-go/v2/a2aclient/agentcard"
@@ -68,6 +69,11 @@ index 0000000..2269ca9
 +	actsVerifyBaseURL = "http://acts-card-verify.invalid"
 +	actsVerifyKeysURL = actsVerifyBaseURL + "/jwks.json"
 +)
++
++// The verifier reports an alg it does not have as one more failed verification,
++// and only these words tell it apart. If the SDK rewords them, CLIENT-SIGN-007
++// fails.
++const actsUnsupportedAlg = "unsupported algorithm: "
 +
 +// actsTestKeys trusts the keys the test sent and nothing else: the signer's jku
 +// is never fetched. The verifier reports a key it could not get as one more
@@ -100,6 +106,8 @@ index 0000000..2269ca9
 +	switch {
 +	case keys.missing != nil && err != nil:
 +		return nil, fmt.Errorf("no key in the test: %w", keys.missing)
++	case err != nil && strings.Contains(err.Error(), actsUnsupportedAlg):
++		return nil, fmt.Errorf("no such algorithm in the SDK: %w", err)
 +	case errors.Is(err, a2acrypto.ErrVerificationFailed):
 +		return map[string]any{"verified": false, "refusal": err.Error()}, nil
 +	case err != nil:
