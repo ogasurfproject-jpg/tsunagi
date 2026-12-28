@@ -17,6 +17,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - `hs_pin.json` names ogasurfproject-jpg/horizon-shield `fbd60df4`, where the three nenrin verifiers read an observation
   whose hop or conduct is missing the same way (verifier_version 0.1.9). They run its 27 bundles as three new rows,
   `nenrin-conformance-v0-pinned-s28`.
+- The OCTA row's own reader (`octa_read.py`) refuses a text that reads as another record under the same hash: a member named
+  twice, and a number no double can hold (`1e999` and `7e400` were both hashed as the word Infinity). Matthew Moore found the
+  number in his own checker (vlc-1 1.4.22-draft) and told us. Every file he has published reads as before (1,583 texts, 14
+  days).
 - The weekly count of published Agent Cards has a second fixed list: the 690 addresses kuangmi-bit published for 2026-12-28
   (a2aproject/A2A#2122), beside the 812 of 2026-12-21. An address on both lists is fetched once.
 - The reusable workflow `tsunagi-conformance.yml` takes `report-only` (boolean, default `false`, which changes nothing).

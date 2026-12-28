@@ -45,6 +45,8 @@ directory (and --out).
               must be the anchored head. The loss a door declares in DROP records (from 2026-12-22 the site writes one into
               both its logs when an ask could not be confirmed) must be declared in both logs with the same total, and the
               board says DROP_SAYS of it, so a day with declared loss does not read like a day without.
+              A text that can be read in two ways (a member named twice, a number no double can hold) is refused, in the
+              logs and in every other file of the author's that this row reads.
   8 reconcile the author's reconcile.json for that front door must say what the reader found: the same end hashes,
               the same number of decisions and of answered requests, and nothing claimed but not witnessed or
               witnessed but not claimed.
@@ -206,7 +208,10 @@ def anchored(raw, day):
         if not ln.strip():
             continue
         try:
-            a = json.loads(ln)
+            a = OR.loads(ln)
+        except OR.Unclear as e:
+            probs.append("anchors.jsonl line %d: %s" % (i, e))
+            continue
         except ValueError:
             probs.append("anchors.jsonl line %d is not JSON" % i)
             continue
@@ -228,7 +233,10 @@ def absent_lines(raw, day):
         if not lb.strip():
             continue
         try:
-            a = json.loads(lb.decode("utf-8"))
+            a = OR.loads(lb)
+        except OR.Unclear as e:
+            probs.append("absent.jsonl line %d: %s" % (i, e))
+            continue
         except (ValueError, UnicodeDecodeError):
             probs.append("absent.jsonl line %d is not JSON" % i)
             continue
@@ -312,7 +320,7 @@ def _ints(xs):
 def pairs_compare(code, b, r, door, day):
     """what the author's pairing says beside what the reader (octa_read.read, r) found, and whether they agree"""
     try:
-        p = json.loads(b.decode("utf-8")) if b is not None else None
+        p = OR.loads(b) if b is not None else None
     except (ValueError, UnicodeDecodeError):
         p = None
     p = p if isinstance(p, dict) else {}
@@ -349,7 +357,7 @@ def published_compare(sb, pb, r, door, day):
     and beside what the pinned tool wrote here (pb), on every field that tool writes"""
     def obj(b):
         try:
-            o = json.loads(b.decode("utf-8")) if b is not None else None
+            o = OR.loads(b) if b is not None else None
         except (ValueError, UnicodeDecodeError):
             o = None
         return o if isinstance(o, dict) else None
@@ -372,7 +380,7 @@ def _last(b):
     them, or Nones."""
     lines = b.rstrip(b"\n").split(b"\n")
     try:
-        r = json.loads(lines[-1].decode("utf-8"))
+        r = OR.loads(lines[-1])
     except (ValueError, UnicodeDecodeError):
         return None, None, None, None
     if not isinstance(r, dict) or r.get("class") != "END":
@@ -383,7 +391,7 @@ def _last(b):
 def root_kind(adapter_bytes):
     """integrity.root.kind of an adapter, or None when it cannot be read."""
     try:
-        k = json.loads(adapter_bytes.decode("utf-8"))["integrity"]["root"]["kind"]
+        k = OR.loads(adapter_bytes)["integrity"]["root"]["kind"]
     except (ValueError, UnicodeDecodeError, KeyError, TypeError):
         return None
     return k if isinstance(k, str) and k else None
@@ -398,7 +406,7 @@ def beacon_of(raw):
     """the drand beacon in a journal's first record (EPOCH_START), or None"""
     first = raw.split(b"\n", 1)[0]
     try:
-        r = json.loads(first.decode("utf-8"))
+        r = OR.loads(first)
     except (ValueError, UnicodeDecodeError):
         return None
     if isinstance(r, dict) and r.get("class") == "EPOCH_START" and isinstance(r.get("beacon"), dict):
@@ -410,10 +418,21 @@ def epoch_start(raw):
     """a log's first record when it is an EPOCH_START object, else None"""
     first = raw.split(b"\n", 1)[0]
     try:
-        r = json.loads(first.decode("utf-8"))
+        r = OR.loads(first)
     except (ValueError, UnicodeDecodeError):
         return None
     return r if isinstance(r, dict) and r.get("class") == "EPOCH_START" else None
+
+
+def first_unclear(raw):
+    """why a log's first record is JSON that cannot be read in one way only, or None"""
+    try:
+        OR.loads(raw.split(b"\n", 1)[0])
+    except OR.Unclear as e:
+        return str(e)
+    except ValueError:
+        return None
+    return None
 
 
 def _short(why):
@@ -431,6 +450,11 @@ def beacon_step(raw, get, verify=None, day=None):
            "previous_signature": None, "previous_signature_from": None, "relay_answer_sha256": None,
            "problems": [], "check": None}
     late = day is not None and day >= BEACON_V2_FROM
+    unclear = first_unclear(raw)
+    if unclear is not None and (day is None or day >= BEACON_FIRST_DAY):   # one parser may see a beacon there, another none
+        out["says"] = BEACON_SAYS["not_held"]
+        out["problems"].append("the first record is not read: " + unclear)
+        return out
     if not has_b and not has_u:
         if day is None or day < BEACON_FIRST_DAY:
             return None
@@ -495,7 +519,7 @@ def beacon_step(raw, get, verify=None, day=None):
         elif body is not None:
             out["relay_answer_sha256"] = LV.sha(body)
             try:
-                a = json.loads(body.decode("utf-8"))
+                a = OR.loads(body)
             except (ValueError, UnicodeDecodeError):
                 a = None
             if (isinstance(a, dict) and a.get("round") == rnd - 1 and isinstance(a.get("signature"), str)
@@ -673,7 +697,7 @@ def _run(row, t, day, get, python, pin, out_dir):
         if "events" in a and a.get("events") != end_events:
             L["problems"].append("the anchor says %r events, END says %r" % (a.get("events"), end_events))
         try:
-            gj = json.loads(_get(get, base + log + ".grade.json", LIMITS["json"], log + ".grade.json"))
+            gj = OR.loads(_get(get, base + log + ".grade.json", LIMITS["json"], log + ".grade.json"))
         except ValueError:
             gj = None
         gj = gj if isinstance(gj, dict) else {}
@@ -764,7 +788,7 @@ def _run(row, t, day, get, python, pin, out_dir):
                                                  and r["journal_end_hash"] == logs[jl]["end_hash"]
                                                  and r["witness_end_hash"] == logs[wl]["end_hash"])
         try:
-            rc = json.loads(_get(get, base + rec, LIMITS["json"], rec))
+            rc = OR.loads(_get(get, base + rec, LIMITS["json"], rec))
         except ValueError:
             rc = None
         rc = rc if isinstance(rc, dict) else {}
