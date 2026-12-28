@@ -1,19 +1,19 @@
 # TSUNAGI ACTS card signing, a proposal: a client-side Agent Card signature test for ACTS, the A2A conformance suite
-# (a2aproject/A2A#2602), run with the official ACTS runner on three official SDKs, before anyone is asked to merge it.
+# (a2aproject/A2A#2602), run with the official ACTS runner on four official SDKs, before anyone is asked to merge it.
 #
 # tools/tsunagi/acts/card-signing.acts.yaml holds seven tests (CLIENT-SIGN-001 to 007): four signed cards the client must
 # accept, one changed after signing that it must refuse, one whose key it is not given and one under an algorithm no SDK has,
 # where no verdict is the right answer. None depends on the open reading of section 8.4.1 (a2aproject/A2A#2122). For each SDK, tools/tsunagi/acts/a2a-<sdk>-agent.patch gives the SDK's ITK agent the behavior the
 # tests ask for (tck-card-verify): it resolves the card with the SDK's own resolver and verifier, and nothing is dialed.
 #
-# The runner (a2aproject/a2a-itk) and the SDKs (a2aproject/a2a-python, a2a-js, a2a-go) are fetched at the commits pinned
-# below and in acts_card_sign.py; not one file of a2a-itk is changed. For each SDK the runner runs seven times: the patched
-# agent at A2A 1.0 and 1.1, then five agents at 1.0 that show the tests tell a working verifier from a broken one (one
+# The runner (a2aproject/a2a-itk) and the SDKs (a2aproject/a2a-python, a2a-js, a2a-go, a2a-dotnet) are fetched at the
+# commits pinned below and in acts_card_sign.py; not one file of a2a-itk is changed. For each SDK the runner runs seven
+# times: the patched agent at A2A 1.0 and 1.1, then five agents at 1.0 that show the tests tell a working verifier from a broken one (one
 # that always says verified, one that always says not verified, one that answers a missing key as a refusal, one
 # that does so for an algorithm it does not have, and the SDK as it is, which does not declare the behavior). acts_card_sign.py judge reads every test result in the runner's reports and makes the job red unless all of
 # that held. The tables are the job summaries; the reports are the artifacts tsunagi-acts-card-signing-<sdk>.
 #
-# Code from those four repositories runs in these jobs only: a read-only token, no secrets, nothing written back.
+# Code from those five repositories runs in these jobs only: a read-only token, no secrets, nothing written back.
 name: tsunagi-acts-card-signing (proposal)
 
 on:
@@ -64,6 +64,10 @@ jobs:
             repository: a2aproject/a2a-go
             ref: 1f826801fc882c45a65dc83cc4f0e1253dfb8206
             language: go
+          - sdk: dotnet
+            repository: a2aproject/a2a-dotnet
+            ref: de125120119e4a2ef70a6df0f58d5f87d00e2968
+            language: dotnet
     env:
       SDK: ${{ matrix.sdk }}
       SDK_REPOSITORY: ${{ matrix.repository }}
@@ -107,6 +111,12 @@ jobs:
         with:
           go-version: "1.26.x"
           cache: false
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        if: matrix.sdk == 'dotnet'
+        with:   # .NET 10 builds the SDK (net10.0 and net8.0); the agent itself runs on ASP.NET Core 8
+          dotnet-version: |
+            8.0.x
+            10.0.x
       - name: protoc and its two Go plugins, at the versions a2a-itk's Dockerfile names (Go only)
         if: matrix.sdk == 'go'
         run: |
@@ -121,7 +131,7 @@ jobs:
           set -o pipefail
           python3 -I board/tools/tsunagi/acts/acts_card_sign.py pins "$SDK" a2a-itk sdk | tee -a "$GITHUB_STEP_SUMMARY"
       - name: The SDK's agent, built by the runner's own builder (JavaScript and Go)
-        if: matrix.sdk != 'python'
+        if: matrix.sdk == 'js' || matrix.sdk == 'go'
         working-directory: a2a-itk
         run: |
           set -eu
@@ -155,6 +165,29 @@ jobs:
             echo ""
             echo "agents: patched = the SDK with the patch; always-true and always-false = the same, with a verifier that answers one fixed verdict; no-key = the same, answering a missing key as a refusal; no-alg = the same, answering an algorithm the SDK does not have as a refusal; bare = the SDK as it is"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The .NET agents, each published by the runner's own builder after its patch
+        if: matrix.sdk == 'dotnet'
+        working-directory: a2a-itk
+        # The runner starts an agent's itk/publish as it finds it and publishes only when there is none, so an agent
+        # published before its patch would run without the patch.
+        run: |
+          set -eu
+          for a in patched always-true always-false no-key no-alg bare; do
+            uv run --frozen python - "$SDK_REPOSITORY" "$SDK_REF" "$GITHUB_WORKSPACE/agents/$a/itk" <<'PY'
+          import sys
+          from pathlib import Path
+          from test_suite.launcher.builders import build_in_place
+          try:
+              print("published:", sys.argv[3], build_in_place(sys.argv[1], sys.argv[2], Path(sys.argv[3])).value)
+          except Exception as exc:
+              for name in ("stdout", "stderr"):
+                  text = getattr(exc.__cause__, name, None)
+                  if text:
+                      print("--- %s of the build" % name)
+                      print(text.decode("utf-8", "replace")[-6000:])
+              raise
+          PY
+          done
       - name: The patched lock file is the one uv would write (uv lock --check), and uv's own when it is not
         if: matrix.sdk == 'python'
         run: |

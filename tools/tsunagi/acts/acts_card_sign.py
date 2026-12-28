@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """For .github/workflows/tsunagi-acts-card-signing.yml, a proposal: run a client-side Agent Card signature test
-(card-signing.acts.yaml, seven tests) with the official ACTS runner (a2aproject/a2a-itk) against the ITK agents of three
-official SDKs (a2aproject/a2a-python, a2a-js, a2a-go), one SDK at a time, and show in the same run that the seven tests
-tell a working verifier from a broken one. SDK below is python, js or go.
+(card-signing.acts.yaml, seven tests) with the official ACTS runner (a2aproject/a2a-itk) against the ITK agents of four
+official SDKs (a2aproject/a2a-python, a2a-js, a2a-go, a2a-dotnet), one SDK at a time, and show in the same run that the
+seven tests tell a working verifier from a broken one. SDK below is python, js, go or dotnet.
 
     acts_card_sign.py pins SDK ITK_DIR SDK_DIR         the two checkouts are at the pinned commits, the suite and the
                                                        SDK's patch are the pinned bytes; prints them
@@ -43,12 +43,15 @@ PINNED = {
     "a2a-python-agent.patch": "c19b40d0234c18310b2033f643b306f817a78dea033bc6aa475e50900272a5b6",
     "a2a-js-agent.patch": "6d5df715db13521b6efc6cf62ad18e25d726ed0f3781c563ba0b742f90fb5090",
     "a2a-go-agent.patch": "d4b2d6b36580f4db0d87fd4f4aecffb215d1c7e7ba9410ada64f88c98f7ddd2f",
+    "a2a-dotnet-agent.patch": "d238ad5b39473c3ab922382654cfa4857bfe97bee240d8a7172c8a9d256f5067",
 }
 # For each SDK: its repository and pinned commit, the patch, the file the patch adds, and how a mutant answers. "entry" is
 # the first line of the function that gives the verdict; the fixed answer is put right after it. Python has no entry: a
 # second definition of verify() at the end of the module replaces the first. "no_key" is the line that keeps a missing key
 # apart from a refusal, "no_alg" the line that does the same for an algorithm the SDK does not have, each with what an agent
-# without that care would have in its place.
+# without that care would have in its place. a2a-dotnet builds with warnings as errors, and code that can never run is a
+# warning there, so its mutants hang on a condition the compiler does not see through: the card is always an object and
+# the keys are always an array by then (ReadRequest in the patch lets nothing else by).
 SDKS = {
     "python": {"repo": "a2aproject/a2a-python", "name": "the official Python SDK",
                "sha": "b0a9bde5d50840d72147b729830fc09628fb84a7", "patch": "a2a-python-agent.patch",
@@ -75,6 +78,16 @@ SDKS = {
                       "\tcase false: // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n"),
            "no_alg": ("\tcase err != nil && strings.Contains(err.Error(), actsUnsupportedAlg):\n",
                       "\tcase false && strings.Contains(err.Error(), actsUnsupportedAlg): // tsunagi-acts-card-signing: a mutant agent, an unknown algorithm is a refusal\n")},
+    "dotnet": {"repo": "a2aproject/a2a-dotnet", "name": "the official .NET SDK",
+               "sha": "de125120119e4a2ef70a6df0f58d5f87d00e2968", "patch": "a2a-dotnet-agent.patch",
+               "file": "itk/ActsCardVerify.cs",
+               "entry": "    private static async Task<bool> VerifyAsync(\n"
+                        "        JsonElement card, JsonElement keys, CancellationToken cancellationToken)\n    {\n",
+               "answer": "        if (keys.ValueKind == JsonValueKind.Array) return %s; // tsunagi-acts-card-signing: a mutant agent, one fixed verdict\n",
+               "no_key": ("        if (missingKey is not null)\n",
+                          "        if (missingKey is not null && card.ValueKind != JsonValueKind.Object) // tsunagi-acts-card-signing: a mutant agent, no key is a refusal\n"),
+               "no_alg": ("        if (UnsupportedAlgorithm(card) is { } algorithm)\n",
+                          "        if (UnsupportedAlgorithm(card) is { } algorithm && card.ValueKind != JsonValueKind.Object) // tsunagi-acts-card-signing: a mutant agent, an unknown algorithm is a refusal\n")},
 }
 TESTS = ["CLIENT-SIGN-%03d" % i for i in range(1, 8)]
 BINDINGS = ["jsonrpc", "grpc", "rest"]

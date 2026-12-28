@@ -59,6 +59,7 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - The proposal of Agent Card signature tests for ACTS has a seventh test, `CLIENT-SIGN-007`: a card signed with an algorithm
   the SDK does not have. "I cannot tell" is right there, and a green "verified" is wrong (`tools/tsunagi/acts/README.md`).
   frostyhand raised it in a2aproject/A2A#2602.
+- The same tests run on the official .NET SDK as well, in a fourth job (`a2a-dotnet-agent.patch`).
 - `rederive.py` says in one line which file it could not read, and ends with 4, instead of a traceback or a wrong
   "differs". 0 stays for a comparison that was made (`tools/tsunagi/REDERIVE.md`).
 - New: `tools/terms_frozen/`, a reader of whether a payment settled the terms whose digest left with the request when

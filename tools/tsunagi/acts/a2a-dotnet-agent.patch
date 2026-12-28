@@ -1,0 +1,204 @@
+diff --git a/acts/sut-behaviors.yaml b/acts/sut-behaviors.yaml
+index 8731cb3..9781e5b 100644
+--- a/acts/sut-behaviors.yaml
++++ b/acts/sut-behaviors.yaml
+@@ -104,3 +104,10 @@ behaviors:
+     streaming: true
+     artifacts:
+       - text: "chunk one chunk two chunk three"
++
++  - prefix: "tck-card-verify"
++    description: "Verify the signed Agent Card in the message with the SDK's own client and verifier"
++    response_type: task
++    terminal_state: TASK_STATE_COMPLETED
++    artifacts:
++      - data: {verified: true}
+diff --git a/itk/ActsBehaviors.cs b/itk/ActsBehaviors.cs
+index 2296655..e73f753 100644
+--- a/itk/ActsBehaviors.cs
++++ b/itk/ActsBehaviors.cs
+@@ -156,6 +156,12 @@ public static partial class ActsBehaviors
+             return;
+         }
+ 
++        if (behavior == ActsCardVerify.Behavior)
++        {
++            await ActsCardVerify.RunAsync(context, updater, cancellationToken);
++            return;
++        }
++
+         if (behavior.StartsWith("tck-artifact-", StringComparison.Ordinal))
+         {
+             var parts = ArtifactParts(behavior);
+diff --git a/itk/ActsCardVerify.cs b/itk/ActsCardVerify.cs
+new file mode 100644
+index 0000000..142008c
+--- /dev/null
++++ b/itk/ActsCardVerify.cs
+@@ -0,0 +1,166 @@
++// The tck-card-verify behaviour: does this SDK's client accept a signed card?
++//
++// The runner sends {agentCard, keys} in a data part: a signed Agent Card as an
++// agent would serve it, and the public keys (JWKs) the client trusts. The agent
++// resolves that card with the SDK's own A2ACardResolver and verification policy
++// over a fake transport, and answers {verified: true} or {verified: false}.
++//
++// The resolver throws the same A2AException for a refused signature, a key the
++// resolver could not get and an algorithm the SDK does not have. Only the first
++// is a verdict, so the other two are told apart here and fail the task.
++
++using System.Net;
++using System.Text;
++using System.Text.Json;
++
++namespace A2A.Itk;
++
++/// <summary>Verifies a signed Agent Card with this SDK's own client and verifier.</summary>
++public static class ActsCardVerify
++{
++    /// <summary>The behaviour prefix of the signature tests.</summary>
++    public const string Behavior = "tck-card-verify";
++
++    /// <summary>Nothing dials this: the fake transport answers before a socket is opened.</summary>
++    private const string BaseUrl = "http://acts-card-verify.invalid";
++
++    /// <summary>Serves one signature test.</summary>
++    public static async Task RunAsync(
++        RequestContext context, TaskUpdater updater, CancellationToken cancellationToken)
++    {
++        bool verified;
++        try
++        {
++            var (card, keys) = ReadRequest(context.Message);
++            verified = await VerifyAsync(card, keys, cancellationToken);
++        }
++        catch (Exception ex) when (ex is not OperationCanceledException)
++        {
++            await updater.FailAsync(
++                ActsBehaviors.AgentText($"no verdict: {ex.Message}"), cancellationToken: cancellationToken);
++            return;
++        }
++
++        await updater.AddArtifactAsync(
++            [Part.FromData(JsonSerializer.SerializeToElement(
++                new Dictionary<string, bool> { ["verified"] = verified }))],
++            name: Behavior,
++            cancellationToken: cancellationToken);
++        await updater.CompleteAsync(
++            ActsBehaviors.AgentText("card checked"), cancellationToken: cancellationToken);
++    }
++
++    private static (JsonElement Card, JsonElement Keys) ReadRequest(Message message)
++    {
++        foreach (var part in message.Parts)
++        {
++            if (part.Data is { ValueKind: JsonValueKind.Object } data
++                && data.TryGetProperty("agentCard", out var card)
++                && card.ValueKind == JsonValueKind.Object
++                && data.TryGetProperty("keys", out var keys)
++                && keys.ValueKind == JsonValueKind.Array)
++            {
++                return (card, keys);
++            }
++        }
++
++        throw new InvalidOperationException($"{Behavior} needs {{agentCard, keys}}");
++    }
++
++    private static async Task<bool> VerifyAsync(
++        JsonElement card, JsonElement keys, CancellationToken cancellationToken)
++    {
++        string? missingKey = null;
++        List<AgentCardKey> imported = [];
++
++        // Only the keys of the test are trusted; a jku is never fetched.
++        ValueTask<AgentCardKey?> ResolveKey(AgentCardSignatureKeyRequest request, CancellationToken _)
++        {
++            foreach (var key in keys.EnumerateArray())
++            {
++                if (key.TryGetProperty("kid", out var kid) && kid.GetString() == request.KeyId)
++                {
++                    imported.Add(AgentCardSigning.ImportPublicJsonWebKey(key));
++                    return ValueTask.FromResult<AgentCardKey?>(imported[^1]);
++                }
++            }
++
++            missingKey ??= request.KeyId ?? "(none)";
++            return ValueTask.FromResult<AgentCardKey?>(null);
++        }
++
++        using var http = new HttpClient(new FixedHandler(card.GetRawText()));
++        var resolver = new A2ACardResolver(new Uri(BaseUrl), http)
++        {
++            VerificationPolicy = new AgentCardVerificationPolicy(ResolveKey),
++        };
++
++        try
++        {
++            await resolver.GetAgentCardAsync(cancellationToken);
++            return true;
++        }
++        catch (A2AException ex) when (ex.InnerException is null)
++        {
++            // Not accepted. A card the SDK could not read carries an inner exception and propagates.
++        }
++        finally
++        {
++            // The SDK does not dispose the keys a resolver returns.
++            imported.ForEach(key => key.Dispose());
++        }
++
++        if (missingKey is not null)
++        {
++            throw new InvalidOperationException($"no key '{missingKey}' in the test");
++        }
++
++        if (UnsupportedAlgorithm(card) is { } algorithm)
++        {
++            throw new InvalidOperationException($"no algorithm '{algorithm}'");
++        }
++
++        return false;
++    }
++
++    /// <summary>The first signature <c>alg</c> that is not in the SDK's own list, if there is one.</summary>
++    private static string? UnsupportedAlgorithm(JsonElement card)
++    {
++        if (!card.TryGetProperty("signatures", out var signatures) || signatures.ValueKind != JsonValueKind.Array)
++        {
++            return null;
++        }
++
++        foreach (var signature in signatures.EnumerateArray())
++        {
++            try
++            {
++                var encoded = signature.GetProperty("protected").GetString()!.Replace('-', '+').Replace('_', '/');
++                var header = Convert.FromBase64String(encoded.PadRight((encoded.Length + 3) / 4 * 4, '='));
++                using var document = JsonDocument.Parse(header);
++                if (document.RootElement.GetProperty("alg").GetString() is { } algorithm
++                    && !AgentCardSigning.SupportedAlgorithms.Contains(algorithm))
++                {
++                    return algorithm;
++                }
++            }
++            catch (Exception ex) when (ex is JsonException or FormatException or KeyNotFoundException or InvalidOperationException or NullReferenceException)
++            {
++                // Not a header, so the verifier's refusal stands.
++            }
++        }
++
++        return null;
++    }
++
++    private sealed class FixedHandler(string body) : HttpMessageHandler
++    {
++        protected override Task<HttpResponseMessage> SendAsync(
++            HttpRequestMessage request, CancellationToken cancellationToken)
++            => Task.FromResult(new HttpResponseMessage(HttpStatusCode.OK)
++            {
++                Content = new StringContent(body, Encoding.UTF8, "application/json"),
++                RequestMessage = request,
++            });
++    }
++}

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline tests of acts_card_sign.py: how it judges made-up runner reports, how it makes a mutant agent of each SDK, and
-that the suite and the three patches are the pinned bytes. Nothing is fetched or run."""
+that the suite and the four patches are the pinned bytes. Nothing is fetched or run."""
 import asyncio
 import base64
 import importlib.util
@@ -101,8 +101,8 @@ def broken(change):
     return run_judge(mk)
 
 
-# the other two SDKs are judged by the same rules, under their own names and commits
-for sdk in ("js", "go"):
+# the other three SDKs are judged by the same rules, under their own names and commits
+for sdk in ("js", "go", "dotnet"):
     code, lines, res = run_judge(lambda r: good_world(r), sdk)
     ok(code == 0 and res["sdk"] == A.SDKS[sdk]["repo"] and res["sdk_commit"] == A.SDKS[sdk]["sha"]
        and A.SDKS[sdk]["name"] in lines[0] and list(res["files"]) == [A.SUITE, A.SDKS[sdk]["patch"]],
@@ -265,6 +265,12 @@ for sdk, v in sorted(A.SDKS.items()):
 ok(wf.count("          - sdk: ") == len(A.SDKS), "and no other SDK")
 for name in ["patched 1.0", "patched 1.1", "always-true 1.0", "always-false 1.0", "no-key 1.0", "no-alg 1.0", "bare 1.0"]:
     ok(("run_one " + name) in wf, "the workflow runs " + name)
+publish = wf.split("- name: The .NET agents, ", 1)[-1].split("      - name: ", 1)[0]
+ok(wf.index("acts_card_sign.py mutate") < wf.index("- name: The .NET agents, ") < wf.index("run_one patched 1.0")
+   and "for a in patched always-true always-false no-key no-alg bare; do" in publish,
+   "the six .NET agents are published after they are patched and broken, and before the runner starts")
+ok("if: matrix.sdk == 'js' || matrix.sdk == 'go'\n        working-directory: a2a-itk" in wf,
+   "no .NET agent is published before the patch: the runner would start that one")
 ok("persist-credentials: false" in wf and "contents: read" in wf and "secrets." not in wf,
    "read-only token, no persisted credentials, no secrets")
 ok("proposal" in wf.split("\n", 1)[0].lower() or "proposal" in wf[:400].lower(), "the workflow says it is a proposal")
