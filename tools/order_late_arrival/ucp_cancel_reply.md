@@ -60,10 +60,39 @@ ended once its messages are answered. "Can stay open" means that there is one fr
 
 After the time for which results are kept no question settles it any more, so the Platform asks before that.
 
+## When the checkout expires first
+
+evoleinik asked for one more case in the same place. The Business refuses the cancel because it is still checking a card payment,
+and it learns the outcome a minute after `expires_at`. The Platform has to stop asking at `expires_at`
+([text](https://github.com/Universal-Commerce-Protocol/ucp/blob/803afbb8013d7bd93a8312d2f55ebdb3a98c7e8e/docs/specification/shopping/checkout/index.md?plain=1#L435-L443)),
+and in the draft of ucp#1245 the Business may not say `canceled` before the payment is settled
+([text](https://github.com/Universal-Commerce-Protocol/ucp/blob/2b88f03585e01089447adf4d31b94e279699856b/docs/specification/shopping/checkout/index.md?plain=1#L1186-L1192)).
+
+The second table takes the best Platform of the first one that sends no Complete Checkout again: the same key until it is answered, a
+new one after a refusal. The checkout can expire at any moment, 131,378 situations.
+
+| At `expires_at` the Platform | tells the Buyer something false | pays at once | pays at once, Get Checkout keeps the end | payment takes time | payment takes time, Get Checkout keeps the end |
+| --- | --- | --- | --- | --- | --- |
+| stops there, and takes the expiry for "not bought" | yes | can stay open | can stay open | can stay open | can stay open |
+| stops there | never | can stay open | can stay open | can stay open | can stay open |
+| asks once more after it | never | can stay open | can stay open | can stay open | can stay open |
+| asks again later, for as long as it does not know | never | can stay open | settled | can stay open | settled |
+
+- The expiry is no answer. Taken for "not bought" it says something false.
+- When the Platform stops there, it does not help that the Business keeps the final status. Nobody asks for it.
+- One more question is not enough, because it can come before the outcome does.
+- If the order was placed, the Business has to send an "Order created" event to a Platform that gave it a webhook address, and has to
+  retry a delivery that failed
+  ([text](https://github.com/Universal-Commerce-Protocol/ucp/blob/803afbb8013d7bd93a8312d2f55ebdb3a98c7e8e/docs/specification/shopping/order/index.md?plain=1#L851-L859)).
+  That is not in the table. If the order was not placed there is no event, and a missing event looks like one that is late.
+
+So the sentence evoleinik proposes is needed, and it says what the Platform does not know. For it to find out, Get Checkout has to be
+allowed again after `expires_at`, and the Business has to go on giving the final status for as long as it keeps results.
+
 ## What this does not show
 
 It is a model of the text above, not a test of a Business. It takes a Business that looks at the state of the checkout at the
 moment at which it acts, not at the moment at which the request came in; the main corpus says what happens otherwise. Nobody
-else cancels the checkout in it, and it does not expire.
+else cancels the checkout in it, and in the first table it does not expire.
 
     python3 tools/order_late_arrival/ucp_cancel_reply.py --check
