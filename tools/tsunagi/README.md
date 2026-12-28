@@ -55,6 +55,11 @@ answer (`result`) beside the expected value (`want`).
   `a2a-task-evidence-canon-v0/codepoint-ascii-integer`: the rule of AER-1's Section 7.1, on which the board runs the
   serializers of AER-1's own conformance runners (zambodotdev/aer-1, Python and JavaScript) every night. Score your
   binding on the corpus of the rule it implements.
+  Since 2026-12-28 `canon-key-order-v0` (18 cases, `tools/canon_key_order/SPEC.md`): the member order of RFC 8785
+  section 3.2.3 alone, where writers part, names that are array indices ("0" to "4294967294", which a JavaScript object
+  lists first) and names above U+FFFF (which code point order puts after U+E000 to U+FFFF), at every level and in arrays,
+  with RFC 8785's own sample. The expected bytes are made by this project's Python and Node writers, which must agree; they
+  are its two rows, `hs-canon-key-order-python` and `hs-canon-key-order-js`.
 - **Refereed by the board, orders** (`"parse": "batch_lostack_referee"`): `order-lost-ack-v0`, ten cases of one customer
   approval each, where the store's confirmation may not have come back (`tools/order_lost_ack/SPEC.md`), pinned in
   `tools/tsunagi/expected/` (sha256 pinned in `lostack_corpus.py`) and built by `tools/order_lost_ack/build_corpus.py`. The
@@ -188,6 +193,17 @@ answer (`result`) beside the expected value (`want`).
   The first row is this project's reader (`tools/cll_signed_checkpoint_reader`, the programs named on
   checkpointed-local-log issue 272), one reader of one company; a second implementation, from the repository's own four
   or anyone's, can be scored on the same groups in its own CI with the reusable workflow below.
+  The same repository at commit `41f58504`, copied into `expected/cll-41f5850/` and pinned the same way, holds the sets
+  as they stand under draft -06, under new names; the groups above keep theirs and their cases. `cll-03-signature-v2`: the
+  31 cases of `cll-03-signature-vectors`, with `claims-missing`, `payload-not-deterministic` and `commitment-length`
+  added to the six conclusions. Four groups of `cll-checkpoint-conformance-06-v1`: `ed25519-cose` (14) and `receipt`
+  (95), answered `{"value": true}` or `{"value": false}`; `outcome` (1017) and `encoding` (62, `encoding-vectors.json`,
+  one checkpoint in other encodings, every case with no key list), answered with one of `verified`,
+  `signature-invalid`, `no-covering-key`, `malformed`, `earlier-form` and `claims-not-deterministic`. The 54 raw
+  Ed25519 cases are unchanged at 41f5850, so they are not a group of 41f5850: they are scored in the group of ed8cd5e,
+  `cll-checkpoint-conformance-pre03-v1/ed25519-raw`, whose 54 cases are the same. This project's reader of draft -06
+  (`tools/cll_signed_checkpoint_reader/v06`) is a row of its own, `hs-cll-signed-checkpoint-reader-06`, on these five;
+  the -03 reader's row stays on the groups of ed8cd5e.
 - **Refereed by the board, MHW-0** (`"parse": "batch_mhw_referee"`): the mutual head witness between two ledgers, drafted by
   the author of invinoveritas (babyblueviper1/preaction-governance-conformance, `examples/mutual-head-witness`). The corpus
   `mhw-0-<commit>` holds both ledgers' entries as served, so it is not kept here: in each run the board fetches the

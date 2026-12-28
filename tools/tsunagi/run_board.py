@@ -18,7 +18,10 @@ is rvr-canonical-json-v0 of ERC-8404, from the ERC's text (tools/erc8404). Since
 in two corpora, /reference and /rfc8785: the evidenceId serialization the A2A Task Evidence proposal has not fixed, each
 candidate rule's bytes for the same inputs (workers/a2a-task-evidence/canon-v0); a binding is scored on its own rule's corpus.
 Since 2026-12-08 a third, /codepoint-ascii-integer, the rule of AER-1's Section 7.1, on which the board runs the serializer
-of the AER-1 conformance runners (zambodotdev/aer-1, conformance.py and conformance.js) at the head of their branch.
+of the AER-1 conformance runners (zambodotdev/aer-1, conformance.py and conformance.js) at the head of their branch. Since
+2026-12-28 canon-key-order-v0, the member order of RFC 8785 section 3.2.3 (tools/canon_key_order): names that are array
+indices, names above U+FFFF, the empty name, nested and in arrays, where a writer that sorts names into a new object or by
+code point parts from the RFC.
 
 Receipts (parse "batch_receipt_referee"): x402-delivered-resource-v0 and -v1, the delivered-resource x402 payment receipt
 of babyblueviper1/invinoveritas as recorded and copies of it changed one way each (v1 is v0 and two more). The board writes each case's files (@in),
@@ -86,8 +89,11 @@ The CLL signed checkpoint (parse "batch_cll_referee"): the vector sets of action
 reference repository of draft-mih-scitt-checkpointed-local-log, at ed8cd5e0, copied byte for byte into expected/cll-ed8cd5e/
 and pinned by sha256: cll-03-signature-v1 (the 26 cases of draft -03's signature section) and the four groups of
 cll-checkpoint-conformance-pre03-v1 (54 raw and 14 COSE Ed25519 cases, 90 receipts, 537 outcomes), whose statements are in
-the wire form before -03. The board hands each case without its expected answer and compares every answer with the
-vectors' (cll_corpus.py).
+the wire form before -03. The same repository at 41f5850, in expected/cll-41f5850/ and pinned the same way, holds the sets as
+they stand under draft -06: cll-03-signature-v2 (31 cases, three more conclusions from the checkpoint checks) and the four
+groups of cll-checkpoint-conformance-06-v1 (14 COSE Ed25519 cases, 95 receipts, 1017 outcomes with earlier-form and
+claims-not-deterministic among them, and 62 encodings of one checkpoint). The board hands each case without its expected
+answer and compares every answer with the vectors' (cll_corpus.py).
 
 MHW-0, the mutual head witness between two ledgers (parse "batch_mhw_referee"): the draft's own example window and
 vectors (babyblueviper1/preaction-governance-conformance, examples/mutual-head-witness). The corpus holds both ledgers'
@@ -377,6 +383,10 @@ CANONICAL_CORPORA = {
     "a2a-task-evidence-canon-v0/codepoint-ascii-integer": (
         os.path.join(HERE, "expected", "a2a-task-evidence-canon-v0-codepoint-ascii-integer.json"),
         "f14f8d823366b6a14541fa81a2905f44a0b4440dd76b9b9c7b8fcba02e8e330a"),
+    # 2026-12-28: the member order of RFC 8785 section 3.2.3, 18 cases built by tools/canon_key_order/build_corpus.py from
+    # this project's Python and Node writers, which must agree, with the RFC's own sample in the order the RFC lists.
+    "canon-key-order-v0": (os.path.join(HERE, "expected", "canon-key-order-v0.json"),
+                           "13c79372ed84233a8c1c47ae379da040d1379df726f7720abe11a5a4db4dea38"),
 }
 _LOWER_HEX = re.compile(r"(?:[0-9a-f]{2})*")
 

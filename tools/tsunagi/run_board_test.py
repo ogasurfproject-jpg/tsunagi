@@ -406,6 +406,35 @@ rb.CANONICAL_CORPORA[CN] = saved
 canon_runs = [r for i in impls for r in i["runs"] if r["parse"] == "batch_canonical_referee"]
 t("every canonical-refereed run names a pinned corpus and counts all of its cases",
   canon_runs and all(r["corpus"] in rb.CANONICAL_CORPORA and r["total"] == len(rb.load_canonical_corpus(r["corpus"])[0]) for r in canon_runs))
+# 2026-12-28: canon-key-order-v0, the member order of RFC 8785 section 3.2.3, and this project's two writers of it
+_cko = {i["id"]: i for i in impls if any(r["corpus"] == "canon-key-order-v0" for r in i["runs"])}
+t("canon-key-order-v0: 18 cases, pinned in expected/ and guarded like the corpora, run by this project's Python and JS writers "
+  "alone, from the checkout's tools/canon_key_order",
+  len(rb.load_canonical_corpus("canon-key-order-v0")[0]) == 18
+  and os.path.join(rb.HERE, "expected", "canon-key-order-v0.json") in rb.snapshot()
+  and sorted(_cko) == ["hs-canon-key-order-js", "hs-canon-key-order-python"]
+  and all(i["ours"] and "written_from" in i and len(i["runs"]) == 1 and i["runs"][0]["cwd"] == "@hs/tools/canon_key_order"
+          and "setup" not in i["runs"][0] for i in _cko.values())
+  and _cko["hs-canon-key-order-python"]["runs"][0]["cmd"] == ["python3", "-I", "writer.py", "--batch", "@in", "@out"]
+  and _cko["hs-canon-key-order-js"]["runs"][0]["cmd"] == ["node", "writer.mjs", "--batch", "@in", "@out"])
+_cko_cases, _cko_batch = rb.load_canonical_corpus("canon-key-order-v0")
+with tempfile.TemporaryDirectory() as _ckd:
+    json.dump(_cko_batch, open(os.path.join(_ckd, "in.json"), "w", encoding="utf-8"))
+    for _ckl, _ckc in (("python", [sys.executable, "-I", "writer.py"]), ("js", ["node", "writer.mjs"])):
+        _cko_out = os.path.join(_ckd, _ckl + ".json")
+        _ckrc = __import__("subprocess").run(_ckc + ["--batch", os.path.join(_ckd, "in.json"), _cko_out],
+                                             cwd=os.path.join(rb.ROOT, "tools", "canon_key_order"), capture_output=True).returncode
+        _cks = rb.score_canonical(_cko_cases, json.load(open(_cko_out, encoding="utf-8")) if _ckrc == 0 else None, 18)
+        t("canon-key-order-v0: the %s writer, as its row runs it, gives the expected bytes for all 18 cases" % _ckl,
+          _ckrc == 0 and _cks["reproduced"] == 18)
+    _ckw = {c["name"]: {"canonical_hex": json.dumps(json.loads(c["input"]), sort_keys=True, separators=(",", ":"),
+                                                    ensure_ascii=False).encode("utf-8").hex()} for c in _cko_batch}
+    t("canon-key-order-v0: json.dumps(sort_keys=True), which sorts by code point, is scored 14 of 18",
+      rb.score_canonical(_cko_cases, _ckw, 18)["reproduced"] == 14)
+t("canon-key-order-v0: tsunagi-preview runs the selftest of its writers and starts on a change to them",
+  "python3 -I tools/canon_key_order/selftest.py" in open(os.path.join(rb.ROOT, ".github", "workflows", "tsunagi-preview.yml"),
+                                                         encoding="utf-8").read()
+  and '"tools/canon_key_order/**"' in open(os.path.join(rb.ROOT, ".github", "workflows", "tsunagi-preview.yml"), encoding="utf-8").read())
 t("integrity: tools/erc8404 (the ERC copy, the corpus builder, the reader) is guarded like the corpora",
   os.path.join(rb.ROOT, "tools", "erc8404", "erc-8404_9952d15e.md") in rb.snapshot())
 rcpt_runs = [r for i in impls for r in i["runs"] if r["parse"] == "batch_receipt_referee"]
@@ -448,27 +477,46 @@ t("the TRACE rows are TRACE's own check, the TRACE registry's verifier and this 
   and sorted(map(sorted, _trc_pairs)) == [["agentrust-trace-tests", "hs-trace-anchor-reader"],
                                           ["agentrust-trace-verify", "hs-trace-anchor-reader"]])
 # 2026-12-12: the CLL signed checkpoint vector sets of checkpointed-local-log at ed8cd5e0 (cll_corpus.py)
+# 2026-12-28: and at 41f5850, the sets of draft -06, read by this project's -06 reader in a row of its own
 cll_impls = [i for i in impls if any(r["parse"] == "batch_cll_referee" for r in i["runs"])]
 cll_runs = [r for i in cll_impls for r in i["runs"] if r["parse"] == "batch_cll_referee"]
 t("every CLL-refereed run names a pinned group and counts all of its cases",
   cll_runs and all(r["corpus"] in rb.CLL.CORPORA and r["total"] == len(rb.CLL.load(r["corpus"])[0]) for r in cll_runs))
-t("the CLL row is this project's reader alone, on all five groups, saying what it was written from",
-  [i["id"] for i in cll_impls] == ["hs-cll-signed-checkpoint-reader"] and all(i["ours"] and "written_from" in i for i in cll_impls)
-  and sorted(r["corpus"] for r in cll_runs) == sorted(rb.CLL.CORPORA))
-t("the CLL reader's runs install pinned cryptography and dilithium-py outside the guarded directories, and run the "
-  "board's adapter there",
-  all(r["cwd"] == "@board/adapters" and r["cmd"] == ["python3", "-I", "-B", "hs_cll_reader_batch.py", "@in", "@out"]
+_cll_by = {i["id"]: sorted(r["corpus"] for r in i["runs"] if r["parse"] == "batch_cll_referee") for i in cll_impls}
+_cll06 = sorted(n for n in rb.CLL.CORPORA if rb.CLL.WHERE[n] == "41f5850")
+t("the CLL rows are this project's two readers, the -03 one on the five groups of ed8cd5e and the -06 one on the five of "
+  "41f5850, each saying what it was written from",
+  sorted(_cll_by) == ["hs-cll-signed-checkpoint-reader", "hs-cll-signed-checkpoint-reader-06"]
+  and all(i["ours"] and "written_from" in i for i in cll_impls)
+  and _cll_by["hs-cll-signed-checkpoint-reader"] == sorted(n for n in rb.CLL.CORPORA if rb.CLL.WHERE[n] == "ed8cd5e")
+  and _cll_by["hs-cll-signed-checkpoint-reader-06"] == _cll06 and len(_cll06) == 5
+  and sorted(_cll_by["hs-cll-signed-checkpoint-reader"] + _cll06) == sorted(rb.CLL.CORPORA))
+_cll_ad_of = {"hs-cll-signed-checkpoint-reader": "hs_cll_reader_batch.py", "hs-cll-signed-checkpoint-reader-06": "hs_cll_reader_06_batch.py"}
+t("the CLL readers' runs install pinned cryptography and dilithium-py outside the guarded directories, and run the "
+  "board's adapter of each reader there",
+  all(r["cwd"] == "@board/adapters" and r["cmd"] == ["python3", "-I", "-B", _cll_ad_of[i["id"]], "@in", "@out"]
       and "'cryptography==50.0.1', 'dilithium-py==1.5.1'" in r["setup"][-1]
-      and "os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')" in r["setup"][-1] for r in cll_runs)
-  and 'VENV = os.path.join(tempfile.gettempdir(), "tsunagi-hs-cll-venv")' in open(os.path.join(rb.HERE, "adapters", "hs_cll_reader_batch.py"), encoding="utf-8").read())
+      and "os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')" in r["setup"][-1] for i in cll_impls for r in i["runs"])
+  and all('VENV = os.path.join(tempfile.gettempdir(), "tsunagi-hs-cll-venv")'
+          in open(os.path.join(rb.HERE, "adapters", f), encoding="utf-8").read() for f in _cll_ad_of.values()))
 t("the CLL referee is one the board scores itself", "batch_cll_referee" in rb.BOARD_SCORED)
-t("integrity: the CLL vector sets and their licence are guarded like the corpora",
-  all(os.path.join(rb.HERE, "expected", "cll-ed8cd5e", *f.split("/")) in rb.snapshot() for f in rb.CLL.FILES))
+t("integrity: the CLL vector sets of both commits and their licence are guarded like the corpora",
+  all(os.path.join(rb.HERE, "expected", "cll-ed8cd5e", *f.split("/")) in rb.snapshot() for f in rb.CLL.FILES)
+  and all(os.path.join(rb.HERE, "expected", "cll-41f5850", *f.split("/")) in rb.snapshot() for f in rb.CLL.FILES06))
 _cll_sums = dict(l.split()[::-1] for l in open(os.path.join(rb.ROOT, "tools", "cll_signed_checkpoint_reader", "SHA256SUMS"), encoding="utf-8")
                  if l.strip())
 _cll_ad = open(os.path.join(rb.HERE, "adapters", "hs_cll_reader_batch.py"), encoding="utf-8").read()
 t("the CLL adapter pins the reader's four programs at the sha256 its SHA256SUMS names",
   all('("%s", "%s")' % (_cll_sums[f], f) in _cll_ad for f in ("sig03_check.py", "ed_check.py", "rc_check.py", "oc_check.py")))
+_cll06_sums = dict(l.split()[::-1] for l in open(os.path.join(rb.ROOT, "tools", "cll_signed_checkpoint_reader", "v06", "SHA256SUMS"),
+                                                  encoding="utf-8") if l.strip())
+_cll06_ad = open(os.path.join(rb.HERE, "adapters", "hs_cll_reader_06_batch.py"), encoding="utf-8").read()
+t("the -06 CLL adapter pins the five programs of v06 at the sha256 v06/SHA256SUMS names, and the -03 one none of them",
+  all('("%s", "%s")' % (_cll06_sums[f], f) in _cll06_ad for f in ("sig03_check.py", "ed_check.py", "rc_check.py", "oc_check.py", "mmr06.py"))
+  and not any(_cll06_sums[f] in _cll_ad for f in ("sig03_check.py", "oc_check.py", "mmr06.py")))
+_cll06_ix = [i["id"] for i in impls]
+t("the -06 CLL row stands right after the -03 one, so the two read side by side on the board",
+  _cll06_ix.index("hs-cll-signed-checkpoint-reader-06") == _cll06_ix.index("hs-cll-signed-checkpoint-reader") + 1)
 t("cll_corpus_test.py: the referee's own offline checks pass",
   __import__("subprocess").run([sys.executable, "-I", os.path.join(rb.HERE, "cll_corpus_test.py")], capture_output=True).returncode == 0)
 t("TRACE's check runs through the board's adapter in the checkout, and this project's reader from the board's adapters, "

@@ -418,6 +418,31 @@ def main():
         check("a receipt checker that stops on an exception refuses nothing: every case is an error",
               code == 1 and "0 of 12" in out and "stopped on an exception" in out, out + err)
 
+        # 2026-12-28: the CLL sets of draft -06 (checkpointed-local-log at 41f5850) are corpora a single row can be scored
+        # on, and a reader that calls every statement verified is a pass on neither the encodings nor the outcomes
+        import re as re_cll
+        code, out, err = ci(["list"])
+        check("list names the five CLL groups of 41f5850 with their counts, beside the five of ed8cd5e",
+              code == 0 and all(re_cll.search(r"(?m)^%s\s+%d cases\s+\(batch_cll_referee\)$" % (re_cll.escape(n_), c_), out)
+                                for n_, c_ in (("cll-03-signature-v2", 31), ("cll-checkpoint-conformance-06-v1/ed25519-cose", 14),
+                                               ("cll-checkpoint-conformance-06-v1/receipt", 95),
+                                               ("cll-checkpoint-conformance-06-v1/outcome", 1017),
+                                               ("cll-checkpoint-conformance-06-v1/encoding", 62),
+                                               ("cll-checkpoint-conformance-pre03-v1/outcome", 537))), out + err)
+        cll = os.path.join(t, "cll")
+        os.makedirs(cll)
+        open(os.path.join(cll, "all_verified.py"), "w").write(
+            "import json, sys\nb = json.load(open(sys.argv[1], encoding='utf-8'))\n"
+            "json.dump({c['id']: {'value': 'verified'} for c in b['cases']}, open(sys.argv[2], 'w', encoding='utf-8'))\n")
+        code, out, err = ci(["--corpus", "cll-checkpoint-conformance-06-v1/encoding", "--impl-dir", cll,
+                             "--command", "python3 -I all_verified.py {in} {out}", "--out", os.path.join(t, "cll-out")])
+        check("a CLL reader that calls every encoding verified is not a pass: 24 of 62, the controls",
+              code == 1 and "24 of 62" in out and "**not a pass**" in out, out + err)
+        code, out, err = ci(["--corpus", "cll-checkpoint-conformance-06-v1/outcome", "--impl-dir", cll,
+                             "--command", "python3 -I all_verified.py {in} {out}", "--out", os.path.join(t, "cll-out2")])
+        check("the same reader on the 1017 outcomes reproduces only the 206 verified ones",
+              code == 1 and "206 of 1017" in out, out + err)
+
         try:
             import cryptography  # noqa: F401  the NENRIN reference verifier needs it
             have = True

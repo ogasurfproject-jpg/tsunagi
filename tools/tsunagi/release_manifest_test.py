@@ -73,6 +73,23 @@ with tempfile.TemporaryDirectory() as d:
         f.write(" ")
     ok(rm.main(["check", p]) == 1, "check passes a manifest whose bytes changed")
 
+# 3b. 2026-12-28: the CLL sets of checkpointed-local-log at 41f5850 come as five new names beside the five of ed8cd5e,
+# which keep the cases v0.3.0 fixed: against v0.3.0 they are added, and none of the CLL groups is changed or removed.
+v030 = os.path.join(rm.ROOT, "releases", "v0.3.0.json")
+if os.path.exists(v030):
+    k030 = json.load(open(v030, encoding="utf-8"))
+    added, removed, changed = rm.compare(k030, m)
+    cll06 = sorted(n for n in m["corpora"] if n == "cll-03-signature-v2" or n.startswith("cll-checkpoint-conformance-06-v1/"))
+    ok(cll06 == ["cll-03-signature-v2", "cll-checkpoint-conformance-06-v1/ed25519-cose", "cll-checkpoint-conformance-06-v1/encoding",
+                 "cll-checkpoint-conformance-06-v1/outcome", "cll-checkpoint-conformance-06-v1/receipt"]
+       and [m["corpora"][n]["cases"] for n in cll06] == [31, 14, 62, 1017, 95], "the five CLL groups of 41f5850 are not listed with their counts")
+    ok(set(cll06) <= set(added), "a CLL group of 41f5850 is not new against v0.3.0")
+    ok(not [n for n in removed + changed if n.startswith("cll-")], "a CLL group of v0.3.0 was changed or removed")
+    ok(all(m["corpora"][n] == k030["corpora"][n] for n in k030["corpora"] if n.startswith("cll-")),
+       "a CLL group of ed8cd5e does not keep the entry v0.3.0 fixed")
+else:
+    ok(False, "releases/v0.3.0.json is not in this checkout")
+
 # 4. A kept release manifest in this checkout is well formed (its bytes are checked at its own tag, not here).
 rel = os.path.join(rm.ROOT, "releases")
 if os.path.isdir(rel):

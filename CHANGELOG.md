@@ -5,6 +5,18 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `canon-key-order-v0` (18 cases, refereed by the board as canonical bytes): the member order of RFC 8785
+  section 3.2.3 where writers part (names that are array indices, names above U+FFFF, the empty name, nested and in
+  arrays, and the RFC's own sample), with this project's Python and Node writers as its two rows
+  (`tools/canon_key_order/`).
+- New CLL corpora of draft -06: the vector sets of action-state-group/checkpointed-local-log at 41f58504 in
+  `expected/cll-41f5850/`, as `cll-03-signature-v2` (31) and `cll-checkpoint-conformance-06-v1/` `ed25519-cose` (14),
+  `receipt` (95), `outcome` (1017) and `encoding` (62), with a new row `hs-cll-signed-checkpoint-reader-06` (this
+  project's -06 reader); the groups of ed8cd5e and the -03 reader's row keep their names and cases. The new row reads
+  `tools/cll_signed_checkpoint_reader/v06` of horizon-shield, unchanged since 82c3cd1f2.
+- `hs_pin.json` names ogasurfproject-jpg/horizon-shield `fbd60df4`, where the three nenrin verifiers read an observation
+  whose hop or conduct is missing the same way (verifier_version 0.1.9). They run its 27 bundles as three new rows,
+  `nenrin-conformance-v0-pinned-s28`.
 - The weekly count of published Agent Cards has a second fixed list: the 690 addresses kuangmi-bit published for 2026-12-28
   (a2aproject/A2A#2122), beside the 812 of 2026-12-21. An address on both lists is fetched once.
 - The reusable workflow `tsunagi-conformance.yml` takes `report-only` (boolean, default `false`, which changes nothing).

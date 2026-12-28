@@ -94,6 +94,18 @@
           "total": 45
         },
         {
+          "corpus": "nenrin-conformance-v0-pinned-s28",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "node",
+            "js_reference_batch.mjs",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 27
+        },
+        {
           "corpus": "nenrin-interop-v0.4-second-kill",
           "cwd": "@board/adapters",
           "cmd": [
@@ -256,6 +268,20 @@
           "total": 45
         },
         {
+          "corpus": "nenrin-conformance-v0-pinned-s28",
+          "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
+          "cmd": [
+            "go",
+            "run",
+            "./cmd/nenrin-verify-go",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 27
+        },
+        {
           "corpus": "nenrin-interop-v0.4-second-kill",
           "cwd": "@hs/workers/hs-ledger/nenrin/sdk-go",
           "cmd": [
@@ -414,6 +440,19 @@
           ],
           "parse": "batch_referee",
           "total": 45
+        },
+        {
+          "corpus": "nenrin-conformance-v0-pinned-s28",
+          "cwd": "@board/adapters",
+          "cmd": [
+            "python3",
+            "py_module_batch.py",
+            "--nenrin-verify",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_referee",
+          "total": 27
         },
         {
           "corpus": "nenrin-interop-v0.4-second-kill",
@@ -2573,6 +2612,55 @@
       ]
     },
     {
+      "id": "hs-canon-key-order-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python writer of canon-key-order-v0 (tools/canon_key_order/writer.py): the member order of RFC 8785 section 3.2.3, each object written member by member with its names sorted by UTF-16 code units, at every level. It is one of the two writers that make the corpus's expected bytes, so a green cell says it still gives them; both writers of this corpus are this project's, so they are not counted as independent of each other or of the corpus, and a writer by anyone else is welcome as a row.",
+      "written_from": "RFC 8785 (sections 3.2.2.2 and 3.2.3) alone",
+      "runs": [
+        {
+          "corpus": "canon-key-order-v0",
+          "cwd": "@hs/tools/canon_key_order",
+          "cmd": [
+            "python3",
+            "-I",
+            "writer.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 18
+        }
+      ]
+    },
+    {
+      "id": "hs-canon-key-order-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript writer of canon-key-order-v0 (tools/canon_key_order/writer.mjs): the member order of RFC 8785 section 3.2.3, each object written member by member with its names sorted by UTF-16 code units, at every level. It is one of the two writers that make the corpus's expected bytes, so a green cell says it still gives them; both writers of this corpus are this project's, so they are not counted as independent of each other or of the corpus, and a writer by anyone else is welcome as a row.",
+      "written_from": "RFC 8785 (sections 3.2.2.2 and 3.2.3) alone",
+      "runs": [
+        {
+          "corpus": "canon-key-order-v0",
+          "cwd": "@hs/tools/canon_key_order",
+          "cmd": [
+            "node",
+            "writer.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_canonical_referee",
+          "total": 18
+        }
+      ]
+    },
+    {
       "id": "action-state-group-capsule-emit-task-evidence",
       "ours": false,
       "author": "action-state-group",
@@ -3174,6 +3262,122 @@
           ],
           "parse": "batch_cll_referee",
           "total": 537
+        }
+      ]
+    },
+    {
+      "id": "hs-cll-signed-checkpoint-reader-06",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's reader of the CLL signed checkpoint under draft -06 (tools/cll_signed_checkpoint_reader/v06: sig03_check.py, ed_check.py, rc_check.py and oc_check.py, with mmr06.py, the MMR arithmetic they load), on the vector sets of action-state-group/checkpointed-local-log at 41f5850. The reader of draft -03 beside it keeps its own row, hs-cll-signed-checkpoint-reader, on the sets at ed8cd5e. The board's adapter (tools/tsunagi/adapters/hs_cll_reader_06_batch.py) checks the sha256 that v06/SHA256SUMS names first, calls each program the way its own main does and decides nothing: the COSE Ed25519 group under the strict rule of -06, the receipts with the outer tag not counted as a level and the RFC 9162 leaf rule, and the outcome and encoding groups through one outcome function, with the key list each case gives (none for an encoding case). The programs need cryptography and dilithium-py, which the setup installs at pinned versions in the same virtual environment as the -03 reader's, in the system's temporary directory. A green cell says the reader reached the answer the vectors expect on every case of that group; it is one reader of one company, not a pair of independent implementations.",
+      "written_from": "draft-mih-scitt-checkpointed-local-log-06, draft-ietf-scitt-receipts-mmr-profile-01, RFC 8032, RFC 8949, RFC 9052, RFC 9162, RFC 9679, RFC 9964, RFC 3339, and the README files and JSON of the vector sets where -06 says nothing; nothing was imported from the checkpointed-local-log repository and none of its code was run or read",
+      "runs": [
+        {
+          "corpus": "cll-03-signature-v2",
+          "cwd": "@board/adapters",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_cll_reader_06_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_cll_referee",
+          "total": 31
+        },
+        {
+          "corpus": "cll-checkpoint-conformance-06-v1/ed25519-cose",
+          "cwd": "@board/adapters",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_cll_reader_06_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_cll_referee",
+          "total": 14
+        },
+        {
+          "corpus": "cll-checkpoint-conformance-06-v1/receipt",
+          "cwd": "@board/adapters",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_cll_reader_06_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_cll_referee",
+          "total": 95
+        },
+        {
+          "corpus": "cll-checkpoint-conformance-06-v1/outcome",
+          "cwd": "@board/adapters",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_cll_reader_06_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_cll_referee",
+          "total": 1017
+        },
+        {
+          "corpus": "cll-checkpoint-conformance-06-v1/encoding",
+          "cwd": "@board/adapters",
+          "setup": [
+            "python3",
+            "-I",
+            "-B",
+            "-c",
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+          ],
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "hs_cll_reader_06_batch.py",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_cll_referee",
+          "total": 62
         }
       ]
     },

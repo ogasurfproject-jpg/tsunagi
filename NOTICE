@@ -25,3 +25,5 @@ This product includes software and data developed by the AgenTrust community
 ----
 From action-state-group/checkpointed-local-log (commit ed8cd5e0, Apache-2.0): no NOTICE file at that commit; its
 LICENSE-APACHE is kept beside the vectors in tools/tsunagi/expected/cll-ed8cd5e/.
+From the same repository at commit 41f58504 (Apache-2.0): no NOTICE file at that commit either; its LICENSE-APACHE,
+the same bytes, is kept beside the vectors in tools/tsunagi/expected/cll-41f5850/.
