@@ -1,7 +1,7 @@
 {
  "what": "The HORIZON SHIELD reference implementations and test vectors that some rows of the TSUNAGI board run or read. They belong to ogasurfproject-jpg/horizon-shield and stay under that repository's license; fetch_hs.py copies them into a checkout at this one commit, and .gitignore keeps them out of this repository.",
  "repo": "https://github.com/ogasurfproject-jpg/horizon-shield",
- "commit": "fbd60df4e6a1bd4dd02ca734c90df4208eb9fbfc",
+ "commit": "b0502984612ced0a3969f333d37b04af1308c367",
  "paths": [
   "tools/cll_signed_checkpoint_reader/",
   "tools/erc8404/",
@@ -32,6 +32,7 @@
    "workers/hs-ledger/nenrin/interop-v0.3/",
    "workers/hs-ledger/nenrin/conformance-v0/pinned/",
    "workers/hs-ledger/nenrin/conformance-v0/pinned-s28/",
+   "workers/hs-ledger/nenrin/conformance-v0/strict-1/",
    "workers/hs-ledger/nenrin/interop-v0.4/second-kill/",
    "workers/hs-ledger/nenrin/trace-intake-v0/",
    "workers/hs-ledger/nenrin/trace-bind-v0/",

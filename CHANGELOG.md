@@ -14,9 +14,12 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   `receipt` (95), `outcome` (1017) and `encoding` (62), with a new row `hs-cll-signed-checkpoint-reader-06` (this
   project's -06 reader); the groups of ed8cd5e and the -03 reader's row keep their names and cases. The new row reads
   `tools/cll_signed_checkpoint_reader/v06` of horizon-shield, unchanged since 82c3cd1f2.
-- `hs_pin.json` names ogasurfproject-jpg/horizon-shield `fbd60df4`, where the three nenrin verifiers read an observation
-  whose hop or conduct is missing the same way (verifier_version 0.1.9). They run its 27 bundles as three new rows,
-  `nenrin-conformance-v0-pinned-s28`.
+- `hs_pin.json` names ogasurfproject-jpg/horizon-shield `b0502984` (npm nenrin-verify 0.13.0, PyPI 0.14.0, Go v0.8.0). The
+  three nenrin verifiers read an observation whose hop or conduct is missing the same way there, and run its 27 bundles as
+  three new rows, `nenrin-conformance-v0-pinned-s28`. A bundle can ask for stricter delegation rules (`strict-1`); those 26
+  bundles are three more rows, `nenrin-conformance-v0-strict-1`.
+- An implementation's output that names a case twice is no output. The last of the two used to be scored and the first
+  was never seen (`nenrin_verify/tsunagi.py`, which the board loads from that commit).
 - The OCTA row's own reader (`octa_read.py`) refuses a text that reads as another record under the same hash: a member named
   twice, and a number no double can hold (`1e999` and `7e400` were both hashed as the word Infinity). Matthew Moore found the
   number in his own checker (vlc-1 1.4.22-draft) and told us. Every file he has published reads as before (1,583 texts, 14
