@@ -33,9 +33,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   or sells. fed8eb-arch asked whose answer that is and for what: the source is declared beforehand and signs its answer, for this
   approval, for this time and with the number of withdrawals it has, and how old an answer may be can be declared apart from the
   bound. WD-80 to WD-108 are new, and WD-71 (a source that names a time after the question) is `unchecked` now, not `stands`.
-  An implementation written here from the two specifications alone gave every expected answer of `order-withdrawn-v0` (the 55 cases
-  before `unchecked`) and `order-late-arrival-v0` (41). It had to guess in ten places where another reading would have given
-  another answer; both specifications now say what is meant there. No answer changed.
+  Implementations written here from the specifications alone gave every expected answer of `order-withdrawn-v0` (108 cases),
+  `order-late-arrival-v0` (41) and `order-lost-ack-v0` (10). They named the places where they had to guess and where another
+  reading would have given another answer; the three specifications now say what is meant there. No answer changed.
   fed8eb-arch asked that the outcome of the order and the state of the approval stay two facts, and that "told" is not
   read as "agreed".
 - New corpus `order-record-holder-v0` (22 cases, refereed by the board with the order corpora): somebody else keeps the signed
