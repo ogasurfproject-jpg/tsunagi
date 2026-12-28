@@ -24,9 +24,12 @@ but is not evidence; day_bound_by_chain says which.
 A line is read strictly (loads). The hash is taken over the record as it was read, so a text that reads as another
 record under the same hash must not be read at all: a member named twice (one parser keeps the first value, another the
 last), and a number no double can hold (1e999 and 7e400 are both read as infinity, and both were hashed as the word
-Infinity). NaN, Infinity and half a surrogate pair are refused with them. An integer is kept digit for digit, so a
-long one stays readable (up to the 4,300 digits Python reads). The author found the number in his own checker on
+Infinity). NaN, Infinity and half a surrogate pair are refused with them. The author found the number in his own checker on
 2026-12-27 (vlc-1 1.4.22-draft) and told us; until then this reader took both.
+
+An integer is kept digit for digit, up to 640 digits. Python itself reads one of up to 4,300, and of as few as 640 where
+PYTHONINTMAXSTRDIGITS says so (sys.int_info.str_digits_check_threshold), so without a limit of its own this reader gave the
+same bytes two answers on two machines. A longer one is refused here, everywhere with the same words.
 """
 import collections, hashlib, json, math, sys
 
@@ -62,6 +65,15 @@ def _double(text):
     return x
 
 
+MAX_DIGITS = 640
+
+
+def _integer(text):
+    if len(text.lstrip("-")) > MAX_DIGITS:
+        raise Unclear("an integer of more than %d digits" % MAX_DIGITS)
+    return int(text)
+
+
 def _no_constant(text):
     raise Unclear("%s is not a number of JSON" % text)
 
@@ -69,7 +81,7 @@ def _no_constant(text):
 def loads(b):
     """One JSON text (bytes or str), read so that it can be read in one way only; ValueError otherwise."""
     o = json.loads(b.decode("utf-8") if isinstance(b, bytes) else b, object_pairs_hook=_once, parse_float=_double,
-                   parse_constant=_no_constant)
+                   parse_int=_integer, parse_constant=_no_constant)
     try:
         canon(o)
     except UnicodeEncodeError:

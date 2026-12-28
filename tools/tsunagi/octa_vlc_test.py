@@ -1022,6 +1022,23 @@ W = priced(2.5)
 check("strict: a day with an ordinary number is ok", run(W)["ok"])
 W = priced(10 ** 400)
 check("strict: an integer of 401 digits is kept exactly, and the day is ok", run(W)["ok"])
+check("strict: an integer of 640 digits is kept too", run(priced(10 ** 639))["ok"])
+r = run(priced(-10 ** 640))
+check("strict: a longer one is refused, and the day is not ok", not r["ok"]
+      and r["doors"]["office"]["problems"][:1] == ["journal line 5: an integer of more than 640 digits"])
+said = set()
+for limit in (640, 4300, 0) if hasattr(sys, "set_int_max_str_digits") else ():
+    before = sys.get_int_max_str_digits()
+    sys.set_int_max_str_digits(limit)
+    try:
+        for n in (640, 641, 4300, 4301):
+            try:
+                said.add((n, len(rd.canon(rd.loads('{"n":%s}' % ("7" * n))))))
+            except ValueError as e:
+                said.add((n, str(e)))
+    finally:
+        sys.set_int_max_str_digits(before)
+check("strict: the limit a Python is given changes nothing", len(said) in (0, 4))
 W = priced(1e-300)
 check("strict: a very small number is a number", run(W)["ok"])
 

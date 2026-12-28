@@ -21,6 +21,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   twice, and a number no double can hold (`1e999` and `7e400` were both hashed as the word Infinity). Matthew Moore found the
   number in his own checker (vlc-1 1.4.22-draft) and told us. Every file he has published reads as before (1,583 texts, 14
   days).
+- `octa_read.py` keeps an integer digit for digit up to 640 digits and refuses a longer one. Python reads up to 4,300, or as
+  few as 640 where `PYTHONINTMAXSTRDIGITS` says so, so the same log could have two answers on two machines. No published
+  log comes near it.
 - The weekly count of published Agent Cards has a second fixed list: the 690 addresses kuangmi-bit published for 2026-12-28
   (a2aproject/A2A#2122), beside the 812 of 2026-12-21. An address on both lists is fetched once.
 - The reusable workflow `tsunagi-conformance.yml` takes `report-only` (boolean, default `false`, which changes nothing).
