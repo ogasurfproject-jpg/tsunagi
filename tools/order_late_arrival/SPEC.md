@@ -109,8 +109,10 @@ payload's canonical JSON: keys sorted, no spaces, UTF-8.
    - `accepted`: `tell_bought`;
    - `never`: `new_order` while the approval stands, otherwise `tell_not_bought`. Only now is an order under a new key safe,
      and only now may the customer be told that nothing was bought;
-   - `open` while the approval stands: `same_key_only`. The agent may ask, wait or send the same request again, and nothing
-     else may go out for this approval;
+   - `open` while the approval stands: `same_key_only`. Nothing may go out for this approval but the same request again. This
+     is a limit and not a permission: whether it may go out again depends on more than a case here holds. The request has to be
+     unchanged and go to the same store, the approval has to cover sending it now, and the store has to remember the key
+     still (`tools/order_forgotten_key/SPEC.md`). Where one of these is not known, the agent asks or waits;
    - `open` after a withdrawal: `cancel` where the store offers it, because its answer is final either way; otherwise `ask`
      where there is a read; otherwise `leave_open`. The customer is told that the order is open
      (`tools/order_withdrawn/SPEC.md`), and no request goes out.
@@ -167,6 +169,11 @@ accepted after the store has said "none".
 The model has limits. It knows one order key, one request that is repeated unchanged, a store that never forgets and that tells the
 truth about its record, and an agent that learns of a withdrawal at once. A store whose two halves do not see each other's
 writes is outside it.
+
+## Beside other work
+
+`compare_nfai_handoff.md` puts the 14 cases of a review handoff fixture by NFAI Engineering beside this reader and the one of
+order-withdrawn-v0: three of them have a place here, eleven do not.
 
 ## What a pass shows
 

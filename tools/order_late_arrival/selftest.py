@@ -190,6 +190,8 @@ def main():
         print("     ", n, py[n], js.get(n), json.dumps(next(b["case"] for b in batch if b["name"] == n))[:1500])
     r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
     t("the corpus file is what build_corpus.py makes", r.returncode == 0)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "compare_nfai_handoff.py"), "--check"], capture_output=True, text=True)
+    t("the comparison with NFAI Engineering's 14 cases is as compare_nfai_handoff.md says", r.returncode == 0)
     print("%d failed" % FAILS)
     return 1 if FAILS else 0
 
