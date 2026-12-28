@@ -175,6 +175,9 @@ writes is outside it.
 `compare_nfai_handoff.md` puts the 14 cases of a review handoff fixture by NFAI Engineering beside this reader and the one of
 order-withdrawn-v0: three of them have a place here, eleven do not.
 
+`ucp_cancel_reply.md` takes the case that evoleinik and williammacarini raised in Universal-Commerce-Protocol/ucp#1323: the reply to
+the cancel is lost as well, the store forgets its answers after a day, and a payment can still be open.
+
 ## What a pass shows
 
 That the checker, on these cases, does not take "no order now" for "no order", knows the three cases in which a "no" is final,

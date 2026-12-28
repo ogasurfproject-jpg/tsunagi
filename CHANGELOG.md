@@ -38,6 +38,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   `order-withdrawn-v0`, 11 are named as not mapped. Their point that a resend needs more than an open outcome is in
   the specification now: `same_key_only` is a limit on what may go out and not a permission to send. No case and no answer of
   the corpus changes.
+- UCP, the reply to Cancel Checkout lost as well (`tools/order_late_arrival/ucp_cancel_reply.md`, raised by evoleinik and
+  williammacarini in Universal-Commerce-Protocol/ucp#1323): every order of events for six ways in which the agent may go on and four
+  kinds of store, with a store that forgets its answers after a day and a payment that can still be open. No case and no answer of
+  the corpus changes.
 - New corpus `order-late-arrival-v0` (41 cases, refereed by the board with the order corpora): the store says that it has no
   order, and the request, which was still waiting in line, is accepted afterwards. A "no" is final only when the store has
   canceled the key, when the request named its own end, the store keeps to it and says "none" later than that, or when no
