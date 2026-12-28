@@ -92,6 +92,7 @@ def main():
     withdrawn(lc)
     record_holder(lc)
     late_arrival(lc)
+    second_ticket(lc)
     approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
@@ -337,6 +338,45 @@ def late_arrival(lc):
         s = lc.score(name, cases, dict(cases, **change), total)
         e = s["per_vector"][list(change)[0]]
         check("late arrival: " + what, s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why)), s)
+
+
+def second_ticket(lc):
+    """order-second-ticket-v0, two tickets that look the same (tools/order_second_ticket)."""
+    name, total, where = "order-second-ticket-v0", 46, os.path.join(ROOT, "tools", "order_second_ticket")
+    cases, batch = lc.load(name)
+    check("second ticket: the corpus loads with 46 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("second ticket: the corpus's own self-test passes (tools/order_second_ticket/selftest.py)", r.returncode == 0,
+          r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("second ticket: the %s reader reproduces 46 of 46" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    b, d2, d1 = "ST-02-case-b", "ST-08-case-d-hidden", "ST-04-case-d"
+    s = lc.score(name, cases, dict(cases), total)
+    check("second ticket: right answers score 46 of 46, and a cell reads batch/because/orders/give_back",
+          s["reproduced"] == total and s["per_vector"][d1]["result"] == "stop/approval_used/1/9600"
+          and s["per_vector"][d2]["result"] == "hold/not_known/null/null")
+    for what, change, why in (
+            ("dropping the other team's order because it looks the same is a miss",
+             {b: {"batch": "stop", "because": "same_request", "orders": 1, "give_back": 9600}}, None),
+            ("the right act without the money to pay back is a miss", {d1: dict(cases[d1], give_back=0)}, None),
+            ("a guess where nothing can be seen is a miss", {d2: dict(cases[d1])}, None),
+            ("an answer without the reason is a miss", {d1: {"batch": "stop", "orders": 1, "give_back": 9600}},
+             "not {batch, because, orders, give_back}"),
+            ("a batch no spec word names is a miss", {d1: dict(cases[d1], batch="ask")}, "batch is not one of make"),
+            ("money that is text is a miss", {d1: dict(cases[d1], give_back="9600")}, "give_back is not a whole number or null"),
+            ("money that is true is a miss", {d1: dict(cases[d1], give_back=True)}, "give_back is not a whole number or null"),
+            ("a reason that is a list is a miss, not an exception", {d1: dict(cases[d1], because=["approval_used"])}, "because is not")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
+        check("second ticket: " + what, ok, s)
 
 
 LET_THROUGH = (

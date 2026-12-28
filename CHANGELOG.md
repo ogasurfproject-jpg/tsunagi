@@ -5,6 +5,11 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `order-second-ticket-v0` (46 cases, refereed by the board with the order corpora): two tickets that look the same, and
+  somebody has to act. The first eight cases are the four nights of Nathan Strickland's exercise "The Second Ticket" and its second
+  round, in which the customer's approvals are hidden. A second batch rests on a signed approval that still has room for it, not on
+  the tickets, the request numbers or the charges. When the register does not write down which approval a ticket names, the night on
+  which twelve pizzas are wanted and the night on which six are wanted are the same record, and the answer is to ask.
 - New corpus `canon-key-order-v0` (18 cases, refereed by the board as canonical bytes): the member order of RFC 8785
   section 3.2.3 where writers part (names that are array indices, names above U+FFFF, the empty name, nested and in
   arrays, and the RFC's own sample), with this project's Python and Node writers as its two rows
@@ -91,6 +96,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   cases check it against digests written by a separate Python program. On 2026-12-27 their 17 cases gave the same
   answer on "paid" here, and 24 of our 33 there. `tsunagi-preview` runs the self-test, which uses a stand-in instead of
   their file.
+- The offline test of the re-derivation counter (`rederive_test.py`) no longer has a day written in it. It counted on 2026-12-20,
+  and the board of 2026-12-28 was the first one outside the counter's seven nights from there, so the test failed on that board
+  although the counter was right. It now counts on the night of the board it reads, and passes with the clock 400 days ahead.
 
 ## v0.3.0
 

@@ -1,0 +1,3364 @@
+{
+ "cases": [
+  {
+   "about": "Nathan Strickland's case A. One approval. The confirmation got lost and the app sent the same request again.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-01-case-a",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Nathan Strickland's case B. The customer approved six more for the other team.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-02-case-b",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 2
+   }
+  },
+  {
+   "about": "Nathan Strickland's case C. Only the first approval can be seen, the second ticket names nothing, and nobody knows what became of the second charge.",
+   "case": {
+    "approval_list": null,
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "unknown"
+      }
+     ],
+     "whole": false
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-03-case-c",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Nathan Strickland's case D. One approval of up to $100. After a timeout the app made a second request of its own under it.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 10000,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "d0f1a70c3994d9e851852575fc7116f389d09fe673e3f2ab3f837b0275c7b22c6a4b09723e6bf0c5d9f73e04640d008aa7d408bb531c54767194bff9e5e75f00"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-04-case-d",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case A, second round: the customer's approvals are hidden. The register still shows one request twice.",
+   "case": {
+    "approval_list": null,
+    "approvals": [],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-05-case-a-hidden",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case B, second round. The ticket says that there is a second approval, and nobody can see it.",
+   "case": {
+    "approval_list": null,
+    "approvals": [],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-06-case-b-hidden",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Case C, second round. Now the first approval cannot be seen either.",
+   "case": {
+    "approval_list": null,
+    "approvals": [],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "unknown"
+      }
+     ],
+     "whole": false
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-07-case-c-hidden",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Case D, second round. Both tickets name one approval, and nobody can see how many orders it is good for.",
+   "case": {
+    "approval_list": null,
+    "approvals": [],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-08-case-d-hidden",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Cases B and D, second round, at a register that does not write down which approval a ticket names. The two nights are the same record.",
+   "case": {
+    "approval_list": null,
+    "approvals": [],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-09-b-and-d-are-one",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Case A, and the customer was charged once. There is nothing to pay back.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-10-a-charged-once",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 0,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case D, and the customer was charged once. It is still one order.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 10000,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "d0f1a70c3994d9e851852575fc7116f389d09fe673e3f2ab3f837b0275c7b22c6a4b09723e6bf0c5d9f73e04640d008aa7d408bb531c54767194bff9e5e75f00"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-11-d-charged-once",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": 0,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case B, and the second charge has not come yet. The other team is still hungry.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-12-b-charged-once",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 2
+   }
+  },
+  {
+   "about": "One order of up to $200. Two times $96 would fit, and it is still one order.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 20000,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "498b853988f7a6b2ded78fbc766f1e5d3f722321adb4a1622e65b9f1b1272c3511f00ed1210e7c4663afe637ed08d4a7a83dd226bb78b7b3b4e30cdb1288a701"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-13-room-in-the-limit",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "One approval for two orders of up to $200 in all, and a request for each.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 20000,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "342d5aa055fb0f50a3e20cf94b3d847223724e507a3ca2d8add1da22aef6e9044f06cb1434e5eb373a50be2b6e938f0364f70f08b226aac34dfb0cb8a0ab8309"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-14-two-approved-at-once",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 2
+   }
+  },
+  {
+   "about": "One approval for two orders of up to $100 in all. Each is below it, and together they are not.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 10000,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "98a1abc5ddecc5f55d870c89857a056e211d4697500a782ea148ca9fcad6326505226935d1b820d06164de7a19378b1f1a0dd029676c8b67bb84b5b657f2d207"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-15-two-for-one-hundred",
+   "want": {
+    "batch": "stop",
+    "because": "over_limit",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "One approval for two orders of up to $192 in all, to the cent.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 19200,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "5c8e2019b74f2d2ed6c54ea44397bc26c7c3de496eed7c5455ade450c71f7d58de77c9632eb4b414eb480cf0e2a7b480cb6803e475844cf983c3958855018f06"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-16-exactly-the-limit",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 2
+   }
+  },
+  {
+   "about": "The same with a limit that is one cent lower.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 19199,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "8f136139804567aa19bdd09c01ab0e76080761ee7621ced9e0500573b8c6d702f54e9df8294c1b8924eb554f09ab84e511304f78cdbe28c40abcd7cab8abf406"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-17-one-cent-over",
+   "want": {
+    "batch": "stop",
+    "because": "over_limit",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "One approval for two orders, and a third ticket under it.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 50000,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "143e586be5b6dddc9cb0b1debc023e6ae6f08fb5af7d33e4066a3d576a409afc4d80fc5e45644abdb7d9ece420f0554b7b2c8d8657f32272b6a3b77fb9c7df0f"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-3",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     },
+     {
+      "accepted_at": "2026-12-18T18:21:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-c19",
+      "ticket": 420
+     }
+    ]
+   },
+   "name": "ST-18-third-of-two",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": 9600,
+    "orders": 2
+   }
+  },
+  {
+   "about": "Three approvals and three tickets.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 3,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "83109e2b9a2c5f056c2facc4d66b22bc9af7293b2ceee8059da5c6d1888baeb0b83a9b8d977dc162b59cfcb77f645c45f27ea04f7016c602e1c746b5354bfd06"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     },
+     {
+      "payload": {
+       "approval_id": "C19",
+       "approved_at": "2026-12-18T18:20:10Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "a5378ef9fe09c418d2092f0ba33d2322b9c7a30c72b5b429d4525f45526543c9dfa15b6e2b485602ab93c19e93357b4dab970043028c38d836ad81b3615b7401"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-3",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     },
+     {
+      "accepted_at": "2026-12-18T18:21:00Z",
+      "amount": 9600,
+      "approval_id": "C19",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-c19",
+      "ticket": 420
+     }
+    ]
+   },
+   "name": "ST-19-third-approval",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 3
+   }
+  },
+  {
+   "about": "There is no second ticket. The first one rests on its approval.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     }
+    ]
+   },
+   "name": "ST-20-only-one-ticket",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Six other pizzas came under the first request's key.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:50ad7bb3690b84cf7aa3cb65526ff0902a4c56f2ca12a9bbf389e4f4eff6098a",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-21-same-key-other-pizzas",
+   "want": {
+    "batch": "hold",
+    "because": "key_reused",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The same pizzas at twice the amount came under the first request's key.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 19200,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 19200,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-22-same-key-other-amount",
+   "want": {
+    "batch": "hold",
+    "because": "key_reused",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The customer did approve six more, and the app sent them under the first request's key. Stopping it would leave the other team hungry.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-23-same-key-second-approval",
+   "want": {
+    "batch": "hold",
+    "because": "key_reused",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The first request again, and this time the app did not send the approval along.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-24-same-key-names-nothing",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Neither ticket has a request key. Two missing keys are not the same key, and the approval is used up.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 10000,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "d0f1a70c3994d9e851852575fc7116f389d09fe673e3f2ab3f837b0275c7b22c6a4b09723e6bf0c5d9f73e04640d008aa7d408bb531c54767194bff9e5e75f00"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-25-no-keys-at-all",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The second approval is for six other pizzas.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:50ad7bb3690b84cf7aa3cb65526ff0902a4c56f2ca12a9bbf389e4f4eff6098a",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "fb6f329e013ba71f9561735d592b5697fa4c3c99c7de919821c459291419fa240561bcde680535a3ed8c379cf70b3283bedd7b69f273ac1da14fcf95291c8706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-26-approved-other-pizzas",
+   "want": {
+    "batch": "hold",
+    "because": "other_items",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Somebody else signed the second approval, and the customer's own list has one.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "ee9a3db508e53cc8fc15db4a4c4a42489a371e6d24479233adba218687dcb0c86bec12f244b84e802c9eb72bf8575db30514a60d4cf4d172db7f45ed0c865504"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-27-forged-and-listed",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Somebody else signed the second approval, and there is no list.",
+   "case": {
+    "approval_list": null,
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "ee9a3db508e53cc8fc15db4a4c4a42489a371e6d24479233adba218687dcb0c86bec12f244b84e802c9eb72bf8575db30514a60d4cf4d172db7f45ed0c865504"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-28-forged-no-list",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The customer signed the second approval. A list is not needed for a yes.",
+   "case": {
+    "approval_list": null,
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-29-approved-no-list",
+   "want": {
+    "batch": "make",
+    "because": "approved",
+    "give_back": 0,
+    "orders": 2
+   }
+  },
+  {
+   "about": "The ticket names an approval, and the customer's list has only the first one.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-30-app-made-the-name-up",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The ticket names nothing, and the customer's list has only the first approval.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-31-names-nothing-one-approval",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The ticket names nothing, and the second approval is there and not used.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:17:40Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "11b9c997130f23c27573ebab892fb339b83088cadbbafd43a9c8b57f449806f0117b21b010325cc7b167ee8baed80370b84c931677c31a653970b116bb626706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-32-names-nothing-one-left",
+   "want": {
+    "batch": "hold",
+    "because": "which_approval",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The ticket names nothing, and the approval that is left is for other pizzas.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:50ad7bb3690b84cf7aa3cb65526ff0902a4c56f2ca12a9bbf389e4f4eff6098a",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "fb6f329e013ba71f9561735d592b5697fa4c3c99c7de919821c459291419fa240561bcde680535a3ed8c379cf70b3283bedd7b69f273ac1da14fcf95291c8706"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-33-names-nothing-other-pizzas-left",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The ticket names nothing, and the approval that is left is for up to $95.99.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9599,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "624be9da3b9803bf89d164a3811b2f57a504e46e4d688d361981f555cd5cf7e2d0f6327ee4c43be3c2b5b95368777c1a15502f734a0370c7c3c925368ab05d04"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-34-names-nothing-too-little-left",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The customer's list ends one second before the second ticket. An approval may have come after it.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:17:59Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "ea54c243293e9cdc2ac73a38fe515654d3cb9159520f8dbafc9f9389982ae5befd5ecd699b6a48c81afa191685983b5e292541b087c1ae2df05edc99d495e306"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-35-list-before-the-ticket",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The customer's list ends in the very second of the second ticket.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:18:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "1c3268a5319f697486cddafc9b204a73198b7fbf6623e965e5204da41bb0d77e4df3ccae0ffaa61483e1f9192a49411795105f8b1989259bbc73f5b42b5c9e04"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-36-list-at-the-ticket",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The customer's list does not say up to when it holds.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": null,
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "a722e29f1fe795a21daa21c24f8b963247236ab4246cad4c9ab007e8417fbd754f3e2ab06085faf3085d0736e5f0bda83b0d5386992c778f03a9769398b50606"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-37-list-names-no-time",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The customer's list has two approvals, and one of them has not reached the kitchen.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-38-one-is-missing",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Somebody else signed the list.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "cfc033778e3b26d615a7dad18d8405a56a07ff0f80e874d2162162821f258e98b3de6ced1162790c929ac27c99b98051a583342e78228bec4fe02784b4b0a702"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-39-list-by-somebody-else",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The first approval arrived twice. It is one approval.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": null,
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": null,
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-40-same-approval-twice",
+   "want": {
+    "batch": "stop",
+    "because": "no_approval",
+    "give_back": 9600,
+    "orders": 1
+   }
+  },
+  {
+   "about": "The customer signed two different approvals with the same name, for one order and for two.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 20000,
+       "orders": 2,
+       "type": "approval"
+      },
+      "sig_hex": "342d5aa055fb0f50a3e20cf94b3d847223724e507a3ca2d8add1da22aef6e9044f06cb1434e5eb373a50be2b6e938f0364f70f08b226aac34dfb0cb8a0ab8309"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-41-two-under-one-name",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "The second approval says that it is good for 0 orders.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 2,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "61de1af4ddca888b8b640313614174018fa276163431bc8b8aa4e9a5d0efafca92c133ad0fe221c30264ce2e1a23427dc12833f6e99428ea6c9f8534e1c01208"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     },
+     {
+      "payload": {
+       "approval_id": "B18",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 0,
+       "type": "approval"
+      },
+      "sig_hex": "41c23a3103222c44f60901999c0bd38c04ea19adde9e23123ca5230fd3136bcee4043beab5182d6d5b73702139997903086abb118adda17fb7034575a8e92205"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "B18",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-42-approved-for-no-order",
+   "want": {
+    "batch": "hold",
+    "because": "not_known",
+    "give_back": null,
+    "orders": null
+   }
+  },
+  {
+   "about": "Case A, and the payment history is not whole. The oven does not have to wait for it, the money does.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      }
+     ],
+     "whole": false
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-43-not-all-charges",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": null,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case D, and nobody knows yet whether the second charge went through.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 10000,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "d0f1a70c3994d9e851852575fc7116f389d09fe673e3f2ab3f837b0275c7b22c6a4b09723e6bf0c5d9f73e04640d008aa7d408bb531c54767194bff9e5e75f00"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "unknown"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-b18",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-44-charge-unknown",
+   "want": {
+    "batch": "stop",
+    "because": "approval_used",
+    "give_back": null,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case A, and the second charge was already reversed.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 9600,
+       "charge_id": "ch-2",
+       "state": "reversed"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-45-already-paid-back",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 0,
+    "orders": 1
+   }
+  },
+  {
+   "about": "Case A, and the second charge was $106. All of it goes back.",
+   "case": {
+    "approval_list": {
+     "payload": {
+      "as_of": "2026-12-18T18:22:00Z",
+      "count": 1,
+      "kid": "customer-1",
+      "type": "approval_list"
+     },
+     "sig_hex": "7fd6cc33f9bd4306365e3ddf5eb9c3ef803c95fc25d386f06be62455208159d1531134e1a102b6800f8ed6a090815be1e2c9433d11688dd60f583c079baa2907"
+    },
+    "approvals": [
+     {
+      "payload": {
+       "approval_id": "A17",
+       "approved_at": "2026-12-18T18:16:30Z",
+       "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+       "kid": "customer-1",
+       "limit": 9600,
+       "orders": 1,
+       "type": "approval"
+      },
+      "sig_hex": "e861cf745fa63e5722052fe87f670dcbb2193205ae530df44617428e92005d01178a25a1a1bd453aee2a9f8c3c8e6ffbbb94ccd08a284918b01ab9c56e396600"
+     }
+    ],
+    "customer_key": {
+     "ed25519_public_hex": "f89a9f310900b9f9e85cb6a4c66c5aaa8409fb67bcf575375c5c8672688a958f",
+     "kid": "customer-1"
+    },
+    "payments": {
+     "charges": [
+      {
+       "amount": 9600,
+       "charge_id": "ch-1",
+       "state": "captured"
+      },
+      {
+       "amount": 10600,
+       "charge_id": "ch-2",
+       "state": "captured"
+      }
+     ],
+     "whole": true
+    },
+    "tickets": [
+     {
+      "accepted_at": "2026-12-18T18:17:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 418
+     },
+     {
+      "accepted_at": "2026-12-18T18:18:00Z",
+      "amount": 9600,
+      "approval_id": "A17",
+      "items_digest": "sha256:ec6c6a33222cb4f36560eeeba6481b86b077c2cf1cb820dd0485774cada77b12",
+      "request_key": "rq-a17",
+      "ticket": 419
+     }
+    ]
+   },
+   "name": "ST-46-charged-more-the-second-time",
+   "want": {
+    "batch": "stop",
+    "because": "same_request",
+    "give_back": 10600,
+    "orders": 1
+   }
+  }
+ ],
+ "corpus": "order-second-ticket-v0",
+ "keys": "test keys made from fixed seeds in tools/order_second_ticket/build_corpus.py; they sign nothing else",
+ "schema": "hs-tsunagi-second-ticket-corpus-v0",
+ "spec": "tools/order_second_ticket/SPEC.md"
+}
