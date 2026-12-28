@@ -41,7 +41,8 @@ fed8eb-arch then asked whose answer it is, and about what. An empty list from so
 worth nothing, however new it is, and so is one about another approval. So a case names the source that was declared for the
 withdrawals, and the source signs its answer: for this approval, for this time, and how many withdrawals it has. The number is
 there because a withdrawal can be lost on the way from the source. How old an answer may be can be declared on its own, apart
-from the bound, and the shorter of the two counts.
+from the bound, and the shorter of the two counts. A declared age can only make that shorter:
+without a bound an answer has to hold for the moment itself, whatever age was declared.
 
 The other order corpora say what an agent knows after a lost answer (`tools/order_lost_ack/SPEC.md`) and what a store
 still remembers (`tools/order_forgotten_key/SPEC.md`). Here the store remembers every key, and a request that has not arrived
@@ -116,7 +117,8 @@ payload's canonical JSON: keys sorted, no spaces, UTF-8.
 
 1. A payload counts when its signature verifies under the key of its signer, its `kid` is that key's `kid`, and its `type` is
    one its place may hold: `withdrawal` in `withdrawals`, `withdrawal_list` in `answer`, the other three in `answers`. Everything
-   else is ignored.
+   else is ignored. The signer of a `withdrawal_list` is the declared `withdrawal_source`, whatever its `kid` says: when that is
+   `"self"` or null, no `answer` counts.
 2. `approval`, the state of the approval at the moment that matters: `now` for the agent, `request.received_at` for the
    store. A withdrawal is about this approval when it names its `approval_id`. Only withdrawals that count and are about this
    approval are looked at in the first three points; every "one" there is such a withdrawal. It takes effect `bound_seconds` after
@@ -127,19 +129,23 @@ payload's canonical JSON: keys sorted, no spaces, UTF-8.
      that "Inputs" gives for a time;
    - otherwise `withdrawing` when there is one at all: this reader knows of it, and somebody else may not know of it yet.
      That holds also when its `withdrawn_at` is later than the moment that matters, and whatever the source has answered;
-   - otherwise `stands` when `withdrawal_source` is `"self"`;
-   - otherwise `stands` when all of this holds, and `unchecked` when any of it does not:
+   - otherwise `stands` when `withdrawal_source` is `"self"`, whatever `withdrawals_seen` holds;
+   - otherwise `stands` when all of this holds, and `unchecked` when any of it does not. null is not `"self"`: when nothing was
+     declared, the first point fails, whatever answer there is. The order of the points changes nothing:
      - `withdrawal_source` is a key, and `answer` counts: the source has signed it;
      - its `approval_id` is this approval's;
      - its `count` is 0. A higher number means that the customer has withdrawn and that this reader does not hold it. It gets the
-       withdrawal first, because only the customer's own signature says that the customer has said no;
+       withdrawal first, because only the customer's own signature says that the customer has said no. A `count` that is missing
+       is not 0;
      - its `as_of` and `asked_at` are times, and `as_of` is not later than `asked_at`. Nobody can answer for a time after the
        question. When an answer does, the two clocks do not agree, and nobody can say how old it is. A careful source names a
        time a little before its own clock;
      - its `as_of` lies no more than the limit before the moment that matters. The limit is `bound_seconds`, 0 when no bound was
        declared, or `max_age_seconds` when that was declared and is shorter. A longer age changes nothing: a withdrawal made right
-       after `as_of`, which this reader has not heard of, is in effect one bound later, whatever age was declared. An `as_of` after
-       the moment that matters is not old: a store that asks after the request has come in gets such an answer.
+       after `as_of`, which this reader has not heard of, is in effect one bound later, whatever age was declared. So
+       `max_age_seconds` changes nothing when no bound was declared. An `as_of` after the moment that matters is not old: a store
+       that asks after the request has come in gets such an answer. It still has to be not later than `asked_at`, as the point
+       above says.
 
    `stands` says only that nobody has withdrawn, as far as this reader has to know. It does not say that the approval was good in
    the first place: that the customer gave it, that it covers these items and that it has not run out is checked elsewhere, as

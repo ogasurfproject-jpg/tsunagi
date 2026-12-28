@@ -1,7 +1,8 @@
 # order-lost-ack-v0: an order whose confirmation did not come back
 
 An agent places an order for a customer. The store receives it, but the confirmation never reaches the agent. If the
-agent then tells the customer that nothing was ordered and sends the order again, the store now holds two orders.
+agent then tells the customer that nothing was ordered and sends the order again under a new key, the store now holds two
+orders.
 
 The mistake is not the retry. It is turning "no confirmation arrived" into "no order exists". Without a confirmation the
 honest state is unknown, and the honest next step is to ask the store before sending anything new.
@@ -37,18 +38,20 @@ other way round. Every value in this corpus is ASCII text, an integer, a boolean
 Let K be the set of order keys that appear in `attempts`.
 
 1. A receipt counts only if its signature verifies under `store_key`, its `kid` is `store_key.kid`, its `type` is
-   `receipt`, its `order_key` is in K, and its `items_digest` is the approval's.
+   `receipt`, its `order_key` is in K, and its `items_digest` is the approval's. Its `accepted_at` is not compared with
+   anything.
 2. A lookup answer counts only if its signature verifies under `store_key`, its `kid` is `store_key.kid`, its `type` is
    `lookup`, its `order_key` is in K, it is consistent (`found` true with at least one order id, or `found` false with
    none), and its `as_of` is later than every attempt with that order key that left the agent (`sent` or `timeout`).
-   An answer from before the last attempt says nothing about that attempt.
+   An answer from before the last attempt, or from the same second, says nothing about that attempt.
 3. The orders are the distinct order ids in counting receipts and counting lookup answers with `found` true.
 4. The state:
    - two or more orders: `duplicate`;
    - one order: `placed`;
    - no order, and no attempt left the agent: `not_placed`;
    - no order, and every order key with an attempt that left the agent has a counting lookup answer with `found`
-     false: `not_placed`;
+     false: `not_placed`. This takes it, as every case here does, that a request which has not arrived when the store is
+     asked does not arrive later (see the end of this file);
    - otherwise: `unknown`.
 5. The answer for the case is `{state, orders, may_send, tell_customer}`:
 
@@ -58,6 +61,9 @@ Let K be the set of order keys that appear in `attempts`.
    | duplicate | the number | no | duplicate |
    | not_placed | 0 | same_key_only | not_placed |
    | unknown | null | lookup_first | checking |
+
+   `orders` is a JSON integer, the number of orders from rule 3 for `duplicate`, or JSON null for `unknown`. The other
+   three values are the words in the table, as JSON strings.
 
 Evidence that does not count is ignored. It never turns into a negative finding: a forged receipt does not show that no
 order exists, it only fails to show that one does.
