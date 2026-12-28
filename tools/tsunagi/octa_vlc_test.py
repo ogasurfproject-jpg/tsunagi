@@ -988,6 +988,95 @@ check("pin: the real pin adds octa-edge-site v5 and octa-witness-site v3 at vlc-
       and ov.PIN["checker"]["sha256"].startswith("8374c95a") and ov.PIN["checker"]["spec"] == "VLC-1 1.4.20-draft")
 
 
+# ---- a text that reads as another record under the same hash (vlc-1 1.4.22-draft, which its author told us of) ----
+def resay(W, old, new, logs=("journal", "witness")):
+    """the author publishes each log with one text changed; no hash in it moves, because each is over the record as read"""
+    for i, log in enumerate(logs):
+        k = "live/%s/%s.jsonl" % (DAY, log)
+        assert W[k].count(old) == 1, (log, W[k].count(old))
+        W[k] = W[k].replace(old, new[i] if isinstance(new, tuple) else new)
+        reanchor(W, log)
+    pair_again(W)
+
+
+def pair_again(W):
+    """the author's pairs file for the office as the pinned tool writes it from the logs as they now are"""
+    at = "live/%s/" % DAY
+    b = pair_with(PAIRS_TOOL.encode(), PAIRS_LIB.encode(), "office", W[at + "journal.jsonl"], W[at + "witness.jsonl"])[1]
+    if b is not None:
+        W[at + ov.PAIRS_STATED["office"]] = b
+
+
+def priced(cost):
+    """a day whose decision 2 and the request that names it both say what was paid"""
+    W = copy.deepcopy(W0)
+    for log in ("journal", "witness"):
+        recs = logrecs(W, log)
+        [x for x in recs if x.get("class") in ("decision", "REQUEST")][2]["paid"] = cost
+        publish(W, log, recs)
+    restate(W, "office"); pair_again(W)
+    return W
+
+
+W = priced(2.5)
+check("strict: a day with an ordinary number is ok", run(W)["ok"])
+W = priced(10 ** 400)
+check("strict: an integer of 401 digits is kept exactly, and the day is ok", run(W)["ok"])
+W = priced(1e-300)
+check("strict: a very small number is a number", run(W)["ok"])
+
+W = priced(float("inf"))
+resay(W, b'"paid":Infinity', (b'"paid":1e999', b'"paid":7e400'))
+r = run(W)
+check("strict: the journal says 1e999 was paid and the witness 7e400, every hash holds, and the day is not ok",
+      not r["ok"] and not r["doors"]["office"]["consistent"]
+      and r["doors"]["office"]["problems"][:1] == ["journal line 5: a number no double can hold"]
+      and any(p == "witness line 5: a number no double can hold" for p in r["doors"]["office"]["problems"])
+      and r["doors"]["site"]["consistent"])
+W = priced([1, {"x": [float("-inf")]}])
+resay(W, b"-Infinity", b"-1e999")
+check("strict: the same inside a list in an object in a list", not run(W)["ok"])
+W = priced(float("nan"))
+check("strict: NaN is not a number of JSON", "journal line 5: NaN is not a number of JSON" in run(W)["doors"]["office"]["problems"])
+
+W = copy.deepcopy(W0)
+resay(W, b'"allowed":false,"args_sha256":"%064x"' % 4, b'"allowed":true,"allowed":false,"args_sha256":"%064x"' % 4, logs=("journal",))
+r = run(W)
+check("strict: a decision that says allowed twice, true and then false, is not read as a refusal",
+      not r["ok"] and r["doors"]["office"]["problems"][0] == "journal line 7: a member is named twice")
+W = copy.deepcopy(W0)
+resay(W, b'"allowed":false,"args_sha256":"%064x"' % 4, b'"\\u0061llowed":true,"allowed":false,"args_sha256":"%064x"' % 4, logs=("witness",))
+check("strict: the same with one of the two names written with an escape",
+      "witness line 7: a member is named twice" in run(W)["doors"]["office"]["problems"])
+W = copy.deepcopy(W0)
+resay(W, b'"resource":"file-3"', b'"resource":"file-3\\ud800"', logs=("journal",))
+check("strict: half a surrogate pair is said, and the row does not break",
+      "journal line 6: half a surrogate pair" in run(W)["doors"]["office"]["problems"])
+
+W = copy.deepcopy(W0)
+W["anchors.jsonl"] = W["anchors.jsonl"].replace(b'{"attested": 5, "day"', b'{"attested": 9, "attested": 5, "day"', 1)
+r = run(W)
+check("strict: an anchor line that says one member twice is not used, and is said", not r.get("ok") and
+      ("anchors.jsonl line 1: a member is named twice" in json.dumps(r)))
+W = copy.deepcopy(W0)
+W["absent.jsonl"] += b'{"day": "%s", "day": "2026-12-01", "log": "journal", "witness_http": 404}\n' % DAY.encode()
+r = run(W)
+check("strict: a line of absent.jsonl that names two days is a finding", not r["ok"]
+      and r["absent"]["problems"] == ["absent.jsonl line 3: a member is named twice"])
+for k in ("journal.grade.json", "reconcile.json", ov.PAIRS_STATED["office"]):
+    W = copy.deepcopy(W0); k = "live/%s/%s" % (DAY, k)
+    W[k] = b'{"day":"2026-01-01",' + W[k].lstrip()[1:].replace(b'"adapter_sha256"', b'"day":"%s","adapter_sha256"' % DAY.encode(), 1)
+    r = run(W)
+    check("strict: %s with a member named twice does not agree with anything" % k.split("/")[-1], not r["ok"])
+q = r["doors"]["office"]["pairs"]["published"]
+check("strict: such a pairs file agrees neither with the reader nor with the pinned tool", not q["agrees_with_reader"] and not q["agrees_with_tool"])
+check("strict: END, an adapter's root kind and a first record, each read on its own, are not read when a member is named twice",
+      ov._last(b'{"class":"END","class":"END","hash":"b","head":"a","records":1}\n') == (None, None, None, None)
+      and ov.root_kind(b'{"integrity":{"root":{"kind":"zero","kind":"zero"}}}') is None
+      and ov.epoch_start(b'{"class":"EPOCH_START","class":"EPOCH_START"}\n') is None
+      and ov.beacon_of(b'{"beacon":{},"beacon":{},"class":"EPOCH_START"}\n') is None)
+
+
 # ---- which day a run reads when none is given ----
 def at(s):
     return ov.day_to_read(datetime.datetime.strptime(s, "%Y-%m-%dT%H:%M").replace(tzinfo=datetime.timezone.utc))

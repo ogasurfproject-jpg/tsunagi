@@ -92,6 +92,8 @@ check("previous signature from the relay: held, and kept in the row so the round
       and B["relay_answer_sha256"] == hashlib.sha256(relay).hexdigest() and B["previous_signature_from"].endswith("round 6746005"))
 check("the row's beacon carries no link (keep_board would refuse one)", no_links(B))
 
+B = OV.beacon_step(journal(BEACON), getter({OV.DRAND_RELAY % 6746005: (200, relay.replace(b'{', b'{"signature": "", ', 1))}, []), O)
+check("a relay answer that names its signature twice is not used", B["previous_signature"] is None and B["says"] == OV.BEACON_SAYS["not_checked"])
 wrong = json.dumps({"round": 6746004, "signature": PREV}).encode()
 B = OV.beacon_step(journal(BEACON), getter({OV.DRAND_RELAY % 6746005: (200, wrong)}, []), O)
 check("a relay answer for another round is not used", not B["check"]["ok"] and B["previous_signature"] is None
@@ -295,6 +297,13 @@ check("a night the relay is down: both logs not checked, the same words in the s
       [bs2[k]["says"] for k in ("journal", "witness")] == [SAYS["not_checked"]] * 2 and all(x in s2 and x in m2 for x in w2)
       and all(b2["beacon"][k]["says"] == SAYS["not_checked"] for k in ("journal", "witness"))
       and h2["beacon"] == {"journal": SAYS["not_checked"], "witness": SAYS["not_checked"]} and s2.endswith("; ok") and no_links(b2))
+
+twice = J22.replace('"class":"EPOCH_START"', '"class":"EPOCH_START","beacon":{"round":1}', 1).encode() + b"\n"
+B = OV.beacon_step(twice, getter({}, []), O, "2026-12-22")
+check("a first record that names its beacon twice: NOT held, and not read as either", B["says"] == SAYS["not_held"] and B["round"] is None
+      and B["problems"] == ["the first record is not read: a member is named twice"])
+B = OV.beacon_step(J22.replace('"round":6750589', '"round":6750589e999').encode() + b"\n", getter({}, []), O, "2026-12-22")
+check("a round no double can hold: NOT held, said so", B["says"] == SAYS["not_held"] and "no double can hold" in B["problems"][0])
 
 v = DB.py_ecc_verify()
 if v is None and os.environ.get("TSUNAGI_DRAND_REQUIRED") == "1":

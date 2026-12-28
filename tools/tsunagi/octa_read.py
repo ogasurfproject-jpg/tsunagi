@@ -20,8 +20,15 @@ the witness a REQUEST, each log names its own producer and that day, a sequence 
 1.0, and a witness record carries every field of the decision it names (the office journal's run_id apart). In
 octa-chain.v1 the first record is not bound by the chain (its hash is the policy digest's), so the day it names is read
 but is not evidence; day_bound_by_chain says which.
+
+A line is read strictly (loads). The hash is taken over the record as it was read, so a text that reads as another
+record under the same hash must not be read at all: a member named twice (one parser keeps the first value, another the
+last), and a number no double can hold (1e999 and 7e400 are both read as infinity, and both were hashed as the word
+Infinity). NaN, Infinity and half a surrogate pair are refused with them. An integer is kept digit for digit, so a
+long one stays readable (up to the 4,300 digits Python reads). The author found the number in his own checker on
+2026-12-27 (vlc-1 1.4.22-draft) and told us; until then this reader took both.
 """
-import collections, hashlib, json, sys
+import collections, hashlib, json, math, sys
 
 NON_EVENT = {"EPOCH_START", "END", "DROP", "COVERAGE", "POLICY"}
 OWN = {"class", "hash", "seq", "at", "reason", "status", "decision_seq"}   # each log's own; "at" is compared apart
@@ -33,6 +40,41 @@ DOOR = {   # the published logs' shapes: the journal's event class, the two prod
 
 def _int(x):
     return type(x) is int
+
+
+class Unclear(ValueError):
+    """a text that is JSON for some parsers and that this reader does not take, with the reason"""
+
+
+def _once(pairs):
+    d = {}
+    for k, v in pairs:
+        if k in d:
+            raise Unclear("a member is named twice")
+        d[k] = v
+    return d
+
+
+def _double(text):
+    x = float(text)
+    if math.isinf(x):
+        raise Unclear("a number no double can hold")
+    return x
+
+
+def _no_constant(text):
+    raise Unclear("%s is not a number of JSON" % text)
+
+
+def loads(b):
+    """One JSON text (bytes or str), read so that it can be read in one way only; ValueError otherwise."""
+    o = json.loads(b.decode("utf-8") if isinstance(b, bytes) else b, object_pairs_hook=_once, parse_float=_double,
+                   parse_constant=_no_constant)
+    try:
+        canon(o)
+    except UnicodeEncodeError:
+        raise Unclear("half a surrogate pair") from None
+    return o
 
 
 def canon(o):
@@ -47,7 +89,9 @@ def chain(raw, name):
         lines.pop()
     for i, ln in enumerate(lines, 1):
         try:
-            r = json.loads(ln.decode("utf-8"))
+            r = loads(ln)
+        except Unclear as e:
+            return [], ["%s line %d: %s" % (name, i, e)]
         except Exception as e:  # noqa: BLE001
             return [], ["%s line %d: not JSON (%s)" % (name, i, type(e).__name__)]
         if not isinstance(r, dict) or not isinstance(r.get("hash"), str):
