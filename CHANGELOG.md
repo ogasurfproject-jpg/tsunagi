@@ -99,6 +99,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - The offline test of the re-derivation counter (`rederive_test.py`) no longer has a day written in it. It counted on 2026-12-20,
   and the board of 2026-12-28 was the first one outside the counter's seven nights from there, so the test failed on that board
   although the counter was right. It now counts on the night of the board it reads, and passes with the clock 400 days ahead.
+- `tools/order_late_arrival/ucp_cancel_reply.py` has a second table, for a checkout that expires while its payment is still being looked
+  at (evoleinik in Universal-Commerce-Protocol/ucp#1323). A Platform that stops asking at `expires_at` can stay without an answer even
+  when the Business keeps the final status. The first table is as it was. Which of two answers to one key the program looked at used to
+  depend on the order of a set, and with it the number of situations in some runs; it looks at both now.
 
 ## v0.3.0
 

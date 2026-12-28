@@ -176,7 +176,8 @@ writes is outside it.
 order-withdrawn-v0: three of them have a place here, eleven do not.
 
 `ucp_cancel_reply.md` takes the case that evoleinik and williammacarini raised in Universal-Commerce-Protocol/ucp#1323: the reply to
-the cancel is lost as well, the store forgets its answers after a day, and a payment can still be open.
+the cancel is lost as well, the store forgets its answers after a day, a payment can still be open, and the checkout can expire before
+anybody knows how it went.
 
 ## What a pass shows
 
