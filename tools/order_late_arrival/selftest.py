@@ -192,6 +192,8 @@ def main():
     t("the corpus file is what build_corpus.py makes", r.returncode == 0)
     r = subprocess.run([sys.executable, os.path.join(HERE, "compare_nfai_handoff.py"), "--check"], capture_output=True, text=True)
     t("the comparison with NFAI Engineering's 14 cases is as compare_nfai_handoff.md says", r.returncode == 0)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "ucp_cancel_reply.py"), "--check"], capture_output=True, text=True)
+    t("the lost reply to a cancel (UCP) is as ucp_cancel_reply.md says", r.returncode == 0)
     print("%d failed" % FAILS)
     return 1 if FAILS else 0
 
