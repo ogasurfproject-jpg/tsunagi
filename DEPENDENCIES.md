@@ -31,6 +31,7 @@ records it per row. None of them is vendored here.
 | `trace-anchor-inclusion-v1/`, `trace-canonicalization-v1/`, `trace-policy-resolution-v1/` | agentrust-io/trace-spec, conformance vectors at the commit named in `trace_corpus.py` | Apache-2.0 |
 | `trace-registry-verifier-v1/` | agentrust-io/trace-registry, `conformance/verifier-v1.json` at 7eab4ee4 | Apache-2.0 (code) and CC BY 4.0 (data); credited under both to AgenTrust Contributors |
 | `cll-ed8cd5e/` | action-state-group/checkpointed-local-log at ed8cd5e0 | Apache-2.0 (`LICENSE-APACHE` kept beside the vectors) |
+| `cll-41f5850/` | action-state-group/checkpointed-local-log at 41f58504 | Apache-2.0 (`LICENSE-APACHE` kept beside the vectors) |
 | the other files | written for this board | MIT |
 
 ## Fetched from ogasurfproject-jpg/horizon-shield at a pinned commit

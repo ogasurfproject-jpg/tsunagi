@@ -21,6 +21,7 @@ on:
       - "tools/order_withdrawn/**"
       - "tools/order_record_holder/**"
       - "tools/ai_catalog_trust/**"
+      - "tools/canon_key_order/**"
       - ".github/workflows/tsunagi-preview.yml"
 
 permissions:
@@ -98,6 +99,8 @@ jobs:
         run: |
           python3 -I tools/tsunagi/ai_catalog_corpus_test.py
           python3 -I tools/ai_catalog_trust/selftest.py
+      - name: The member order of RFC 8785 (canon-key-order-v0), its two writers and four wrong ones, offline
+        run: python3 -I tools/canon_key_order/selftest.py
       - name: Requests under one key at once (run_race.py on the example store and its wrong stores), offline
         run: python3 -I tools/order_same_key/race_selftest.py
       - name: Terms frozen at dispatch (terms-frozen-4.cjs on its 33 cases, its 28 wrong readers, and the cross-run harness on a stand-in for the other fixture), offline

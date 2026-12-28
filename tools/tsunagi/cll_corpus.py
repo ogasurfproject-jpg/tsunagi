@@ -29,6 +29,26 @@ The answers are {"value": true} or {"value": false} (a JSON Boolean and nothing 
 Not scored here: the two cases of vectors.json and of cose-vectors.json (they state fields, not a verdict), the
 signed_fields, cadence and entry_hashes of outcome-vectors.json, and RFC 9964's key identifiers in the signature set.
 
+The same repository at commit 41f585041cb61c959cb25e6137732aa3e092a97a, copied byte for byte into expected/cll-41f5850/ and
+pinned the same way, is the second corpus: the vector sets as they stand under draft -06 (the -06 text adds that iss and sub
+are non-empty, that iss and sub are refused for no character and compared byte for byte, and the limits of 65,536 bytes, 16
+levels and 10,000 items). The groups of ed8cd5e keep their names and their cases; these are new names.
+
+cll-03-signature-v2. The 31 cases of cll-03-signature-vectors/vectors.json at 41f5850: the 26 of v1 (5 of them now over a
+statement in the -05 form) and 5 more, with three more conclusions after the five signature rules, from checks 1, 2 and 4 of
+-06 "Checking a Checkpoint": claims-missing, payload-not-deterministic and commitment-length. The batch has the shape of v1.
+
+cll-checkpoint-conformance-06-v1/<group>. checkpoint-conformance-vectors/ at 41f5850, four groups: ed25519-cose (the 14 COSE
+Ed25519 cases, their statements rewritten in the current form), receipt (95: the 90 of pre03 and 5 more, alg -19 among
+them), outcome (1017 cases, each expecting one of six outcomes: verified, signature-invalid, no-covering-key, malformed,
+earlier-form for a statement that would verify but is in the form of -01, which -06 does not define, and
+claims-not-deterministic for one whose only fault is a claims map out of key order) and encoding (62: one well-signed
+checkpoint written in other encodings, encoding-vectors.json, answered by the same outcome function with no key list, each
+expecting verified or malformed). The 54 raw Ed25519 cases are not a group here: they are the 54 of pre03, unchanged.
+Not scored: cose-vectors.json, earlier-form-statements.json (the file says it is not a conformance set), the signed_fields,
+cadence, entry_hashes and order_only_fields of outcome-vectors.json, and each claims-not-deterministic case's
+rust_0_2_0_order, which says which software's key order the claims match, not whether they verify.
+
 What a pass shows: that this code, at this commit, reached the answer the vectors expect on every case of that group.
 The expectations are the repository's own, made by its generators; the board adds none. A pass does not say the code is
 a complete verifier of the draft, or anything about the repository's own four implementations.
@@ -40,7 +60,9 @@ import os
 HERE = os.path.dirname(os.path.abspath(__file__))
 SOURCE = {"repo": "action-state-group/checkpointed-local-log", "commit": "ed8cd5e00550d0aeab17df09888857c30074584b",
           "license": "Apache-2.0 (the repository's license for its tests and tooling)", "copyright": "Action State Group, Inc."}
+SOURCE06 = dict(SOURCE, commit="41f585041cb61c959cb25e6137732aa3e092a97a")
 DIR = os.path.join(HERE, "expected", "cll-ed8cd5e")
+DIR06 = os.path.join(HERE, "expected", "cll-41f5850")
 # (sha256, file): the hash first, so that no line reads as a name followed by a secret
 PINNED = (
     ("cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30", "LICENSE-APACHE"),
@@ -49,17 +71,35 @@ PINNED = (
     ("be29229d7548b180baccffdb2363d20223d4709bdbea6679510fef5ee458d09a", "checkpoint-conformance-vectors/receipt-vectors.json"),
     ("799c57d14b8c364d7d6a46ad88ec11dbf33cc9d3f26ce976edaedfd59dbf4793", "checkpoint-conformance-vectors/outcome-vectors.json"),
 )
+PINNED06 = (
+    ("cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30", "LICENSE-APACHE"),
+    ("f8c8bee620956e05304d7cc455e92ed0a8f7b0e5f950ce05f5ad17b1044d981b", "cll-03-signature-vectors/vectors.json"),
+    ("d0b9ae714dfdbde618280f430ed2c9c012aa7ff89a54e40129dd3e526362b272", "checkpoint-conformance-vectors/ed25519-vectors.json"),
+    ("c39fd5cb9ca7efd4b020ee0e9a9b5c020d4159304b83b0b0b23681c7ee539a79", "checkpoint-conformance-vectors/receipt-vectors.json"),
+    ("e6b88db6c64eb742bad5c1cb00f1eeca042d5d852decdc049fb4042f9fe66015", "checkpoint-conformance-vectors/outcome-vectors.json"),
+    ("34a043257fa38f4798b863271af7993365ba0c05c8b3f0fdcdbe2ae0bee292fd", "checkpoint-conformance-vectors/encoding-vectors.json"),
+)
 FILES = {f: sha for sha, f in PINNED}
+FILES06 = {f: sha for sha, f in PINNED06}
 
 SIG03 = "cll-03-signature-v1"
 PRE03 = "cll-checkpoint-conformance-pre03-v1"
+SIG03_V2 = "cll-03-signature-v2"
+C06 = "cll-checkpoint-conformance-06-v1"
 CONCLUSIONS = ("valid", "alg-not-accepted", "alg-key-mismatch", "kid-mismatch", "signature-length", "signature-invalid")
+CONCLUSIONS_V2 = CONCLUSIONS + ("claims-missing", "payload-not-deterministic", "commitment-length")
 OUTCOMES = ("verified", "signature-invalid", "no-covering-key", "malformed")
+OUTCOMES06 = OUTCOMES + ("earlier-form", "claims-not-deterministic")
 CORPORA = {SIG03: 26, PRE03 + "/ed25519-raw": 54, PRE03 + "/ed25519-cose": 14, PRE03 + "/receipt": 90,
-           PRE03 + "/outcome": 537}
+           PRE03 + "/outcome": 537,
+           SIG03_V2: 31, C06 + "/ed25519-cose": 14, C06 + "/receipt": 95, C06 + "/outcome": 1017, C06 + "/encoding": 62}
 # what each group's answer is: a JSON Boolean, or one string of a fixed list
 ANSWERS = {SIG03: CONCLUSIONS, PRE03 + "/ed25519-raw": bool, PRE03 + "/ed25519-cose": bool, PRE03 + "/receipt": bool,
-           PRE03 + "/outcome": OUTCOMES}
+           PRE03 + "/outcome": OUTCOMES,
+           SIG03_V2: CONCLUSIONS_V2, C06 + "/ed25519-cose": bool, C06 + "/receipt": bool, C06 + "/outcome": OUTCOMES06,
+           C06 + "/encoding": OUTCOMES06}
+# the corpus directory of each group: "ed8cd5e" or "41f5850"
+WHERE = {n: ("41f5850" if n == SIG03_V2 or n.startswith(C06 + "/") else "ed8cd5e") for n in CORPORA}
 
 
 def _unique(pairs):
@@ -75,21 +115,30 @@ def _no_constant(token):
     raise ValueError("a vector file holds the non-finite JSON constant %s" % token)
 
 
-def read_pinned(rel):
+def _where(at):
+    """(directory, pins, source, name) of one of the two corpora; the directory is read when called, not when imported."""
+    if at == "41f5850":
+        return DIR06, FILES06, SOURCE06, "cll-41f5850"
+    return DIR, FILES, SOURCE, "cll-ed8cd5e"
+
+
+def read_pinned(rel, at="ed8cd5e"):
     """One pinned file: refused if its bytes are not the pinned ones, or if one object uses a member name twice."""
-    raw = open(os.path.join(DIR, *rel.split("/")), "rb").read()
-    if hashlib.sha256(raw).hexdigest() != FILES[rel]:
-        raise ValueError("tools/tsunagi/expected/cll-ed8cd5e/%s does not match its pinned sha256" % rel)
+    d, files, _, name = _where(at)
+    raw = open(os.path.join(d, *rel.split("/")), "rb").read()
+    if hashlib.sha256(raw).hexdigest() != files[rel]:
+        raise ValueError("tools/tsunagi/expected/%s/%s does not match its pinned sha256" % (name, rel))
     if rel == "LICENSE-APACHE":
         return raw
     return json.loads(raw.decode("utf-8"), object_pairs_hook=_unique, parse_constant=_no_constant)
 
 
-def _check_dir():
-    present = sorted(os.path.relpath(os.path.join(dp, f), DIR).replace(os.sep, "/") for dp, _, fs in os.walk(DIR) for f in fs)
-    if present != sorted(FILES):
-        raise ValueError("expected/cll-ed8cd5e holds other files than the %d pinned ones" % len(FILES))
-    read_pinned("LICENSE-APACHE")
+def _check_dir(at="ed8cd5e"):
+    d, files, _, name = _where(at)
+    present = sorted(os.path.relpath(os.path.join(dp, f), d).replace(os.sep, "/") for dp, _, fs in os.walk(d) for f in fs)
+    if present != sorted(files):
+        raise ValueError("expected/%s holds other files than the %d pinned ones" % (name, len(files)))
+    read_pinned("LICENSE-APACHE", at)
 
 
 def _hexstr(x):
@@ -103,8 +152,9 @@ def _ids(cases, key):
     return ids
 
 
-def _load_sig03():
-    v = read_pinned("cll-03-signature-vectors/vectors.json")
+def _load_sig03(at="ed8cd5e"):
+    v = read_pinned("cll-03-signature-vectors/vectors.json", at)
+    corpus, conclusions = (SIG03_V2, CONCLUSIONS_V2) if at == "41f5850" else (SIG03, CONCLUSIONS)
     if not isinstance(v, dict) or not isinstance(v.get("cases"), list) or not isinstance(v.get("payloads"), list):
         raise ValueError("cll-03-signature-vectors/vectors.json is not a set of cases and payloads")
     payloads = {}
@@ -115,19 +165,20 @@ def _load_sig03():
     _ids(v["cases"], "id")
     cases, out = {}, []
     for c in v["cases"]:
-        if (c.get("expect") not in CONCLUSIONS or c.get("payload") not in payloads or not isinstance(c.get("key"), dict)
+        if (c.get("expect") not in conclusions or c.get("payload") not in payloads or not isinstance(c.get("key"), dict)
                 or c.get("profile") not in ("default", "cnsa2") or not _hexstr(c.get("cose_hex"))):
             raise ValueError("signature case %s is not a profile, a named payload, a key, COSE bytes and a conclusion" % c["id"])
         cases[c["id"]] = c["expect"]
         out.append({"id": c["id"], "profile": c["profile"], "payload": c["payload"], "key": c["key"], "cose_hex": c["cose_hex"]})
-    if set(cases.values()) != set(CONCLUSIONS):
-        raise ValueError("the signature set does not expect each of the six conclusions")
-    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": SIG03, "source": dict(SOURCE, path="cll-03-signature-vectors/vectors.json"),
+    if set(cases.values()) != set(conclusions):
+        raise ValueError("the signature set does not expect each of its %d conclusions" % len(conclusions))
+    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": corpus,
+                   "source": dict(_where(at)[2], path="cll-03-signature-vectors/vectors.json"),
                    "payloads": payloads, "cases": out}
 
 
-def _load_ed(group):
-    v = read_pinned("checkpoint-conformance-vectors/ed25519-vectors.json")
+def _load_ed(group, at="ed8cd5e"):
+    v = read_pinned("checkpoint-conformance-vectors/ed25519-vectors.json", at)
     key = "ed25519_cases" if group == "ed25519-raw" else "cose_cases"
     if not isinstance(v, dict) or not isinstance(v.get(key), list):
         raise ValueError("ed25519-vectors.json has no %s" % key)
@@ -148,12 +199,12 @@ def _load_ed(group):
         cases[c["name"]] = c["valid"]
     if set(cases.values()) != {True, False}:
         raise ValueError("ed25519 group %s does not hold both accepted and refused cases" % group)
-    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": PRE03 + "/" + group,
-                   "source": dict(SOURCE, path="checkpoint-conformance-vectors/ed25519-vectors.json"), "cases": out}
+    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": (C06 if at == "41f5850" else PRE03) + "/" + group,
+                   "source": dict(_where(at)[2], path="checkpoint-conformance-vectors/ed25519-vectors.json"), "cases": out}
 
 
-def _load_receipt():
-    v = read_pinned("checkpoint-conformance-vectors/receipt-vectors.json")
+def _load_receipt(at="ed8cd5e"):
+    v = read_pinned("checkpoint-conformance-vectors/receipt-vectors.json", at)
     if (not isinstance(v, dict) or not isinstance(v.get("cases"), list) or not _hexstr(v.get("authority_public_key_hex"))
             or not _hexstr(v.get("entry_hash_hex"))):
         raise ValueError("receipt-vectors.json is not an authority key, an entry hash and cases")
@@ -167,14 +218,15 @@ def _load_receipt():
         out.append({"id": c["name"], "receipt_b64": c["receipt_b64"], "tree_size": c["tree_size"], "leaf_index": c["leaf_index"]})
     if set(cases.values()) != {True, False}:
         raise ValueError("the receipt group does not hold both accepted and refused cases")
-    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": PRE03 + "/receipt",
-                   "source": dict(SOURCE, path="checkpoint-conformance-vectors/receipt-vectors.json"),
+    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": (C06 if at == "41f5850" else PRE03) + "/receipt",
+                   "source": dict(_where(at)[2], path="checkpoint-conformance-vectors/receipt-vectors.json"),
                    "authority_public_key_hex": v["authority_public_key_hex"], "entry_hash_hex": v["entry_hash_hex"],
                    "cases": out}
 
 
-def _load_outcome():
-    v = read_pinned("checkpoint-conformance-vectors/outcome-vectors.json")
+def _load_outcome(at="ed8cd5e"):
+    v = read_pinned("checkpoint-conformance-vectors/outcome-vectors.json", at)
+    outcomes = OUTCOMES06 if at == "41f5850" else OUTCOMES
     if (not isinstance(v, dict) or not isinstance(v.get("cases"), list) or not isinstance(v.get("statements"), dict)
             or not isinstance(v.get("keys"), dict)):
         raise ValueError("outcome-vectors.json is not keys, statements and cases")
@@ -187,31 +239,56 @@ def _load_outcome():
     cases, out = {}, []
     for c in v["cases"]:
         ks = c.get("keys")
-        if (c.get("expected") not in OUTCOMES or c.get("statement") not in v["statements"]
+        if (c.get("expected") not in outcomes or c.get("statement") not in v["statements"]
                 or not (ks is None or (isinstance(ks, list) and all(isinstance(k, str) and k in v["keys"] for k in ks)))):
             raise ValueError("outcome case %s is not a statement, a key list or none, and an outcome" % c["name"])
         cases[c["name"]] = c["expected"]
         out.append({"id": c["name"], "statement_hex": v["statements"][c["statement"]],
                     "keys": None if ks is None else [v["keys"][k] for k in ks]})
-    if set(cases.values()) != set(OUTCOMES):
-        raise ValueError("the outcome group does not expect each of the four outcomes")
-    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": PRE03 + "/outcome",
-                   "source": dict(SOURCE, path="checkpoint-conformance-vectors/outcome-vectors.json"), "cases": out}
+    if set(cases.values()) != set(outcomes):
+        raise ValueError("the outcome group does not expect each of its %d outcomes" % len(outcomes))
+    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": (C06 if at == "41f5850" else PRE03) + "/outcome",
+                   "source": dict(_where(at)[2], path="checkpoint-conformance-vectors/outcome-vectors.json"), "cases": out}
+
+
+def _load_encoding():
+    """encoding-vectors.json (41f5850 only): each statement answered by the outcome function with no key list, so an
+    Ed25519 statement is checked under its own kid. The batch says so with "keys": null on every case, the shape of the
+    outcome group; the file's public_key_hex rides along for a wire-form verifier."""
+    v = read_pinned("checkpoint-conformance-vectors/encoding-vectors.json", "41f5850")
+    if not isinstance(v, dict) or not isinstance(v.get("cases"), list) or not _hexstr(v.get("public_key_hex")):
+        raise ValueError("encoding-vectors.json is not a public key and cases")
+    _ids(v["cases"], "name")
+    cases, out = {}, []
+    for c in v["cases"]:
+        if c.get("expected") not in OUTCOMES06 or not _hexstr(c.get("statement_hex")):
+            raise ValueError("encoding case %s is not a statement and an outcome" % c["name"])
+        cases[c["name"]] = c["expected"]
+        out.append({"id": c["name"], "statement_hex": c["statement_hex"], "keys": None})
+    if set(cases.values()) != {"verified", "malformed"}:
+        raise ValueError("the encoding group does not expect both verified and malformed")
+    return cases, {"schema": "tsunagi-cll-batch-v1", "corpus": C06 + "/encoding",
+                   "source": dict(SOURCE06, path="checkpoint-conformance-vectors/encoding-vectors.json"),
+                   "public_key_hex": v["public_key_hex"], "cases": out}
 
 
 def load(name):
     """(cases {case name: the expected answer}, batch). The batch carries no expected answer."""
     if name not in CORPORA:
         raise ValueError("no corpus %r" % name)
-    _check_dir()
-    if name == SIG03:
-        cases, batch = _load_sig03()
-    elif name == PRE03 + "/receipt":
-        cases, batch = _load_receipt()
-    elif name == PRE03 + "/outcome":
-        cases, batch = _load_outcome()
+    at = WHERE[name]
+    _check_dir(at)
+    group = name.split("/", 1)[1] if "/" in name else None
+    if name in (SIG03, SIG03_V2):
+        cases, batch = _load_sig03(at)
+    elif group == "receipt":
+        cases, batch = _load_receipt(at)
+    elif group == "outcome":
+        cases, batch = _load_outcome(at)
+    elif group == "encoding":
+        cases, batch = _load_encoding()
     else:
-        cases, batch = _load_ed(name[len(PRE03) + 1:])
+        cases, batch = _load_ed(group, at)
     if len(cases) != CORPORA[name]:
         raise ValueError("%s holds %d cases, not %d" % (name, len(cases), CORPORA[name]))
     return cases, batch

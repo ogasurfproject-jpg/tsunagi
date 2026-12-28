@@ -137,6 +137,32 @@ def main():
         check("the Markdown has no dash characters even then", not (R.DASHES & set(mdd)))
         check("the JSON keeps the name as it was", "alice " + chr(0x2014) + " a" in jsd)
 
+        # 2026-12-28: the two CLL readers of this project, each on its own corpus, as the page shows them. The -06 reader's
+        # row says it was written from draft -06; a red cell of it (1011 of 1017) is shown as not a pass, and the old
+        # corpus keeps its own section.
+        cmeta, csha = R.load_rows_meta(os.path.join(HERE, "implementations.json"))
+        cimpl = {i: {"author": "ogasurfproject-jpg", "clone_error": None, "commit": "f" * 40, "id": i, "language": "Python",
+                     "license": None, "ours": True, "repo": None}
+                 for i in ("hs-cll-signed-checkpoint-reader", "hs-cll-signed-checkpoint-reader-06")}
+        cb = seal({"schema": "hs-tsunagi-board-v1", "measured_at": "2026-12-28T19:59:56Z", "repository_commit": "e" * 40,
+                   "implementations": cimpl,
+                   "runs": [run("cll-checkpoint-conformance-pre03-v1/outcome", "hs-cll-signed-checkpoint-reader", True, True, 537, 537,
+                                commit="f" * 40),
+                            run("cll-checkpoint-conformance-06-v1/outcome", "hs-cll-signed-checkpoint-reader-06", True, False, 1011, 1017,
+                                commit="f" * 40)],
+                   "pairs": [], "summary": {}, "differential": {}, "ledger_vlc": None})
+        cmd, _ = R.write(R.build(cb, cmeta, csha), os.path.join(tmp, "cll"))
+        sec06 = cmd[cmd.index("## cll-checkpoint-conformance-06-v1/outcome"):]
+        check("the page gives each CLL corpus its own section, the corpus of 41f5850 after that of ed8cd5e",
+              cmd.index("## cll-checkpoint-conformance-pre03-v1/outcome") < cmd.index("## cll-checkpoint-conformance-06-v1/outcome"))
+        check("the page shows the -06 reader's red cell as not a pass, and says it was written from draft -06",
+              "**1011 of 1017, not a pass**" in sec06 and "o  hs-cll-signed-checkpoint-reader-06" in sec06
+              and "Written from: draft-mih-scitt-checkpointed-local-log-06," in sec06
+              and "Written from: draft-mih-scitt-checkpointed-local-log-03," not in sec06)
+        check("the page says no outside implementation has run on the corpus of 41f5850 yet",
+              "no outside implementation has run against these cases yet" in sec06)
+        check("the CLL page has no dash characters U+2012 to U+2015", not (R.DASHES & set(cmd)))
+
         # The board in this repository, as the nightly run last kept it.
         real = os.path.join(ROOT, "ops", "tsunagi", "board.json")
         if os.path.exists(real):

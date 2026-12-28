@@ -1,0 +1,165 @@
+{
+ "answer": {
+  "accepted": {
+   "canonical_hex": "<the canonical UTF-8 bytes, lower case hex>"
+  },
+  "refused": {
+   "rejected": true,
+   "why": "<optional, recorded, not scored>"
+  }
+ },
+ "cases": [
+  {
+   "expect": {
+    "canonical_hex": "7b225c72223a2243617272696167652052657475726e222c2231223a224f6e65222c22c280223a22436f6e74726f6c222c22c3b6223a224c6174696e20536d616c6c204c6574746572204f205769746820446961657265736973222c22e282ac223a224575726f205369676e222c22f09f9880223a22456d6f6a693a204772696e6e696e672046616365222c22efacb3223a22486562726577204c65747465722044616c6574205769746820446167657368227d"
+   },
+   "from": "RFC 8785 section 3.2.3, its test data for the sorting scheme",
+   "input": "{\"\\u20ac\":\"Euro Sign\",\"\\r\":\"Carriage Return\",\"\\ufb33\":\"Hebrew Letter Dalet With Dagesh\",\"1\":\"One\",\"\\ud83d\\ude00\":\"Emoji: Grinning Face\",\"\\u0080\":\"Control\",\"\\u00f6\":\"Latin Small Letter O With Diaeresis\"}",
+   "name": "rfc8785-3.2.3-sample"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b22223a342c2261223a332c226161223a322c226162223a317d"
+   },
+   "from": "RFC 8785 section 3.2.3, its plain English order",
+   "input": "{\"ab\":1,\"aa\":2,\"a\":3,\"\":4}",
+   "name": "rfc8785-3.2.3-plain-english"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b223130223a2274656e222c2232223a2274776f222c2261223a332c2262223a317d"
+   },
+   "from": "names that are array indices, at the top",
+   "input": "{\"b\":1,\"10\":\"ten\",\"2\":\"two\",\"a\":3}",
+   "name": "names-like-numbers-top"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2261223a7b22313030223a312c223230223a322c2233223a337d7d"
+   },
+   "from": "names that are array indices, one level down",
+   "input": "{\"a\":{\"3\":3,\"20\":2,\"100\":1}}",
+   "name": "names-like-numbers-nested"
+  },
+  {
+   "expect": {
+    "canonical_hex": "5b7b223130223a312c2239223a327d5d"
+   },
+   "from": "names that are array indices, in an object in an array",
+   "input": "[{\"10\":1,\"9\":2}]",
+   "name": "names-like-numbers-in-array"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b222d31223a332c2230223a352c223031223a312c2231223a322c22312e35223a347d"
+   },
+   "from": "names that look like numbers but are not array indices",
+   "input": "{\"01\":1,\"1\":2,\"-1\":3,\"1.5\":4,\"0\":5}",
+   "name": "not-quite-indices"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2234323934393637323934223a322c2234323934393637323935223a312c2261223a337d"
+   },
+   "from": "the last array index and the first name past it",
+   "input": "{\"4294967295\":1,\"4294967294\":2,\"a\":3}",
+   "name": "index-boundary-2-32"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b22f09f9880223a322c22ee8080223a317d"
+   },
+   "from": "a name above U+FFFF beside one at U+E000",
+   "input": "{\"\\ue000\":1,\"\\ud83d\\ude00\":2}",
+   "name": "above-ffff-beside-e000"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2231223a7b2230223a7b2231223a322c223131223a317d2c2279223a307d2c227a223a7b223130223a7b2232223a322c2261223a332c2262223a317d2c2239223a5b312c325d7d7d"
+   },
+   "from": "names that are array indices and others, three levels deep",
+   "input": "{\"z\":{\"10\":{\"b\":1,\"2\":2,\"a\":3},\"9\":[1,2]},\"1\":{\"y\":0,\"0\":{\"11\":1,\"1\":2}}}",
+   "name": "nested-three-levels"
+  },
+  {
+   "expect": {
+    "canonical_hex": "5b7b2261223a322c2262223a317d2c7b223230223a312c2233223a327d2c5b7b2278223a322c2279223a317d5d2c7b22223a317d5d"
+   },
+   "from": "objects in an array and in an array in an array; the arrays keep their order",
+   "input": "[{\"b\":1,\"a\":2},{\"20\":1,\"3\":2},[{\"y\":1,\"x\":2}],{\"\":1}]",
+   "name": "objects-in-arrays"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2261223a352c22f0908080223a342c22f09f9880223a312c22ee8080223a332c22efbd9e223a362c22efbfbf223a327d"
+   },
+   "from": "names above U+FFFF among names from U+E000 to U+FFFF, where code point order and UTF-16 order differ",
+   "input": "{\"\\ud83d\\ude00\":1,\"\\uffff\":2,\"\\ue000\":3,\"\\ud800\\udc00\":4,\"a\":5,\"\\uff5e\":6}",
+   "name": "above-ffff-several"
+  },
+  {
+   "expect": {
+    "canonical_hex": "5b7b2278223a7b22f09f9880223a312c22ee8080223a327d7d5d"
+   },
+   "from": "the same, two levels down in an array",
+   "input": "[{\"x\":{\"\\ud83d\\ude00\":1,\"\\ue000\":2}}]",
+   "name": "above-ffff-nested-in-array"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2220223a382c2230223a322c2231223a342c223130223a352c2239223a392c2241223a362c225f223a372c2261223a312c2262223a337d"
+   },
+   "from": "names that are array indices mixed with letters, an underscore and a space",
+   "input": "{\"a\":1,\"0\":2,\"b\":3,\"1\":4,\"10\":5,\"A\":6,\"_\":7,\" \":8,\"9\":9}",
+   "name": "numbers-and-names-mixed"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b22223a312c2230223a332c2261223a327d"
+   },
+   "from": "the empty name beside an array index",
+   "input": "{\"\":1,\"a\":2,\"0\":3}",
+   "name": "empty-name"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b22223a5b7b22223a312c2262223a327d5d2c2261223a7b22223a7b22223a307d7d7d"
+   },
+   "from": "the empty name at three levels and in an array",
+   "input": "{\"a\":{\"\":{\"\":0}},\"\":[{\"\":1,\"b\":2}]}",
+   "name": "empty-name-nested"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2234323934393637323934223a312c2235223a327d"
+   },
+   "from": "the last array index beside a small one",
+   "input": "{\"4294967294\":1,\"5\":2}",
+   "name": "index-4294967294-beside-5"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2234323934393637323934223a332c2234323934393637323935223a322c2235223a317d"
+   },
+   "from": "the first name past the last array index, beside two indices",
+   "input": "{\"5\":1,\"4294967295\":2,\"4294967294\":3}",
+   "name": "not-index-4294967295-beside-5"
+  },
+  {
+   "expect": {
+    "canonical_hex": "7b2234323934393637323934223a332c2234323934393637323935223a322c2234323934393637323936223a312c2261223a347d"
+   },
+   "from": "names past the last array index",
+   "input": "{\"4294967296\":1,\"4294967295\":2,\"4294967294\":3,\"a\":4}",
+   "name": "past-the-last-index"
+  }
+ ],
+ "corpus": "canon-key-order-v0",
+ "profile": "rfc8785 section 3.2.3 (member order), with strings as RFC 8785 3.2.2.2 writes them and integers below 2^53",
+ "schema": "hs-tsunagi-canonical-v0",
+ "source": {
+  "made_by": "tools/canon_key_order/build_corpus.py: writer.py and writer.mjs, each written from RFC 8785 alone, must give the same bytes, and the RFC's own sample must come out in the order it lists",
+  "rfc": "RFC 8785, section 3.2.3 (and 3.2.2.2 for strings)"
+ },
+ "what_this_is": "The member order of RFC 8785 (JCS), section 3.2.3: the names of every object sorted by their UTF-16 code units, at every level, an array keeping its order. The board gives an implementation each case's JSON text without the expected bytes, and compares the canonical bytes it writes with these, exactly. The cases are where writers part: a JavaScript object lists the names that are array indices ('0' to '4294967294') first, in number order, so sorting names into a new object and calling JSON.stringify is not RFC 8785; Python's json.dumps(sort_keys=True) and Go's encoding/json sort by code point, which differs only above U+FFFF. Every value is a string or an integer below 2^53, so only the member order is tested here."
+}
