@@ -237,7 +237,7 @@ osub = hashlib.sha256(RD.result_bytes(old)).hexdigest()
 x = chk({"repo": REPO, "subject_sha256": osub}, [bundle(stmt(pred=old, digest=osub))], cert())
 t("receipt: a result made with the core before v2 is named, not compared, and the tally lists it as dropped",
   x["named"] and not x["agrees"] and x["night_core"] is None and "older definition of the board core" in x["why"]
-  and len(RR.tally_of([x], "2026-12-20")["dropped"]) == 1)
+  and len(RR.tally_of([x], res["night"])["dropped"]) == 1)
 x = chk({"repo": REPO, "subject_sha256": SUBJ, "note": "trust me"}, [bundle(stmt())], cert())
 t("receipt: a row with fields of its own (a self report) is not read", not x["named"] and "form" in x["why"])
 x = chk({"repo": REPO, "subject_sha256": SUBJ, "bundle": "elsewhere.json"}, [bundle(stmt())], cert())
@@ -265,18 +265,20 @@ def drow(repo, run_id, cell_path, value, digest="9" * 64):
 
 
 one = drow("alice/ci", 901, ("impl|corp", "per_vector.x.ok"), False)
-s1 = RR.render([one], plain)
+s1 = RR.render([one], plain, today=res["night"])
 t("rules: one new hand's mismatch is an unconfirmed discrepancy, not disputed", "| `impl` | `corp` | unconfirmed |" in s1 and "| new |" in s1)
 two = drow("bob/ci", 902, ("impl|corp", "per_vector.x.ok"), False)
-s2 = RR.render([one, two], plain)
+s2 = RR.render([one, two], plain, today=res["night"])
 t("rules: the same discrepancy from a second independent hand makes the cell disputed", "| `impl` | `corp` | disputed |" in s2 and "disputed" in s2.split("History")[-1])
 sf = drow("ogasurfproject-jpg/check", 903, ("impl|corp", "per_vector.x.ok"), False)
-s3 = RR.render([one, sf], plain)
+s3 = RR.render([one, sf], plain, today=res["night"])
 t("rules: a self row is shown as self and confirms nothing", "| `impl` | `corp` | unconfirmed |" in s3 and "| self |" in s3)
-s4 = RR.render([one, chk(row, [], cert())], plain)
+s4 = RR.render([one, chk(row, [], cert())], plain, today=res["night"])
 t("rules: a row that is not named never reaches the tally (no crash on its empty night)", "| `impl` | `corp` | unconfirmed |" in s4 and "not shown: 1" in s4)
 t("receipt: the night's board core recomputed here is kept as night_core", g["night_core"] == res["board_core_sha256"])
 
+# The night is the one of the newest board in this repository, so the day it is counted on is that night too. A day written down here
+# (it was 2026-12-20) falls out of the tally's seven nights as soon as the boards have moved on.
 # Two boards on one UTC day (<day>.2.board.txt): each row is counted against the board it re-derived, and they do not mix.
 CORE2 = "7" * 64
 def same_day(repo, run_id, night_core, agree=True):
@@ -292,20 +294,20 @@ def same_day(repo, run_id, night_core, agree=True):
                         lambda x: x == "d" * 40, lambda c: (night_core, res["night"], None))
 first = same_day("carol/ci", 911, res["board_core_sha256"])
 second = same_day("dave/ci", 912, CORE2)
-tt = RR.tally_of([first, second], "2026-12-20")
+tt = RR.tally_of([first, second], res["night"])
 byrun = {r["run"]: r for r in tt["rows"]}
 t("two boards on one day: both re-derivations are counted, each against its own board, nothing dropped",
   first["night"] == second["night"] and len(tt["rows"]) == 2 and tt["dropped"] == []
   and byrun[first["run"]]["verdict"] == "agrees" and byrun[second["run"]]["verdict"] == "agrees"
   and byrun[first["run"]]["night_core"] == res["board_core_sha256"] and byrun[second["run"]]["night_core"] == CORE2)
-mixed = RR.tally_of([first, same_day("erin/ci", 913, CORE2, agree=False)], "2026-12-20")
+mixed = RR.tally_of([first, same_day("erin/ci", 913, CORE2, agree=False)], res["night"])
 br = {r["run"]: r for r in mixed["rows"]}
 t("two boards on one day: a mismatch against the second board does not touch the row that agreed with the first",
   br[first["run"]]["verdict"] == "agrees" and [r["verdict"] for r in mixed["rows"] if r["run"] != first["run"]] == ["disagrees"]
   and "impl|corp" in mixed["cells"])
 nocore = dict(first, night_core=None, run="https://github.com/carol/ci/actions/runs/914/attempts/1")
 t("a named row whose board could not be read here (no night_core) is listed as dropped by the tally",
-  [d["run"] for d in RR.tally_of([nocore], "2026-12-20")["dropped"]] == [nocore["run"]])
+  [d["run"] for d in RR.tally_of([nocore], res["night"])["dropped"]] == [nocore["run"]])
 md0 = "# board\n\ntext\n"
 md1 = RR.put_section(md0, sec)
 md2 = RR.put_section(md1, RR.render([g], plain))

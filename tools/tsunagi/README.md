@@ -85,7 +85,10 @@ answer (`result`) beside the expected value (`want`).
   through every order of events. And `order-record-holder-v0`, 22 cases of a signed record of
   an order that somebody else keeps, who returns it, returns something else or does not answer
   (`tools/order_record_holder/SPEC.md`; the answer is `{"holder", "copy", "record", "next"}`). Five of its cases are
-  fed8eb-arch's, with their own key and signature.
+  fed8eb-arch's, with their own key and signature. Since 2026-12-29 also `order-second-ticket-v0`, 46 cases of two tickets that
+  look the same: does whoever holds them start a second batch, stop it, or ask the customer, and what is to be paid back
+  (`tools/order_second_ticket/SPEC.md`; the answer is `{"batch", "because", "orders", "give_back"}`). Its first eight cases are the
+  four nights of Nathan Strickland's exercise "The Second Ticket" and its second round.
 - **Refereed by the board, AI Catalog trust manifests** (`"parse": "batch_ai_catalog_referee"`): `ai-catalog-trust-v0`, 153
   cases of when a signed trust manifest counts for a catalog entry, from the AI Catalog specification 0.9 (release candidate for
   1.0, `Agent-Card/ai-catalog` at 579333fa), in three groups: `/endorsement` (129), `/extensions` (12) and `/catalog` (12). The

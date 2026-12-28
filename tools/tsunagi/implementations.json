@@ -2358,6 +2358,53 @@
       ]
     },
     {
+      "id": "hs-order-second-ticket-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-second-ticket-v0 (tools/order_second_ticket/reader.py): two tickets that look the same, and whether a second batch is made. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-ticket-v0",
+          "cwd": "@hs/tools/order_second_ticket",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 46
+        }
+      ]
+    },
+    {
+      "id": "hs-order-second-ticket-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-second-ticket-v0 (tools/order_second_ticket/reader.mjs): two tickets that look the same, and whether a second batch is made. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-second-ticket-v0",
+          "cwd": "@hs/tools/order_second_ticket",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 46
+        }
+      ]
+    },
+    {
       "id": "hs-ai-catalog-trust-python",
       "ours": true,
       "author": "ogasurfproject-jpg",

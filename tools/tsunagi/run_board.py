@@ -42,7 +42,9 @@ Since 2026-12-28 also order-withdrawn-v0, 108 cases of a customer who withdraws 
 agent and for the store (tools/order_withdrawn/SPEC.md), answered with {approval, outcome, next}. Also order-record-holder-v0, 22
 cases of a signed record of an order that somebody else keeps, who returns it, returns something else or does not answer
 (tools/order_record_holder/SPEC.md), answered with {holder, copy, record, next}. Also order-late-arrival-v0, 41 cases of a store
-that has no order yet and gets one later (tools/order_late_arrival/SPEC.md), answered with {outcome, final_after, next}.
+that has no order yet and gets one later (tools/order_late_arrival/SPEC.md), answered with {outcome, final_after, next}. Since
+2026-12-29 also order-second-ticket-v0, 46 cases of two tickets that look the same, for whoever has to act on them
+(tools/order_second_ticket/SPEC.md), answered with {batch, because, orders, give_back}.
 
 AI Catalog trust manifests (parse "batch_ai_catalog_referee"): ai-catalog-trust-v0, 153 cases of when a signed trust manifest
 counts for a catalog entry, from the AI Catalog specification 0.9 at 579333fa (tools/ai_catalog_trust/SPEC.md), in three
