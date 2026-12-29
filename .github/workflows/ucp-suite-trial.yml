@@ -1,0 +1,57 @@
+name: ucp-suite-trial
+
+# A trial on a branch: the public UCP conformance suite against the public sample business, first directly and then through
+# a proxy that changes nothing. Nothing here is part of the board. No secret, read-only token.
+on:
+  push:
+    branches: ["trial/ucp-suite"]
+
+permissions:
+  contents: read
+
+env:
+  SIM: super-secret-sim-key
+  DB: /tmp/ucp_test
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: here, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { repository: Universal-Commerce-Protocol/conformance, ref: 902cc3bcfc33676373af87df2755144e21c2fe87, path: conformance, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { repository: Universal-Commerce-Protocol/samples, ref: 34c6ca8cbb03f42aeb1af40a5ca536580958c04b, path: samples, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { repository: Universal-Commerce-Protocol/python-sdk, ref: 51bf73cec92cfe321a9282b8f49fc8f647068c2e, path: python-sdk, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          pip install -q uv==0.8.22
+          uv sync -q --directory python-sdk/
+          uv sync -q --directory samples/rest/python/server/
+          uv sync -q --directory conformance/
+      - name: The suite, directly and through a proxy that changes nothing
+        continue-on-error: true
+        run: |
+          start() {
+            rm -rf "$DB"; mkdir -p "$DB"
+            uv run -q --directory samples/rest/python/server import_csv.py --products_db_path=$DB/products.db --transactions_db_path=$DB/transactions.db --data_dir=../../../../conformance/shopping/fixtures/flower_shop
+            uv run -q --directory samples/rest/python/server server.py --products_db_path=$DB/products.db --transactions_db_path=$DB/transactions.db --port=8182 --simulation_secret=$SIM > /tmp/server.log 2>&1 &
+            for i in $(seq 1 30); do curl -sf http://localhost:8182/.well-known/ucp > /dev/null && break; sleep 1; done
+          }
+          suite() {
+            (cd conformance && time uv run -q ucp-conformance --server_url=$1 --simulation_secret=$SIM --conformance_input=shopping/fixtures/flower_shop/conformance_input.json --suite=all -v) > $2 2>&1 || true
+          }
+          start
+          curl -s http://localhost:8182/.well-known/ucp | head -c 6000; echo
+          suite http://localhost:8182 /tmp/direct.txt
+          pkill -f server.py || true; sleep 1
+          start
+          python3 here/tools/ucp_suite/proxy.py --port 9182 --to 8182 & sleep 1
+          suite http://localhost:9182 /tmp/proxied.txt
+          echo "=== direct"; cat /tmp/direct.txt
+          echo "=== proxied"; grep -E "^(test_|FAILED|ERROR|OK|Ran|real)|FAIL:|ERROR:" /tmp/proxied.txt || tail -40 /tmp/proxied.txt
