@@ -1,0 +1,47 @@
+# Our own reader of DVEF-001 (tools/dvef_reader) over the files its authors publish. The files come from their repository,
+# pinned by commit and by sha256, and are only read: none of their code runs here.
+name: dvef reader
+
+on:
+  pull_request:
+    paths:
+      - "tools/dvef_reader/**"
+      - ".github/workflows/dvef-reader.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: dvef-reader-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      COMMIT: dc7a01db4bcd1e58235102e249ddb642cb4e31cf
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the published files at the pinned commit
+        run: |
+          mkdir "$RUNNER_TEMP/dvef" && cd "$RUNNER_TEMP/dvef"
+          while read -r _ f; do
+            curl -sSfL --retry 5 --retry-all-errors --create-dirs -o "$f" \
+              "https://raw.githubusercontent.com/deanhan2026-lang/anima-dvef-open-recompute/$COMMIT/$f"
+          done < "$GITHUB_WORKSPACE/tools/dvef_reader/inputs.sha256"
+          sha256sum -c "$GITHUB_WORKSPACE/tools/dvef_reader/inputs.sha256"
+      - name: Test the reader, and read the files with it
+        working-directory: tools/dvef_reader
+        run: |
+          go version
+          go vet ./... && go test ./...
+          go build -o "$RUNNER_TEMP/dvefread" .
+          cd "$RUNNER_TEMP/dvef"
+          "$RUNNER_TEMP/dvefread" vectors kit/vectors_v0.2.json kit/vectors_v0.1.json | tee "$RUNNER_TEMP/out.txt"
+          "$RUNNER_TEMP/dvefread" unit real_event_recompute/cases/INC-*.json | tee -a "$RUNNER_TEMP/out.txt"
+          diff "$GITHUB_WORKSPACE/tools/dvef_reader/RESULT.txt" "$RUNNER_TEMP/out.txt"
