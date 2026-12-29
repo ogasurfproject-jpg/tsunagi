@@ -2,7 +2,8 @@
 
 Written from rfcs/rfc.agentic_checkout.md 4.4, 4.4.1, 6 and 6.9 at f987612,
 before the conformance cases of that change were opened. In memory, no network.
-Two things were wrong at the first run and are marked "first run".
+Two things were wrong at the first run and are marked "first run". A third was found
+when the text changed (48ad608): the end of a mandate was reported as the token having expired.
 """
 import copy
 import hashlib
@@ -145,7 +146,8 @@ class Seller:
         held = self.hold
         over = self._end_hold_if_over()
         if over and result is not None and credential == held["credential"]:
-            return self._error(400, "token_expired", None)
+            # 6.9: only the clock of the party that commits says that the token has expired. A mandate ending is not that.
+            return self._error(400, "token_expired" if self.processor.expired(credential) else "mandate_expired", None)
         if self.hold:
             if result is None:
                 return self._error(400, "requires_3ds", "$.authentication_result")

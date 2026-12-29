@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/approved_completion/`, second round. The author of ACP #343 took the 13 cases of the first round into the proposal's own
+  file (45 cases, `48ad608`), and none of the first 34 wrong sellers passes it any more. 13 new ones do, among them a seller that
+  loses the answer to the first `complete` of a 3DS flow and one that lets a refused approval use up the token. 12 new cases,
+  `cases_after_45.json`, fail all 13. Our own seller had one of these faults: it reported the end of a mandate as an expired token.
 - New corpus `order-one-night-v0` (46 cases, refereed by the board with the order corpora): every decision was right, and something
   is wrong. Nathan Strickland asked for it: one customer with $100 worth of food was fine with him, three different customers with a
   $15 pizza each on one night was not, although he agreed with every one of them. The answer keeps two questions apart: was each
