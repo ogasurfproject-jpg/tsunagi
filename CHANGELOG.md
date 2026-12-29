@@ -5,6 +5,12 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `order-one-night-v0` (46 cases, refereed by the board with the order corpora): every decision was right, and something
+  is wrong. Nathan Strickland asked for it: one customer with $100 worth of food was fine with him, three different customers with a
+  $15 pizza each on one night was not, although he agreed with every one of them. The answer keeps two questions apart: was each
+  decision within what the owner allows, and does the owner have to be told about the night. The second counts customers, not gifts
+  or money, takes its number from a rule the owner signed before the doors opened, and is `not_known` when the book leaves open
+  whether there was one more.
 - New corpus `order-second-ticket-v0` (46 cases, refereed by the board with the order corpora): two tickets that look the same, and
   somebody has to act. The first eight cases are the four nights of Nathan Strickland's exercise "The Second Ticket" and its second
   round, in which the customer's approvals are hidden. A second batch rests on a signed approval that still has room for it, not on

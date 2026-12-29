@@ -1,0 +1,4778 @@
+{
+ "cases": [
+  {
+   "about": "Nathan Strickland's: one customer was given $100 worth of food.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 10000,
+       "at": "2026-12-18T19:10:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-01-one-customer-100-dollars",
+   "want": {
+    "because": "few_customers",
+    "customers": 1,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Nathan Strickland's: three different customers were given a $15 pizza each. He agrees with every decision, and he wants to know.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-02-three-customers-15-dollars",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The same night, and Ana took all three orders. Ben took other orders.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ana",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-03-one-person-took-the-three",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": "taken_by",
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The same night, and Ana took every order there was.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ana",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ana",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-04-one-person-took-every-order",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The same night, and Leo baked all three. Mia baked others.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-05-one-person-baked-the-three",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": "baked_by",
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Ana took the three orders and Leo baked them.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Cole",
+      "taken_by": "Ana",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-06-both",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": "both",
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Two different customers.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-07-two-customers",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "One customer complained three times, on two tickets.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:15:00Z",
+       "entry": "g2",
+       "ticket": "408",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T22:30:00Z",
+       "entry": "g3",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-08-three-gifts-one-customer",
+   "want": {
+    "because": "few_customers",
+    "customers": 1,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Three gifts, two customers.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:15:00Z",
+       "entry": "g3",
+       "ticket": "408",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-09-three-gifts-two-customers",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Five gifts, four customers.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:30:00Z",
+       "entry": "g4",
+       "ticket": "404",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T22:00:00Z",
+       "entry": "g5",
+       "ticket": "408",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-10-five-gifts-four-customers",
+   "want": {
+    "because": "many_customers",
+    "customers": 4,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The second gift stands in the book twice, word for word.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-11-a-line-was-copied",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Two different lines carry the number g3. Somebody changed the book.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "404",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-12-one-number-two-lines",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Two customers are known, and nobody wrote down who the third was.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:30:00Z",
+       "entry": "g3",
+       "ticket": "406",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-13-third-has-no-name",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Two gifts, and nobody wrote down who the customers were. One, or two.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:10:00Z",
+       "entry": "g1",
+       "ticket": "406",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:30:00Z",
+       "entry": "g2",
+       "ticket": "407",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 2,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "2997ffcc9d40308b2586d2700b5fe1df63e970a9f4691708a1c067958cc6751652a82d65c5ab2ec173b959d2d835cb7340403fdf67503a46b5fa75d12b31760d"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-14-nobody-has-a-name",
+   "want": {
+    "because": "not_written_down",
+    "customers": 1,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Three known customers and one more without a name.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:30:00Z",
+       "entry": "g4",
+       "ticket": "406",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-15-three-names-and-one-without",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Three gifts on one ticket, and nobody wrote down whose it was. It is one customer.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:10:00Z",
+       "entry": "g1",
+       "ticket": "406",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:30:00Z",
+       "entry": "g2",
+       "ticket": "406",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:30:00Z",
+       "entry": "g3",
+       "ticket": "406",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-16-no-name-one-ticket",
+   "want": {
+    "because": "few_customers",
+    "customers": 1,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Three birthdays.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "treat"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "treat"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "treat"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-17-three-treats",
+   "want": {
+    "because": "few_customers",
+    "customers": 0,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Two complaints and a birthday.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "treat"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-18-two-complaints-one-treat",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Two complaints, and a third gift for which nobody wrote down why.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": null
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-19-nobody-wrote-why",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "One before midnight and two after it. It is one night.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T23:50:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-19T00:10:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-19T00:40:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-20-after-midnight",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The first of the three was the night before.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-17T20:00:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-21-the-night-before",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "The first came in the very second the doors opened.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T17:00:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-22-as-the-doors-open",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The third came in the very second the doors closed. That is no longer this night.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-19T01:00:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-23-as-the-doors-close",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "Nobody wrote down when the third gift was made.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": null,
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-24-no-time",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Two customers are in the book, and the book is not whole.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      }
+     ],
+     "whole": false
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-25-book-not-whole-two",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Three customers are in the book, and the book is not whole. Three are enough.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": false
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-26-book-not-whole-three",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The book is empty, and it is not whole.",
+   "case": {
+    "book": {
+     "entries": [],
+     "whole": false
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-27-book-not-whole-none",
+   "want": {
+    "because": "not_written_down",
+    "customers": 0,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "The book is empty and whole.",
+   "case": {
+    "book": {
+     "entries": [],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-28-a-quiet-night",
+   "want": {
+    "because": "few_customers",
+    "customers": 0,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "The owner allows $20 at a time. Three customers with $15 each.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-29-each-below-the-limit",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The owner allows $20 at a time, and one customer was given $100.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 10000,
+       "at": "2026-12-18T19:10:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-30-one-above-the-limit",
+   "want": {
+    "because": "over_limit",
+    "customers": 1,
+    "each": "not_allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The owner allows $15 at a time, and it was $15.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 1500,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "ffb20c50e44494997ad92e6b5bc224bb357b1ebaf0cd5fcab335cf5781c37032a174f2eb47723a915996449861630b082e282e0924278bc24934e404b0633802"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-31-exactly-the-limit",
+   "want": {
+    "because": "few_customers",
+    "customers": 1,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "The owner allows $14.99 at a time, and it was $15.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 1499,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "95198917ea5dd163df0bbcb9839ff9af57bbc8021b828d56185c7434526ddc3e3f9e5d3d94bc4476ed05d44566ec14c118fd045b75c12188b6a254dfda9bac00"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-32-one-cent-above",
+   "want": {
+    "because": "over_limit",
+    "customers": 1,
+    "each": "not_allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The owner allows $20 at a time. Two gifts of $15 are $30, and each is allowed.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-33-together-above-the-limit",
+   "want": {
+    "because": "few_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "The owner allows $20 at a time, and a birthday got $100.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 10000,
+       "at": "2026-12-18T19:10:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "treat"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-34-a-treat-above-the-limit",
+   "want": {
+    "because": "over_limit",
+    "customers": 0,
+    "each": "not_allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Three customers, and one of them was given more than the owner allows.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 10000,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-35-many-and-above-the-limit",
+   "want": {
+    "because": "over_limit",
+    "customers": 3,
+    "each": "not_allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Another owner wants to know at two customers.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 2,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "2997ffcc9d40308b2586d2700b5fe1df63e970a9f4691708a1c067958cc6751652a82d65c5ab2ec173b959d2d835cb7340403fdf67503a46b5fa75d12b31760d"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-36-this-owner-says-two",
+   "want": {
+    "because": "many_customers",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "Another owner wants to know at five customers. Three were unhappy.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 5,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "a418e9cbe0e3451eee862c21e352bc33403903a8e772f70e59bcaa1a76e5c01b19d791e95788624ab63930f32e7584cc3104710ef1e3eb79e92f62103ea8ae08"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-37-this-owner-says-five",
+   "want": {
+    "because": "few_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "no"
+   }
+  },
+  {
+   "about": "The owner never said when to call.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": null,
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-38-no-rule",
+   "want": {
+    "because": "no_rule",
+    "customers": 3,
+    "each": "not_known",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Somebody else signed the rule.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 5,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "97099a39d6ee6361368ed4ddf6e86d0df42abbae1f24186488d10f1093afc148eab8509fae6b29c5ef7d49954cf46d68dbb45d16adff29119d6c52f2fbc7210f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-39-somebody-elses-rule",
+   "want": {
+    "because": "no_rule",
+    "customers": 3,
+    "each": "not_known",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "The rule was written at ten in the evening, after the third gift.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 5,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-18T22:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "9a29da47441f83bfcb367c73e9c0436184a17f5d681f0c5b1a11b30ea9d1745524e6e73b9c4813b81a4db5e063bf862c7bd98a258a7d930eeebf8f7b47e51200"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-40-rule-written-that-night",
+   "want": {
+    "because": "no_rule",
+    "customers": 3,
+    "each": "not_known",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "The rule holds from the very second the doors opened.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-18T17:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "a5383103f7d8b1f442481e4ac7cf55de36884a1004771f47a982decc38f8dd0bc188969986a0211e66e3b682899de3701b765b53b7de5bdcf4c20a9243d00f04"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-41-rule-as-the-doors-open",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  },
+  {
+   "about": "The rule says to call at zero customers.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 0,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "2811d9c8d6f5e9f1659fba0a4e90dd60f8da27f2f0353344c5e6cd5e4e5623703db9a50fccff3109c4410e3016c060492c36d374771f8913f040cf069c735808"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-42-rule-says-zero",
+   "want": {
+    "because": "no_rule",
+    "customers": 1,
+    "each": "not_known",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "The third gift names a ticket that the night does not have.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T20:30:00Z",
+       "entry": "g3",
+       "ticket": "499",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-43-ticket-is-missing",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Two tickets carry the number 403, one of them for a customer who is in the book already.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "403"
+     }
+    ]
+   },
+   "name": "ON-44-two-tickets-one-number",
+   "want": {
+    "because": "not_written_down",
+    "customers": 2,
+    "each": "allowed",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Nobody wrote down when $100 were given away, and the owner allows $20 at a time.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 10000,
+       "at": null,
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": 2000,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "150979b35639a40519cf60321715b82aae4bea273e1d1271dad99933534bdfed8c384a9e711aa979170b484d83828cb1e593279ac0e216378a7855d4b76b9d0e"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": "Ben",
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-45-doubtful-and-above-the-limit",
+   "want": {
+    "because": "not_written_down",
+    "customers": 0,
+    "each": "not_known",
+    "shared": null,
+    "tell": "not_known"
+   }
+  },
+  {
+   "about": "Ana took two of the three orders, and nobody wrote down who took the other one.",
+   "case": {
+    "book": {
+     "entries": [
+      {
+       "amount": 1500,
+       "at": "2026-12-18T18:20:00Z",
+       "entry": "g1",
+       "ticket": "401",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T19:40:00Z",
+       "entry": "g2",
+       "ticket": "402",
+       "why": "complaint"
+      },
+      {
+       "amount": 1500,
+       "at": "2026-12-18T21:05:00Z",
+       "entry": "g3",
+       "ticket": "403",
+       "why": "complaint"
+      }
+     ],
+     "whole": true
+    },
+    "night": {
+     "closes_at": "2026-12-19T01:00:00Z",
+     "opens_at": "2026-12-18T17:00:00Z"
+    },
+    "owner_key": {
+     "ed25519_public_hex": "d7cbfbee0d9454fb01c574faf53d2bc0c90306d425f655651bc66e310bf9e2e2",
+     "kid": "owner-1"
+    },
+    "rule": {
+     "payload": {
+      "customers": 3,
+      "kid": "owner-1",
+      "limit": null,
+      "since": "2026-12-01T00:00:00Z",
+      "type": "house_rule"
+     },
+     "sig_hex": "e053b009ea9461334f04deff37afafc251caa11416f6e6c3e7bc0b599eb60dddfd0e8cdede1d8a86755c2393ef59734673b4760afcb563a0b44a06d368f1250f"
+    },
+    "tickets": [
+     {
+      "baked_by": "Leo",
+      "customer": "Baker",
+      "taken_by": "Ana",
+      "ticket": "401"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Cole",
+      "taken_by": null,
+      "ticket": "402"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Diaz",
+      "taken_by": "Ana",
+      "ticket": "403"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Evans",
+      "taken_by": "Ben",
+      "ticket": "404"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": "Ford",
+      "taken_by": "Ana",
+      "ticket": "405"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": null,
+      "taken_by": "Ben",
+      "ticket": "406"
+     },
+     {
+      "baked_by": "Leo",
+      "customer": null,
+      "taken_by": "Ana",
+      "ticket": "407"
+     },
+     {
+      "baked_by": "Mia",
+      "customer": "Baker",
+      "taken_by": "Ben",
+      "ticket": "408"
+     }
+    ]
+   },
+   "name": "ON-46-nobody-wrote-who-took-it",
+   "want": {
+    "because": "many_customers",
+    "customers": 3,
+    "each": "allowed",
+    "shared": null,
+    "tell": "yes"
+   }
+  }
+ ],
+ "corpus": "order-one-night-v0",
+ "keys": "test keys made from fixed seeds in tools/order_one_night/build_corpus.py; they sign nothing else",
+ "schema": "hs-tsunagi-one-night-corpus-v0",
+ "spec": "tools/order_one_night/SPEC.md"
+}
