@@ -88,7 +88,10 @@ answer (`result`) beside the expected value (`want`).
   fed8eb-arch's, with their own key and signature. Since 2026-12-29 also `order-second-ticket-v0`, 46 cases of two tickets that
   look the same: does whoever holds them start a second batch, stop it, or ask the customer, and what is to be paid back
   (`tools/order_second_ticket/SPEC.md`; the answer is `{"batch", "because", "orders", "give_back"}`). Its first eight cases are the
-  four nights of Nathan Strickland's exercise "The Second Ticket" and its second round.
+  four nights of Nathan Strickland's exercise "The Second Ticket" and its second round. And `order-one-night-v0`, 46 cases of a night
+  on which something was given away, every time within what the owner allows: does the owner have to be told
+  (`tools/order_one_night/SPEC.md`; the answer is `{"tell", "because", "each", "customers", "shared"}`). The question is Nathan
+  Strickland's too.
 - **Refereed by the board, AI Catalog trust manifests** (`"parse": "batch_ai_catalog_referee"`): `ai-catalog-trust-v0`, 153
   cases of when a signed trust manifest counts for a catalog entry, from the AI Catalog specification 0.9 (release candidate for
   1.0, `Agent-Card/ai-catalog` at 579333fa), in three groups: `/endorsement` (129), `/extensions` (12) and `/catalog` (12). The

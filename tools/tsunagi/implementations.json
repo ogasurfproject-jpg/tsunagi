@@ -2405,6 +2405,53 @@
       ]
     },
     {
+      "id": "hs-order-one-night-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-one-night-v0 (tools/order_one_night/reader.py): a night on which every decision was right, and whether the owner has to be told. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-one-night-v0",
+          "cwd": "@hs/tools/order_one_night",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 46
+        }
+      ]
+    },
+    {
+      "id": "hs-order-one-night-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-one-night-v0 (tools/order_one_night/reader.mjs): a night on which every decision was right, and whether the owner has to be told. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-one-night-v0",
+          "cwd": "@hs/tools/order_one_night",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 46
+        }
+      ]
+    },
+    {
       "id": "hs-ai-catalog-trust-python",
       "ours": true,
       "author": "ogasurfproject-jpg",

@@ -93,6 +93,7 @@ def main():
     record_holder(lc)
     late_arrival(lc)
     second_ticket(lc)
+    one_night(lc)
     approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
@@ -377,6 +378,46 @@ def second_ticket(lc):
         e = s["per_vector"][list(change)[0]]
         ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
         check("second ticket: " + what, ok, s)
+
+
+def one_night(lc):
+    """order-one-night-v0, a night on which every decision was right (tools/order_one_night)."""
+    name, total, where = "order-one-night-v0", 46, os.path.join(ROOT, "tools", "order_one_night")
+    cases, batch = lc.load(name)
+    check("one night: the corpus loads with 46 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("one night: the corpus's own self-test passes (tools/order_one_night/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("one night: the %s reader reproduces 46 of 46" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    three, ana, hidden = "ON-02-three-customers-15-dollars", "ON-03-one-person-took-the-three", "ON-13-third-has-no-name"
+    s = lc.score(name, cases, dict(cases), total)
+    check("one night: right answers score 46 of 46, and a cell reads tell/because/each/customers/shared",
+          s["reproduced"] == total and s["per_vector"][ana]["result"] == "yes/many_customers/allowed/3/taken_by"
+          and s["per_vector"][hidden]["result"] == "not_known/not_written_down/allowed/2/null")
+    for what, change, why in (
+            ("saying nothing because every decision was right is a miss",
+             {three: {"tell": "no", "because": "few_customers", "each": "allowed", "customers": 3, "shared": None}}, None),
+            ("calling the decisions wrong because they were many is a miss", {three: dict(cases[three], each="not_allowed")}, None),
+            ("naming somebody the three do not share is a miss", {three: dict(cases[three], shared="taken_by")}, None),
+            ("a guess where a name is missing is a miss", {hidden: dict(cases[three])}, None),
+            ("an answer without the number of customers is a miss",
+             {three: {k: v for k, v in cases[three].items() if k != "customers"}}, "not {tell, because, each, customers, shared}"),
+            ("a word no spec word names is a miss", {three: dict(cases[three], tell="maybe")}, "tell is not one of yes"),
+            ("a number of customers that is text is a miss", {three: dict(cases[three], customers="3")},
+             "customers is not a whole number or null"),
+            ("a number of customers that is true is a miss", {three: dict(cases[three], customers=True)},
+             "customers is not a whole number or null")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
+        check("one night: " + what, ok, s)
 
 
 LET_THROUGH = (

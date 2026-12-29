@@ -21,6 +21,7 @@ on:
       - "tools/order_withdrawn/**"
       - "tools/order_record_holder/**"
       - "tools/order_second_ticket/**"
+      - "tools/order_one_night/**"
       - "tools/ai_catalog_trust/**"
       - "tools/canon_key_order/**"
       - ".github/workflows/tsunagi-preview.yml"
@@ -95,7 +96,7 @@ jobs:
       - name: How the board referees the receipt corpus, offline
         run: python3 -I tools/tsunagi/receipt_corpus_test.py
       - name: How the board referees the order corpora (a confirmation that did not come back, the order after it, and a key used again), offline
-        run: python3 -I tools/tsunagi/lostack_corpus_test.py && python3 -I tools/order_lost_ack/selftest.py && python3 -I tools/order_second_approval/selftest.py && python3 -I tools/order_same_key/selftest.py && python3 -I tools/order_withdrawn/selftest.py && python3 -I tools/order_record_holder/selftest.py && python3 -I tools/order_second_ticket/selftest.py
+        run: python3 -I tools/tsunagi/lostack_corpus_test.py && python3 -I tools/order_lost_ack/selftest.py && python3 -I tools/order_second_approval/selftest.py && python3 -I tools/order_same_key/selftest.py && python3 -I tools/order_withdrawn/selftest.py && python3 -I tools/order_record_holder/selftest.py && python3 -I tools/order_second_ticket/selftest.py && python3 -I tools/order_one_night/selftest.py
       - name: How the board referees the AI Catalog trust manifests, and this project's two readers of them, offline
         run: |
           python3 -I tools/tsunagi/ai_catalog_corpus_test.py

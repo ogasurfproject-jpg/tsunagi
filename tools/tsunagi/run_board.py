@@ -44,7 +44,9 @@ cases of a signed record of an order that somebody else keeps, who returns it, r
 (tools/order_record_holder/SPEC.md), answered with {holder, copy, record, next}. Also order-late-arrival-v0, 41 cases of a store
 that has no order yet and gets one later (tools/order_late_arrival/SPEC.md), answered with {outcome, final_after, next}. Since
 2026-12-29 also order-second-ticket-v0, 46 cases of two tickets that look the same, for whoever has to act on them
-(tools/order_second_ticket/SPEC.md), answered with {batch, because, orders, give_back}.
+(tools/order_second_ticket/SPEC.md), answered with {batch, because, orders, give_back}. Also order-one-night-v0, 46 cases of a night
+on which every decision was right and the owner may still have to be told (tools/order_one_night/SPEC.md), answered with
+{tell, because, each, customers, shared}.
 
 AI Catalog trust manifests (parse "batch_ai_catalog_referee"): ai-catalog-trust-v0, 153 cases of when a signed trust manifest
 counts for a catalog entry, from the AI Catalog specification 0.9 at 579333fa (tools/ai_catalog_trust/SPEC.md), in three
