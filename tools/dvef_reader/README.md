@@ -30,10 +30,10 @@ The number writer was also held against JavaScript on 200,000 numbers, without a
 7. **Names and counts.** Section 7.2 does not name the members a rule reads (`score`, `threshold`, `tools` and so on); they are only in the vectors. For the denylist it is open whether the same listed tool, used twice, is one hit or two.
 8. **Whose key?** Nothing in a unit or in the bundle says whose key `pubkey` is.
 
-The authors have answered 2 to 6 in a text for v0.4 (2026-12-29): `diagnostics` is out of the digest, INCONCLUSIVE always has score 0, a member name that comes twice is refused, the reason of a negative vector is no longer a criterion, and E17 and A19 are errata. Two sentences of that text do not fit the units:
+The authors have answered 2 to 6 in a text for v0.4 (2026-12-29): `diagnostics` is out of the digest, INCONCLUSIVE always has score 0, a member name that comes twice is refused, the reason of a negative vector is no longer a criterion, and E17 and A19 are errata. Two sentences of the first version of that text did not fit the units, and the authors corrected both the same day (commit `d99ae2f`):
 
 * "`diagnostics` takes no part in any digest or signature" (section 1). The signature of all three units covers `diagnostics`, and does not verify without it.
-* The three units carry `judge_manifest` and `pass^k` as optional fields (section 0). None of them has either. So nothing that is signed names the judge.
+* The three units carry `judge_manifest` and `pass^k` as optional fields (section 0). None of them has either. So nothing that is signed names the judge, and the text now says so.
 
 ## The rule text of `R-BLACKBOX-RECONCILE` 0.1, and the judge
 
@@ -60,9 +60,11 @@ The first three have one cause: the text counts a ledger after the filter by `ch
 
 **Text and judge agree, and we would ask the authors to look again:** announced once and done twice is MATCH. The rule compares sets, so it cannot see the second payment.
 
-**In the text itself:** `CONSEQUENCE_MISMATCH` asks for `channel` "consequence" after "Input" has taken such events out. Four gap types are announced and five are listed. The registry is not in the bundle: we found it by trying short texts until the digest fitted, `{"watchdog:ai":{"authority_level":"authorize"}}`. A longer one could not have been found this way.
+**In the text itself:** `CONSEQUENCE_MISMATCH` asks for `channel` "consequence" after "Input" has taken such events out. Four gap types are announced and five are listed. The registry was not in the bundle: we found it by trying short texts until the digest fitted, `{"watchdog:ai":{"authority_level":"authorize"}}`. A longer one could not have been found this way. The authors have published the same text since (`d99ae2f`).
 
 None of this changes the verdict of any of the three units.
+
+**What the authors did with it.** They published an errata on 2026-12-29 (commit `a7e0bb3`, `real_event_recompute/ERRATA_R-BLACKBOX-RECONCILE_v0.1.md`). It confirms the first and the last row of the table, the unknown `authority_level`, the two events that name nothing and the key that comes twice, and it says that announced once and done twice lies outside what 0.1 answers. The other three rows and the missing `authority_level` are not mentioned in it. The text of 0.1 stays as it is, so this comparison can still be made; the changes are meant for rule version 0.2.0.
 
 ## What this does not show
 
