@@ -1,6 +1,10 @@
 package main
 
-import "fmt"
+import (
+	"fmt"
+	"io"
+	"os"
+)
 
 // Rule R-BLACKBOX-RECONCILE 0.1, from its text of 2026-12-29 (real_event_recompute/RULE_R-BLACKBOX-RECONCILE_v0.1.md).
 // Where the text leaves something open, Reconcile gives an error and no verdict.
@@ -157,7 +161,8 @@ func Reconcile(in, registry *Value) (f Found, err error) {
 // is the right one is checked against the digest each time.
 const registryText = `{"watchdog:ai":{"authority_level":"authorize"}}`
 
-// What the units write where the text of the rule has another name. No published text gives these two steps.
+// What the units write where the text of the rule has another name. No text gives these two steps; dvef_unit.py, published after
+// this was written, has them as a table.
 var written = map[string]string{"MISMATCH": "FAIL", "E-MISSING-LEDGER": noData}
 
 func reconciled(u, bare *Value, say func(bool, string, ...any)) {
@@ -191,4 +196,33 @@ func reconciled(u, bare *Value, say func(bool, string, ...any)) {
 			"weak_only", &Value{Kind: Bool, B: f.Weak > 0 && f.Strong == 0})
 		say(Canon(e) == Canon(mine), "evidence_strength in the inputs is what the rule finds: %s", Canon(mine))
 	}
+}
+
+// rule answers a list of {claims, executions, registry}, one line each, for judge_check.py.
+func rule(name string) int {
+	b, err := []byte(nil), error(nil)
+	if name == "-" {
+		b, err = io.ReadAll(os.Stdin)
+	} else {
+		b, err = os.ReadFile(name)
+	}
+	if err != nil {
+		fmt.Println(err)
+		return 1
+	}
+	l, err := Parse(b)
+	if err != nil || l.Kind != Arr {
+		fmt.Println("not a list of cases", err)
+		return 1
+	}
+	for _, c := range l.Arr {
+		if f, err := Reconcile(c, c.Get("registry")); err != nil {
+			fmt.Println(err)
+		} else if f.Reason == "" {
+			fmt.Println(f.Verdict, f.Score())
+		} else {
+			fmt.Println(f.Verdict, f.Score(), f.Reason)
+		}
+	}
+	return 0
 }

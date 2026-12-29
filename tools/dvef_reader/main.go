@@ -398,17 +398,14 @@ func unit(name string) int {
 }
 
 func main() {
-	if len(os.Args) < 3 {
-		fmt.Println("usage: dvefread vectors|unit FILE...")
+	do := map[string]func(string) int{"vectors": vectors, "unit": unit, "rule": rule}
+	if len(os.Args) < 3 || do[os.Args[1]] == nil {
+		fmt.Println("usage: dvefread vectors|unit|rule FILE...")
 		os.Exit(2)
 	}
 	rc := 0
 	for _, n := range os.Args[2:] {
-		if os.Args[1] == "vectors" {
-			rc |= vectors(n)
-		} else {
-			rc |= unit(n)
-		}
+		rc |= do[os.Args[1]](n)
 	}
 	os.Exit(rc)
 }

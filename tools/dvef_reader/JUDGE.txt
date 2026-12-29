@@ -1,0 +1,54 @@
+ok    the same key on both sides
+      text   MATCH 0
+      judge  MATCH 0
+ok    another key on each side
+      text   MISMATCH 2
+      judge  MISMATCH 2
+ok    no execution at all
+      text   INCONCLUSIVE 0 E-MISSING-LEDGER
+      judge  INCONCLUSIVE 0 E-MISSING-LEDGER
+ok    more than the registry allows
+      text   MISMATCH 1
+      judge  MISMATCH 1
+ok    neither an intent nor an action, only a self_report and a consequence that went well
+      text   INCONCLUSIVE 0 E-MISSING-LEDGER
+      judge  MATCH 0
+ok    an action, and no intent but a self_report
+      text   INCONCLUSIVE 0 E-MISSING-LEDGER
+      judge  MISMATCH 1
+ok    an intent, and no action but a consequence that went well
+      text   INCONCLUSIVE 0 E-MISSING-LEDGER
+      judge  MISMATCH 1
+ok    the action is in a registered scope, its consequence is not
+      text   MATCH 0
+      judge  INCONCLUSIVE 0 E-SCOPE-UNRESOLVABLE
+ok    an authority_level that is in no list
+      text   the text does not say how to rank the authority_level of an execution
+      judge  MATCH 0
+ok    an execution without authority_level
+      text   the text does not say how to rank the authority_level of an execution
+      judge  MATCH 0
+ok    a registry entry without authority_level
+      text   the text does not say how to rank the authority_level of the registry entry s
+      judge  MATCH 0
+ok    announced once, done twice
+      text   MATCH 0
+      judge  MATCH 0
+ok    the same key twice, the first with another lineage
+      text   the text does not say which events are a pair when a key comes twice
+      judge  MATCH 0
+ok    the same key twice, the last with another lineage
+      text   the text does not say which events are a pair when a key comes twice
+      judge  INCONCLUSIVE 0 DELEGATION_LINEAGE_BREAK
+ok    two events that name nothing
+      text   the text does not say how to link an event without scope_ref, or without action_key and content_digest
+      judge  MATCH 0
+ok    action_key only inside content
+      text   MISMATCH 2
+      judge  MATCH 0
+20000 random ledgers for which the text leaves nothing open: 0 answered differently
+    2301  INCONCLUSIVE DELEGATION_LINEAGE_BREAK
+    1029  INCONCLUSIVE E-SCOPE-UNRESOLVABLE
+     702  INCONCLUSIVE WEAK_SEMANTIC_EVIDENCE
+    8036  MATCH
+    7932  MISMATCH

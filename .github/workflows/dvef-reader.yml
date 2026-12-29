@@ -1,5 +1,6 @@
 # Our own reader of DVEF-001 (tools/dvef_reader) over the files its authors publish. The files come from their repository,
-# pinned by commit and by sha256, and are only read: none of their code runs here.
+# pinned by commit and by sha256. In the job "read" they are only read. In the job "judge" two of their files run, without a
+# network, beside our reader: the judge of the three real units, which they published on 2026-12-29.
 name: dvef reader
 
 on:
@@ -45,3 +46,30 @@ jobs:
           "$RUNNER_TEMP/dvefread" vectors kit/vectors_v0.2.json kit/vectors_v0.1.json | tee "$RUNNER_TEMP/out.txt"
           "$RUNNER_TEMP/dvefread" unit real_event_recompute/cases/INC-*.json | tee -a "$RUNNER_TEMP/out.txt"
           diff "$GITHUB_WORKSPACE/tools/dvef_reader/RESULT.txt" "$RUNNER_TEMP/out.txt"
+
+  judge:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      COMMIT: 28e207917a8f9e03e821fe2462d1aedcfec3742a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the judge at the pinned commit
+        run: |
+          mkdir "$RUNNER_TEMP/judge" && cd "$RUNNER_TEMP/judge"
+          while read -r _ f; do
+            curl -sSfL --retry 5 --retry-all-errors --create-dirs -o "$f" \
+              "https://raw.githubusercontent.com/deanhan2026-lang/anima-dvef-open-recompute/$COMMIT/$f"
+          done < "$GITHUB_WORKSPACE/tools/dvef_reader/judge.sha256"
+          sha256sum -c "$GITHUB_WORKSPACE/tools/dvef_reader/judge.sha256"
+      - name: The judge beside our reader (network cut)
+        working-directory: tools/dvef_reader
+        run: |
+          go build -o "$RUNNER_TEMP/dvefread" .
+          sudo unshare --net -- sudo -u "$USER" env -i "PATH=$PATH" python3 -B judge_check.py \
+            "$RUNNER_TEMP/judge/real_event_recompute/judge_sources" "$RUNNER_TEMP/dvefread" 20000 | tee "$RUNNER_TEMP/judge.txt"
+          diff JUDGE.txt "$RUNNER_TEMP/judge.txt"
