@@ -161,7 +161,8 @@ func Reconcile(in, registry *Value) (f Found, err error) {
 // is the right one is checked against the digest each time.
 const registryText = `{"watchdog:ai":{"authority_level":"authorize"}}`
 
-// What the units write where the text of the rule has another name. No published text gives these two steps.
+// What the units write where the text of the rule has another name. No text gives these two steps; dvef_unit.py, published after
+// this was written, has them as a table.
 var written = map[string]string{"MISMATCH": "FAIL", "E-MISSING-LEDGER": noData}
 
 func reconciled(u, bare *Value, say func(bool, string, ...any)) {
