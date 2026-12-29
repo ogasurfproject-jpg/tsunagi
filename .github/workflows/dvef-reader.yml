@@ -22,7 +22,7 @@ jobs:
     permissions:
       contents: read
     env:
-      COMMIT: dc7a01db4bcd1e58235102e249ddb642cb4e31cf
+      COMMIT: 2c4549abac9b65b1bca029c7318cbf5564955107
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
