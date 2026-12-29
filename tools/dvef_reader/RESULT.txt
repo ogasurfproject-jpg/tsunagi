@@ -30,9 +30,13 @@ INC-20261216.dvef.json
   ok   output_digest, but only after diagnostics is taken out of output (section 7.1); over the object as it stands (section 6) it is another value
   ok   verdict, score and reason_code go together
   ok   the rule named twice is the same
+  ok   alg and domain of the signature
   ok   signature verifies, diagnostics included
   key  03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8 (nothing in the unit or the bundle says whose key it is)
-  --   the verdict INCONCLUSIVE with score 0 was not recomputed: R-BLACKBOX-RECONCILE 0.1 is in no published text
+  ok   the registry {"watchdog:ai":{"authority_level":"authorize"}} has the digest that params names
+  --   the rule, from the two ledgers and the registry alone: {"reason_code":"E-MISSING-LEDGER","rule_id":"R-BLACKBOX-RECONCILE","rule_version":"0.1","score":0,"verdict":"INCONCLUSIVE"}
+  --   the unit writes IN-DATA-MISSING for E-MISSING-LEDGER, a step that no published text gives
+  ok   with that name the output is the one in the unit, and it has the unit's output_digest
 INC-20261220.dvef.json
   ok   the required fields are there 
   ok   inputs_digest
@@ -40,9 +44,14 @@ INC-20261220.dvef.json
   ok   output_digest, but only after diagnostics is taken out of output (section 7.1); over the object as it stands (section 6) it is another value
   ok   verdict, score and reason_code go together
   ok   the rule named twice is the same
+  ok   alg and domain of the signature
   ok   signature verifies, diagnostics included
   key  03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8 (nothing in the unit or the bundle says whose key it is)
-  --   the verdict FAIL with score 4 was not recomputed: R-BLACKBOX-RECONCILE 0.1 is in no published text
+  ok   the registry {"watchdog:ai":{"authority_level":"authorize"}} has the digest that params names
+  --   the rule, from the two ledgers and the registry alone: {"rule_id":"R-BLACKBOX-RECONCILE","rule_version":"0.1","score":4,"verdict":"MISMATCH"}
+  --   the unit writes FAIL for MISMATCH, a step that no published text gives
+  ok   with that name the output is the one in the unit, and it has the unit's output_digest
+  ok   evidence_strength in the inputs is what the rule finds: {"delegation_breaks":0,"strong_gaps":4,"weak_gaps":0,"weak_only":false}
 INC-20261222.dvef.json
   ok   the required fields are there 
   ok   inputs_digest
@@ -50,6 +59,11 @@ INC-20261222.dvef.json
   ok   output_digest, but only after diagnostics is taken out of output (section 7.1); over the object as it stands (section 6) it is another value
   ok   verdict, score and reason_code go together
   ok   the rule named twice is the same
+  ok   alg and domain of the signature
   ok   signature verifies, diagnostics included
   key  03a107bff3ce10be1d70dd18e74bc09967e4d6309ba50d5f1ddc8664125531b8 (nothing in the unit or the bundle says whose key it is)
-  --   the verdict FAIL with score 8 was not recomputed: R-BLACKBOX-RECONCILE 0.1 is in no published text
+  ok   the registry {"watchdog:ai":{"authority_level":"authorize"}} has the digest that params names
+  --   the rule, from the two ledgers and the registry alone: {"rule_id":"R-BLACKBOX-RECONCILE","rule_version":"0.1","score":8,"verdict":"MISMATCH"}
+  --   the unit writes FAIL for MISMATCH, a step that no published text gives
+  ok   with that name the output is the one in the unit, and it has the unit's output_digest
+  ok   evidence_strength in the inputs is what the rule finds: {"delegation_breaks":0,"strong_gaps":8,"weak_gaps":0,"weak_only":false}

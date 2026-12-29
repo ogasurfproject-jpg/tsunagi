@@ -295,6 +295,32 @@ func vectors(name string) int {
 var must = map[string]Kind{"spec": Str, "spec_version": Str, "verdict_id": Str, "rule_id": Str, "rule_version": Str, "inputs_digest": Str,
 	"params": Obj, "params_digest": Str, "output": Obj, "output_digest": Str, "produced_by": Str, "produced_at": Str}
 
+func text(o *Value, k string) string {
+	if s := kind(o.Get(k), Str); s != nil {
+		return s.S
+	}
+	return ""
+}
+
+func signature(u, s *Value, say func(bool, string, ...any)) {
+	say(text(s, "alg") == "Ed25519" && text(s, "domain") == Domain, "alg and domain of the signature")
+	p := u.Clone()
+	p.Del("signature")
+	q := p.Clone()
+	q.Get("output").Del("diagnostics")
+	ways, hash := []string{}, s.Get("message_sha256") == nil
+	for i, x := range []*Value{p, q} {
+		m := Message(Domain, x)
+		if verify(unhex(text(s, "pubkey")), unhex(text(s, "sig")), m) {
+			h := sha256.Sum256(m)
+			ways = append(ways, []string{"diagnostics included", "diagnostics left out"}[i])
+			hash = hash || bytes.Equal(unhex(text(s, "message_sha256")), h[:])
+		}
+	}
+	say(len(ways) > 0 && hash, "signature verifies, %s", strings.Join(ways, " or "))
+	fmt.Printf("  key  %s (nothing in the unit or the bundle says whose key it is)\n", text(s, "pubkey"))
+}
+
 func unit(name string) int {
 	b, err := os.ReadFile(name)
 	if err != nil {
@@ -343,34 +369,30 @@ func unit(name string) int {
 	default:
 		say(false, "output_digest")
 	}
-	reason, inc := out.Get("reason_code"), out.Get("verdict").S == "INCONCLUSIVE"
-	say(inc == (reason != nil) && (!inc || out.Get("score").F == 0), "verdict, score and reason_code go together")
-	say(out.Get("rule_id") != nil && out.Get("rule_id").S == u.Get("rule_id").S && out.Get("rule_version").S == u.Get("rule_version").S, "the rule named twice is the same")
-	if s := u.Get("signature"); s != nil {
-		p := u.Clone()
-		p.Del("signature")
-		ways := []string{}
-		q := p.Clone()
-		q.Get("output").Del("diagnostics")
-		for i, x := range []*Value{p, q} {
-			m := Message(Domain, x)
-			h := sha256.Sum256(m)
-			if s.Get("domain").S == Domain && verify(unhex(s.Get("pubkey").S), unhex(s.Get("sig").S), m) {
-				ways = append(ways, []string{"diagnostics included", "diagnostics left out"}[i])
-				if e := s.Get("message_sha256"); e != nil && !bytes.Equal(unhex(e.S), h[:]) {
-					say(false, "message_sha256")
-				}
-			}
+	reason, inc := out.Get("reason_code"), text(out, "verdict") == "INCONCLUSIVE"
+	score := kind(out.Get("score"), Num)
+	say(text(out, "verdict") != "" && score != nil && inc == (kind(reason, Str) != nil) && inc == (reason != nil) && (!inc || score.F == 0), "verdict, score and reason_code go together")
+	say(text(out, "rule_id") == u.Get("rule_id").S && text(out, "rule_version") == u.Get("rule_version").S, "the rule named twice is the same")
+	if s := u.Get("signature"); s == nil {
+		fmt.Println("  --   no signature")
+	} else {
+		all := []*Value{s}
+		if s.Kind == Arr { // section 8: a list when more than one has signed
+			all = s.Arr
+			say(len(all) > 0, "signatures in the list: %d", len(all))
 		}
-		say(len(ways) > 0, "signature verifies, %s", strings.Join(ways, " or "))
-		fmt.Printf("  key  %s (nothing in the unit or the bundle says whose key it is)\n", s.Get("pubkey").S)
+		for _, s := range all {
+			signature(u, s, say)
+		}
 	}
 	id := u.Get("rule_id").S
-	if v, ok := ledger[id]; ok && v == u.Get("rule_version").S {
+	if id == "R-BLACKBOX-RECONCILE" && u.Get("rule_version").S == "0.1" {
+		reconciled(u, bare, say)
+	} else if v, ok := ledger[id]; ok && v == u.Get("rule_version").S {
 		o := Judge(id, v, u.Get("params"), u.Get("inputs"), true)
 		say(Canon(o) == Canon(bare), "the rule gives the same output")
 	} else {
-		fmt.Printf("  --   the verdict %s with score %s was not recomputed: %s %s is in no published text\n", out.Get("verdict").S, Canon(out.Get("score")), id, u.Get("rule_version").S)
+		fmt.Printf("  --   the verdict %s with score %s was not recomputed: %s %s is in no published text\n", text(out, "verdict"), Canon(out.Get("score")), id, u.Get("rule_version").S)
 	}
 	return rc
 }
