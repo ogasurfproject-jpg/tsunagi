@@ -51,9 +51,11 @@ A look is one file, `log/<day>.json`, stamped with OpenTimestamps (`<day>.json.o
   Whatever else a host serves in its key set is left out, a private member first of all.
 * under whose bytes the signature on the card held with that key.
 
-It also says how many signed cards were not read (`cards_not_read`): one that this program failed on, or the biggest ones when
-the cards of a week need more than 12 MiB. A key with a member of more than 2,048 characters (RSA over 12,288 bits) is not
-written down.
+It also says how many signed cards were not read (`cards_not_read`), and why: `failed`, this program could not read them;
+`no_time`, their signatures would take more than a minute to check, or those of the week more than fifteen; `no_room`, the cards of
+the week need more than 12 MiB. The ones with the most to check, and the biggest, are the first to be left out. When more
+failed than were read, no look is written and the job is red. A key with a member of more than 2,048 characters (RSA over 12,288
+bits), or an RSA key with an exponent over 64 bits, is not written down.
 
 The first look is the first weekly run after this was added.
 
@@ -73,6 +75,6 @@ A related log in the HORIZON SHIELD repository does the same once a day for the
 [witnesses of its ledger](https://github.com/ogasurfproject-jpg/horizon-shield/tree/main/workers/hs-ledger/nenrin/witness-keys-v0)
 and for [Google, Microsoft Entra and GitHub Actions](https://github.com/ogasurfproject-jpg/horizon-shield/tree/main/workers/hs-ledger/nenrin/issuer-keys-v0).
 
-Tests, offline: `python3 card_keys_test.py`, 40 checks, and `python3 card_keys_attack_test.py` (14) and
-`python3 card_keys_attack2_test.py` (9), attempts to get a wrong answer or a wrong file into the log, written by somebody who
+Tests, offline: `python3 card_keys_test.py`, 43 checks, and `card_keys_attack_test.py` (14),
+`card_keys_attack2_test.py` (9) and `card_keys_attack3_test.py` (4), attempts to get a wrong answer or a wrong file into the log, written by somebody who
 did not write the program.

@@ -76,7 +76,7 @@ def stand_ins(unit_body):
 
 
 def stage(b, *args, extra_env=None):
-    env = dict(os.environ, PATH=b + ":" + os.environ.get("PATH", "/usr/bin:/bin"), GITHUB_WORKSPACE=RUN)
+    env = dict(os.environ, PATH=b + ":" + os.environ.get("PATH", "/usr/bin:/bin"), GITHUB_WORKSPACE=RUN, SDK_ASK_GRID="1")
     env.update(extra_env or {})
     p = subprocess.run(["bash", STAGE] + list(args), env=env, capture_output=True, timeout=120)
     return p.returncode, p.stdout.decode("utf-8", "replace"), p.stderr.decode("utf-8", "replace")

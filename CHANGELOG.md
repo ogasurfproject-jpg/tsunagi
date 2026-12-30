@@ -9,6 +9,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   as long as the host serves the key. After that, a card somebody kept cannot be. The weekly card count already fetches those
   keys, so their public parts are now written down with the day, under the SHA-256 of the card's address, and `card_keys.py
   check` answers for a kept card and a time. An owner can ask to be left out.
+- The weekly card count runs the four SDKs' code as a user of its own, with nothing it could take along. Each SDK is set up with the
+  network and with no card in reach, then asked with the cards and without the network, without the sockets of the machine's own
+  services, and without a line of what it prints in the public log. `tsunagi-sdk-user.yml` measures on a runner what that user
+  can reach.
 - `tsunagi-preview.yml` starts for four more folders that its steps open: `approved_completion`, `order_forgotten_key`,
   `order_second_answer` and `ci`. A change in the first one had made one of our own checks false for a day and nothing ran. The case
   `7p` asks for the present text of the proposal now, and `wrong_sellers.py` stops at a file that the right seller does not follow.

@@ -129,6 +129,13 @@ def _any_socket(path):
     return False
 
 
+def _files_under(folder):
+    """How many files are there; -1 when some folder cannot be listed."""
+    bad = []
+    n = sum(len(f) for _, _, f in os.walk(folder, onerror=bad.append))
+    return -1 if bad else n
+
+
 def _runs(argv, stdin=b""):
     try:
         return subprocess.run(argv, input=stdin, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=30).returncode == 0
@@ -228,7 +235,7 @@ def inside(mode, args):
                 "unix /run/systemd/resolve/io.systemd.Resolve": _unix("/run/systemd/resolve/io.systemd.Resolve")},
         "home": os.environ.get("HOME"),
         "sockets": [p for p in a["sockets"] if _any_socket(p)],
-        "run": sum(len(f) for _, _, f in os.walk("/run", onerror=lambda e: None)),
+        "run": _files_under("/run"),
         "own": [h for h in a["own"] if _tcp(h, a["port"])],
     }
     if mode == "unit-a":
@@ -328,13 +335,18 @@ def mode_of(path):
 
 
 def file_sockets():
-    """The sockets on this machine that are files and wait for a client."""
-    out = set()
+    """The names of the sockets on this machine that are files and wait for a client: a path, or a name in the folder its service was in."""
+    out, rows = set(), []
     with open("/proc/net/unix") as f:
         for line in f.read().split("\n")[1:]:
-            x = line.split(None, 7)
-            if len(x) == 8 and x[7].startswith("/") and (int(x[3], 16) & 0x10000 or x[4] == "0002"):      # it listens, or it takes datagrams
-                out.add(x[7])
+            if re.match(r"[0-9a-f]{8,16}: [0-9A-F]{8} ", line):
+                rows.append(line)
+            elif rows and line:      # a name with a line break in it
+                rows[-1] += "\n" + line
+    for row in rows:
+        x = row.split(None, 7)
+        if len(x) == 8 and not x[7].startswith("@") and (int(x[3], 16) & 0x10000 or x[4] == "0002"):      # it listens, or it takes datagrams
+            out.add(x[7])
     return sorted(out)
 
 
@@ -389,9 +401,20 @@ def outer():
     host = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
     host.bind(("0.0.0.0", 0))
     host.listen(64)
-    own = [x for x in sh(["hostname", "-I"])[1].split() if re.fullmatch(r"[0-9.]+", x)]
-    b.expect(bool(own) and all(_tcp(x, host.getsockname()[1]) for x in own), "a listener on 0.0.0.0 answers the runner at the machine's own addresses", len(own))
-    sockets = file_sockets()
+    own = [x for x in sh(["hostname", "-I"])[1].split() if re.fullmatch(r"[0-9a-fA-F.:]+", x)]
+    if any(":" in x for x in own):
+        host6 = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
+        host6.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
+        host6.bind(("::", host.getsockname()[1]))
+        host6.listen(64)
+    b.expect(bool(own) and all(_tcp(x, host.getsockname()[1]) for x in own), "a listener on every address answers the runner at the machine's own addresses", "%d, of them IPv6 %d" % (len(own), sum(":" in x for x in own)))
+    # the names the kernel gives, and every socket file there is, whatever folder or network namespace its service is in
+    named = file_sockets()
+    code, out = sh(["sudo", "find", "/", "(", "-path", "/proc", "-o", "-path", "/sys", ")", "-prune", "-o", "-type", "s", "-print0"])
+    files_ = [x for x in out.split("\0") if x.startswith("/")]
+    lost = [x for x in named if not x.startswith("/") and not any(y.endswith("/" + x) for y in files_)]
+    b.expect(not lost, "every socket that waits for a client has a place", "%d without one" % len(lost) if lost else "%d names, %d files" % (len(named), len(files_)))
+    sockets = sorted({x for x in named if x.startswith("/")} | set(files_))
     mine = [p for p in sockets if _any_socket(p)]
     b.expect(bool(mine), "sockets that are files: the runner reaches some of them", "%d of %d" % (len(mine), len(sockets)))
     args = json.dumps({"pids": pids, "write": write, "read": [canary] + list(files.values()), "sockets": sockets, "own": own + ["127.0.0.53"], "port": host.getsockname()[1]})

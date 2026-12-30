@@ -86,7 +86,7 @@ def main():
     code, said, _ = week(log, "2027-01-04", {CARD: old, HOST + "/plain": json.dumps(unsigned).encode(), HOST + "/away": None, HOST + "/text": b"hello"}, {jwks: {"keys": [a[1], other[1], {"kty": "oct", "k": "c2VjcmV0"}, 7]}})
     t("a look ends well and counts signed cards alone", code == 0 and "1 signed cards, 1 with a key that holds, 2 different keys" in said)
     first = open(os.path.join(log, "2027-01-04.json"), encoding="utf-8").read()
-    t("no address, no name, no kid, no private member and no secret key is written down", not any(x in first for x in ("agent.example", "Secret name", "PRIVATE", '"d"', "c2VjcmV0", "Card", "kid", "k1")))
+    t("no address, no name, no kid, no private member and no secret key is written down", not any(x in first for x in ("agent.example", "Secret name", "PRIVATE", "c2VjcmV0", '"d"', '"Card"', '"kid"', '"k1"')))      # a key's letters may spell k1
     doc = json.loads(first)
     row = doc["cards"][0]
     t("the row is found by the SHA-256 of the address, and the bytes of the card by theirs", row["card"] == hashlib.sha256(CARD.encode()).hexdigest() and row["card_sha256"] == hashlib.sha256(old).hexdigest())
@@ -139,13 +139,21 @@ def main():
     ck.MAX_ROWS = 9000
     week(log4, "2027-01-04", {CARD: old, HOST + "/big": signed(a, "k1", {"jku": HOST + "/big-keys"})}, {jwks: {"keys": [a[1]]}, HOST + "/big-keys": big["jwks"]})
     d = json.load(open(os.path.join(log4, "2027-01-04.json")))
-    t("the biggest card is the one that finds no room, and the look says so", [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == 1)
+    t("the biggest card is the one that finds no room, and the look says so", [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == {"failed": 0, "no_time": 0, "no_room": 1})
     ck.MAX_ROWS = keep_rows
     ck.row_of = lambda address, *x: {}["what this card says"] if address == HOST + "/bad" else keep_row_of(address, *x)
     code, said, _ = week(log4, "2027-01-11", {CARD: old, HOST + "/bad": old}, {jwks: {"keys": [a[1]]}})
     d = json.load(open(os.path.join(log4, "2027-01-11.json")))
-    t("a card this program fails on is counted, and nothing it says is shown", code == 0 and [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == 1 and "KeyError" in said and "what this" not in said)
+    t("a card this program fails on is counted, and nothing it says is shown", code == 0 and [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == {"failed": 1, "no_time": 0, "no_room": 0} and "KeyError" in said and "::warning::" in said and "what this" not in said)
+    code, said, err = week(log4, "2027-01-18", {HOST + "/bad": old}, {jwks: {"keys": [a[1]]}})
+    t("a week in which no card could be read has no look, and is red", code == 2 and not os.path.exists(os.path.join(log4, "2027-01-18.json")) and "no look is written" in said + err)
     ck.row_of = keep_row_of
+    keep_seconds, ck.CARD_SECONDS = ck.CARD_SECONDS, -1
+    code, said, _ = week(log4, "2027-01-18", {CARD: old}, {jwks: {"keys": [a[1]]}})
+    d = json.load(open(os.path.join(log4, "2027-01-18.json")))
+    t("a card that takes too long costs its own row", code == 0 and d["cards"] == [] and d["cards_not_read"] == {"failed": 0, "no_time": 1, "no_room": 0} and "::warning::" in said)
+    ck.CARD_SECONDS = keep_seconds
+    t("an RSA key with an exponent of more than 64 bits is none", ck.public_part({"kty": "RSA", "e": "A" * 12, "n": "AQAB"}) is None and ck.public_part({"kty": "RSA", "e": "A" * 11, "n": "AQAB"}) is not None)
     t("a key of more than 2048 characters is none, as a JWK and as a PEM", ck.public_part({"kty": "RSA", "e": "AQAB", "n": "A" * 2049}) is None and ck.public_part({"kty": "RSA", "e": "AQAB", "n": "A" * 2048}) is not None)
 
     # an owner who asked to be left out; a week that was not counted; a log somebody changed

@@ -29,6 +29,7 @@ import json
 import os
 import re
 import sys
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "common_form"))
@@ -41,6 +42,8 @@ MEMBERS = {"EC": ("crv", "kty", "x", "y"), "OKP": ("crv", "kty", "x"), "RSA": ("
 TIME = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}(:[0-9]{2}(\.[0-9]{1,6})?)?(Z|[+-][0-9]{2}:[0-9]{2})")
 MAX_KEYS = 200         # read from one key address, and the signatures of one card whose own key is read
 MAX_VALUE = 2048       # characters of one member of a key: an RSA key of up to 12288 bits
+MAX_EXPONENT = 11      # characters of an RSA key's e, 64 bits: a longer one makes each check of a signature as slow as the host likes
+CARD_SECONDS, LOOK_SECONDS = 60, 900      # for the signatures of one card, and of all
 MAX_LOOK = 16 << 20    # bytes; the look of 30 December 2026, with 53 signed cards, has 36 thousand
 MAX_ROWS = 12 << 20    # bytes of the cards in one look; what is over it is left out, the biggest cards first
 
@@ -64,7 +67,7 @@ def b64u(n, size=None):
 def public_part(k):
     """The members of a JWK that make the key, and no other: never a private one, whatever the host serves. None when it is no such key, or one of more than MAX_VALUE."""
     out = members_of(k)
-    return out if out and all(isinstance(v, str) and 0 < len(v) <= MAX_VALUE and re.fullmatch(r"[A-Za-z0-9_-]+", v) for v in out.values()) else None
+    return out if out and len(str(out.get("e", ""))) <= MAX_EXPONENT and all(isinstance(v, str) and 0 < len(v) <= MAX_VALUE and re.fullmatch(r"[A-Za-z0-9_-]+", v) for v in out.values()) else None
 
 
 def members_of(k):
@@ -103,18 +106,24 @@ def served(document):
     return [p for p in map(public_part, keys[:MAX_KEYS]) if p]
 
 
-def holds_with(card, jwk):
-    """The SDKs under whose bytes a signature of the card holds with this key."""
+class NoTime(Exception):
+    pass
+
+
+def holds_with(card, jwk, until=None):
+    """The SDKs under whose bytes a signature of the card holds with this key. NoTime when it is not known by `until` (time.monotonic)."""
     good, covered = set(), census.forms(card)
-    for e in census.entries(card):
+    keys = census.public_keys({"jwk": jwk}, [])
+    for e in census.entries(card)[:MAX_KEYS]:
         h = census.header(e)
-        keys = census.public_keys({"jwk": jwk}, [])
         try:
             signature, protected = census.b64(e["signature"]), e["protected"]
         except (KeyError, TypeError, ValueError):
             continue
         for sdk, payload in covered.items():
-            if payload is not None:
+            if payload is not None and sdk not in good:
+                if until is not None and time.monotonic() > until:
+                    raise NoTime()
                 signed = ("%s.%s" % (protected, base64.urlsafe_b64encode(payload).rstrip(b"=").decode())).encode()
                 if any(census.fits(k, h.get("alg"), signed, signature) for k in keys):
                     good.add(sdk)
@@ -137,7 +146,7 @@ def row_of(address, raw, v, sets):
             places[thumbprint(jwk)].add("card")
     return {"card": name_of(address), "card_sha256": hashlib.sha256(raw).hexdigest(),
             "key_addresses": [{"address_sha256": name_of(a), "answered": sets.get(a) is not None} for a in asked],
-            "keys": [{"thumbprint": t, "jwk": jwk, "served_at": sorted(places[t]), "holds": holds_with(v, jwk)} for t, jwk in sorted(found.items())]}
+            "keys": [{"thumbprint": t, "jwk": jwk, "served_at": sorted(places[t]), "holds": []} for t, jwk in sorted(found.items())]}      # look() fills in what holds
 
 
 def look(folder, out):
@@ -146,30 +155,46 @@ def look(folder, out):
         return 0
     index, sets = census.load(os.path.join(folder, "index.json")), census.load(os.path.join(folder, "keys.json"))
     left_out = set(census.load(LEAVE_OUT)) if os.path.exists(LEAVE_OUT) else set()
-    sized, not_read = [], 0
+    waiting, sized, missed = [], [], {"failed": 0, "no_time": 0, "no_room": 0}
     for _, address, raw, v in census.cards_of(folder):
         if v is None or not is_address(address) or not census.version_1(v) or not census.entries(v) or name_of(address) in left_out:
             continue
         try:      # one card that this program cannot read costs its own row, and not the week of all the others
             row = card_row(row_of(address, raw, v, sets))
-            sized.append((len(json.dumps(row, indent=1)), row["card"], row))
+            waiting.append((len(row["keys"]) * len(census.entries(v)), row["card"], v, row))
         except Exception as e:
-            not_read += 1
+            missed["failed"] += 1
             print("a signed card was not read: %s" % type(e).__name__)      # never what the card says
+    end = time.monotonic() + LOOK_SECONDS
+    for _, _, v, row in sorted(waiting, key=lambda x: x[:2]):      # the ones with the most to check are the last to get their time
+        try:
+            until = min(end, time.monotonic() + CARD_SECONDS)
+            for k in row["keys"]:
+                k["holds"] = holds_with(v, k["jwk"], until)
+            sized.append((len(json.dumps(row, indent=1)), row["card"], card_row(row)))
+        except NoTime:
+            missed["no_time"] += 1
+        except Exception as e:
+            missed["failed"] += 1
+            print("a signed card was not read: %s" % type(e).__name__)
     rows, size = [], 0
-    for n, _, row in sorted(sized, key=lambda x: x[:2]):      # the biggest are the last to find room, so nobody can crowd out the others
+    for n, _, row in sorted(sized, key=lambda x: x[:2]):      # and the biggest are the last to find room, so nobody can crowd out the others
         size += n + len(row["keys"]) * 200 + 200      # as it is written, a little deeper in
         if size > MAX_ROWS:
-            not_read += 1
+            missed["no_room"] += 1
         else:
             rows.append(row)
     rows.sort(key=lambda r: r["card"])
+    if any(missed.values()):
+        print("::warning::signed cards that were not read: " + ", ".join("%s %d" % x for x in missed.items()))
+    if missed["failed"] > len(rows):      # that is this program, and not the cards; a day has one look, so a bad one would stay
+        raise ValueError("%d signed cards could not be read and %d could: no look is written" % (missed["failed"], len(rows)))
     doc = {"kind": KIND, "at": index["at"], "observer": "GitHub Actions, " + os.environ.get("GITHUB_REPOSITORY", "local") + (" run " + os.environ["GITHUB_RUN_ID"] if os.environ.get("GITHUB_RUN_ID") else ""),
-           "addresses_asked": len(index["cards"]), "cards_not_read": not_read, "cards": rows}
+           "addresses_asked": len(index["cards"]), "cards_not_read": missed, "cards": rows}
     os.makedirs(out, exist_ok=True)
     census.save(os.path.join(out, index["at"][:10] + ".json"), well_formed(doc))
     print("%s: %d signed cards, %d with a key that holds, %d different keys, %d cards not read" % (index["at"][:10], len(rows),
-          sum(any(k["holds"] for k in r["keys"]) for r in rows), len({k["thumbprint"] for r in rows for k in r["keys"]}), not_read))
+          sum(any(k["holds"] for k in r["keys"]) for r in rows), len({k["thumbprint"] for r in rows for k in r["keys"]}), sum(missed.values())))
     return 0
 
 
@@ -199,7 +224,9 @@ def well_formed(doc):
     """A look holds digests, public keys and the names of SDKs, and nothing else. Raises ValueError with the first thing that is not so."""
     need(isinstance(doc, dict) and set(doc) == {"kind", "at", "observer", "addresses_asked", "cards_not_read", "cards"} and doc["kind"] == KIND, "its members")
     need(isinstance(doc["at"], str) and re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z", doc["at"]), "its time")
-    need(all(type(doc[m]) is int and 0 <= doc[m] <= census.MAX_CARDS for m in ("addresses_asked", "cards_not_read")), "its numbers")
+    missed = doc["cards_not_read"]
+    need(isinstance(missed, dict) and set(missed) == {"failed", "no_time", "no_room"}, "the cards that were not read")
+    need(all(type(n) is int and 0 <= n <= census.MAX_CARDS for n in [doc["addresses_asked"], *missed.values()]), "its numbers")
     when(doc["at"])            # a day of the calendar
     need(isinstance(doc["observer"], str) and re.fullmatch(r"[A-Za-z0-9 ,./_-]{1,200}", doc["observer"]), "its observer")
     need(isinstance(doc["cards"], list) and len(doc["cards"]) <= census.MAX_CARDS, "its cards")

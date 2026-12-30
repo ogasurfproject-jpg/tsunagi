@@ -46,6 +46,9 @@ on:
       - "tools/tsunagi/common_form/answers_in_test.py"
       - "tools/tsunagi/common_form/sdk_steps_test.py"
       - "tools/tsunagi/common_form/sdk_stage_attack_test.py"
+      - "tools/tsunagi/common_form/sdk_stage_attack3_test.py"
+      - "tools/tsunagi/common_form/sdk_stage_probe.py"
+      - "tools/tsunagi/common_form/sdk_stage_probe_attack_test.py"
       - ".github/workflows/tsunagi-card-census.yml"
 
 permissions:
@@ -100,8 +103,11 @@ jobs:
           python3 -I tools/tsunagi/common_form/answers_in_test.py
           python3 -I tools/tsunagi/common_form/sdk_steps_test.py
           python3 -I tools/tsunagi/common_form/sdk_stage_attack_test.py
+          python3 -I tools/tsunagi/common_form/sdk_stage_attack3_test.py
+          python3 -I tools/tsunagi/common_form/sdk_stage_probe_attack_test.py
           python3 -I tools/tsunagi/card_keys/card_keys_attack_test.py
           python3 -I tools/tsunagi/card_keys/card_keys_attack2_test.py
+          python3 -I tools/tsunagi/card_keys/card_keys_attack3_test.py
       - name: Whether the cards may be fetched this week (not twice in six days), and the previous week's run
         id: week
         env:

@@ -21,7 +21,8 @@
 # them fetch what a client asks for. In prepare (unit a) it has the network but no address that is not a public one, so
 # not the host's own services, except at the DNS stub's address, and no card is there yet. What the SDKs print in ask is
 # not shown, not even how much it was: a card holds names, and the log of a public repository is public. The counts in
-# the log are those of the answers that answers_in.py took.
+# the log are those of the answers that answers_in.py took, and the next line comes at a full step of GRID seconds, so
+# that the time an SDK takes is not a number of its choosing in the log either. What it leaves behind is counted, not named.
 set -euo pipefail
 
 U=census-sdk
@@ -32,6 +33,7 @@ IMPL=$S/impl
 ASK=$S/ask
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 SDKS="python js go dotnet"
+GRID=${SDK_ASK_GRID:-120}
 
 die() { echo "::error::$*" >&2; exit 1; }
 
@@ -100,7 +102,7 @@ unit() {   # unit a|b TIMEOUT -- CMD...
   sdk_env
   if [ "$kind" = a ]; then
     props+=(-p "ReadWritePaths=$H $IMPL $REPO" -p "InaccessiblePaths=-$ASK"
-            -p "IPAddressDeny=127.0.0.0/8 ::1/128 169.254.0.0/16 fe80::/10 224.0.0.0/4 ff00::/8 168.63.129.16/32 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7")   # systemd-run takes the names localhost and link-local only one at a time
+            -p "IPAddressDeny=127.0.0.0/8 ::1/128 169.254.0.0/16 fe80::/10 224.0.0.0/4 ff00::/8 168.63.129.16/32 10.0.0.0/8 172.16.0.0/12 192.168.0.0/16 100.64.0.0/10 fc00::/7 $(hostname -I 2>/dev/null || true)")   # the last are the machine's own; systemd-run takes the names localhost and link-local only one at a time
     local ns; ns=$(nameservers)
     [ -z "$ns" ] || props+=(-p "IPAddressAllow=$ns")
   else
@@ -181,10 +183,12 @@ case "$cmd" in
   ask)
     v=$1; c=$2; is_sdk "$v" || die "not an SDK: $v"
     if not_counted "$c"; then echo "$v: not counted this week, not asked"; exit 0; fi
+    t0=$(python3 -I -c 'import time; print(time.monotonic())')
     set +e
     unit b 2400 -- python3 -I -B "$REPO/tools/tsunagi/common_form/census.py" ask "$ASK" "$v" --impl "$IMPL/$v/sdk" > /dev/null 2>&1
     code=$?
     set -e
+    python3 -I -c 'import sys, time; t0, grid = map(float, sys.argv[1:]); time.sleep(grid - (time.monotonic() - t0) % grid)' "$t0" "$GRID"
     sudo pkill -KILL -u "$U" 2>/dev/null || true
     [ "$(pgrep -u "$U" | wc -l | tr -d ' ')" = 0 ] || die "a process of the SDKs' user is still there"
     python3 -I -B "$HERE/answers_in.py" "$ASK" "$v" "$c/foreseen.json" "$c/answers_$v.json" --uid "$(id -u "$U")" || exit 1
@@ -195,7 +199,7 @@ case "$cmd" in
     sudo loginctl terminate-user "$U" 2>/dev/null || true
     l=$(leftovers)
     echo "left of the SDKs' user: $l"
-    [ "$l" = "processes=0 files=0" ] || { files_left | head -20 | shown; exit 1; }
+    [ "$l" = "processes=0 files=0" ] || exit 1
     ;;
   unit-a|unit-b)
     [ "${1:-}" = "--" ] || die "usage: $cmd -- CMD..."
