@@ -3,9 +3,12 @@
 
     census.py fetch DIR [--registry URL] [--frame FILE] [--lists FILE]
                                                           every card a public registry lists (or the URLs in FILE), and
-                                                          every address on the fixed lists in fixed_lists.json, once
+                                                          every address on the fixed lists in fixed_lists.json, once;
+                                                          with --frame the URLs in FILE only, and no fixed list
     census.py make DIR                                    each 1.0 card signed again with the public test key
-    census.py ask DIR VERSION                             what that SDK's own verifier says of those copies
+    census.py prepare VERSION ROOT                        that SDK fetched and set up in ROOT/sdk, before any card is there
+    census.py ask DIR VERSION [--impl FOLDER]             what that SDK's own verifier says of those copies (with --impl,
+                                                          the SDK that prepare set up there, and no network is needed)
     census.py report DIR [--out FILE] [--previous FILE]   counts, and nothing else; with --previous, one line on what moved
     census.py week FETCHED COUNTED [--now TIME]           whether this run may fetch (once in six days), and last week's run
 
@@ -258,12 +261,12 @@ def as_served(v, sets, covered):
         keys = public_keys(h, sets)
         had_key |= bool(keys)
         try:
-            signature = b64(e["signature"])
+            signature, protected = b64(e["signature"]), e["protected"]
         except (KeyError, TypeError, ValueError):
             continue
         for s, payload in covered.items():
             if payload is not None and s not in good:
-                signed = ("%s.%s" % (e["protected"], base64.urlsafe_b64encode(payload).rstrip(b"=").decode())).encode()
+                signed = ("%s.%s" % (protected, base64.urlsafe_b64encode(payload).rstrip(b"=").decode())).encode()
                 if any(fits(k, h.get("alg"), signed, signature) for k in keys):
                     good.add(s)
     return had_key, good
@@ -398,12 +401,26 @@ def make(folder):
     return 0
 
 
-def ask(folder, version):
+def prepare(version, root):
+    """The SDK fetched at its commit and set up in root/sdk, as the board does it. The workflow runs this as a user of its
+    own, with the network, before any card is where that user can read it."""
+    impl, _ = measure.prepare(version, os.devnull, root=os.path.abspath(root))
+    print("%s: %s" % (version, "set up" if impl else "could not be set up"))
+    return 0 if impl else 1
+
+
+def ask(folder, version, impl=None):
     if not_counted(folder):
         print("%s: not counted this week, not asked" % version)
         return 0
     names = load(os.path.join(folder, "foreseen.json"))
-    report, code, where = measure.ask(version, os.path.join(os.path.abspath(folder), "cards"), show=0)
+    cards = os.path.join(os.path.abspath(folder), "cards")
+    if impl is None:
+        report, code, where = measure.ask(version, cards, show=0)
+    elif os.path.isdir(os.path.join(impl, ".git")):
+        report, code, where = measure.run(version, cards, os.path.abspath(impl), show=0)
+    else:
+        report, code, where = None, 1, None
     said = {}
     for r in (report or {}).get("results") or []:
         said[r["id"]] = "?" if r["id"] in said or r.get("error") or not isinstance(r.get("admitted"), bool) else "ny"[r["admitted"]]
@@ -669,11 +686,15 @@ def main(argv=None):
     p.add_argument("folder")
     p.add_argument("--registry", default=REGISTRY)
     p.add_argument("--frame")
-    p.add_argument("--lists", default=None if LOCAL else LISTS, help="the fixed lists (default fixed_lists.json; none in the test)")
+    p.add_argument("--lists", help="the fixed lists (default fixed_lists.json; none with --frame, which asks its own addresses and no other, and none in the test)")
     sub.add_parser("make").add_argument("folder")
+    p = sub.add_parser("prepare")
+    p.add_argument("version", choices=SDKS)
+    p.add_argument("root", help="an empty folder; the SDK is set up in ROOT/sdk")
     p = sub.add_parser("ask")
     p.add_argument("folder")
     p.add_argument("version", choices=SDKS)
+    p.add_argument("--impl", help="the folder ROOT/sdk that prepare set up; without it the SDK is fetched and set up here")
     p = sub.add_parser("report")
     p.add_argument("folder")
     p.add_argument("--out")
@@ -684,7 +705,7 @@ def main(argv=None):
     p.add_argument("--now", help="for the test: the time, as 2026-12-28T22:41:00Z")
     a = ap.parse_args(argv)
     if a.step == "fetch":
-        return fetch(a.folder, a.registry, a.frame, a.lists)
+        return fetch(a.folder, a.registry, a.frame, a.lists or (None if LOCAL or a.frame else LISTS))
     if a.step == "week":
         now = calendar.timegm(time.strptime(a.now, "%Y-%m-%dT%H:%M:%SZ")) if a.now else time.time()
         try:
@@ -693,7 +714,9 @@ def main(argv=None):
             ok, why, last = False, "the list of the earlier runs could not be read, so the cards are not fetched", None
         print("fetch=%s\nprevious=%s\nwhy=%s" % ("yes" if ok else "no", last or "", why))
         return 0
-    return make(a.folder) if a.step == "make" else ask(a.folder, a.version) if a.step == "ask" else report(a.folder, a.out, a.previous)
+    if a.step == "prepare":
+        return prepare(a.version, a.root)
+    return make(a.folder) if a.step == "make" else ask(a.folder, a.version, a.impl) if a.step == "ask" else report(a.folder, a.out, a.previous)
 
 
 if __name__ == "__main__":
