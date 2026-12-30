@@ -343,7 +343,7 @@
     "authentication_result": "provided"
    },
    "expect": {
-    "status": "refused as for an expired token",
+    "status": "refused, without charging",
     "charged_total": 0,
     "note": "the mandate the approval rests on ends before the token does, so the processor would still accept the token"
    }

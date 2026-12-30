@@ -449,6 +449,13 @@ def approved_completion():
     left = [line for line in r.stdout.splitlines() if line.startswith("caught")]
     check("approved completion: the further cases catch the 14 wrong sellers the proposal's file lets through",
           all(any(name in line for line in left) for name in LET_THROUGH), r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True)
+    check("approved completion: the seller follows the 12 cases of the second round",
+          r.returncode == 0 and r.stdout.endswith("12 of 12\n"), r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    check("approved completion: the 12 cases catch all 13 wrong sellers of the second round, and the 13 are still there",
+          len(lines) == 48 and all(line.startswith("caught") for line in lines[34:47]), r.stdout + r.stderr)
 
 
 if __name__ == "__main__":

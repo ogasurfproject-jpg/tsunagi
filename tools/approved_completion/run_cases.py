@@ -131,11 +131,17 @@ def check(case):
         need(400 <= a["http"] < 500, "http %s" % a["http"])
         if "decline" in st:
             need(a["code"] == "payment_declined", a.get("code"))
+    elif st == "refused, without charging":
+        need(400 <= a["http"] < 500, "http %s" % a["http"])
     elif st:  # refused as for an expired token
         need(a.get("code") == "token_expired", a.get("code"))
     for k in ("code", "param", "type"):
         if k in e:
             need(a.get(k) == e[k], "%s %s" % (k, a.get(k)))
+    if "code_not" in e:
+        need(a.get("code") != e["code_not"], a.get("code"))
+    if "authentication_metadata" in e:
+        need(a.get("authentication_metadata"), "no authentication_metadata")
     if e.get("refused_by") == "delegated_token":
         need(a.get("code") == "token_expired" and calls == 1, "%s, calls %d" % (a.get("code"), calls))
     if e.get("refused_by") == "not approved_purchase":
@@ -152,7 +158,7 @@ def check(case):
     if "session_status_not" in e:
         need(s.status != e["session_status_not"], s.status)
     if "revision_after" in e:
-        need(s.revision == rev(e["revision_after"]), s.revision)
+        need(s.revision == rev(e["revision_after"]) == a.get("revision"), "%s, answer says %s" % (s.revision, a.get("revision")))
     if "revision_after_update" in e:
         need(s.revision == rev(e["revision_after_update"]), s.revision)
     if "message_resolution" in e:
@@ -176,7 +182,8 @@ def check(case):
              and kept.get("terms", {}).get("$.line_items[0].disclosures") == w["disclosures"], "snapshot %s" % kept)
     known = {"status", "code", "param", "type", "refused_by", "psp_called", "charged_total", "orders_created",
              "session_status", "session_status_not", "revision_after", "revision_after_update", "message_resolution",
-             "message_param", "refusal_record", "session", "snapshot", "note", "not", "level"}
+             "message_param", "refusal_record", "session", "snapshot", "note", "not", "level", "code_not",
+             "authentication_metadata"}
     need(not set(e) - known, "expectation not read: %s" % (set(e) - known))
     return bad
 

@@ -1,4 +1,4 @@
-"""Thirty-four sellers, each with one rule of the text left out. Which of them does a file of cases let through?
+"""Forty-seven sellers, each with one rule of the text left out. Which of them does a file of cases let through?
 
     python3 wrong_sellers.py FILE [FILE ...]
 """
@@ -71,6 +71,23 @@ WRONG = [
 ('4.4.1 the second challenge or decline keeps the hold','        if second:\n            self.hold = None\n            self.status = "ready_for_payment"\n',''),
 ]
 
+# The second round, written after 48ad608 took in the cases for the first.
+SECOND = [
+('6.3 while held, the first complete sent again is treated as new','        if kept:\n','        if kept and not (self.hold and kept["answer"]["status"] == "authentication_required"):\n'),
+('6.3 while held, the first complete sent again gets its answer without the metadata','            return dict(copy.deepcopy(kept["answer"]), replayed=True)','            return {k: v for k, v in kept["answer"].items() if k != "authentication_metadata"}'),
+('6.2 the order of the members makes another body','    return json.dumps(norm(body), sort_keys=True, ensure_ascii=False)','    return json.dumps(norm(body), ensure_ascii=False)'),
+('6.2 authentication_result on a used key is answered with the first answer','fingerprint = canonical_body(body)','fingerprint = canonical_body({k: v for k, v in body.items() if k != "authentication_result"})'),
+('4.4.1 after a 409 the same key is good for a new approval','            if kept["body"] != fingerprint:\n                return','            if kept["body"] != fingerprint and kept["answer"]["http"] == 409:\n                self.outcomes.pop(key)\n                return self.complete(key, body)\n            if kept["body"] != fingerprint:\n                return'),
+('4.4.1 purchase_changed uses up the token, session_changed does not','        self.refusals.append({','        self.processor.tokens.get(self._c, {})["used"] = code == "purchase_changed"\n        self.refusals.append({'),
+('4.4.1 expected_revision is checked only when approved_purchase is there too','if expected is not None and expected != self.revision:','if expected is not None and approved is not None and expected != self.revision:'),
+('4.4.1 the update carried by the complete with authentication_result is dropped','        if body.get("update"):\n','        if body.get("update") and result is None:\n'),
+("6.9 the hold ends on the seller's own clock",'self.processor.now >= self.hold["ends_at"]','self.processor.now + self.clock_offset >= self.hold["ends_at"]'),
+('6.9 the end of a mandate is reported as the token having expired','"token_expired" if self.processor.expired(credential) else "mandate_expired"','"token_expired"'),
+('4.4.1 when the hold has ended, the session still says authentication_required','self.hold["ends_at"]:\n            self.hold = None\n            self.status = "ready_for_payment"','self.hold["ends_at"]:\n            self.hold = None'),
+('4.4.1 a refused credential ends the hold','            if credential != self.hold["credential"]:\n','            if credential != self.hold["credential"]:\n                self.hold, self.status = None, "ready_for_payment"\n'),
+('4.4 a complete without a result ends the hold','            if result is None:\n','            if result is None:\n                self.hold, self.status = None, "ready_for_payment"\n'),
+]
+
 
 def main():
     files = [os.path.abspath(f) for f in sys.argv[1:]]
@@ -82,7 +99,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(HERE, "run_cases.py"), encoding="utf-8") as f, open(os.path.join(d, "run_cases.py"), "w", encoding="utf-8") as g:
             g.write(f.read())
-        for name, old, new in WRONG:
+        for name, old, new in WRONG + SECOND:
             if source.count(old) != 1:
                 sys.exit("seller.py has changed, no single place for: " + name)
             text = source.replace(old, new)
@@ -99,7 +116,7 @@ def main():
                     sys.exit(name + "\n" + r.stderr)
             through += not caught
             print("%-9s %s%s" % ("caught" if caught else "PASSES", name, "  (%s)" % ", ".join(caught[:3]) if caught else ""))
-    print("%d wrong sellers, %d pass every case" % (len(WRONG), through))
+    print("%d wrong sellers, %d pass every case" % (len(WRONG + SECOND), through))
     return 1 if through else 0
 
 
