@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/tsunagi/card_keys/`: which keys the host of a signed Agent Card served, week by week. A signature on a card can be checked
+  as long as the host serves the key. After that, a card somebody kept cannot be. The weekly card count already fetches those
+  keys, so their public parts are now written down with the day, under the SHA-256 of the card's address, and `card_keys.py
+  check` answers for a kept card and a time. An owner can ask to be left out.
 - `tsunagi-preview.yml` starts for four more folders that its steps open: `approved_completion`, `order_forgotten_key`,
   `order_second_answer` and `ci`. A change in the first one had made one of our own checks false for a day and nothing ran. The case
   `7p` asks for the present text of the proposal now, and `wrong_sellers.py` stops at a file that the right seller does not follow.

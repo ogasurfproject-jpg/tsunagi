@@ -56,13 +56,15 @@ def compare(version, report, prediction):
     return answers, off + ["%s: not one of the cards" % n for n in said if n not in answers]
 
 
-def ask(version, cards, show=3000):
-    """(the SDK's report on every card in the folder, the exit code of its command, where it was run); the report is None
-    when there is none. show: how much of the SDK's own output is printed when that happens."""
+def prepare(version, cards, root=None):
+    """Fetch the SDK at its commit and set it up as the board does, in root/sdk (in a new temporary folder when root is
+    None). (the folder, None) when it is set up, (None, why) when not. This is the part that uses the network; no card
+    is read here, and cards is only the folder the command will later name."""
     import run_board as rb
     repo, commit, setup, cmd, env = plan(version, cards)
     for attempt in (1, 2):   # the network, once more, from a clean checkout
-        impl = os.path.join(tempfile.mkdtemp(prefix="common-form-"), "sdk")
+        base = root or tempfile.mkdtemp(prefix="common-form-")
+        impl = os.path.join(base, "sdk")
         fill = lambda x: rb.expand(x, impl, os.path.dirname(HERE), {})
         env_ = {k: fill(v) for k, v in env.items()}
         ok, why = rb.clone(repo, impl, commit)
@@ -71,13 +73,21 @@ def ask(version, cards, show=3000):
             code, out, err, _ = rb.sh([fill(x) for x in setup], cwd=impl, env=env_)
             why = (out + err)[-3000:]
         if ok and code == 0:
-            break
+            return impl, None
         print("attempt %d: the SDK could not be set up: %s" % (attempt, why))
-        shutil.rmtree(os.path.dirname(impl), ignore_errors=True)
+        shutil.rmtree(impl if root else base, ignore_errors=True)
         if attempt == 1:
             time.sleep(45)
-    else:
-        return None, 1, None
+    return None, why
+
+
+def run(version, cards, impl, show=3000):
+    """(the SDK's report on every card in the folder, the exit code of its command, where it was run) for the SDK that
+    prepare set up in impl; the report is None when there is none. Nothing here needs the network."""
+    import run_board as rb
+    repo, commit, setup, cmd, env = plan(version, cards)
+    fill = lambda x: rb.expand(x, impl, os.path.dirname(HERE), {})
+    env_ = {k: fill(v) for k, v in env.items()}
     code, out, err, _ = rb.sh([fill(x) for x in cmd], cwd=impl, env=env_)
     where = {"version": version, "repo": repo, "commit": rb.head(impl), "measured_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())}
     try:
@@ -85,6 +95,15 @@ def ask(version, cards, show=3000):
     except ValueError:
         print("no report (exit %s): %s" % (code, (out + err)[-show:] if show else "%d bytes of output" % len(out + err)))
         return None, code or 1, where
+
+
+def ask(version, cards, show=3000):
+    """(the SDK's report on every card in the folder, the exit code of its command, where it was run); the report is None
+    when there is none. show: how much of the SDK's own output is printed when that happens. prepare, then run."""
+    impl, _ = prepare(version, cards)
+    if impl is None:
+        return None, 1, None
+    return run(version, cards, impl, show)
 
 
 def main(argv=None):
