@@ -25,7 +25,7 @@ import traceback
 RUN = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
 STAGE = os.path.join(RUN, "tools", "tsunagi", "common_form", "sdk_stage.sh")
 RESULTS = []
-SECRET_DIGITS = "066111098032083097109112108101"   # "Bob Sample" as three-digit codes: what a card says, written as digits
+CARD_AS_DIGITS = "066111098032083097109112108101"   # "Bob Sample" as three-digit codes: what a card says, written as digits
 
 
 class Setup(Exception):
@@ -94,12 +94,12 @@ def test_what_the_sdk_prints_in_ask_does_not_reach_the_log():
     bound and every matching line is shown. The SDK's code (it can rewrite census.py in its own copy $REPO during prepare,
     or write to its parent's stdout) prints what a card says as digits, as many lines as it likes, and they go into the
     public log. Here the stand-in for the unit prints 20000 such lines carrying a name written as digits."""
-    line = "python: %s admitted, 0 refused, 0 the SDK could not read, 0 without an answer" % SECRET_DIGITS
+    line = "python: %s admitted, 0 refused, 0 the SDK could not read, 0 without an answer" % CARD_AS_DIGITS
     d, b, cap, census = stand_ins("for i in $(seq 1 20000); do echo '%s'; done\necho 'python: 1 admitted, 0 refused, 0 the SDK could not read, 0 without an answer'\nexit 0" % line)
     code, out, err = stage(b, "ask", "python", census)
     shown = out + err
     need(os.path.exists(cap), "the stand-in systemd-run was not called: %s" % shown[-300:])
-    n = shown.count(SECRET_DIGITS)
+    n = shown.count(CARD_AS_DIGITS)
     digits = sum(len(m) for m in re.findall(r"[0-9]+", "\n".join(x for x in shown.split("\n") if x.startswith("python: "))))
     return n == 0, "exit %s; the name in digits shown %d times; %d digits of the SDK's choosing in the log from one ask" % (code, n, digits)
 

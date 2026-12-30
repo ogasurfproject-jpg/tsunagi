@@ -13,6 +13,7 @@ import io
 import json
 import os
 import re
+import socket
 import stat
 import sys
 import tempfile
@@ -175,10 +176,22 @@ def test_the_probe_measures_every_address_of_the_machine():
     ns = {"re": re, "sh": lambda argv, *a, **k: (0, fake)}
     exec(line, ns)
     own = ns["own"]
-    src = inspect.getsource(probe.outer)
-    v6_listener = "AF_INET6" in src
     missing = [x for x in fake.split() if x not in own]
-    return not missing and v6_listener, "of `hostname -I` %s the probe tries %s; a listener on IPv6: %s" % (fake.split(), own, "yes" if v6_listener else "no")
+    six = []
+    try:
+        with socket.socket(socket.AF_INET6, socket.SOCK_STREAM) as s:
+            s.bind(("::1", 0))
+        six = ["::1"]
+    except OSError:
+        pass                                     # this machine has no IPv6
+    here = ["127.0.0.1", "127.0.0.53", "127.0.0.2"] + six
+    held, port = probe.listen_on(here)
+    answered = [x for x in here if probe._tcp(x, port)]
+    for s in held:
+        s.close()
+    silent = [x for x in here if not probe._tcp(x, port)]
+    uses = "listen_on(own + " in inspect.getsource(probe.outer)
+    return not missing and uses and answered == here and silent == here, "of `hostname -I` %s the probe tries %s; one port open at %s, and closed at %s after it" % (fake.split(), own, answered, silent)
 
 
 def main():

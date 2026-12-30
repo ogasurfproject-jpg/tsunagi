@@ -95,6 +95,26 @@ def _tcp(host, port):
         return False
 
 
+def listen_on(addresses):
+    """One port that is open at each of the addresses, IPv4 or IPv6, as a service that listens everywhere has it."""
+    for _ in range(20):
+        held, port = [], 0
+        try:
+            for x in addresses:
+                s = socket.socket(socket.AF_INET6 if ":" in x else socket.AF_INET, socket.SOCK_STREAM)
+                held.append(s)
+                s.bind((x, port))
+                port = s.getsockname()[1]
+                s.listen(64)
+            return held, port
+        except OSError as e:
+            for s in held:
+                s.close()
+            if e.errno != errno.EADDRINUSE:       # the port is taken at one of the others: another one
+                raise
+    raise OSError(errno.EADDRINUSE, "no port that is free at every address")
+
+
 def _dns(host):
     try:
         return bool(socket.getaddrinfo(host, 443))
@@ -407,17 +427,10 @@ def outer():
     write = list(files.values()) + ["/home/runner", work, temp, os.path.join(temp, "canary"), canary, tools, site,
                                     "/usr/local/bin", "/etc", "/srv/census-sdk", os.path.join(work, "tools", "tsunagi", "common_form"),
                                     os.path.join(HERE, "answers_in.py"), env.get("DOTNET_ROOT") or "/usr/share/dotnet"]
-    # a service of the host that listens on every address, and the sockets of the host's services that are files
-    host = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    host.bind(("0.0.0.0", 0))
-    host.listen(64)
+    # a service of the host that listens on every address it has, and the sockets of the host's services that are files
     own = [x for x in sh(["hostname", "-I"])[1].split() if re.fullmatch(r"[0-9a-fA-F.:]+", x)]
-    if any(":" in x for x in own):
-        host6 = socket.socket(socket.AF_INET6, socket.SOCK_STREAM)
-        host6.setsockopt(socket.IPPROTO_IPV6, socket.IPV6_V6ONLY, 1)
-        host6.bind(("::", host.getsockname()[1]))
-        host6.listen(64)
-    b.expect(bool(own) and all(_tcp(x, host.getsockname()[1]) for x in own), "a listener on every address answers the runner at the machine's own addresses", "%d, of them IPv6 %d" % (len(own), sum(":" in x for x in own)))
+    listeners, port = listen_on(own + ["127.0.0.53"])       # held open until this function ends
+    b.expect(bool(own) and all(_tcp(x, port) for x in own), "a listener on every address answers the runner at the machine's own addresses", "%d, of them IPv6 %d" % (len(own), sum(":" in x for x in own)))
     # the names the kernel gives, and every socket file there is, whatever folder or network namespace its service is in
     named = file_sockets()
     code, out = sh(["sudo", "find", "/", "(", "-path", "/proc", "-o", "-path", "/sys", ")", "-prune", "-o", "-type", "s", "-print0"])
@@ -427,7 +440,7 @@ def outer():
     sockets = sorted({x for x in named if x.startswith("/")} | set(files_))
     mine = [p for p in sockets if _any_socket(p)]
     b.expect(bool(mine), "sockets that are files: the runner reaches some of them", "%d of %d" % (len(mine), len(sockets)))
-    args = json.dumps({"pids": pids, "write": write, "read": [canary] + list(files.values()), "sockets": sockets, "own": own + ["127.0.0.53"], "port": host.getsockname()[1]})
+    args = json.dumps({"pids": pids, "write": write, "read": [canary] + list(files.values()), "sockets": sockets, "own": own + ["127.0.0.53"], "port": port})
     token = (env.get("PROBE_TOKEN") or "").encode()
 
     def one(mode):
