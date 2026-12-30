@@ -3,16 +3,17 @@
 The authors of [DVEF-001](https://github.com/deanhan2026-lang/anima-dvef-open-recompute) published the text of the next version of
 their rule on 30 December 2026, with 22 cases that hold the inputs only and the SHA-256 of the file with their own answers
 (`0b016431...`). `reader.go` is written from that text, and `SUBMISSION.json` holds its answers. They were committed here before the
-authors' answers were published.
+authors' answers were published, and all 22 are the same.
 
-    go run . cases.json        # Go 1.21 or later, standard library only
+    go run . cases.json                                                  # Go 1.21 or later, standard library only
+    python3 compare.py SUBMISSION.json answers.json more_answers.json our_answers_more_cases.json
 
 **What we had seen before.** The text and judge of 0.1. We ran that judge on 29 December and reported five differences, and 0.2.0
 closes them, so we knew what the new version is about. No judge for 0.2.0 is published. The authors' judge files were not opened
 while this reader was written. A blind round was our suggestion.
 
-A second reader of ours, written in Python in another shape, gives the same answers on the 22 cases and on 40,000 random ledgers. It
-shows that this one has no slips of the pen. It says nothing about the text, since both are our reading.
+A second reader of ours (`second.py`), written in Python in another shape, gives the same answers on the 22 cases and on 40,000
+random ledgers. It shows that this one has no slips of the pen. It says nothing about the text, since both are our reading.
 
 ## What the text leaves open
 
@@ -30,10 +31,24 @@ We changed one step of the text at a time and made 20 wrong readers. 16 of them 
 `scope_ref` out of the link key, one looks at the scope of the actions only (gate 2 names all executions), one does not take
 `content_digest` as a link key.
 
-`more_cases_inputs.json` has 16 further cases, inputs only. With the 22, each of the 20 wrong readers fails at least one. The SHA-256
-of our answers to them is
+`more_cases_inputs.json` has 16 further cases, inputs only. With the 22, each of the 20 wrong readers fails at least one
+(`wrong.py`). They went to the authors with the SHA-256 of our answers, `78585db2...`, so both sides had something sealed.
 
-    78585db2904b4b97470292489bd82d124767c664eb881b7b893628a2fc8c714c
+## What came out
 
-and the file follows when the authors' judge has answered. The reader above gives the same answers, so whoever wants to be blind
-should not run it first.
+The authors opened their answers seven minutes after ours were posted, and answered the 16 further cases before ours were published
+(commit `7091d7e`). `more_answers.json` has ours, and `compare.py` holds both rounds together:
+
+| | verdict, score, reason, digest | the five members of every gap |
+| --- | --- | --- |
+| the 22 cases | 22 of 22 the same | 22 of 22, as the authors report. Their file has no gaps. |
+| the 16 further cases | 16 of 16 the same | 16 of 16 |
+
+The digests could not have shown what was wrong. The authors compared the gaps too, and found a bug in their own implementation: on
+two cases it named the side (`claim`, `exec`) where the scope belongs. They also confirmed the three points above as defects of the
+text, and wrote all of it down in their
+[errata](https://github.com/deanhan2026-lang/anima-dvef-open-recompute/blob/main/real_event_recompute/ERRATA_R-BLACKBOX-RECONCILE_v0.2.0.md).
+
+One point for the next text comes from the 16. A gap does not say which event it is about. In C07 and C16 two gaps are the same in all
+five members. The authors' files add a `link_key`, but it is empty for the scope gap of C15 and for the consequence gaps, so the two
+gaps of C16 stay the same.
