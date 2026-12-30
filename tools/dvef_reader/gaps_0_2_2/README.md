@@ -6,11 +6,15 @@ sha256 `aafa3e93...`, 30 December 2026) gives every gap an address, `ledger` and
 the last point of [the round before](../blind_0_2_0/README.md): two gaps could be the same in every member. We asked for such an
 address, so this reader is not a blind one.
 
+**Both points below are closed.** The authors changed the text the same day, less than two hours after it came out
+([`ee100bee...`](https://github.com/deanhan2026-lang/anima-dvef-open-recompute/blob/7a23eeb/real_event_recompute/RULE_R-BLACKBOX-RECONCILE_v0.2.2.md)):
+the index is the place in the full list, and a delegation gap is the event in `executions`. `gaps.py` still reads the first wording.
+
     python3 gaps.py cases.json ../blind_0_2_0/more_cases_inputs.json
     python3 gaps.py two_events.json
 
 `gaps.py` is written from section 6. In the five older members it gives the authors' published gaps on all 16 further cases. Two places
-in the text are still open:
+in the first wording were open:
 
 1. **One address can stand for two events.** For set and scope gaps `event_index` is the place among the actions. For consequence gaps it
    is the place in `executions` itself. Both are written `executions[n]`. In D01 a failed consequence stands first and an action nobody
