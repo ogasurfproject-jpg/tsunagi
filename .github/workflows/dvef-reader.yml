@@ -69,7 +69,28 @@ jobs:
           (cd "$RUNNER_TEMP/blind" && sha256sum -c "$GITHUB_WORKSPACE/tools/dvef_reader/blind_0_2_0/inputs.sha256")
           go vet .
           go run . "$RUNNER_TEMP/blind/real_event_recompute/blind_0.2.0/cases.json" | diff SUBMISSION.json -
-          go run . more_cases_inputs.json | sha256sum | grep 78585db2904b4b97470292489bd82d124767c664eb881b7b893628a2fc8c714c
+          go run . more_cases_inputs.json | diff more_answers.json -
+          sha256sum more_answers.json | grep 78585db2904b4b97470292489bd82d124767c664eb881b7b893628a2fc8c714c
+      - name: The authors' answers, published after ours, beside them
+        working-directory: tools/dvef_reader/blind_0_2_0
+        env:
+          REVEALED: 7091d7ef0ee6da86ef09e8da811b072290bd9312
+        run: |
+          while read -r _ f; do
+            curl -sSfL --retry 5 --retry-all-errors --create-dirs -o "$RUNNER_TEMP/blind/$f" \
+              "https://raw.githubusercontent.com/deanhan2026-lang/anima-dvef-open-recompute/$REVEALED/$f"
+          done < revealed.sha256
+          cd "$RUNNER_TEMP/blind" && sha256sum -c "$GITHUB_WORKSPACE/tools/dvef_reader/blind_0_2_0/revealed.sha256"
+          theirs="$RUNNER_TEMP/blind/real_event_recompute/blind_0.2.0" && cd "$GITHUB_WORKSPACE/tools/dvef_reader/blind_0_2_0"
+          python3 compare.py SUBMISSION.json "$theirs/answers.json" more_answers.json "$theirs/our_answers_more_cases.json"
+      - name: The second reading, and the 20 wrong readers
+        working-directory: tools/dvef_reader/blind_0_2_0
+        run: |
+          go build -o "$RUNNER_TEMP/reader" .
+          cases="$RUNNER_TEMP/blind/real_event_recompute/blind_0.2.0/cases.json"
+          python3 second.py "$RUNNER_TEMP/reader" "$cases" more_cases_inputs.json
+          python3 wrong.py "$cases" | grep "22 cases: 16 of 20 wrong readers"
+          python3 wrong.py "$cases" more_cases_inputs.json | grep "38 cases: 0 of 20 wrong readers"
 
   judge:
     runs-on: ubuntu-24.04
