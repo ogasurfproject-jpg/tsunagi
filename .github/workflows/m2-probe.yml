@@ -1,0 +1,140 @@
+# M2 probe: whether the SDKs' user of tools/tsunagi/common_form/sdk_stage.sh is kept away from the runner on a GitHub
+# runner, measured on the runner and not assumed. Runs on a push to the trial branch only; it writes nothing back.
+#
+# probe: no SDK runs. m2_probe.py makes the user, runs itself as that user in the two units and with setpriv alone, and
+#        prints one line per check and at the end M2_PROBE ok=N NG=N info=N (red when a check is NG).
+# trial: the four SDKs at the commits in measure.py, as the census runs them, on the board's own cards made for the
+#        purpose (s3-unknown-fields), never on cards of the registry. Prints M2_TRIAL at the end.
+name: m2-probe
+
+on:
+  push:
+    branches:
+      - trial/m2-sdk-user
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: A place for .NET outside /home
+        run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /opt/census-dotnet
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: /opt/census-dotnet
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: The answers reader on files made for the purpose, offline
+        run: python3 -I tools/tsunagi/common_form/answers_in_test.py
+      - name: The SDKs' user
+        run: bash tools/tsunagi/common_form/sdk_stage.sh init
+      - name: The probe
+        env:
+          PROBE_TOKEN: ${{ github.token }}
+        run: |
+          set -o pipefail
+          python3 -I -B tools/tsunagi/common_form/m2_probe.py | tee -a "$GITHUB_STEP_SUMMARY"
+
+  trial:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The corpus whose test key the adapters read, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: A place for .NET outside /home
+        run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /opt/census-dotnet
+      - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: /opt/census-dotnet
+        with:
+          dotnet-version: "10.0.x"
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: "1.26.x"
+          cache: false
+      - name: What the board needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: A census folder of the board's own cards made for the purpose (no card of the registry)
+        run: |
+          set -euo pipefail
+          python3 -I -B - "$RUNNER_TEMP/census" <<'EOF'
+          import glob, json, os, sys
+          out = sys.argv[1]
+          src = "workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/s3-unknown-fields"
+          os.makedirs(os.path.join(out, "cards"))
+          names = {}
+          for i, p in enumerate(sorted(glob.glob(os.path.join(src, "*.json")))):
+              with open(p, encoding="utf-8") as f:
+                  v = json.load(f)
+              if not isinstance(v, dict) or "id" not in v:
+                  continue
+              n = "N%05d-0" % i
+              v["id"] = n
+              with open(os.path.join(out, "cards", n + ".json"), "w", encoding="utf-8") as f:
+                  json.dump(v, f)
+              names[n] = {}
+          with open(os.path.join(out, "foreseen.json"), "w", encoding="utf-8") as f:
+              json.dump(names, f)
+          print("%d cards made for the purpose" % len(names))
+          EOF
+          printf '%s' "stand-in for look.json $(date -u +%s)" > "$RUNNER_TEMP/look.json"
+          sha256sum "$RUNNER_TEMP/look.json" | cut -d' ' -f1 > "$RUNNER_TEMP/look.sha256"
+      - name: The SDKs' user
+        run: bash tools/tsunagi/common_form/sdk_stage.sh init
+      - name: Each SDK set up as that user, with the network, before any card is where it can read
+        run: |
+          set -e
+          for sdk in python js go dotnet; do bash tools/tsunagi/common_form/sdk_stage.sh prepare "$sdk" "$RUNNER_TEMP/census"; done
+      - name: What each SDK answers, as that user, with no network
+        run: |
+          set -e
+          bash tools/tsunagi/common_form/sdk_stage.sh cards "$RUNNER_TEMP/census"
+          for sdk in python js go dotnet; do bash tools/tsunagi/common_form/sdk_stage.sh ask "$sdk" "$RUNNER_TEMP/census"; done
+      - name: The trial in numbers
+        if: ${{ !cancelled() }}
+        run: |
+          set -uo pipefail
+          end=0
+          bash tools/tsunagi/common_form/sdk_stage.sh end || end=1
+          same=no
+          [ "$(sha256sum "$RUNNER_TEMP/look.json" | cut -d' ' -f1)" = "$(cat "$RUNNER_TEMP/look.sha256")" ] && same=yes
+          taken=0
+          for sdk in python js go dotnet; do
+            f="$RUNNER_TEMP/census/answers_$sdk.json"
+            if [ -f "$f" ]; then
+              taken=$((taken + 1))
+              python3 -I -B -c 'import collections, json, sys; d = json.load(open(sys.argv[1])); c = collections.Counter(d["answers"].values()); print("%s at %s: y %d, n %d, ? %d, - %d" % (d["version"], (d.get("commit") or "-")[:12], c["y"], c["n"], c["?"], c["-"]))' "$f"
+            else
+              echo "$sdk: no answers taken"
+            fi
+          done
+          echo "M2_TRIAL taken=$taken/4 end_clean=$([ $end = 0 ] && echo yes || echo no) look_same=$same" | tee -a "$GITHUB_STEP_SUMMARY"
+          [ "$taken" = 4 ] && [ "$end" = 0 ] && [ "$same" = yes ]

@@ -261,6 +261,17 @@ def main():
     t("registry unread, list read: the summary says both", "**Not counted this week:** the registry could not be read" in out3.getvalue()
       and "### The fixed list one (5 addresses" in out3.getvalue())
 
+    # a trial with a list of one's own asks that list only (on 30 December 2026 it asked the fixed lists as well)
+    asked, real, local = [], census.fetch, census.LOCAL
+    census.fetch, census.LOCAL = (lambda *a: asked.append(a[2:]) or 0), None
+    try:
+        for more in ([], ["--frame", "own.json"], ["--frame", "own.json", "--lists", "l.json"], ["--lists", "l.json"]):
+            census.main(["fetch", "d"] + more)
+    finally:
+        census.fetch, census.LOCAL = real, local
+    t("fetch: the fixed lists are asked by default, not beside a list of one's own unless they are named",
+      asked == [(None, census.LISTS), ("own.json", None), ("own.json", "l.json"), (None, "l.json")])
+
     # once a week: what the artifacts API answered
     def api(*rows):
         path = os.path.join(os.path.dirname(folder), "api-%d.json" % len(os.listdir(os.path.dirname(folder))))
