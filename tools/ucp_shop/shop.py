@@ -231,6 +231,8 @@ def price(c, with_discount=True):
             totals[-1]["lines"][0]["amount"] += 1
     if wrong("negative-fee"):
         totals.append({"type": "fee", "amount": -100})
+    if wrong("negative-fee-once-a-code-is-used") and codes:
+        totals.append({"type": "fee", "amount": -100})
     total = sum(t["amount"] for t in totals)
     if wrong("two-subtotals"):
         totals.append({"type": "subtotal", "amount": 0})
@@ -373,14 +375,10 @@ def checkout_out(c):
             messages.append(m)
     status, need = c["status"], []
     if status == "open":
-        if not c.get("buyer") or not (c["buyer"].get("email") or c["buyer"].get("phone_number")):
-            need.append(error("field_required", "An e-mail address of the buyer is needed.", path="$.buyer.email"))
         if selected_option(c) is None:
             need.append(error("missing", "A shipping address and a shipping option are needed.", path="$.fulfillment"))
         status = "incomplete" if need else "ready_for_complete"
         messages += need
-        if status == "ready_for_complete" and CONF.escalate and not c.get("asked_twice"):
-            status = "ready_for_complete"
     if status == "requires_escalation":
         messages.append(error("review_needed", "Please look at the order on our page.", "recoverable" if wrong("escalation-without-a-buyer-message") else "requires_buyer_review"))
     if wrong("message-path-is-not-jsonpath"):
@@ -500,12 +498,11 @@ def create_checkout(req, body):
         if codes:
             body["discounts"] = {"codes": codes}
     c = {"id": new_id("chk"), "status": "open", "line_items": [], "with_terms": with_terms, "webhook": req.webhook, "ap2": AP2 in req.capabilities, "cart_id": body.get("cart_id"), "expires_at": (datetime.now(timezone.utc) + timedelta(hours=6)).strftime("%Y-%m-%dT%H:%M:%SZ")}
-    if wrong("created-without-any-line-check") is False and body.get("line_items") is None:
+    if body.get("line_items") is None:
         raise Refusal(422, "field_required", "At least one item is needed.", path="$.line_items")
     fill(c, body, req, True)
     if wrong("caller-writes-our-fields"):
-        for k in ("expires_at",):
-            c[k] = body.get(k) or c[k]
+        c["expires_at"] = body.get("expires_at") or c["expires_at"]
     STORE["checkouts"][c["id"]] = c
     return 201, checkout_out(c)
 
@@ -551,12 +548,18 @@ def update_checkout(req, cid, body):
             for x in c["line_items"]:
                 x["item"] = priced_item(PRODUCTS["pot_ceramic"], "pot_ceramic")
             price(c)
+        if wrong("buyer-is-lost-during-completion"):
+            c.pop("buyer", None)
+        if wrong("shipping-changes-during-completion"):
+            for m in c["methods"]:
+                m["groups"][0]["selected_option_id"] = m["groups"][0]["options"][-1]["id"]
+            price(c)
         if wrong("discount-is-taken-during-completion"):
             c["codes"] = ["WELCOME20"]
             price(c)
         out = checkout_out(c)
         if not wrong("update-during-completion-without-a-message"):
-            out.setdefault("messages", []).append(error("conflict", "The order is being placed. Nothing was changed.", "recoverable", "$.status"))
+            out.setdefault("messages", []).append(error("conflict", "The order is being placed. Nothing was changed.", "unrecoverable" if wrong("message-during-completion-is-not-recoverable") else "recoverable", "$.status"))
         return 200, out
     done = settled(c, "changed")
     if done:
@@ -698,7 +701,7 @@ def order_created(c):
     for m in c.get("methods") or []:
         to = next((p for p in m["destinations"] if p["id"] == m.get("selected_destination_id")), to)
     to = {k: v for k, v in to.items() if k in ADDRESS}
-    expect = [{"id": new_id("exp"), "line_items": [{"id": x["id"], "quantity": x["quantity"]} for x in c["line_items"]], "method_type": "shipping", "destination": to, "description": "Arrives within 8 days"}]
+    expect = [{"id": new_id("exp"), "line_items": [{"id": x["id"], "quantity": x["quantity"]} for x in c["line_items"]], "method_type": "shipping", "destination": to, "description": (selected_option(c) or {}).get("title", "")}]
     o = {"id": c["order_id"], "checkout_id": c["id"], "permalink_url": f"{CONF.base}/order/{c['order_id']}", "line_items": lines, "fulfillment": {"expectations": expect, "events": []}, "currency": "USD", "totals": copy.deepcopy(c["totals"])}
     if c.get("with_terms"):
         t = next(t for t in c["payment"]["terms"] if t["id"] == c["payment"]["selected_term_id"])
@@ -751,6 +754,8 @@ def announce(oid, update=False):
     body = order_out(entry["order"])
     if update and wrong("update-event-is-only-the-change"):
         body = {"id": oid, "ucp": body["ucp"], "fulfillment": body["fulfillment"]}
+    if wrong("event-with-empty-totals"):
+        body["totals"] = []
     if wrong("event-lines-are-only-ids"):
         body["line_items"] = [{"id": x["id"]} for x in body["line_items"]]
     if wrong("no-event-for-a-new-order") and not update:
@@ -1036,6 +1041,8 @@ class Handler(BaseHTTPRequestHandler):
 
     def reply(self, status, body, headers=None):
         raw = b"" if body is None else json.dumps(body).encode()
+        if wrong("order-holds-nan") and body and "checkout_id" in body:
+            raw = raw[:-1] + b', "com.example.score": NaN}'
         if body is not None and "messages" in body and status >= 400:
             if wrong("refusal-body-is-not-json"):
                 raw = b"<h1>Not found</h1>"

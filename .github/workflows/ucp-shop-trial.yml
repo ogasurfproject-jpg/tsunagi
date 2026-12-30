@@ -8,13 +8,15 @@ on:
 permissions:
   contents: read
 
-env:
-  SIM: super-secret-sim-key
-
 jobs:
-  base:
+  suite:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      max-parallel: 5
+      matrix:
+        part: ["base", "1/7", "2/7", "3/7", "4/7", "5/7", "6/7", "7/7"]
     steps:
       - uses: actions/checkout@v5
         with: { path: here, persist-credentials: false }
@@ -28,23 +30,23 @@ jobs:
           uv sync -q --directory conformance/
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout k.pem -out c.pem -subj /CN=localhost -addext "subjectAltName=DNS:localhost" 2>/dev/null
           cat /etc/ssl/certs/ca-certificates.crt c.pem > all.pem
-      - name: The suite against the shop, in five settings
-        continue-on-error: true
+      - name: Run
         run: |
-          export SSL_CERT_FILE=$PWD/all.pem
-          one() { # name, release, shop options, suite options
-            sed "s/\"ucp_version\": \"[0-9-]*\"/\"ucp_version\": \"$2\"/" here/tools/ucp_shop/fixtures/conformance_input.json > input.json
-            python here/tools/ucp_shop/shop.py --port 8183 --version $2 --cert c.pem --key k.pem $3 > shop_$1.log 2>&1 &
-            P=$!; sleep 2
-            (cd conformance && time uv run -q ucp-conformance --server_url=https://localhost:8183 --simulation_secret=$SIM --conformance_input=../input.json --fixture_config=../here/tools/ucp_shop/fixtures/test_fixtures.json --test_data_dir=../here/tools/ucp_shop/fixtures --suite=all -v) > out_$1.txt 2>&1 || true
-            kill $P; wait $P 2>/dev/null || true
-            echo "=== $1"; grep -E "^(Ran|OK|FAILED|real)" out_$1.txt
-          }
-          one plain 2026-08-25 ""
-          one slow 2026-08-25 "--slow"
-          one escalate 2026-08-25 "--escalate"
-          one gated 2026-08-25 "--gated"
-          one draft 2026-12-30 ""
-          for n in plain slow escalate gated draft; do echo "##### $n"; grep -aE "\.\.\. (FAIL|ERROR|skipped)" out_$n.txt | cut -c1-330; echo "--- log"; tail -5 shop_$n.log; done
-          echo "##### failures in plain"; awk '/^(FAIL|ERROR): /{p=1} p' out_plain.txt | cut -c1-900 | head -600
-          for n in slow escalate gated draft; do echo "##### failures in $n"; awk '/^(FAIL|ERROR): /{p=1} p' out_$n.txt | cut -c1-600 | head -150; done
+          export SSL_CERT_FILE=$PWD/all.pem SHOP_CERT=$PWD/c.pem SHOP_KEY=$PWD/k.pem
+          if [ "${{ matrix.part }}" = base ]; then
+            python here/tools/ucp_shop/run.py --suite conformance --out out --jobs 2 base
+          else
+            python here/tools/ucp_shop/run.py --suite conformance --out out --jobs 2 --part ${{ matrix.part }} wrong
+          fi
+      - name: Failures of the shop as it is
+        if: always() && matrix.part == 'base'
+        run: |
+          for n in plain slow draft gated escalate; do echo "##### $n"; awk '/^(FAIL|ERROR): /{p=1} p' out/suite_base_$n.txt | grep -vE '^    |^Traceback' | cut -c1-700 | head -150; tail -5 out/shop_base_$n.log; done
+          echo "##### skipped in plain"; python - <<'P'
+          import json; b=json.load(open('out/base.json'))
+          for t,(o,r) in sorted(b['plain'].items()):
+              if o!='ok': print(o,t,'|',r[:200])
+          P
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: "out-${{ strategy.job-index }}", path: "out/*.json", retention-days: 5 }
