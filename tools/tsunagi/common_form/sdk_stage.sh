@@ -75,7 +75,8 @@ COMMON=(
   -p "SystemCallFilter=~@mount @module @reboot @swap @raw-io @clock @cpu-emulation @obsolete @debug"
   -p SystemCallErrorNumber=EPERM
   -p "RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6 AF_NETLINK"
-  -p "InaccessiblePaths=-/run/dbus -/var/run/dbus -/run/systemd/resolve -/run/docker.sock -/var/run/docker.sock -/run/containerd -/var/lib/docker"
+  -p "InaccessiblePaths=-/run/dbus -/var/run/dbus -/run/systemd/resolve/io.systemd.Resolve -/run/systemd/resolve/io.systemd.Resolve.Monitor -/run/docker.sock -/var/run/docker.sock -/run/containerd -/var/lib/docker"
+  -p "TemporaryFileSystem=/dev/shm:size=512M,mode=1777"   # PrivateDevices leaves the shared /dev/shm in place
   -p KillMode=control-group -p TimeoutStopSec=10
 )
 
@@ -116,13 +117,15 @@ shown() {
   echo "::$stop::"
 }
 
+files_left() {   # the files of the user outside its folders
+  local m
+  for m in / /tmp /var/tmp /dev/shm /run; do
+    sudo find "$m" -xdev \( -path /proc -o -path "$S" -o -path /sys \) -prune -o -user "$U" -print 2>/dev/null
+  done | sort -u
+}
+
 leftovers() {   # processes of the user, and files of the user outside its folders
-  local p f
-  p=$(pgrep -u "$U" 2>/dev/null | wc -l | tr -d ' ')
-  f=$(for m in / /tmp /var/tmp /dev/shm /run; do
-        sudo find "$m" -xdev \( -path /proc -o -path "$S" -o -path /sys \) -prune -o -user "$U" -print 2>/dev/null
-      done | sort -u | wc -l | tr -d ' ')
-  echo "processes=$p files=$f"
+  echo "processes=$(pgrep -u "$U" 2>/dev/null | wc -l | tr -d ' ') files=$(files_left | wc -l | tr -d ' ')"
 }
 
 cmd=${1:-}
@@ -189,7 +192,7 @@ case "$cmd" in
     sudo loginctl terminate-user "$U" 2>/dev/null || true
     l=$(leftovers)
     echo "left of the SDKs' user: $l"
-    [ "$l" = "processes=0 files=0" ] || exit 1
+    [ "$l" = "processes=0 files=0" ] || { files_left | head -20 | shown; exit 1; }
     ;;
   unit-a|unit-b)
     [ "${1:-}" = "--" ] || die "usage: $cmd -- CMD..."

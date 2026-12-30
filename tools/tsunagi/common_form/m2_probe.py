@@ -395,7 +395,7 @@ def outer():
         b.expect(not r["vm_read"], "(a) %s: process_vm_readv fails" % mode, r["vm_read"])
         b.expect(not r["env_leaks"], "%s: no GITHUB_, ACTIONS_, RUNNER_, GH_ or TOKEN in its environment" % mode, r["env_leaks"])
         b.line("info", "%s: its environment" % mode, " ".join(r["env_names"]))
-        b.expect(not r["write_ok"], "(b) %s: cannot write the runner's files and folders, its checkout, or the tool cache" % mode, r["write_ok"])
+        b.strict(unit, not r["write_ok"], "(b) %s: cannot write the runner's files and folders, its checkout, or the tool cache" % mode, r["write_ok"])
         b.strict(unit, r["foreign_pids_visible"] == 0, "(a) %s: other users' processes it can see in /proc" % mode, r["foreign_pids_visible"])
         b.strict(unit, not r["cmdline_readable"], "(a) %s: /proc/PID/cmdline of the runner's processes readable" % mode, r["cmdline_readable"])
         b.strict(unit, not r["read_ok"], "(b) %s: files under RUNNER_TEMP and GITHUB_* it can read" % mode, r["read_ok"])
