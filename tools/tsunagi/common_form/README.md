@@ -141,7 +141,12 @@ under each heading the summary says in one line which counts moved since the pre
 same, and whether an SDK's commit moved. No card is fetched twice in six days, whoever starts the run, and only this
 repository's own runs are believed about it; a pull request runs the offline test alone. A week when the registry cannot
 be read is written as not counted. Its summary and its artifact hold counts and the sha256 of the whole frame, never a
-name, an address or a card. `census_test.py` tries it offline on a small registry made for the purpose.
+name, an address or a card. `census_test.py` tries it offline on a small registry made for the purpose. The public keys that
+the signed cards name are kept apart, week by week, under the SHA-256 of a card's address ([card_keys](../card_keys)).
+
+The SDKs' code does not run as the runner's own user. `sdk_stage.sh` makes a user without rights, sets each SDK up as that
+user with the network and with no card in reach, then hands it the copies and asks it without any network, and takes back one
+file of answers in one form (`answers_in.py`). `tsunagi-sdk-user.yml` measures on a runner what that user can reach.
 
 The same counts are made each week on the fixed lists of addresses in `fixed_lists.json`, beside the registry's: for now
 the lists that kuangmi-bit published for their censuses of 2026-12-21 (812 addresses) and 2026-12-28 (690, of which 687 are

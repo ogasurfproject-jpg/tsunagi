@@ -15,6 +15,19 @@
 # Besides the registry, the same counts are made on the fixed lists of addresses in fixed_lists.json, each fetched at a
 # fixed revision and counted only when its sha256 is the one named there. Every address is fetched once, whichever part
 # lists it. A list that cannot be read is not counted that week, and the registry is counted all the same.
+#
+# The public keys that the signed cards name are written down apart (tools/tsunagi/card_keys), under the SHA-256 of a card's
+# address, so that a card somebody kept can be checked after its host has changed the key. They are taken from what this job
+# fetched anyway, before any SDK's code runs; their digest leaves the job as an output, and the second job, which runs no
+# outside code, keeps the file on main only when it has that digest and holds digests and public keys and nothing else.
+#
+# The SDKs' code does not run as the runner's user, who has sudo and whose processes hold the job's outputs and tokens. It
+# runs as census-sdk, a user made in this job (tools/tsunagi/common_form/sdk_stage.sh): no sudo, no group, no new
+# privileges, in a systemd unit of its own that cannot see /home, the runner's processes or the shared /tmp, and that
+# ends with every process it started. First each SDK is fetched and set up as that user, with the network and with no card
+# where it can read; then the copies are handed to it and it answers with no network at all, and only a file of the form
+# census.py writes comes back (answers_in.py). The keys and the census are written down before, and the second job runs
+# only when they are the same after and nothing of that user is left. The cards are never an artifact: they hold names.
 name: tsunagi-card-census
 
 on:
@@ -26,6 +39,12 @@ on:
       - "tools/tsunagi/common_form/census.py"
       - "tools/tsunagi/common_form/census_test.py"
       - "tools/tsunagi/common_form/fixed_lists.json"
+      - "tools/tsunagi/card_keys/**"
+      - "tools/tsunagi/common_form/measure.py"
+      - "tools/tsunagi/common_form/sdk_stage.sh"
+      - "tools/tsunagi/common_form/answers_in.py"
+      - "tools/tsunagi/common_form/answers_in_test.py"
+      - "tools/tsunagi/common_form/sdk_steps_test.py"
       - ".github/workflows/tsunagi-card-census.yml"
 
 permissions:
@@ -42,6 +61,9 @@ jobs:
     permissions:
       contents: read
       actions: read   # to see when the cards were last fetched, and to read the previous week's counts; nothing here can write
+    outputs:
+      card_keys_sha256: ${{ steps.look.outputs.sha256 }}
+      sdk_clean: ${{ steps.after.outputs.clean }}   # yes: the keys and the census were the same after the SDKs, and nothing of theirs was left
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -55,7 +77,11 @@ jobs:
         with:
           node-version: 24
           package-manager-cache: false
+      - name: A place for .NET outside /home, which the SDKs' user cannot see
+        run: sudo install -d -o "$(id -u)" -g "$(id -g)" -m 0755 /opt/census-dotnet
       - uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6.1.0
+        env:
+          DOTNET_INSTALL_DIR: /opt/census-dotnet
         with:
           dotnet-version: "10.0.x"
       - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
@@ -66,6 +92,13 @@ jobs:
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
       - name: The census itself on a small registry made for the purpose, offline
         run: python3 -I tools/tsunagi/common_form/census_test.py
+      - name: The keys of signed cards, on cards made for the purpose, offline
+        run: python3 -I tools/tsunagi/card_keys/card_keys_test.py
+      - name: How the SDKs' answers are taken back, on files made for the purpose, offline
+        run: |
+          python3 -I tools/tsunagi/common_form/answers_in_test.py
+          python3 -I tools/tsunagi/common_form/sdk_steps_test.py
+          python3 -I tools/tsunagi/card_keys/card_keys_attack_test.py
       - name: Whether the cards may be fetched this week (not twice in six days), and the previous week's run
         id: week
         env:
@@ -93,14 +126,62 @@ jobs:
           path: ${{ runner.temp }}/census/fetched.json
           if-no-files-found: ignore
           retention-days: 14
+      - name: The public keys the signed cards name, before any SDK's code runs (a failure here is red at the end, not now)
+        id: look
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          python3 -I tools/tsunagi/card_keys/card_keys.py look "$RUNNER_TEMP/census" --out "$RUNNER_TEMP/card-keys" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in "$RUNNER_TEMP"/card-keys/*.json; do
+            if [ -f "$f" ]; then cp "$f" "$RUNNER_TEMP/look.json"; echo "sha256=$(sha256sum "$f" | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"; fi
+          done
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ steps.look.outputs.sha256 != '' }}
+        with:
+          name: tsunagi-card-keys
+          path: ${{ runner.temp }}/look.json
+          if-no-files-found: error
+          retention-days: 14
+      - name: What the SDKs must not change, written down before any of their code runs
+        if: ${{ !cancelled() && steps.week.outputs.fetch == 'yes' }}
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          paths=()
+          for x in census card-keys look.json; do [ ! -e "$x" ] || paths+=("$x"); done
+          [ "${#paths[@]}" -gt 0 ] || { echo "::error::nothing to write down"; exit 1; }
+          find "${paths[@]}" -type f -print0 | sort -z | xargs -0 -r sha256sum > before.sha256
+          echo "$(wc -l < before.sha256) files written down"
       - name: One copy per byte string, signed by the test key
         if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: python3 -I tools/tsunagi/common_form/census.py make "$RUNNER_TEMP/census"
-      - name: What each SDK answers
+      - name: A user of its own for the SDKs' code (no sudo, no group), and a copy of this checkout it may read
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
+        run: bash tools/tsunagi/common_form/sdk_stage.sh init
+      - name: Each SDK fetched and set up as that user, with the network, before any card is where it can read
         if: ${{ steps.week.outputs.fetch == 'yes' }}
         run: |
           set -e
-          for sdk in python js go dotnet; do python3 tools/tsunagi/common_form/census.py ask "$RUNNER_TEMP/census" "$sdk"; done
+          for sdk in python js go dotnet; do bash tools/tsunagi/common_form/sdk_stage.sh prepare "$sdk" "$RUNNER_TEMP/census"; done
+      - name: What each SDK answers, as that user, with no network
+        if: ${{ steps.week.outputs.fetch == 'yes' }}
+        run: |
+          set -e
+          bash tools/tsunagi/common_form/sdk_stage.sh cards "$RUNNER_TEMP/census"
+          for sdk in python js go dotnet; do bash tools/tsunagi/common_form/sdk_stage.sh ask "$sdk" "$RUNNER_TEMP/census"; done
+      - name: After the SDKs, nothing of theirs left, and the keys and the census as they were before
+        id: after
+        if: ${{ !cancelled() && steps.week.outputs.fetch == 'yes' }}
+        env:
+          DIGEST: ${{ steps.look.outputs.sha256 }}
+        run: |
+          set -euo pipefail
+          bash tools/tsunagi/common_form/sdk_stage.sh end
+          cd "$RUNNER_TEMP"
+          sha256sum --strict --quiet -c before.sha256
+          if [ -n "$DIGEST" ]; then echo "$DIGEST  look.json" | sha256sum --strict --quiet -c; fi
+          echo "clean=yes" >> "$GITHUB_OUTPUT"
       - name: The previous week's counts, if there are any
         if: ${{ steps.week.outputs.fetch == 'yes' && steps.week.outputs.previous != '' }}
         env:
@@ -122,3 +203,44 @@ jobs:
           name: tsunagi-card-census
           path: ${{ runner.temp }}/counts.json
           if-no-files-found: ignore   # none in a week that was not counted
+      - name: Red when the keys could not be written down
+        if: ${{ !cancelled() && steps.look.outcome == 'failure' }}
+        run: |
+          echo "::error::the keys of the signed cards were not written down this week (see the step above)"
+          exit 1
+
+  keep-keys:
+    needs: census
+    if: ${{ !cancelled() && github.ref == 'refs/heads/main' && github.event_name != 'pull_request' && needs.census.outputs.card_keys_sha256 != '' && needs.census.outputs.sdk_clean == 'yes' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write   # this job alone writes, and it runs no outside code but the OpenTimestamps client, pinned by hash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The OpenTimestamps client (pinned by hash)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/ots.txt
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: tsunagi-card-keys
+          path: ${{ runner.temp }}/in
+      - name: Keep the look when it has the digest and the form, and stamp it
+        env:
+          DIGEST: ${{ needs.census.outputs.card_keys_sha256 }}
+        run: |
+          set -euo pipefail
+          L=tools/tsunagi/card_keys/log
+          python3 -I tools/tsunagi/card_keys/card_keys.py accept "$RUNNER_TEMP/in/look.json" --sha256 "$DIGEST" --log "$L" | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in "$L"/*.json; do
+            if [ -f "$f.ots" ]; then ots upgrade "$f.ots" > /dev/null 2>&1 || true
+            else ots stamp -m 1 "$f" || echo "::warning::no calendar stamped $f; the next look tries again"; fi
+          done
+          rm -f "$L"/*.bak
+          git config user.name "horizon-shield-tsunagi"
+          git config user.email "contact@the-horizons-innovation.com"
+          python3 tools/ci/keep_on_main.py --message "tsunagi: keys of the signed cards, $(date -u +%Y-%m-%d)" -- "$L"
