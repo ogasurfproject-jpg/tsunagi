@@ -59,6 +59,10 @@ python3 wrong_sellers.py conformance.approved_completion.json                   
 python3 wrong_sellers.py conformance.approved_completion.json cases_after_58.json  # 0 pass
 ```
 
+The author changed the sentence the same day (commit `cc30ead`): a decline of the `complete` that carries the
+`authentication_result` ends the hold. All three cases are in the file since commit `c83d5c9`. It has 61 now. Our seller has
+61 of 61, and none of the 51 passes. The author ran both again and reports the same.
+
 ## What was wrong in our own seller
 
 At the first run it had 30 of 32: it kept a 5xx against the key (3b), and it fell over on a request without `payment_data`

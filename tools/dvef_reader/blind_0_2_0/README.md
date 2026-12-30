@@ -49,6 +49,12 @@ two cases it named the side (`claim`, `exec`) where the scope belongs. They also
 text, and wrote all of it down in their
 [errata](https://github.com/deanhan2026-lang/anima-dvef-open-recompute/blob/main/real_event_recompute/ERRATA_R-BLACKBOX-RECONCILE_v0.2.0.md).
 
+**A second reader from outside.** Brennan Zambo wrote a reader in Python from the same text, without opening the authors' code or
+ours, and answered all 38 cases on the same day
+([comment](https://github.com/a2aproject/A2A/issues/2586#issuecomment-8207059248)). By the authors' comparison the answers are the
+same on all 38, gaps included. So three implementations by three parties agree. The same comment names two more places where the
+text says less than it means. One is that gate 4 is about actions only.
+
 One point for the next text comes from the 16. A gap does not say which event it is about. In C07 and C16 two gaps are the same in all
 five members. The authors' files add a `link_key`, but it is empty for the scope gap of C15 and for the consequence gaps, so the two
 gaps of C16 stay the same.
