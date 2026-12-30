@@ -1,0 +1,83 @@
+{
+ "suite": "Universal-Commerce-Protocol/conformance 902cc3bcfc33676373af87df2755144e21c2fe87",
+ "base": {
+  "plain": {
+   "ok": 170,
+   "skipped": 8,
+   "other": 0
+  },
+  "slow": {
+   "ok": 166,
+   "skipped": 8,
+   "other": 4
+  },
+  "escalate": {
+   "ok": 135,
+   "skipped": 9,
+   "other": 34
+  },
+  "gated": {
+   "ok": 162,
+   "skipped": 16,
+   "other": 0
+  },
+  "draft": {
+   "ok": 164,
+   "skipped": 14,
+   "other": 0
+  }
+ },
+ "base_with_stricter_patch": {
+  "plain": {
+   "ok": 170,
+   "skipped": 8,
+   "other": 0
+  },
+  "slow": {
+   "ok": 166,
+   "skipped": 8,
+   "other": 4
+  },
+  "escalate": {
+   "ok": 134,
+   "skipped": 9,
+   "other": 35
+  },
+  "gated": {
+   "ok": 162,
+   "skipped": 16,
+   "other": 0
+  },
+  "draft": {
+   "ok": 164,
+   "skipped": 14,
+   "other": 0
+  }
+ },
+ "in_no_setting": [
+  "common.payments.ap2_test.Ap2MandateTest.test_ap2_mandate_completion",
+  "shopping.checkout.protocol_test.ShoppingProtocolTest.test_checkout_capability_incompatible"
+ ],
+ "let_through": [
+  "buyer-is-lost-during-completion",
+  "cart-context-from-the-payload",
+  "description-holds-title-and-total",
+  "discount-is-taken-during-completion",
+  "event-lines-are-only-ids",
+  "event-with-empty-totals",
+  "items-are-swapped-during-completion",
+  "only-the-first-cart-code-is-carried",
+  "option-titles-differ-by-a-space",
+  "order-holds-nan",
+  "refusal-body-holds-nan",
+  "refusal-body-is-utf-16",
+  "second-disclosure-code-is-not-the-policy",
+  "selected-destination-is-listed-twice",
+  "shipping-changes-during-completion"
+ ],
+ "let_through_with_stricter_patch": [
+  "cart-context-from-the-payload",
+  "description-holds-title-and-total",
+  "second-disclosure-code-is-not-the-policy"
+ ]
+}

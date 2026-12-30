@@ -25,14 +25,14 @@
     "CART-0003",
     "CART-0004"
    ],
-   "what": "The same for the buyer."
+   "what": "A cart becomes a checkout with the buyer of the payload, not with the buyer of the cart."
   },
   "cart-context-from-the-payload": {
    "rules": [
     "CART-0003",
     "CART-0004"
    ],
-   "what": "The same for the context."
+   "what": "A cart becomes a checkout with the context of the payload, not with the context of the cart."
   },
   "each-conversion-makes-a-new-checkout": {
    "rules": [
@@ -225,7 +225,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update leaves ids and quantities alone and swaps the item."
+   "what": "An update while the checkout is being completed leaves ids and quantities alone and swaps the item."
   },
   "discount-is-taken-during-completion": {
    "rules": [
@@ -233,7 +233,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update changes the discount and the total."
+   "what": "An update while the checkout is being completed changes the discount and the total."
   },
   "shipping-changes-during-completion": {
    "rules": [
@@ -241,7 +241,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update changes the shipping option and the total."
+   "what": "An update while the checkout is being completed changes the shipping option and the total."
   },
   "buyer-is-lost-during-completion": {
    "rules": [
@@ -249,7 +249,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update removes the buyer."
+   "what": "An update while the checkout is being completed removes the buyer."
   },
   "update-during-completion-without-a-message": {
    "rules": [
@@ -257,7 +257,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update returns the checkout and no error message."
+   "what": "An update while the checkout is being completed returns the checkout and no error message."
   },
   "message-during-completion-is-not-recoverable": {
    "rules": [
@@ -273,7 +273,7 @@
     "CHECKOUT-0245"
    ],
    "setting": "slow",
-   "what": "Such an update gets 409 and not the checkout."
+   "what": "An update while the checkout is being completed gets 409 and not the checkout."
   },
   "message-path-is-not-jsonpath": {
    "rules": [
@@ -638,24 +638,5 @@
    "rules": [],
    "what": "The saved addresses of a customer are shown to anybody who names the e-mail address."
   }
- },
- "passed_the_suite": [
-  "event-lines-are-only-ids",
-  "option-titles-differ-by-a-space",
-  "selected-destination-is-listed-twice",
-  "buyer-is-lost-during-completion",
-  "refusal-body-holds-nan",
-  "second-disclosure-code-is-not-the-policy",
-  "variants-nobody-asked-for",
-  "shipping-changes-during-completion",
-  "event-with-empty-totals",
-  "refusal-body-is-utf-16",
-  "discount-is-taken-during-completion",
-  "only-the-first-cart-code-is-carried",
-  "description-holds-title-and-total",
-  "order-holds-nan",
-  "requested-variant-is-not-first",
-  "items-are-swapped-during-completion",
-  "cart-context-from-the-payload"
- ]
+ }
 }

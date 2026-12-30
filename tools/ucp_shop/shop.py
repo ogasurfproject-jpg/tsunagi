@@ -8,7 +8,7 @@ serves one request at a time.
 
     python shop.py --port 8183 [--version 2026-08-25] [--cert c.pem --key k.pem] [--break NAME]
 
---break leaves one rule out. What each name breaks is in breaks.py.
+--break leaves one rule out. What each name breaks is in breaks.json.
 """
 import argparse
 import base64

@@ -3,11 +3,14 @@
     python run.py --suite CONFORMANCE_DIR --out OUT base
     python run.py --suite CONFORMANCE_DIR --out OUT wrong [--part 1/6] [--jobs 2] [--only NAME ...]
     python run.py --out OUT table
+    python run.py --out OUT check | check-strict
 
 base  runs the shop in its five settings and writes base.json: every test with its outcome in each setting.
 wrong runs one shop per entry of breaks.json and writes wrong_<part>.json: which tests failed that pass against the shop as it is.
 A break is let through when no test fails besides those that fail against the shop as it is.
 table reads the JSON files of both and prints them as Markdown.
+check compares them with RESULT.json: the outcomes per setting, and the wrong shops that were let through. check-strict does
+it for a suite with stricter.patch applied, against which only the shops of the first list are run.
 
 Nothing is installed here: CONFORMANCE_DIR is a checkout of Universal-Commerce-Protocol/conformance after `uv sync`.
 """
@@ -65,11 +68,42 @@ def run(a, slot, setting, wrong, name):
     return outcomes(r.stdout)
 
 
-def table(out):
-    breaks = json.loads((HERE / "breaks.json").read_text())["breaks"]
+def read_wrong(out):
     got = {}
     for f in sorted(out.rglob("wrong_*.json")):
         got.update(json.loads(f.read_text()))
+    return got
+
+
+def summary(base):
+    """{setting: {ok, skipped, other}} and the tests that passed in no setting."""
+    count = {s: {"ok": 0, "skipped": 0, "other": 0} for s in base}
+    for s, o in base.items():
+        for x in o.values():
+            count[s][x[0] if x[0] in ("ok", "skipped") else "other"] += 1
+    return count, sorted(t for t in {t for o in base.values() for t in o} if not any(o.get(t, [""])[0] == "ok" for o in base.values()))
+
+
+def check(out, strict):
+    want, bad = json.loads((HERE / "RESULT.json").read_text()), []
+    bases = list(out.rglob("base.json"))
+    bad += [] if bases else ["no base.json"]
+    for f in bases:
+        count, never = summary(json.loads(f.read_text()))
+        print(json.dumps(count), never)
+        bad += [f"{f}: {k}" for k, x in (("base_with_stricter_patch" if strict else "base", count), ("in_no_setting", never)) if want[k] != x]
+    got = read_wrong(out)
+    through = sorted(n for n in got if not got[n]["failed"])
+    names = want["let_through"] if strict else json.loads((HERE / "breaks.json").read_text())["breaks"]
+    if set(got) != set(names) or through != want["let_through_with_stricter_patch" if strict else "let_through"]:
+        bad.append(f"let through: {through}, not run: {sorted(set(names) - set(got))}")
+    print("\n".join(bad) or f"as in RESULT.json: {len(got)} wrong shops, {len(through)} let through")
+    sys.exit(bool(bad))
+
+
+def table(out):
+    breaks = json.loads((HERE / "breaks.json").read_text())["breaks"]
+    got = read_wrong(out)
     through = [n for n in breaks if n in got and not got[n]["failed"]]
     print(f"{len(got)} of {len(breaks)} wrong shops were run, {len(through)} were let through.\n")
     print("| Left out | Rules | Failing tests |\n| --- | --- | --- |")
@@ -88,10 +122,12 @@ def main():
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--part", default="1/1")
     p.add_argument("--only", nargs="*")
-    p.add_argument("what", choices=["base", "wrong", "table"])
+    p.add_argument("what", choices=["base", "wrong", "table", "check", "check-strict"])
     a = p.parse_args()
     if a.what == "table":
         return table(a.out)
+    if a.what.startswith("check"):
+        return check(a.out, a.what == "check-strict")
     if not a.suite or not a.cert or not a.key:
         p.error("--suite, --cert and --key are needed (or SHOP_CERT and SHOP_KEY)")
     a.out.mkdir(parents=True, exist_ok=True)
