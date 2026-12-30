@@ -16,8 +16,8 @@ LATE = "2026-12-31T00:00:00Z"
 
 
 def clock(text, minutes):
-    t = r.datetime.datetime.fromtimestamp(r.seconds(text) + 60 * minutes, r.datetime.timezone.utc)
-    return t.strftime("%Y-%m-%dT%H:%M:%SZ")
+    t = r.datetime.datetime.strptime(text[:19], "%Y-%m-%dT%H:%M:%S") + r.datetime.timedelta(minutes=minutes)
+    return t.strftime("%Y-%m-%dT%H:%M:%S") + text[19:]              # the part of the second stays as it was
 
 
 def b64url(raw):

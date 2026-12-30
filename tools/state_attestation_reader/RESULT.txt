@@ -61,6 +61,29 @@ same  m20-the-same-hints-written-another-way     from 12
 
 20 cases, 20 read as the text says, 0 not
 
+same  m01-pqjwt-signature-edited                   our artifact
+same  m02-jwt-has-one-claim-more                   our artifact
+same  m03-jwt-has-one-claim-less                   our artifact
+same  m04-true-is-not-1                            our artifact
+same  m05-pqjwt-under-the-trust-kid                our artifact
+same  m06-pqsig-without-its-kid                    our artifact
+same  m07-a-count-edited                           our artifact
+same  m08-one-count-only                           our artifact
+same  m09-no-counts                                our artifact
+same  m10-the-tokens-of-another-attestation        our artifact
+same  m11-the-pqjwt-beside-edited                  our artifact
+same  m12-the-end-edited-and-the-token-says-so     our artifact
+same  m13-pass-edited                              our artifact
+same  m14-the-id-edited                            our artifact
+same  m15-the-response-under-the-v1-kid            our artifact
+same  m16-ten-minutes-old                          our artifact
+same  m17-the-end-moved-by-an-hour                 our artifact
+same  m18-one-minute-old-for-a-live-decision       our artifact
+same  m19-ten-minutes-old-for-a-live-decision      our artifact
+same  m20-the-same-hints-written-another-way       our artifact
+
+20 cases, 20 read as published, 0 not; 141 verdicts compared; 20 are the artifacts of more_cases.py
+
 False expected, 9 of 9: modified message
 False expected, 9 of 9: modified signature - commitment
 False expected, 9 of 9: modified signature - hint
