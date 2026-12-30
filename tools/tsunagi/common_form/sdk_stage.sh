@@ -96,11 +96,11 @@ unit() {   # unit a|b TIMEOUT -- CMD...
   sdk_env
   if [ "$kind" = a ]; then
     props+=(-p "ReadWritePaths=$H $IMPL $REPO" -p "InaccessiblePaths=-$ASK"
-            -p "IPAddressDeny=localhost link-local multicast 168.63.129.16/32")
+            -p "IPAddressDeny=127.0.0.0/8 ::1/128 169.254.0.0/16 fe80::/64 224.0.0.0/4 ff00::/8 168.63.129.16/32")   # systemd-run takes the names localhost and link-local only one at a time
     local ns; ns=$(nameservers)
     [ -z "$ns" ] || props+=(-p "IPAddressAllow=$ns")
   else
-    props+=(-p "ReadWritePaths=$H $IMPL $REPO $ASK" -p PrivateNetwork=yes -p IPAddressDeny=any -E UV_OFFLINE=1)
+    props+=(-p "ReadWritePaths=$H $IMPL $REPO -$ASK" -p PrivateNetwork=yes -p IPAddressDeny=any -E UV_OFFLINE=1)
   fi
   sudo systemd-run "${props[@]}" "${ENVS[@]}" -- "$prog" "$@"
 }

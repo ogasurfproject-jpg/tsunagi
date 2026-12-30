@@ -278,7 +278,7 @@ class Board:
 
     def line(self, kind, what, detail=""):
         self.n[kind] += 1
-        print("%-4s %s%s" % (kind, what, (": " + detail) if detail != "" else ""))
+        print("%-4s %s%s" % (kind, what, (": %s" % (detail,)) if detail != "" else ""))
 
     def expect(self, cond, what, detail=""):
         self.line("ok" if cond else "NG", what, detail)
