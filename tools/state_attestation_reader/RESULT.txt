@@ -1,0 +1,117 @@
+same  01-token-balance-met
+same  02-token-balance-not-met
+same  03-token-balance-dai
+same  04-token-balance-weth
+same  05-multi-condition-mixed
+same  06-second-chain-base
+same  07-non-evm-anchor-bitcoin
+same  08-tampered-condition
+same  09-tampered-signature
+same  10-tampered-condition-hash
+same  11-unresolvable-kid
+same  12-pq-companion-v2
+same  13-pq-companion-v1
+same  14-pq-companion-tampered
+same  15-pq-kid-unresolvable
+same  16-pq-absent-under-cutoff
+same  17-pq-jwt-companion
+same  18-trust-profile-not-evaluated
+same  19-missing-kid
+same  20-attest-under-trust-kid
+same  21-trust-under-attest-kid
+same  22-pq-kid-other-artifact
+same  23-unknown-kid-no-jwks
+same  24-pq-jwt-subject-differs
+same  25-pq-jwt-results-differ
+same  26-jwt-format-whole-response
+same  27-jwt-format-token-edited
+same  28-three-kinds-whole-response
+same  29-farcaster-id-met
+same  30-nft-result-inverted
+        signature        False ES256 does not verify
+        conditionHashes  True  3 recomputed
+        counts           False met 1, not met 2   (not in the vector)
+        freshness        True  read as evidence, no maximum age; the oldest block is 2638477 s old
+        expiry           False expiresAt 2026-11-30T11:35:33.493Z
+        pq               False refuted: ML-DSA-65 does not verify
+        jwt              False the token of another attestation: results differs
+
+30 vectors, 30 the same as expected, 0 not; 152 verdicts and 121 condition hashes compared
+
+same  m01-pqjwt-signature-edited                 from 17
+same  m02-jwt-has-one-claim-more                 from 17
+same  m03-jwt-has-one-claim-less                 from 17
+same  m04-true-is-not-1                          from 17
+same  m05-pqjwt-under-the-trust-kid              from 17
+same  m06-pqsig-without-its-kid                  from 12
+same  m07-a-count-edited                         from 01
+same  m08-one-count-only                         from 01
+same  m09-no-counts                              from 01
+same  m10-the-tokens-of-another-attestation      from 26
+same  m11-the-pqjwt-beside-edited                from 26
+same  m12-the-end-edited-and-the-token-says-so   from 26
+same  m13-pass-edited                            from 26
+same  m14-the-id-edited                          from 26
+same  m15-the-response-under-the-v1-kid          from 26
+same  m16-ten-minutes-old                        from 01
+same  m17-the-end-moved-by-an-hour               from 01
+same  m18-one-minute-old-for-a-live-decision     from 01
+same  m19-ten-minutes-old-for-a-live-decision    from 01
+same  m20-the-same-hints-written-another-way     from 12
+
+20 cases, 20 read as the text says, 0 not
+
+False expected, 9 of 9: modified message
+False expected, 9 of 9: modified signature - commitment
+False expected, 9 of 9: modified signature - hint
+False expected, 9 of 9: modified signature - z
+True  expected, 9 of 9: valid signature and message - signature should verify successfully
+NIST ACVP, ML-DSA-65, signature verification: 45 ok, 0 NG
+
+noticed by the thirty vectors (19)
+  Check 1   a kid for the other kind of artifact is accepted: 20 21
+  Check 1   no kid: the first key and the v1 scheme: 19
+  Check 1   an unknown kid: the v2 key: 11 23
+  Check 1   the v1 scheme is not known: 13
+  Check 1   the ES256 signature is not checked: 08 09 10 30
+  Check 2   the condition hashes are not checked: 08 10
+  Check 4   the end is not looked at, only whether it was moved: 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 19 20 22 23 26 27 28 29 30
+  Check 4   the end of a token is not looked at: 17 24 25
+  Check 6   the ML-DSA-65 signature is not checked (raw): 14 30
+  Check 6   the claims of pqJwt are not compared: 24 25
+  Check 6   the claims of pqJwt: only jti, exp and pass: 24 25
+  Check 6   a pqKid for the other kind of artifact is accepted: 22
+  Check 6   an unknown kid is refuted, not unverifiable: 19
+  Check 6   the cutoff has no effect: 15 16
+  jwt       the token beside the attestation is not checked: 27 30
+  jwt       the token's signature is not checked: 24 25
+  jwt       results are not compared: 30
+  jwt       the token pair of another attestation is accepted (no binding at all): 30
+  JSON      the canonical form does not sort: 01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24 25 26 27 28 29 30
+not by them, but by more_cases.py (15)
+  Check 2a  the counts are not checked: m07 m08
+  Check 3   a maximum age has no effect: m19
+  Check 4   an expiresAt moved after signing is not seen as moved: m17
+  Check 6   the ML-DSA-65 signature is not checked (pqJwt): m01 m11
+  Check 6   the claims of pqJwt: a member that only it has is not seen: m03
+  Check 6   the claims of pqJwt: a member that only the jwt has is not seen: m02
+  Check 6   true and 1 are the same claim: m04
+  Check 6   a pqJwt under the trust key is accepted: m05
+  Check 6   a pqSig without its pqKid counts as absent: m06
+  jwt       a token under another kid than the response's: m15
+  jwt       jti is not compared with id: m14
+  jwt       pass is not compared: m13
+  jwt       exp is not compared with expiresAt: m12
+  jwt       a refuted pqJwt beside the attestation does not count: m11
+  ML-DSA    an encoding of the hints that is not the only one: m20
+only by NIST's cases (0)
+
+by none of these (8)
+  Check 4   a delegation has the window of 30 minutes too
+  jwt       alg in the token's header is not looked at
+  jwt       a token under the trust kid
+  jwt       the condition hashes inside the token are not checked
+  JSON      a member named twice: the last one counts
+  JSON      a second base64 spelling of the same signature
+  11.3      the counts of a trust profile are not checked
+  ML-DSA    the length of z is not checked

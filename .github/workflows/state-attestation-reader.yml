@@ -1,0 +1,54 @@
+# Our own reader of InsumerAPI's signed results (tools/state_attestation_reader), written from their specification, over
+# the thirty vectors they publish. The vectors come from their repository, pinned by commit and by the sha256 of their
+# list, and are only read: none of their code runs here. NIST's cases for ML-DSA are pinned the same way.
+name: state attestation reader
+
+on:
+  pull_request:
+    paths:
+      - "tools/state_attestation_reader/**"
+      - ".github/workflows/state-attestation-reader.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: state-attestation-reader-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  read:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      VECTORS: c52e9bb38642db713933f96da7882e3fc31dde6b
+      VECTORS_LIST: d02978a0a7d23dad4d96b64083df7302700e6abd1b1f3e285a3e762df1c0ce1d
+      NIST: 3adf0837732eab0f801b387692b2db2166687208
+      NIST_FILE: 4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The vectors at the pinned commit, and NIST's cases
+        run: |
+          git init -q "$RUNNER_TEMP/theirs" && cd "$RUNNER_TEMP/theirs"
+          for i in 1 2 3; do git fetch -q --depth 1 https://github.com/insumerapi/insumer-examples "$VECTORS" && break; sleep 10; done
+          git checkout -q FETCH_HEAD -- vectors
+          cd vectors
+          echo "$VECTORS_LIST  SHA256SUMS" | sha256sum -c
+          sha256sum -c --quiet SHA256SUMS
+          curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/nist.json" \
+            "https://raw.githubusercontent.com/usnistgov/ACVP-Server/$NIST/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json"
+          echo "$NIST_FILE  $RUNNER_TEMP/nist.json" | sha256sum -c
+      - name: Read them, read our own cases, and break the reader in 42 places
+        working-directory: tools/state_attestation_reader
+        run: |
+          set -o pipefail
+          python3 --version
+          { python3 -B run_vectors.py "$RUNNER_TEMP/theirs/vectors" --now 2026-12-31T00:00:00Z; echo
+            python3 -B more_cases.py "$RUNNER_TEMP/theirs/vectors"; echo
+            python3 -B mldsa65_nist.py "$RUNNER_TEMP/nist.json"; echo
+            python3 -B break_it.py "$RUNNER_TEMP/theirs/vectors" "$RUNNER_TEMP/nist.json"; } | tee "$RUNNER_TEMP/out.txt"
+          diff RESULT.txt "$RUNNER_TEMP/out.txt"
