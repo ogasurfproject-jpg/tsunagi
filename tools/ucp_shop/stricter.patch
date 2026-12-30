@@ -1,0 +1,242 @@
+diff --git a/shopping/cart/cart_test.py b/shopping/cart/cart_test.py
+index 427bfe2..3b1e56a 100644
+--- a/shopping/cart/cart_test.py
++++ b/shopping/cart/cart_test.py
+@@ -442,22 +442,28 @@ class CartTest(ShoppingIntegrationTestBase):
+           skip_reason(CAPABILITY, f"{_DISCOUNT} extending {capability}")
+         )
+     code = self.fixture_ctx.get_test_discount_code()
+-    cart = self.create_cart(discounts={"codes": [code]})
+-    if not _discount_applied(cart, code):
++    # "any discount codes that were applied": with a second code declared,
++    # every one of the cart's applied codes is looked for.
++    second = self.fixture_ctx.get_test_discount_code_2()
++    cart = self.create_cart(discounts={"codes": [c for c in (code, second) if c]})
++    applied = [c for c in (code, second) if c and _discount_applied(cart, c)]
++    if not applied:
+       self.skip_not_exercised(
+         f"the server did not apply discount code {code!r} to the cart, so "
+         f"no applied code could carry forward: {cart.get('discounts')!r}"
+       )
+ 
+     checkout = self.convert_cart(cart["id"])
+-    self.assertTrue(
+-      _names_code(checkout, code) or _message_names_code(checkout, code),
+-      f"discount code {code!r} applied to the cart is absent from the "
+-      "checkout it converted into: not in discounts.codes, not applied, and "
+-      "no messages[] entry rejects it (discount.md: businesses MUST carry "
+-      "forward codes applied to the cart); checkout discounts: "
+-      f"{checkout.get('discounts')!r}, messages: {checkout.get('messages')!r}",
+-    )
++    for code in applied:
++      self.assertTrue(
++        _names_code(checkout, code) or _message_names_code(checkout, code),
++        f"discount code {code!r} applied to the cart is absent from the "
++        "checkout it converted into: not in discounts.codes, not applied, and "
++        "no messages[] entry rejects it (discount.md: businesses MUST carry "
++        "forward codes applied to the cart); checkout discounts: "
++        f"{checkout.get('discounts')!r}, messages: "
++        f"{checkout.get('messages')!r}",
++      )
+ 
+   # ── cart/embedded.md, Discovery: Per-Cart Configuration ─────────────────
+   @spec_assert(
+diff --git a/shopping/checkout/accepted_completion_test.py b/shopping/checkout/accepted_completion_test.py
+index dbecb14..645bdc1 100644
+--- a/shopping/checkout/accepted_completion_test.py
++++ b/shopping/checkout/accepted_completion_test.py
+@@ -81,6 +81,36 @@ def line_quantities(body: Any) -> dict[str, Any]:
+   }
+ 
+ 
++def purchase(body: dict[str, Any]) -> dict[str, Any]:
++  """Return what the buyer agreed to, without messages, links and status."""
++  return {
++    "items": {
++      line["id"]: (line.get("item") or {}).get("id")
++      for line in body.get("line_items") or []
++      if isinstance(line, dict) and line.get("id")
++    },
++    "currency": body.get("currency"),
++    "totals": [
++      (entry.get("type"), entry.get("amount"))
++      for entry in body.get("totals") or []
++      if isinstance(entry, dict)
++    ],
++    "buyer": {
++      key: (body.get("buyer") or {}).get(key)
++      for key in ("email", "first_name", "last_name", "phone_number")
++    },
++    "discount codes": (body.get("discounts") or {}).get("codes") or [],
++    "selected": [
++      (
++        method.get("id"),
++        method.get("selected_destination_id"),
++        [g.get("selected_option_id") for g in method.get("groups") or []],
++      )
++      for method in (body.get("fulfillment") or {}).get("methods") or []
++    ],
++  }
++
++
+ def recoverable_errors(body: Any) -> list[dict[str, Any]]:
+   """Return the error messages with `severity: "recoverable"`."""
+   return [m for m in error_messages(body) if m.get("severity") == "recoverable"]
+@@ -176,6 +206,7 @@ class AcceptedCompletionTest(ShoppingIntegrationTestBase):
+     body = self._complete_in_progress()
+     checkout_id = body["id"]
+     before = line_quantities(body)
++    agreed = purchase(body)
+     if not before:
+       self.skip_not_exercised(
+         "the complete_in_progress checkout lists no line items with an id"
+@@ -259,6 +290,13 @@ class AcceptedCompletionTest(ShoppingIntegrationTestBase):
+       "Update Checkout answered with a different checkout id",
+     )
+     self._assert_unchanged(before, updated, "The Update Checkout response")
++    self.assertEqual(
++      purchase(updated),
++      agreed,
++      "The Update Checkout response differs from the complete_in_progress"
++      " checkout in more than a message. An Update Checkout received during"
++      " complete_in_progress MUST leave the Checkout unchanged.",
++    )
+     if (
+       not recoverable_errors(updated)
+       and updated.get("status") in ("completed", "canceled")
+@@ -285,6 +323,13 @@ class AcceptedCompletionTest(ShoppingIntegrationTestBase):
+     self.assert_response_status(response, 200)
+     read = self.checkout_from(response, "Get Checkout after the update")
+     self._assert_unchanged(before, read, "Get Checkout after the update")
++    self.assertEqual(
++      purchase(read),
++      agreed,
++      "Get Checkout after the update differs from the complete_in_progress"
++      " checkout. An Update Checkout received during complete_in_progress"
++      " MUST leave the Checkout unchanged.",
++    )
+ 
+   def _assert_unchanged(
+     self, before: dict[str, Any], body: dict[str, Any], where: str
+diff --git a/shopping/fulfillment/fulfillment_test.py b/shopping/fulfillment/fulfillment_test.py
+index 45b2efc..1252d67 100644
+--- a/shopping/fulfillment/fulfillment_test.py
++++ b/shopping/fulfillment/fulfillment_test.py
+@@ -497,9 +497,14 @@ class FulfillmentTest(ShoppingIntegrationTestBase):
+ 
+     # Verify the selected destination carries the expected address content
+     method = final_checkout.model_extra["fulfillment"]["methods"][0]
+-    selected_dest = next(
+-      d for d in method["destinations"] if d["id"] == target_id
++    selected = [d for d in method["destinations"] if d["id"] == target_id]
++    self.assertEqual(
++      len(selected),
++      1,
++      "Exactly one destination has the selected id; got"
++      f" {method['destinations']}",
+     )
++    selected_dest = selected[0]
+     self.assertTrue(
+       self._address_matches(selected_dest, target_address),
+       f"Selected destination {selected_dest} does not match {target_address}",
+diff --git a/shopping/fulfillment/structure_test.py b/shopping/fulfillment/structure_test.py
+index f00883b..cddd8a6 100644
+--- a/shopping/fulfillment/structure_test.py
++++ b/shopping/fulfillment/structure_test.py
+@@ -269,7 +269,8 @@ class FulfillmentStructureTest(ShoppingIntegrationTestBase):
+             title.strip(),
+             msg=f"Option {opt.get('id')!r} title must be non-empty: {opt}",
+           )
+-          titles.append(title)
++          # A buyer does not see a difference of case or of spaces.
++          titles.append(_normalize(title))
+         self.assertEqual(
+           len(titles),
+           len(set(titles)),
+diff --git a/shopping/order/webhook_structure_test.py b/shopping/order/webhook_structure_test.py
+index 15d96ba..2a10c02 100644
+--- a/shopping/order/webhook_structure_test.py
++++ b/shopping/order/webhook_structure_test.py
+@@ -79,6 +79,9 @@ _ORDER_REQUIRED = (
+   "totals",
+ )
+ 
++# order_line_item.json "required"
++_LINE_REQUIRED = ("id", "item", "quantity", "totals", "status")
++
+ # order.md "Webhook Signature Verification" Required Headers (lowercase)
+ _SIGNATURE_HEADERS = (
+   "ucp-agent",
+@@ -183,6 +186,21 @@ class WebhookStructureTest(ShoppingIntegrationTestBase):
+       checkout_id,
+       "webhook order entity does not reference the originating checkout",
+     )
++    # A list of ids is not the entity: every line has what the order schema
++    # requires of a line, and the totals are there.
++    bare = {
++      str(line.get("id")): [k for k in _LINE_REQUIRED if line.get(k) is None]
++      for line in payload["line_items"]
++    }
++    bare = {line: keys for line, keys in bare.items() if keys}
++    self.assertFalse(
++      bare,
++      "webhook order entity has line_items without properties the order"
++      f" schema requires: {bare}",
++    )
++    self.assertTrue(
++      payload["totals"], "webhook order entity carries no totals"
++    )
+ 
+   # ── order.md "Order Event Webhook": Standard Webhooks headers ───────────
+   @no_rule(
+diff --git a/shopping/rest/json_bodies_test.py b/shopping/rest/json_bodies_test.py
+index 8dd442a..e9a4807 100644
+--- a/shopping/rest/json_bodies_test.py
++++ b/shopping/rest/json_bodies_test.py
+@@ -75,6 +75,11 @@ _BOTH_SIDES = (
+ )
+ 
+ 
++def _no_constant(name: str) -> None:
++  """Refuse NaN, Infinity and -Infinity (RFC 8259, section 6)."""
++  raise ValueError(f"{name} is not a JSON number")
++
++
+ class RestJsonBodiesTest(ShoppingIntegrationTestBase):
+   """A refusal carries a JSON body, on every REST surface."""
+ 
+@@ -89,17 +94,19 @@ class RestJsonBodiesTest(ShoppingIntegrationTestBase):
+       # business sends rather than obliging it to send one.
+       return
+     try:
+-      parsed: Any = json.loads(raw)
++      # json.loads alone also reads UTF-16, UTF-32 and NaN, and RFC 8259 has
++      # none of them.
++      parsed: Any = json.loads(raw.decode("utf-8"), parse_constant=_no_constant)
+     except ValueError as exc:
+       self.fail(
+-        f"the {surface} refusal body is not valid JSON ({exc}); status "
++        f"the {surface} body is not valid JSON ({exc}); status "
+         f"{response.status_code}, content-type "
+         f"{response.headers.get('content-type')!r}, first 200 bytes "
+         f"{raw[:200]!r}"
+       )
+     self.assertIsNotNone(
+       parsed,
+-      f"the {surface} refusal body parsed to JSON null, which carries no "
++      f"the {surface} body parsed to JSON null, which carries no "
+       "error information",
+     )
+ 
+@@ -126,8 +133,10 @@ class RestJsonBodiesTest(ShoppingIntegrationTestBase):
+     "REQ-SHOPPING-ORDER-0034",  # response bodies MUST be valid JSON
+   )
+   def test_order_refusal_body_is_json(self) -> None:
+-    """A GET for an order that does not exist answers with JSON."""
++    """A GET for an order answers with JSON, whether it exists or not."""
+     self._assert_body_is_json(f"/orders/{_MISSING_ID}", "order")
++    order_id = self.create_completed_order()
++    self._assert_body_is_json(f"/orders/{order_id}", "order")
+ 
+ 
+ if __name__ == "__main__":
