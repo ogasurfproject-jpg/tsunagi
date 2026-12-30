@@ -1,8 +1,8 @@
 TSUNAGI
 Copyright (c) 2026 The HORIZONs Co., Ltd. (The HORIZ音s株式会社) and TSUNAGI contributors
 
-This repository copies test vectors from the projects below into tools/tsunagi/expected/. Their notices follow, as
-their NOTICE files give them, for the parts that pertain to the copied vectors.
+This repository copies test vectors and test files from the projects below, into tools/tsunagi/expected/ unless said
+otherwise. Their notices follow, as their NOTICE files give them, for the parts that pertain to what is copied.
 
 ----
 From agentrust-io/trace-spec (commit e349f18f20b09e18fca9e6c64e2e3b3e5e989e66, Apache-2.0):
@@ -27,3 +27,8 @@ From action-state-group/checkpointed-local-log (commit ed8cd5e0, Apache-2.0): no
 LICENSE-APACHE is kept beside the vectors in tools/tsunagi/expected/cll-ed8cd5e/.
 From the same repository at commit 41f58504 (Apache-2.0): no NOTICE file at that commit either; its LICENSE-APACHE,
 the same bytes, is kept beside the vectors in tools/tsunagi/expected/cll-41f5850/.
+
+----
+From Universal-Commerce-Protocol/conformance (commit 902cc3bc, Apache-2.0, "Copyright 2026 UCP Authors"; no NOTICE file at that
+commit): tools/ucp_shop/fixtures/addresses.csv and payment_instruments.csv, unchanged, and the lines of its tests that
+tools/ucp_shop/stricter.patch quotes and changes. Its LICENSE is kept beside them as tools/ucp_shop/LICENSE-APACHE.

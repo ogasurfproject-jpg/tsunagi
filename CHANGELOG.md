@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/ucp_shop/`: a business for the conformance suite of the Universal Commerce Protocol. 82 of the suite's 178 tests are skipped
+  against its public sample business. Against this one 176 of the 178 run and pass, each in at least one of five settings. Then one
+  rule is left out at a time, 101 in all: the suite notices 86, and 15 wrong businesses pass every test. `stricter.patch` has
+  assertions that catch 12 of the 15.
 - `tools/dvef_reader/blind_0_2_0/`: a blind round for the next rule text of DVEF-001. Its authors published the text, 22 cases with the
   inputs only and the hash of their answers. A reader written from the text gives its answers before theirs are out. 16 of 20 wrong
   readers would pass the 22 cases, so 16 further cases go back to the authors, with the hash of our answers.
