@@ -69,6 +69,10 @@ def body_of(c, default):
     return b
 
 
+READ = {"id", "status", "session", "first", "update", "refused", "issuer", "complete", "expect",
+        "approved", "token", "line_items_hash_input", "pins"}  # these four say in words or again what the others hold
+
+
 def run(case):
     p = M.Processor()
     s = M.Seller(terms_of(case["session"]), p, case["complete"].get("seller_clock_offset_s", 0))
@@ -105,11 +109,21 @@ def run(case):
             assert (s.status == "authentication_required") == (want == "authentication_required"), s.status
     if "update" in case:
         assert s.revision == rev(case["update"]["new_revision"]), s.revision
+    if "refused" in case:                                # a complete that is refused before the one the case looks at
+        c = case["refused"]
+        p.answers = ["declined"] if "decline" in c["result"] else []
+        a = s.complete(c["idempotency_key"], body_of(c, "spt"))
+        want = c["result"].split()
+        assert not p.charges and (a["code"] == "payment_declined" if p.calls and want[0] == "decline" else
+                                  (str(a["http"]), a["code"]) == (want[0], want[1])), a
+    assert not set(case) - READ, "not read: %s" % (set(case) - READ)
     p.answers = []
     if "no authentication_metadata" in issuer:
         p.answers = ["authentication_without_metadata"]
     elif "requires authentication" in issuer or "asks for authentication again" in issuer:
         p.answers = ["authentication_required"]
+    elif "declines" in issuer:
+        p.answers = ["declined"]
     c = case["complete"]
     p.now = when(c.get("at"))
     calls, charges, orders = p.calls, len(p.charges), len(s.orders)

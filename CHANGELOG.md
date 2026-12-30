@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/approved_completion/`, third round. The author took all 12 cases of the second round (58 cases now, `bcb7d4e`) and added to
+  the text that a refused `complete` leaves the session as it was. Our seller kept the update such a call carried and no longer does.
+  3 new cases, `cases_after_58.json`: read as it stands, the new sentence also keeps the hold after a declined payment, and the buyer
+  could not use another card until the first token expires.
 - `tools/approved_completion/`, second round. The author of ACP #343 took the 13 cases of the first round into the proposal's own
   file (45 cases, `48ad608`), and none of the first 34 wrong sellers passes it any more. 13 new ones do, among them a seller that
   loses the answer to the first `complete` of a 3DS flow and one that lets a refused approval use up the token. 12 new cases,
