@@ -407,7 +407,7 @@ def outer():
             b.expect(False, "%s: the probe ran as %s" % (mode, U), "exit %s, %s" % (code, out[-600:].replace("\n", " | ")))
             sh(["sudo", "pkill", "-KILL", "-u", U])
             return
-        r = json.loads(got[-1][8:])
+        r = json.loads(got[-1][len("INNER "):])
         time.sleep(2)
         left = len(sh(["pgrep", "-u", U])[1].split())
         if mode == "setpriv":
