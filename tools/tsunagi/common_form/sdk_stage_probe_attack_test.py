@@ -10,6 +10,7 @@ SETUP the test could not set itself up; it says nothing about the hole
 """
 import inspect
 import io
+import json
 import os
 import re
 import stat
@@ -102,11 +103,65 @@ def test_file_sockets_lists_every_socket_a_client_can_reach():
     os.makedirs(os.path.join(d, "run"))
     open(os.path.join(d, "run", "a.socket-stand-in"), "w").close()
     os.chmod(os.path.join(d, "run"), stat.S_IXUSR | stat.S_IWUSR)        # 0300: can be passed through, not listed
-    count = probe._files_under(os.path.join(d, "run"))
+    count = probe._files_under(os.path.join(d, "run"))[0]
     there = os.path.exists(os.path.join(d, "run", "a.socket-stand-in"))
     os.chmod(os.path.join(d, "run"), stat.S_IRWXU)
     return not missing and (count == -1 or os.getuid() == 0), "listed %d of 3 listening sockets; dropped without a word: %s; (beside: the /run count says %d for a folder that holds a file reachable by name: %s)" % (
         len(got), [m.replace("\n", "\\n") for m in missing], count, there)
+
+
+def _as_nobody(fn):
+    """fn's answer from a child that is not root (root lists and passes through every folder)."""
+    r, w = os.pipe()
+    pid = os.fork()
+    if pid == 0:
+        try:
+            if os.getuid() == 0:
+                try:
+                    os.setgroups([])
+                    os.setgid(65534)
+                    os.setuid(65534)
+                except OSError:          # in a user namespace with one user: still root there, but without its powers
+                    import ctypes
+                    head, none = (ctypes.c_uint32 * 2)(0x20080522, 0), (ctypes.c_uint32 * 6)()
+                    if ctypes.CDLL(None, use_errno=True).capset(head, none):
+                        raise
+            os.write(w, json.dumps(fn()).encode())
+        finally:
+            os._exit(0)
+    os.close(w)
+    with os.fdopen(r, "rb") as f:
+        out = f.read()
+    os.waitpid(pid, 0)
+    return json.loads(out)
+
+
+def test_a_folder_that_is_shut_to_the_user_holds_nothing_for_it():
+    """systemd makes folders of its own under the empty /run of unit b (/run/systemd/incoming, mode 0600, of root): the
+    SDKs' user can neither list them nor pass through. The count said -1 for that and the trial of 2026-12-31 stopped,
+    with nothing in reach. A shut folder of somebody else counts for nothing and is named; one that can be passed
+    through, or that is the user's own and so can be opened up by it, is still -1."""
+    def look():
+        d = tempfile.mkdtemp(prefix="n4-shut-")
+        got = {"root's own folder": probe._files_under("/root")} if os.getuid() else {}
+        for mode in (0o000, 0o300, 0o700):
+            f = os.path.join(d, "m%o" % mode)
+            os.makedirs(f)
+            open(os.path.join(f, "x"), "w").close()
+            os.chmod(f, mode)
+            got["%04o" % mode] = probe._files_under(f)[0]
+            real, os.getuid = os.getuid, lambda: -5              # the same folder, as if it were somebody else's
+            got["%04o of another" % mode] = probe._files_under(f)[0]
+            os.getuid = real
+            os.chmod(f, 0o700)
+            os.remove(os.path.join(f, "x"))
+            os.rmdir(f)
+        os.rmdir(d)
+        return got
+    got = _as_nobody(look)
+    return dict(got, **{"root's own folder": got.get("root's own folder", [0, ["/root"]])}) == {
+                   "root's own folder": [0, ["/root"]], "0000": -1, "0300": -1, "0700": 1,
+                   "0000 of another": 0, "0300 of another": -1, "0700 of another": 1}, got
 
 
 def test_the_probe_measures_every_address_of_the_machine():
@@ -129,6 +184,7 @@ def test_the_probe_measures_every_address_of_the_machine():
 def main():
     for fn in (test_file_sockets_reads_the_usual_forms,
                test_file_sockets_lists_every_socket_a_client_can_reach,
+               test_a_folder_that_is_shut_to_the_user_holds_nothing_for_it,
                test_the_probe_measures_every_address_of_the_machine):
         test(fn)
     print("%d tests: %d NG (hole open), %d ok (closed), %d SETUP" % (len(RESULTS), RESULTS.count("NG"), RESULTS.count("ok"), RESULTS.count("SETUP")))

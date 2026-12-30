@@ -130,10 +130,20 @@ def _any_socket(path):
 
 
 def _files_under(folder):
-    """How many files are there; -1 when some folder cannot be listed."""
+    """(how many files this user finds there, the folders it can neither list nor pass through). The count is -1 when a
+    folder that cannot be listed can be passed through, or could be opened up by this user because it is its own: a file
+    in it can be reached by name, and an unread folder is not an empty one."""
     bad = []
     n = sum(len(f) for _, _, f in os.walk(folder, onerror=bad.append))
-    return -1 if bad else n
+    shut = []
+    for e in bad:
+        try:
+            if e.filename is None or os.access(e.filename, os.X_OK) or os.lstat(e.filename).st_uid == os.getuid():
+                return -1, []
+        except OSError:
+            return -1, []
+        shut.append(e.filename)
+    return n, sorted(shut)
 
 
 def _runs(argv, stdin=b""):
@@ -473,7 +483,8 @@ def outer():
                 b.line("info", "net %s: %s" % (mode, k), "reached" if v else "not reached")
         if mode == "unit-b":
             b.expect(not r["sockets"], "net unit-b: none of the host's sockets that are files", " ".join(r["sockets"]) or "0 of %d" % len(sockets))
-            b.expect(r["run"] == 0, "unit-b: nothing of /run is there", r["run"])
+            n, shut = r["run"]
+            b.expect(n == 0, "unit-b: nothing of /run is there", "%d files%s" % (n, "; shut to it: " + " ".join(shut) if shut else ""))
             b.expect(not r["own"], "net unit-b: a service of the host that listens on every address", " ".join(r["own"]) or "not reached")
         else:
             b.line("info", "net %s: sockets of the host that are files" % mode, " ".join(r["sockets"]) or "none")
