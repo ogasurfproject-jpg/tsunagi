@@ -108,6 +108,13 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(HERE, "run_cases.py"), encoding="utf-8") as f, open(os.path.join(d, "run_cases.py"), "w", encoding="utf-8") as g:
             g.write(f.read())
+        with open(os.path.join(d, "seller.py"), "w", encoding="utf-8") as g:
+            g.write(source)
+        for path in files:                 # a case that the seller itself fails would "catch" everybody
+            r = subprocess.run([sys.executable, "-B", "run_cases.py", path], cwd=d, capture_output=True, text=True)
+            if r.returncode:
+                sys.exit("seller.py itself does not follow %s:\n%s" % (os.path.basename(path), "\n".join(
+                    x for x in r.stdout.splitlines() if x.startswith("NO")) or r.stderr))
         for name, old, new in WRONG + SECOND + THIRD:
             if source.count(old) != 1:
                 sys.exit("seller.py has changed, no single place for: " + name)
