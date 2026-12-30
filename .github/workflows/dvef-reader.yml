@@ -47,6 +47,30 @@ jobs:
           "$RUNNER_TEMP/dvefread" unit real_event_recompute/cases/INC-*.json | tee -a "$RUNNER_TEMP/out.txt"
           diff "$GITHUB_WORKSPACE/tools/dvef_reader/RESULT.txt" "$RUNNER_TEMP/out.txt"
 
+  blind:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    env:
+      COMMIT: 0e09f415fd9b5cdb764db7f40d33ef5faec6e74f
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The rule text and the cases at the pinned commit, and our answers made again
+        working-directory: tools/dvef_reader/blind_0_2_0
+        run: |
+          mkdir "$RUNNER_TEMP/blind"
+          while read -r _ f; do
+            curl -sSfL --retry 5 --retry-all-errors --create-dirs -o "$RUNNER_TEMP/blind/$f" \
+              "https://raw.githubusercontent.com/deanhan2026-lang/anima-dvef-open-recompute/$COMMIT/$f"
+          done < inputs.sha256
+          (cd "$RUNNER_TEMP/blind" && sha256sum -c "$GITHUB_WORKSPACE/tools/dvef_reader/blind_0_2_0/inputs.sha256")
+          go vet .
+          go run . "$RUNNER_TEMP/blind/real_event_recompute/blind_0.2.0/cases.json" | diff SUBMISSION.json -
+          go run . more_cases_inputs.json | sha256sum | grep 78585db2904b4b97470292489bd82d124767c664eb881b7b893628a2fc8c714c
+
   judge:
     runs-on: ubuntu-24.04
     timeout-minutes: 10

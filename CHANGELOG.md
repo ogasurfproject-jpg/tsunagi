@@ -5,6 +5,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/dvef_reader/blind_0_2_0/`: a blind round for the next rule text of DVEF-001. Its authors published the text, 22 cases with the
+  inputs only and the hash of their answers. A reader written from the text gives its answers before theirs are out. 16 of 20 wrong
+  readers would pass the 22 cases, so 16 further cases go back to the authors, with the hash of our answers.
 - `tools/approved_completion/`, third round. The author took all 12 cases of the second round (58 cases now, `bcb7d4e`) and added to
   the text that a refused `complete` leaves the session as it was. Our seller kept the update such a call carried and no longer does.
   3 new cases, `cases_after_58.json`: read as it stands, the new sentence also keeps the hold after a declined payment, and the buyer
