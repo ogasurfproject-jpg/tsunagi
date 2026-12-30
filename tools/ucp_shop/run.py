@@ -2,10 +2,14 @@
 
     python run.py --suite CONFORMANCE_DIR --out OUT base
     python run.py --suite CONFORMANCE_DIR --out OUT wrong [--part 1/6] [--jobs 2] [--only NAME ...]
+    python run.py --out OUT table
 
 base  runs the shop in its five settings and writes base.json: every test with its outcome in each setting.
 wrong runs one shop per entry of breaks.json and writes wrong_<part>.json: which tests failed that pass against the shop as it is.
-A break is let through when no test fails.
+A break is let through when no test fails besides those that fail against the shop as it is.
+table reads the JSON files of both and prints them as Markdown.
+
+Nothing is installed here: CONFORMANCE_DIR is a checkout of Universal-Commerce-Protocol/conformance after `uv sync`.
 """
 import argparse
 import concurrent.futures
@@ -61,18 +65,35 @@ def run(a, slot, setting, wrong, name):
     return outcomes(r.stdout)
 
 
+def table(out):
+    breaks = json.loads((HERE / "breaks.json").read_text())["breaks"]
+    got = {}
+    for f in sorted(out.rglob("wrong_*.json")):
+        got.update(json.loads(f.read_text()))
+    through = [n for n in breaks if n in got and not got[n]["failed"]]
+    print(f"{len(got)} of {len(breaks)} wrong shops were run, {len(through)} were let through.\n")
+    print("| Left out | Rules | Failing tests |\n| --- | --- | --- |")
+    for n in sorted((n for n in breaks if n in got), key=lambda n: (n not in through, n)):
+        failed = [t.split(".")[-1] for t in got[n]["failed"]]
+        print(f"| `{n}`: {breaks[n]['what']} | {', '.join(breaks[n]['rules'])} | {', '.join(failed[:3]) + (f' and {len(failed) - 3} more' if len(failed) > 3 else '') or 'none'} |")
+
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--suite", type=lambda x: pathlib.Path(x).resolve(), required=True)
+    p.add_argument("--suite", type=lambda x: pathlib.Path(x).resolve())
     p.add_argument("--out", type=lambda x: pathlib.Path(x).resolve(), required=True)
     p.add_argument("--cert", default=os.environ.get("SHOP_CERT"))
     p.add_argument("--key", default=os.environ.get("SHOP_KEY"))
-    p.add_argument("--tests", default="common,shopping")
+    p.add_argument("--tests", default="all")
     p.add_argument("--jobs", type=int, default=2)
     p.add_argument("--part", default="1/1")
     p.add_argument("--only", nargs="*")
-    p.add_argument("what", choices=["base", "wrong"])
+    p.add_argument("what", choices=["base", "wrong", "table"])
     a = p.parse_args()
+    if a.what == "table":
+        return table(a.out)
+    if not a.suite or not a.cert or not a.key:
+        p.error("--suite, --cert and --key are needed (or SHOP_CERT and SHOP_KEY)")
     a.out.mkdir(parents=True, exist_ok=True)
     slots = queue.Queue()
     for i in range(a.jobs):

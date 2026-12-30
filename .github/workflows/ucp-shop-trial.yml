@@ -1,6 +1,7 @@
 name: ucp-shop-trial
 
-# A trial on a branch: the public UCP conformance suite against our own test shop. No secret, read-only token.
+# A trial on a branch: the public UCP conformance suite against our own test shop, as it is and with the stricter
+# assertions of tools/ucp_shop/stricter.patch. No secret, read-only token.
 on:
   push:
     branches: ["trial/ucp-shop"]
@@ -14,9 +15,9 @@ jobs:
     timeout-minutes: 60
     strategy:
       fail-fast: false
-      max-parallel: 5
+      max-parallel: 9
       matrix:
-        part: ["base", "1/7", "2/7", "3/7", "4/7", "5/7", "6/7", "7/7"]
+        part: ["base", "base strict", "through strict", "samples", "1/8", "2/8", "3/8", "4/8", "5/8", "6/8", "7/8", "8/8"]
     steps:
       - uses: actions/checkout@v5
         with: { path: here, persist-credentials: false }
@@ -30,23 +31,49 @@ jobs:
           uv sync -q --directory conformance/
           openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout k.pem -out c.pem -subj /CN=localhost -addext "subjectAltName=DNS:localhost" 2>/dev/null
           cat /etc/ssl/certs/ca-certificates.crt c.pem > all.pem
+      - name: Stricter assertions
+        if: contains(matrix.part, 'strict')
+        run: cd conformance && git apply ../here/tools/ucp_shop/stricter.patch && git diff --stat && uv run -q python -c 'import shopping.base as b; print(b.__file__)'
       - name: Run
+        if: matrix.part != 'samples'
         run: |
           export SSL_CERT_FILE=$PWD/all.pem SHOP_CERT=$PWD/c.pem SHOP_KEY=$PWD/k.pem
-          if [ "${{ matrix.part }}" = base ]; then
-            python here/tools/ucp_shop/run.py --suite conformance --out out --jobs 2 base
-          else
-            python here/tools/ucp_shop/run.py --suite conformance --out out --jobs 2 --part ${{ matrix.part }} wrong
-          fi
+          run() { python here/tools/ucp_shop/run.py --suite conformance --out out --jobs 2 "$@"; }
+          case "${{ matrix.part }}" in
+            base*) run base ;;
+            through*) run --only $(python -c "import json;print(*json.load(open('here/tools/ucp_shop/breaks.json'))['passed_the_suite'])") -- wrong ;;
+            *) run --part "${{ matrix.part }}" wrong ;;
+          esac
+      - name: The suite's own offline tests, with the stricter assertions
+        if: matrix.part == 'base strict'
+        run: cd conformance && uv run -q pytest -q tests 2>&1 | tail -15
       - name: Failures of the shop as it is
-        if: always() && matrix.part == 'base'
+        if: always() && startsWith(matrix.part, 'base')
         run: |
-          for n in plain slow draft gated escalate; do echo "##### $n"; awk '/^(FAIL|ERROR): /{p=1} p' out/suite_base_$n.txt | grep -vE '^    |^Traceback' | cut -c1-700 | head -150; tail -5 out/shop_base_$n.log; done
+          for n in plain slow draft gated escalate; do echo "##### $n"; awk '/^(FAIL|ERROR): /{p=1} p' out/suite_base_$n.txt | grep -E "^(FAIL|ERROR|AssertionError)" | cut -c1-300 | head -60; tail -5 out/shop_base_$n.log; done
           echo "##### skipped in plain"; python - <<'P'
           import json; b=json.load(open('out/base.json'))
           for t,(o,r) in sorted(b['plain'].items()):
               if o!='ok': print(o,t,'|',r[:200])
           P
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with: { name: "out-${{ strategy.job-index }}", path: "out/*.json", retention-days: 5 }
+      - uses: actions/checkout@v5
+        if: matrix.part == 'samples'
+        with: { repository: Universal-Commerce-Protocol/samples, ref: 34c6ca8cbb03f42aeb1af40a5ca536580958c04b, path: samples, persist-credentials: false }
+      - uses: actions/checkout@v5
+        if: matrix.part == 'samples'
+        with: { repository: Universal-Commerce-Protocol/python-sdk, ref: 51bf73cec92cfe321a9282b8f49fc8f647068c2e, path: python-sdk, persist-credentials: false }
+      - name: The public sample business, with the suite as published and with the stricter assertions
+        if: matrix.part == 'samples'
+        run: |
+          export SIM=super-secret-sim-key DB=/tmp/ucp_test
+          uv sync -q --directory python-sdk/; uv sync -q --directory samples/rest/python/server/
+          for v in published stricter; do
+            [ $v = published ] || (cd conformance && git apply ../here/tools/ucp_shop/stricter.patch)
+            rm -rf "$DB"; mkdir -p "$DB"
+            uv run -q --directory samples/rest/python/server import_csv.py --products_db_path=$DB/products.db --transactions_db_path=$DB/transactions.db --data_dir=../../../../conformance/shopping/fixtures/flower_shop
+            uv run -q --directory samples/rest/python/server server.py --products_db_path=$DB/products.db --transactions_db_path=$DB/transactions.db --port=8182 --simulation_secret=$SIM > /tmp/server.log 2>&1 &
+            for i in $(seq 1 30); do curl -sf http://localhost:8182/.well-known/ucp > /dev/null && break; sleep 1; done
+            (cd conformance && uv run -q ucp-conformance --server_url=http://localhost:8182 --simulation_secret=$SIM --conformance_input=shopping/fixtures/flower_shop/conformance_input.json --suite=all -v) > /tmp/$v.txt 2>&1 || true
+            pkill -f server.py || true; sleep 2
+            echo "== $v"; grep -E "^(FAIL|ERROR): |^Ran |^OK|^FAILED|^AssertionError" /tmp/$v.txt | cut -c1-300
+          done

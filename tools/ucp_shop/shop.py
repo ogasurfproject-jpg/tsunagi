@@ -61,6 +61,9 @@ def product(pid, title, price, **more):
 
 UNIT = {"m": {"unit": "MTR", "display_text": "m"}, "lb": {"unit": "LBR", "display_text": "lb"}}
 PRODUCTS = {p["id"]: p for p in [
+    product("apron", "Garden Apron", 2700, variants=[("apron_s_green", {"Size": "S", "Color": "Green"}), ("apron_m_green", {"Size": "M", "Color": "Green"}), ("apron_m_blue", {"Size": "M", "Color": "Blue"})]),
+    # 50 m for 25.00 is 0.50 per metre
+    product("garden_cable", "Garden Cable, 50 m", 2500, unit_price={"amount": 50, "currency": "USD", "measure": {**UNIT["m"], "value": 50}, "reference": {**UNIT["m"], "value": 1}}),
     product("bouquet_roses", "Bouquet of Red Roses", 3500, ships_free=True),
     product("pot_ceramic", "Ceramic Pot", 1500),
     product("bouquet_sunflowers", "Sunflower Bundle", 2500),
@@ -73,10 +76,7 @@ PRODUCTS = {p["id"]: p for p in [
     product("nut_wreath", "Wreath with nuts", 2800, disclosures=[("allergens", None)]),
     product("clearance_vase", "Clearance Vase", 1800, disclosures=[("com.example.final_sale", "com.example.final_sale")]),
     product("apples_by_weight", "Apples, sold each, priced by the pound", 120, catch_weight=True),
-    # 50 m for 25.00 is 0.50 per metre
-    product("garden_cable", "Garden Cable, 50 m", 2500, unit_price={"amount": 50, "currency": "USD", "measure": {**UNIT["m"], "value": 50}, "reference": {**UNIT["m"], "value": 1}}),
     product("fireworks", "Garden Fireworks", 3100, action=True),
-    product("apron", "Garden Apron", 2700, variants=[("apron_s_green", {"Size": "S", "Color": "Green"}), ("apron_m_green", {"Size": "M", "Color": "Green"}), ("apron_m_blue", {"Size": "M", "Color": "Blue"})]),
 ]}
 VARIANT_OF = {v: p["id"] for p in PRODUCTS.values() for v, _ in p["variants"] or []}
 CATCH_WEIGHT = {"amount": 240, "currency": "USD", "measure": {**UNIT["lb"], "value": 5, "scale": 1}, "reference": {**UNIT["lb"], "value": 1}}
@@ -721,6 +721,21 @@ def get_order(req, oid):
     return 200, order_out(find("orders", oid)["order"])
 
 
+def change_order(req, oid, sent):
+    """Not in UCP, which has only Get Order: the sample server's own endpoint, used by four tests of the suite."""
+    o = find("orders", oid)["order"]
+    adjustments, events = sent.get("adjustments") or [], (sent.get("fulfillment") or {}).get("events") or []
+    if not isinstance(adjustments, list) or not isinstance(events, list):
+        raise Refusal(422, "invalid_request", "adjustments and events are lists.")
+    for a in adjustments:
+        if not isinstance(a, dict) or not all(isinstance(a.get(k), str) for k in ("id", "type", "occurred_at")) or a.get("status") not in ("pending", "completed", "failed"):
+            raise Refusal(422, "invalid_request", "An adjustment has an id, a type, a time and a status: pending, completed or failed.")
+    o["fulfillment"]["events"] = events
+    if adjustments:
+        o["adjustments"] = adjustments
+    return 200, order_out(o)
+
+
 def ship(req, oid):
     if req.headers.get("simulation-secret") != CONF.secret:
         raise Refusal(403, "forbidden", "Only the shop itself ships.")
@@ -979,7 +994,7 @@ ROUTES = [
     ("POST", r"/checkout-sessions", create_checkout, True), ("GET", r"/checkout-sessions/([^/]+)", get_checkout, False), ("PUT", r"/checkout-sessions/([^/]+)", update_checkout, True),
     ("POST", r"/checkout-sessions/([^/]+)/complete", complete_checkout, True), ("POST", r"/checkout-sessions/([^/]+)/cancel", cancel_checkout, False),
     ("POST", r"/carts", create_cart, True), ("GET", r"/carts/([^/]+)", get_cart, False), ("PUT", r"/carts/([^/]+)", update_cart, True), ("POST", r"/carts/([^/]+)/cancel", cancel_cart, False),
-    ("GET", r"/orders/([^/]+)", get_order, False), ("POST", r"/catalog/search", search, True), ("POST", r"/catalog/lookup", lookup, True), ("POST", r"/catalog/product", get_product, True),
+    ("GET", r"/orders/([^/]+)", get_order, False), ("PUT", r"/orders/([^/]+)", change_order, True), ("POST", r"/catalog/search", search, True), ("POST", r"/catalog/lookup", lookup, True), ("POST", r"/catalog/product", get_product, True),
 ]
 TOOLS = {  # name: (function, name of the body argument, takes an id, needs a key)
     "create_checkout": (create_checkout, "checkout", False, False), "get_checkout": (get_checkout, None, True, False), "update_checkout": (update_checkout, "checkout", True, False),
