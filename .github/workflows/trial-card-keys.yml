@@ -1,0 +1,42 @@
+name: trial, the keys of our own signed cards (nothing is written to main)
+
+on:
+  push:
+    branches: [trial/card-keys]
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - run: python3 -I tools/tsunagi/card_keys/card_keys_test.py | tail -1
+      - name: our own cards alone, through the same steps as the weekly run
+        run: |
+          set -euo pipefail
+          T="$RUNNER_TEMP"; K=tools/tsunagi/card_keys/card_keys.py
+          printf '%s\n' https://gate.horizonshield.dev/.well-known/agent-card.json https://mcp.horizonshield.dev/.well-known/agent-card.json https://ledger.horizonshield.dev/.well-known/agent-card.json > "$T/frame"
+          python3 -I tools/tsunagi/common_form/census.py fetch "$T/c" --frame "$T/frame"
+          python3 -I $K look "$T/c" --out "$T/look"
+          f=$(ls "$T"/look/*.json); cat "$f"
+          python3 -I $K accept "$f" --sha256 "$(sha256sum "$f" | cut -d' ' -f1)" --log "$T/log"
+          now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+          for i in 0 1 2; do
+            u=$(sed -n "$((i + 1))p" "$T/frame"); r="$T/c/raw/0000$i"
+            u=$(python3 -I -c 'import json,sys; print(json.load(open(sys.argv[1]))["cards"][int(sys.argv[2])]["url"])' "$T/c/index.json" "$i")
+            if [ -f "$r" ]; then echo "$u"; python3 -I $K check "$r" "$u" --at "$now" --log "$T/log" || true; fi
+          done
+      - name: the OpenTimestamps client stamps a file of that kind
+        run: |
+          set -euo pipefail
+          python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/ots.txt
+          cp "$RUNNER_TEMP"/log/*.json "$RUNNER_TEMP/s.json"; ots stamp -m 1 "$RUNNER_TEMP/s.json"; ls -l "$RUNNER_TEMP"/s.json*
