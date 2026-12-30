@@ -57,4 +57,4 @@ text says less than it means. One is that gate 4 is about actions only.
 
 One point for the next text comes from the 16. A gap does not say which event it is about. In C07 and C16 two gaps are the same in all
 five members. The authors' files add a `link_key`, but it is empty for the scope gap of C15 and for the consequence gaps, so the two
-gaps of C16 stay the same.
+gaps of C16 stay the same. Version 0.2.2 gives every gap an address ([what we found there](../gaps_0_2_2/README.md)).

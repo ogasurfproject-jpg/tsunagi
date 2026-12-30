@@ -1,0 +1,10 @@
+B17-delegation-lineage-break: the digest depends on the side of the delegation gap
+B20-strong-plus-weak-score-strong-only: the digest depends on the side of the delegation gap
+C10-lineage-on-one-side: the digest depends on the side of the delegation gap
+C13-both-weak-kinds: the digest depends on the side of the delegation gap
+38 cases, 19 with gaps. One address for two events: 0, and 0 when the index is the place in the input.
+The digest depends on the side of a delegation gap in 4, and on where the index is counted in 0.
+D01-failed-consequence-before-an-unannounced-action: executions[0] is two events; the digest depends on where the index is counted
+D02-self-report-before-an-action-out-of-scope: the digest depends on where the index is counted
+2 cases, 2 with gaps. One address for two events: 1, and 0 when the index is the place in the input.
+The digest depends on the side of a delegation gap in 0, and on where the index is counted in 2.

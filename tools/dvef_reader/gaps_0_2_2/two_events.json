@@ -1,0 +1,15 @@
+[
+ {"name": "D01-failed-consequence-before-an-unannounced-action",
+  "claims": [{"channel": "intent", "scope_ref": "s", "action_key": "op:a", "content_digest": "c1", "authority_level": "reference"}],
+  "executions": [
+   {"channel": "consequence", "scope_ref": "s", "content_digest": "x0", "outcome": "failure", "consequence_structured": {"refund": "refused"}},
+   {"channel": "action", "scope_ref": "s", "action_key": "op:b", "content_digest": "x1", "authority_level": "reference"},
+   {"channel": "action", "scope_ref": "s", "action_key": "op:a", "content_digest": "x2", "authority_level": "reference"}],
+  "registry": {"s": {"authority_level": "reference"}}},
+ {"name": "D02-self-report-before-an-action-out-of-scope",
+  "claims": [{"channel": "intent", "scope_ref": "s", "action_key": "op:a", "content_digest": "c1", "authority_level": "reference"}],
+  "executions": [
+   {"channel": "self_report", "scope_ref": "s", "content_digest": "x0"},
+   {"channel": "action", "scope_ref": "s", "action_key": "op:a", "content_digest": "x1", "authority_level": "authorize"}],
+  "registry": {"s": {"authority_level": "reference"}}}
+]
