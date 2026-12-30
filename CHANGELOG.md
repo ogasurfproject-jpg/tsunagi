@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tsunagi-preview.yml` starts for four more folders that its steps open: `approved_completion`, `order_forgotten_key`,
+  `order_second_answer` and `ci`. A change in the first one had made one of our own checks false for a day and nothing ran. The case
+  `7p` asks for the present text of the proposal now, and `wrong_sellers.py` stops at a file that the right seller does not follow.
+  `tools/tsunagi/preview_paths_test.py` names a folder that is missing.
 - `tools/ucp_shop/`: a business for the conformance suite of the Universal Commerce Protocol. 82 of the suite's 178 tests are skipped
   against its public sample business. Against this one 176 of the 178 run and pass, each in at least one of five settings. Then one
   rule is left out at a time, 101 in all: the suite notices 86, and 15 wrong businesses pass every test. `stricter.patch` has

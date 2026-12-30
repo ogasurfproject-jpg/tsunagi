@@ -455,7 +455,22 @@ def approved_completion():
     r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True)
     lines = r.stdout.splitlines()
     check("approved completion: the 12 cases catch all 13 wrong sellers of the second round, and the 13 are still there",
-          len(lines) == 48 and all(line.startswith("caught") for line in lines[34:47]), r.stdout + r.stderr)
+          len(lines) == 52 and all(line.startswith("caught") for line in lines[34:47]), r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True)
+    check("approved completion: the seller follows the 3 cases of the third round",
+          r.returncode == 0 and r.stdout.endswith("3 of 3\n"), r.stdout + r.stderr)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True)
+    lines = r.stdout.splitlines()
+    check("approved completion: the 3 cases catch all 4 wrong sellers of the third round",
+          len(lines) == 52 and all(line.startswith("caught") for line in lines[47:51]), r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        one = json.load(open(os.path.join(where, "cases_after_58.json"), encoding="utf-8"))
+        one["cases"][0]["expect"]["code"] = "session_changed"
+        with open(os.path.join(d, "one.json"), "w", encoding="utf-8") as f:
+            json.dump(one, f)
+        r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", os.path.join(d, "one.json")], cwd=where, capture_output=True, text=True)
+    check("approved completion: a case that the right seller fails catches nobody, the tool stops there",
+          r.returncode != 0 and "caught" not in r.stdout and "does not follow one.json" in r.stderr, r.stdout + r.stderr)
 
 
 if __name__ == "__main__":

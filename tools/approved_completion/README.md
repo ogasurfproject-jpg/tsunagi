@@ -44,7 +44,9 @@ The file has 58 cases now. To answer a question of ours the author added a sente
 `complete` that is refused leaves the session as it was, and a session on hold stays on hold. Two things follow.
 
 - Our seller had kept the update that a refused `complete` carried. It does not any more, and has 58 of 58. `7p` of
-  `cases_after_45.json` expects what the text said before that sentence, so the seller has 11 of 12 there.
+  `cases_after_45.json` asked for what the text said before that sentence. It asks for what the text says now, as in the
+  proposal's file. `wrong_sellers.py` stops at a file that `seller.py` itself does not follow: a case that the right seller
+  fails would count as catching every wrong one.
 - Read as it stands the sentence also covers a decline. A buyer whose card is declined after the authentication would then
   be held: another credential is refused while the session is on hold (`7e`), and so is a `complete` without a result (`7g`),
   until the first token expires. `7i` says the opposite for a second challenge. `7x` in `cases_after_58.json` asks for the
