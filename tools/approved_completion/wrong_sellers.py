@@ -1,4 +1,4 @@
-"""Forty-seven sellers, each with one rule of the text left out. Which of them does a file of cases let through?
+"""Fifty-one sellers, each with one rule of the text left out. Which of them does a file of cases let through?
 
     python3 wrong_sellers.py FILE [FILE ...]
 """
@@ -31,13 +31,13 @@ WRONG = [
             self.update(body["update"]); expected = self.revision if expected else None
 '''),
 ('4.4.1 purchase is checked before revision','''        if expected is not None and expected != self.revision:
-            return self._refuse("session_changed", "$.expected_revision", expected, approved, now)
+            return self._refuse("session_changed", "$.expected_revision", expected, approved, now, before)
         if approved is not None and approved != now:
-            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now)
+            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now, before)
 ''','''        if approved is not None and approved != now:
-            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now)
+            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now, before)
         if expected is not None and expected != self.revision:
-            return self._refuse("session_changed", "$.expected_revision", expected, approved, now)
+            return self._refuse("session_changed", "$.expected_revision", expected, approved, now, before)
 '''),
 ('4.4.1 the hash is not compared, only amount and currency','if approved is not None and approved != now:','if approved is not None and (approved["amount"], approved["currency"]) != (now["amount"], now["currency"]):'),
 ('4.4.1 the currency is not compared','if approved is not None and approved != now:','if approved is not None and (approved["amount"], approved["line_items_hash"]) != (now["amount"], now["line_items_hash"]):'),
@@ -68,7 +68,7 @@ WRONG = [
 ('6.9 the refusal record leaves both revisions out','"code": code, "expected_revision": expected, "revision": self.revision,','"code": code,'),
 ('4.4.1 the 409 comes without the current session','        answer["session"] = self.session()\n','        answer["session"] = {"messages": []}\n'),
 ('4.4.1 session_changed says param $.approved_purchase','"session_changed", "$.expected_revision"','"session_changed", "$.approved_purchase"'),
-('4.4.1 the second challenge or decline keeps the hold','        if second:\n            self.hold = None\n            self.status = "ready_for_payment"\n',''),
+('4.4.1 the second challenge or decline keeps the hold','        if second:                         # the issuer has answered, so there is nothing left to hold for (7i)\n            self.hold = None\n            self.status = "ready_for_payment"\n',''),
 ]
 
 # The second round, written after 48ad608 took in the cases for the first.
@@ -88,6 +88,15 @@ SECOND = [
 ('4.4 a complete without a result ends the hold','            if result is None:\n','            if result is None:\n                self.hold, self.status = None, "ready_for_payment"\n'),
 ]
 
+# The third round, after 317c9fc: a refused complete leaves the session as it was.
+KEEP = '        self.terms, self.rev, self.seen, self.hold, self.status = before\n'
+THIRD = [
+('4.4.1 a refused complete keeps the update it carried', KEEP, '        pass\n'),
+('4.4.1 a purchase_changed refusal keeps the update it carried', '        self._as_it_was(before)\n        self.refusals', '        if code == "session_changed":\n            self._as_it_was(before)\n        self.refusals'),
+('4.4.1 a complete refused by the issuer keeps the update it carried', '        self._as_it_was(before)\n        if second:', '        if second:'),
+('4.4.1 a decline after the authentication keeps the hold', '        if second:                         # the', '        if second and said != "declined":  # the'),
+]
+
 
 def main():
     files = [os.path.abspath(f) for f in sys.argv[1:]]
@@ -99,7 +108,7 @@ def main():
     with tempfile.TemporaryDirectory() as d:
         with open(os.path.join(HERE, "run_cases.py"), encoding="utf-8") as f, open(os.path.join(d, "run_cases.py"), "w", encoding="utf-8") as g:
             g.write(f.read())
-        for name, old, new in WRONG + SECOND:
+        for name, old, new in WRONG + SECOND + THIRD:
             if source.count(old) != 1:
                 sys.exit("seller.py has changed, no single place for: " + name)
             text = source.replace(old, new)
@@ -116,7 +125,7 @@ def main():
                     sys.exit(name + "\n" + r.stderr)
             through += not caught
             print("%-9s %s%s" % ("caught" if caught else "PASSES", name, "  (%s)" % ", ".join(caught[:3]) if caught else ""))
-    print("%d wrong sellers, %d pass every case" % (len(WRONG + SECOND), through))
+    print("%d wrong sellers, %d pass every case" % (len(WRONG + SECOND + THIRD), through))
     return 1 if through else 0
 
 

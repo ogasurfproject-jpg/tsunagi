@@ -4,6 +4,8 @@ Written from rfcs/rfc.agentic_checkout.md 4.4, 4.4.1, 6 and 6.9 at f987612,
 before the conformance cases of that change were opened. In memory, no network.
 Two things were wrong at the first run and are marked "first run". A third was found
 when the text changed (48ad608): the end of a mandate was reported as the token having expired.
+Since 317c9fc the text says that a refused `complete` leaves the session as it was. The seller
+kept the update that such a call carried, and no longer does.
 """
 import copy
 import hashlib
@@ -154,6 +156,7 @@ class Seller:
             if credential != self.hold["credential"]:
                 return self._error(400, "invalid_credential", "$.payment_data.instrument.credential")
 
+        before = (self.terms, self.rev, dict(self.seen), self.hold, self.status)
         if body.get("update"):
             self.update(body["update"])
 
@@ -161,11 +164,12 @@ class Seller:
         approved = body.get("approved_purchase")
         now = self.digest()
         if expected is not None and expected != self.revision:
-            return self._refuse("session_changed", "$.expected_revision", expected, approved, now)
+            return self._refuse("session_changed", "$.expected_revision", expected, approved, now, before)
         if approved is not None and approved != now:
-            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now)
+            return self._refuse("purchase_changed", "$.approved_purchase", expected, approved, now, before)
 
         if credential not in self.processor.tokens:
+            self._as_it_was(before)
             return self._error(400, "missing", "$.payment_data")
         second = self.hold is not None
         said = self.processor.charge(credential, now["amount"], now["currency"])
@@ -177,6 +181,7 @@ class Seller:
                                    "approved_purchase": copy.deepcopy(approved)})
             return {"http": 200, "status": "completed", "order": len(self.orders), "revision": self.revision}
         if said == "unavailable":
+            self._as_it_was(before)
             return self._error(503, "processor_unavailable", None)
         if said == "authentication_required" and not second:
             mandate = body.get("mandate_expires_at")
@@ -185,28 +190,35 @@ class Seller:
             self.status = "authentication_required"
             return {"http": 200, "status": "authentication_required", "revision": self.revision,
                     "authentication_metadata": True}
-        if second:
+        self._as_it_was(before)
+        if second:                         # the issuer has answered, so there is nothing left to hold for (7i)
             self.hold = None
             self.status = "ready_for_payment"
         if said in ("token_expired", "token_used"):
             return self._error(400, said, None)
         return self._error(400, "payment_declined", None)  # also a challenge with no metadata, or a second one
 
+    def _as_it_was(self, before):
+        """4.4.1 since 317c9fc: a refused complete keeps none of the updates it carried."""
+        self.terms, self.rev, self.seen, self.hold, self.status = before
+
     def _error(self, http, code, param):
         return {"http": http, "type": "invalid_request", "code": code, "param": param,
                 "status": self.status, "revision": self.revision}
 
-    def _refuse(self, code, param, expected, approved, now):
+    def _refuse(self, code, param, expected, approved, now, before):
+        checked = self.terms               # the session as it would have been
+        self._as_it_was(before)
         self.refusals.append({"approved_purchase": copy.deepcopy(approved), "recomputed": copy.deepcopy(now),
                               "code": code, "expected_revision": expected, "revision": self.revision,
                               "charged": False})
         answer = self._error(409, code, param)
         answer["session"] = self.session()
         if code == "session_changed" and expected in self.seen:
-            before = self.seen[expected]
-            moved = [k for k in sorted(set(before) | set(self.terms)) if before.get(k) != self.terms.get(k)]
-            answer["changes"] = [{"field": k, "from": before.get(k), "to": self.terms.get(k)} for k in moved]
-            if total_of(before) == self.amount():
+            approved_terms = self.seen[expected]
+            moved = [k for k in sorted(set(approved_terms) | set(checked)) if approved_terms.get(k) != checked.get(k)]
+            answer["changes"] = [{"field": k, "from": approved_terms.get(k), "to": checked.get(k)} for k in moved]
+            if total_of(approved_terms) == total_of(checked):
                 answer["session"]["messages"] = [{"resolution": "requires_buyer_review", "param": k} for k in moved]
         return answer
 
