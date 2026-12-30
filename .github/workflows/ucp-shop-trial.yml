@@ -1,0 +1,50 @@
+name: ucp-shop-trial
+
+# A trial on a branch: the public UCP conformance suite against our own test shop. No secret, read-only token.
+on:
+  push:
+    branches: ["trial/ucp-shop"]
+
+permissions:
+  contents: read
+
+env:
+  SIM: super-secret-sim-key
+
+jobs:
+  base:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+        with: { path: here, persist-credentials: false }
+      - uses: actions/checkout@v5
+        with: { repository: Universal-Commerce-Protocol/conformance, ref: 902cc3bcfc33676373af87df2755144e21c2fe87, path: conformance, persist-credentials: false }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Install
+        run: |
+          pip install -q uv==0.8.22 cryptography==46.0.3
+          uv sync -q --directory conformance/
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout k.pem -out c.pem -subj /CN=localhost -addext "subjectAltName=DNS:localhost" 2>/dev/null
+          cat /etc/ssl/certs/ca-certificates.crt c.pem > all.pem
+      - name: The suite against the shop, in five settings
+        continue-on-error: true
+        run: |
+          export SSL_CERT_FILE=$PWD/all.pem
+          one() { # name, release, shop options, suite options
+            sed "s/\"ucp_version\": \"[0-9-]*\"/\"ucp_version\": \"$2\"/" here/tools/ucp_shop/fixtures/conformance_input.json > input.json
+            python here/tools/ucp_shop/shop.py --port 8183 --version $2 --cert c.pem --key k.pem $3 > shop_$1.log 2>&1 &
+            P=$!; sleep 2
+            (cd conformance && time uv run -q ucp-conformance --server_url=https://localhost:8183 --simulation_secret=$SIM --conformance_input=../input.json --fixture_config=../here/tools/ucp_shop/fixtures/test_fixtures.json --test_data_dir=../here/tools/ucp_shop/fixtures --suite=all -v) > out_$1.txt 2>&1 || true
+            kill $P; wait $P 2>/dev/null || true
+            echo "=== $1"; grep -E "^(Ran|OK|FAILED|real)" out_$1.txt
+          }
+          one plain 2026-08-25 ""
+          one slow 2026-08-25 "--slow"
+          one escalate 2026-08-25 "--escalate"
+          one gated 2026-08-25 "--gated"
+          one draft 2026-12-30 ""
+          for n in plain slow escalate gated draft; do echo "##### $n"; grep -aE "\.\.\. (FAIL|ERROR|skipped)" out_$n.txt | cut -c1-330; echo "--- log"; tail -5 shop_$n.log; done
+          echo "##### failures in plain"; awk '/^(FAIL|ERROR): /{p=1} p' out_plain.txt | cut -c1-900 | head -600
+          for n in slow escalate gated draft; do echo "##### failures in $n"; awk '/^(FAIL|ERROR): /{p=1} p' out_$n.txt | cut -c1-600 | head -150; done
