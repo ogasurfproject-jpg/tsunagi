@@ -1,5 +1,5 @@
 # Our own reader of InsumerAPI's signed results (tools/state_attestation_reader), written from their specification, over
-# the thirty vectors they publish. The vectors come from their repository, pinned by commit and by the sha256 of their
+# the thirty vectors and the twenty extra cases they publish. The files come from their repository, pinned by commit and by the sha256 of their
 # list, and are only read: none of their code runs here. NIST's cases for ML-DSA are pinned the same way.
 name: state attestation reader
 
@@ -23,8 +23,8 @@ jobs:
     permissions:
       contents: read
     env:
-      VECTORS: c52e9bb38642db713933f96da7882e3fc31dde6b
-      VECTORS_LIST: d02978a0a7d23dad4d96b64083df7302700e6abd1b1f3e285a3e762df1c0ce1d
+      VECTORS: ae32557db8f4a3c14e4af8785cc8fc8819d73911
+      VECTORS_LIST: 92b3049044ba5a935258d5204b68d1dcb349dd127cd2958c6e424847c12d3a79
       NIST: 3adf0837732eab0f801b387692b2db2166687208
       NIST_FILE: 4854f7925098fab1a5d934ad9d18c7173588257fded326749977630d5fe9173a
     steps:
@@ -42,13 +42,14 @@ jobs:
           curl -sSfL --retry 5 --retry-all-errors -o "$RUNNER_TEMP/nist.json" \
             "https://raw.githubusercontent.com/usnistgov/ACVP-Server/$NIST/gen-val/json-files/ML-DSA-sigVer-FIPS204/internalProjection.json"
           echo "$NIST_FILE  $RUNNER_TEMP/nist.json" | sha256sum -c
-      - name: Read them, read our own cases, and break the reader in 42 places
+      - name: Read them, read our cases and the published ones, and break the reader in 42 places
         working-directory: tools/state_attestation_reader
         run: |
           set -o pipefail
           python3 --version
           { python3 -B run_vectors.py "$RUNNER_TEMP/theirs/vectors" --now 2026-12-31T00:00:00Z; echo
             python3 -B more_cases.py "$RUNNER_TEMP/theirs/vectors"; echo
+            python3 -B published_cases.py "$RUNNER_TEMP/theirs/vectors"; echo
             python3 -B mldsa65_nist.py "$RUNNER_TEMP/nist.json"; echo
             python3 -B break_it.py "$RUNNER_TEMP/theirs/vectors" "$RUNNER_TEMP/nist.json"; } | tee "$RUNNER_TEMP/out.txt"
           diff RESULT.txt "$RUNNER_TEMP/out.txt"
