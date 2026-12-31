@@ -67,6 +67,9 @@ chain.
 
 An answer that is worth less does not spoil one that is worth more.
 
+`settled` says that the payment that was expected happened. When another open order expects the same payment, it does not say which
+of the two was paid. That is the question of [order-one-transfer-v0](../order_one_transfer/SPEC.md).
+
 ## What a pass shows, and what it does not
 
 That the reader, on these cases, keeps to the payment that was expected, reads the amount by the relation that is written down,

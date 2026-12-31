@@ -5,6 +5,11 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `order-one-transfer-v0` (54 cases, refereed by the board with the order corpora): two open orders expect the same
+  payment, and the chain shows one. A payment that fits does not say which order it was for, so the answer is `unknown` until
+  somebody has said whose it is, and a transfer that was kept for one order is not moved by a later claim. The question is
+  fed8eb-arch's, on `aaif/wg-agentic-commerce#17`. 35 plausible wrong readers are each caught. The spec of
+  `order-open-payment-v0` says now what its `settled` leaves open. None of its cases or answers changes.
 - New corpus `order-open-payment-v0` (60 cases, refereed by the board with the order corpora): a payment went out and nobody
   answered. It asks as cases the three points minia2auk made on `aaif/wg-agentic-commerce#17`: the note carries the digest of the
   expected payment and not of the whole order, `exact` or `minimum` is written down, and an empty answer from the chain is absence

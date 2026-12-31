@@ -95,6 +95,7 @@ def main():
     second_ticket(lc)
     one_night(lc)
     open_payment(lc)
+    one_transfer(lc)
     approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
@@ -458,6 +459,42 @@ def open_payment(lc):
         e = s["per_vector"][list(change)[0]]
         ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
         check("open payment: " + what, ok, s)
+
+
+def one_transfer(lc):
+    """order-one-transfer-v0, two open orders that expect the same payment when the chain shows one (tools/order_one_transfer)."""
+    name, total, where = "order-one-transfer-v0", 54, os.path.join(ROOT, "tools", "order_one_transfer")
+    cases, batch = lc.load(name)
+    check("one transfer: the corpus loads with 54 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("one transfer: the corpus's own self-test passes (tools/order_one_transfer/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("one transfer: the %s reader reproduces 54 of 54" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    open_, memo, twice = "OT-03-found-while-looking-for-A", "OT-07-memo-names-A-ask-A", "OT-40-paid-twice"
+    s = lc.score(name, cases, dict(cases), total)
+    check("one transfer: right answers score 54 of 54, and a cell reads state/because/by/extra",
+          s["reproduced"] == total and s["per_vector"][twice]["result"] == "settled/said_so/token-transfer chain-a tx-1 0/1"
+          and s["per_vector"][open_]["result"] == "unknown/nobody_said_which/null/0")
+    for what, change, why in (
+            ("taking a payment that fits is a miss", {open_: dict(cases[memo])}, None),
+            ("the right state for another reason is a miss", {memo: dict(cases[memo], because="kept")}, None),
+            ("another transfer than the one that paid is a miss", {twice: dict(cases[twice], by="token-transfer chain-a tx-2 0")}, None),
+            ("a second payment that is not mentioned is a miss", {twice: dict(cases[twice], extra=0)}, None),
+            ("an extra that is a text is a miss", {twice: dict(cases[twice], extra="1")}, "extra is not a whole number or null"),
+            ("an answer without the transfer is a miss",
+             {memo: {k: v for k, v in cases[memo].items() if k != "by"}}, "not {state, because, by, extra}"),
+            ("not_settled is no word here", {open_: dict(cases[open_], state="not_settled")}, "state is not one of settled, unknown")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
+        check("one transfer: " + what, ok, s)
 
 
 LET_THROUGH = (
