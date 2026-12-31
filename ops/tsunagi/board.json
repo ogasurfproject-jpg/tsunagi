@@ -1,6 +1,6 @@
 {
-  "board_core_sha256": "15e90576fee179db6b39d7276cebcb86c96f24e0665af7fa0d7e4e7e169455a6",
-  "board_sha256": "789e806c8dab44f5391d2b650a255ea618a31d792eaff981e6cfa62aed587318",
+  "board_core_sha256": "dc39273131c3b8db38875fbdafb68d4733cc6d2d7d70d04ed1a569e0c6b53e2c",
+  "board_sha256": "8178657f1382f4d3f03e030c15697e94f296212065d4851985e0e89eee0df8e7",
   "differential": {
     "agree": 40,
     "bundles": 40,
@@ -61,7 +61,7 @@
     "action-state-group-capsule-emit-task-evidence": {
       "author": "action-state-group",
       "clone_error": null,
-      "commit": "dca99e7c5a36a682d92af2eaac48b9c73fa66338",
+      "commit": "723fe17bacde089b9485b1a28ab8203faab7c49c",
       "id": "action-state-group-capsule-emit-task-evidence",
       "language": "Python",
       "license": "Apache-2.0",
@@ -133,7 +133,7 @@
     "agentrust-trace-tests": {
       "author": "agentrust-io",
       "clone_error": null,
-      "commit": "8053a493671f31ada8b61d13589fa1dbb9531c22",
+      "commit": "dc26935e84caf4719d67fa4b661baf889db1ed81",
       "id": "agentrust-trace-tests",
       "language": "Python",
       "license": "Apache-2.0",
@@ -153,7 +153,7 @@
     "babyblueviper1-approval-v2": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "id": "babyblueviper1-approval-v2",
       "language": "Python",
       "license": "MIT",
@@ -215,7 +215,7 @@
     "babyblueviper1-nenrin-cleanroom": {
       "author": "babyblueviper1",
       "clone_error": null,
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "id": "babyblueviper1-nenrin-cleanroom",
       "language": "Python",
       "license": "MIT",
@@ -247,7 +247,7 @@
     "hs-a2a-task-evidence-canon": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-a2a-task-evidence-canon",
       "language": "Python",
       "license": null,
@@ -257,7 +257,7 @@
     "hs-ai-catalog-trust-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-ai-catalog-trust-js",
       "language": "JavaScript",
       "license": null,
@@ -267,7 +267,7 @@
     "hs-ai-catalog-trust-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-ai-catalog-trust-python",
       "language": "Python",
       "license": null,
@@ -277,7 +277,7 @@
     "hs-canon-key-order-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-canon-key-order-js",
       "language": "JavaScript",
       "license": null,
@@ -287,7 +287,7 @@
     "hs-canon-key-order-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-canon-key-order-python",
       "language": "Python",
       "license": null,
@@ -297,7 +297,7 @@
     "hs-cll-signed-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-cll-signed-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -307,7 +307,7 @@
     "hs-cll-signed-checkpoint-reader-06": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-cll-signed-checkpoint-reader-06",
       "language": "Python",
       "license": null,
@@ -317,7 +317,7 @@
     "hs-erc8404-v4-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-erc8404-v4-reader",
       "language": "Python",
       "license": null,
@@ -327,7 +327,7 @@
     "hs-ledger-trace-pin": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-ledger-trace-pin",
       "language": "JavaScript",
       "license": null,
@@ -337,7 +337,7 @@
     "hs-mhw0-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-mhw0-reader",
       "language": "Python",
       "license": null,
@@ -347,7 +347,7 @@
     "hs-nenrin-go": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-nenrin-go",
       "language": "Go",
       "license": null,
@@ -357,7 +357,7 @@
     "hs-nenrin-pypi": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-nenrin-pypi",
       "language": "Python",
       "license": null,
@@ -367,7 +367,7 @@
     "hs-nenrin-reference": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-nenrin-reference",
       "language": "JavaScript",
       "license": null,
@@ -377,7 +377,7 @@
     "hs-order-forgotten-key-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-forgotten-key-js",
       "language": "JavaScript",
       "license": null,
@@ -387,7 +387,7 @@
     "hs-order-forgotten-key-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-forgotten-key-python",
       "language": "Python",
       "license": null,
@@ -397,7 +397,7 @@
     "hs-order-late-arrival-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-late-arrival-js",
       "language": "JavaScript",
       "license": null,
@@ -407,7 +407,7 @@
     "hs-order-late-arrival-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-late-arrival-python",
       "language": "Python",
       "license": null,
@@ -417,7 +417,7 @@
     "hs-order-lost-ack-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-lost-ack-js",
       "language": "JavaScript",
       "license": null,
@@ -427,7 +427,7 @@
     "hs-order-lost-ack-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-lost-ack-python",
       "language": "Python",
       "license": null,
@@ -437,7 +437,7 @@
     "hs-order-one-night-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-one-night-js",
       "language": "JavaScript",
       "license": null,
@@ -447,8 +447,68 @@
     "hs-order-one-night-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-one-night-python",
+      "language": "Python",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-one-transfer-js": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-one-transfer-js",
+      "language": "JavaScript",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-one-transfer-python": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-one-transfer-python",
+      "language": "Python",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-one-transfer-v1-js": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-one-transfer-v1-js",
+      "language": "JavaScript",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-one-transfer-v1-python": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-one-transfer-v1-python",
+      "language": "Python",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-open-payment-js": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-open-payment-js",
+      "language": "JavaScript",
+      "license": null,
+      "ours": true,
+      "repo": null
+    },
+    "hs-order-open-payment-python": {
+      "author": "ogasurfproject-jpg",
+      "clone_error": null,
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "id": "hs-order-open-payment-python",
       "language": "Python",
       "license": null,
       "ours": true,
@@ -457,7 +517,7 @@
     "hs-order-record-holder-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-record-holder-js",
       "language": "JavaScript",
       "license": null,
@@ -467,7 +527,7 @@
     "hs-order-record-holder-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-record-holder-python",
       "language": "Python",
       "license": null,
@@ -477,7 +537,7 @@
     "hs-order-same-key-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-same-key-js",
       "language": "JavaScript",
       "license": null,
@@ -487,7 +547,7 @@
     "hs-order-same-key-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-same-key-python",
       "language": "Python",
       "license": null,
@@ -497,7 +557,7 @@
     "hs-order-second-answer-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-answer-js",
       "language": "JavaScript",
       "license": null,
@@ -507,7 +567,7 @@
     "hs-order-second-answer-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-answer-python",
       "language": "Python",
       "license": null,
@@ -517,7 +577,7 @@
     "hs-order-second-approval-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-approval-js",
       "language": "JavaScript",
       "license": null,
@@ -527,7 +587,7 @@
     "hs-order-second-approval-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-approval-python",
       "language": "Python",
       "license": null,
@@ -537,7 +597,7 @@
     "hs-order-second-ticket-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-ticket-js",
       "language": "JavaScript",
       "license": null,
@@ -547,7 +607,7 @@
     "hs-order-second-ticket-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-second-ticket-python",
       "language": "Python",
       "license": null,
@@ -557,7 +617,7 @@
     "hs-order-withdrawn-js": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-withdrawn-js",
       "language": "JavaScript",
       "license": null,
@@ -567,7 +627,7 @@
     "hs-order-withdrawn-python": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-order-withdrawn-python",
       "language": "Python",
       "license": null,
@@ -577,7 +637,7 @@
     "hs-rvr-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-rvr-reader",
       "language": "Python",
       "license": null,
@@ -587,7 +647,7 @@
     "hs-settle-v1.10-approval": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-settle-v1.10-approval",
       "language": "Python",
       "license": null,
@@ -597,7 +657,7 @@
     "hs-trace-anchor-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-trace-anchor-reader",
       "language": "Python",
       "license": null,
@@ -607,7 +667,7 @@
     "hs-trace-checkpoint-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-trace-checkpoint-reader",
       "language": "Python",
       "license": null,
@@ -617,7 +677,7 @@
     "hs-trace-policy-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-trace-policy-reader",
       "language": "Python",
       "license": null,
@@ -627,7 +687,7 @@
     "hs-trace-signature-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-trace-signature-reader",
       "language": "Python",
       "license": null,
@@ -637,7 +697,7 @@
     "hs-vr03-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-vr03-reader",
       "language": "Python",
       "license": null,
@@ -647,7 +707,7 @@
     "hs-vr05-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-vr05-reader",
       "language": "Python",
       "license": null,
@@ -657,7 +717,7 @@
     "hs-x402-check-payment-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-x402-check-payment-reader",
       "language": "Python",
       "license": null,
@@ -667,7 +727,7 @@
     "hs-x402-receipt-reader": {
       "author": "ogasurfproject-jpg",
       "clone_error": null,
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "id": "hs-x402-receipt-reader",
       "language": "Python",
       "license": null,
@@ -730,7 +790,7 @@
     "pipavlo82-receiptos-v1-current": {
       "author": "pipavlo82",
       "clone_error": null,
-      "commit": "8a27e45f3578829905310f8ec7be697c83783f17",
+      "commit": "5e3d8de1e859d4ae569e54f4d9efb75c183c2a87",
       "id": "pipavlo82-receiptos-v1-current",
       "language": "Python and JavaScript (Node)",
       "license": "CC0-1.0",
@@ -793,7 +853,7 @@
     "probity-a2a-card-readers": {
       "author": "astrogilda, Probity AI",
       "clone_error": null,
-      "commit": "c8154ba835d2a2994aad7676ecf56f98503a1c10",
+      "commit": "f078668519b5e5c75665fc9f889072f382bed465",
       "id": "probity-a2a-card-readers",
       "language": "Python",
       "license": "Apache-2.0",
@@ -871,17 +931,17 @@
       "url": "https://raw.githubusercontent.com/MattyIceMatrix/vlc-1/dada2c991fe34358cb5022fef08784ca438fc827/adapters/jidec-ledger-chained.json"
     },
     "anchor": {
-      "bitcoin_block": 982235,
+      "bitcoin_block": 982386,
       "bitcoin_header": "ok",
-      "block_hash": "00000000000000000001eeeb4dc65d4fbbe8a33ac4071c8bc4c2262f30ef2aa2",
+      "block_hash": "000000000000000000004b7161b794b4b76d4a44210ce8886af6abacf6b4369b",
       "explorers": [
         "mempool.space",
         "blockstream.info"
       ],
-      "header_time": "2026-12-30T01:46:13Z",
-      "merkle_root": "df549d661bd4d2ca958700248ebda893667d2b303878ed83ddf9e4ff950082c2",
+      "header_time": "2026-12-31T01:54:22Z",
+      "merkle_root": "1d393925e1d54022c07959a34cb8be84b0b4c3bbf388e1112551b84090f66202",
       "proof": "ok",
-      "proof_sha256": "25a89f4d4ce93e62303d99587c71d5c3c691fba7513a7c3aebed7ef68b034372"
+      "proof_sha256": "ba58002751f716fb5461b8af7a852f3946567ee72e0ddecff2cbe3b4e98db760"
     },
     "checker": {
       "author": "Matthew Moore",
@@ -894,16 +954,16 @@
       "version": "1.0.0"
     },
     "checkpoint": {
-      "anchored_at": "2026-12-30T00:30:59.728Z",
-      "bitcoin_block": 982235,
-      "block_time": "2026-12-30 01:46 UTC",
-      "claim_sha256": "56e29f061a73579c08e453e8949e35ae17b6424d7e00e52492db125078dc6ff5",
-      "entry": 615,
+      "anchored_at": "2026-12-31T00:31:24.020Z",
+      "bitcoin_block": 982386,
+      "block_time": "2026-12-31 01:54 UTC",
+      "claim_sha256": "f3229b3f02a33b57854db8acbcc9e11d344083415f91b9814f7f90c559cf141e",
+      "entry": 623,
       "ledger_head": {
         "chain": "jidec-chain-v1",
-        "entry_sha256": "530dca49f4334ffe33981bcec9cb65515dc2a761fd7de196f98828733f92fcf8",
-        "marker_sha256": "2be22a6ef9709c70a837879950a954989d88918f450d7dec53ed04937225313b",
-        "n": 614
+        "entry_sha256": "a19648bf4c904f2064d523e2eb8316646f91b8b4225db0a6d7407adb2c7d7eb9",
+        "marker_sha256": "dd1379a761b2d888d9fefbfac5dbc0afc960142c90a22a310578f49a12b1f736",
+        "n": 622
       },
       "looked_at": 40,
       "ots_status": "confirmed",
@@ -931,29 +991,29 @@
     },
     "controls_ok": true,
     "cut": {
-      "entries": 614,
+      "entries": 622,
       "entry_n_is_the_checkpoint_s": true,
       "marker_is_the_checkpoint_s": true,
-      "marker_sha256": "2be22a6ef9709c70a837879950a954989d88918f450d7dec53ed04937225313b",
-      "sha256": "559478a447bac05fd5c03796e1d3fc31a544362b9a02a848e9102965d21d1032"
+      "marker_sha256": "dd1379a761b2d888d9fefbfac5dbc0afc960142c90a22a310578f49a12b1f736",
+      "sha256": "a6c50e331fb6a2ddeb4b2c007d24839627574f273b5611b7862f136dd88c4f42"
     },
     "earlier": {
-      "agree": 37,
+      "agree": 38,
       "disagree": [],
-      "nights": 37
+      "nights": 38
     },
     "export": {
-      "bytes": 198078,
+      "bytes": 200313,
       "end": {
-        "entry_sha256": "578573a36780cdac5b30499c60c82e6773c61500378584410259b9ae773929e5",
-        "head": "56e0a5a035bc4d06d0f5e135b137de6f7fc7ab0ab0e4bea2b67ab7dc2969e034",
-        "n": 619,
+        "entry_sha256": "f0c275dd20189babf89e51c1b1ab12ff94165fd1f46a5d3710b845b517e572df",
+        "head": "c06a642925fdf37001c45b04b94a722995b7fe5a068037c4ed7ce00c971d2c24",
+        "n": 626,
         "schema": "jidec-head-v1"
       },
-      "entries": 619,
+      "entries": 626,
       "problems": [],
-      "recomputed_head": "56e0a5a035bc4d06d0f5e135b137de6f7fc7ab0ab0e4bea2b67ab7dc2969e034",
-      "sha256": "84c63887b7aa2029ad2c94767ef505d85418f3aa9854e495e660d47015f6f74a",
+      "recomputed_head": "c06a642925fdf37001c45b04b94a722995b7fe5a068037c4ed7ce00c971d2c24",
+      "sha256": "ab00d0d93d5039985c81c958b7b9d3d935aaf4064a48f5ab1e234882334ee58c",
       "url": "https://ledger.horizonshield.dev/ledger/export.jsonl"
     },
     "grade": {
@@ -961,8 +1021,8 @@
       "attested_level": 1,
       "exit": 0,
       "grade": "structural L1, attested L1",
-      "head_compared": "2be22a6ef9709c70a837879950a954989d88918f450d7dec53ed04937225313b",
-      "head_reported": "2be22a6ef9709c70a837879950a954989d88918f450d7dec53ed04937225313b",
+      "head_compared": "dd1379a761b2d888d9fefbfac5dbc0afc960142c90a22a310578f49a12b1f736",
+      "head_reported": "dd1379a761b2d888d9fefbfac5dbc0afc960142c90a22a310578f49a12b1f736",
       "requirements": {
         "VLC-L1-1": {
           "class": "structural",
@@ -1046,7 +1106,7 @@
     "ok": true,
     "reason": null,
     "schema": "hs-tsunagi-ledger-vlc-v1",
-    "seconds": 15.3,
+    "seconds": 14.0,
     "stamped_heads": {
       "agree": 11,
       "confirmed": 11,
@@ -1058,23 +1118,23 @@
       "seen": 11,
       "walked": {
         "complete": true,
-        "from": 619,
+        "from": 626,
         "stopped": null,
-        "to": 580,
+        "to": 587,
         "whole_export": false
       }
     },
     "status": "ran"
   },
-  "measured_at": "2026-12-30T19:01:07Z",
+  "measured_at": "2026-12-31T19:02:20Z",
   "octa_vlc": {
     "absent": {
       "problems": [],
-      "sha256": "612bb2340740fb48d20bd3d450530a1523e0a3997addb8626339dfbccb403d3b"
+      "sha256": "e00eb0b8e187e7140fcca2c1d8eaf90cd20d6b8781899e73b796a2eefe31d8e2"
     },
     "anchors": {
       "problems": [],
-      "sha256": "7040f5e5db33fd2962f541402e9b44b3f38653376d1a7890f4d51f28421556ff"
+      "sha256": "1736742c57c395c80f576ca6b09830edf2b793b7bee30a37b79e058d7bbcf21c"
     },
     "beacon": {
       "journal": {
@@ -1091,11 +1151,11 @@
           "signature_valid": true
         },
         "expected": null,
-        "previous_signature": "b8bb324a52ef2de591eabe1da2021fb9515f813b905847a9c30a5a9a73c09124a90a099c1568d088eadbfe299a67b8790e6012751760dd7dc4eddb7b07f0b4aab0a6bb4f18e40c000a8b60af2e23f5c520004bf98d8788ec11829bb1e0bee283",
+        "previous_signature": "b92fa37b73ddc788ba5ec27d8ea099a51db52df19e6e8c21e0f119daec79706e87f1af1d12e9189c62672146848e65d210264e612cd67958e71ae4a3099d5bf94990efc31aa57140aed8ed770aee010e7c29ed556660609bff35e524ba65e557",
         "previous_signature_from": "the beacon itself",
         "problems": [],
         "relay_answer_sha256": null,
-        "round": 6769070,
+        "round": 6773660,
         "says": "held",
         "unavailable": null,
         "version": "octa.beacon.drand.v2"
@@ -1114,11 +1174,11 @@
           "signature_valid": true
         },
         "expected": null,
-        "previous_signature": "b8bb324a52ef2de591eabe1da2021fb9515f813b905847a9c30a5a9a73c09124a90a099c1568d088eadbfe299a67b8790e6012751760dd7dc4eddb7b07f0b4aab0a6bb4f18e40c000a8b60af2e23f5c520004bf98d8788ec11829bb1e0bee283",
+        "previous_signature": "b92fa37b73ddc788ba5ec27d8ea099a51db52df19e6e8c21e0f119daec79706e87f1af1d12e9189c62672146848e65d210264e612cd67958e71ae4a3099d5bf94990efc31aa57140aed8ed770aee010e7c29ed556660609bff35e524ba65e557",
         "previous_signature_from": "the beacon itself",
         "problems": [],
         "relay_answer_sha256": null,
-        "round": 6769070,
+        "round": 6773660,
         "says": "held",
         "unavailable": null,
         "version": "octa.beacon.drand.v2"
@@ -1126,22 +1186,22 @@
     },
     "beacon_doors": {
       "office": {
-        "journal_round": 6769070,
+        "journal_round": 6773660,
         "same_round": true,
-        "witness_round": 6769070
+        "witness_round": 6773660
       }
     },
-    "day": "2026-12-29",
+    "day": "2026-12-30",
     "doors": {
       "office": {
         "at_witness_minus_journal": {
           "0": 30,
-          "1": 5
+          "1": 2
         },
         "chain": "octa-chain.v2",
         "consistent": true,
         "day_bound_by_chain": true,
-        "decisions": 35,
+        "decisions": 32,
         "decisions_not_witnessed": [],
         "drop": {
           "journal_lost": 0,
@@ -1153,7 +1213,7 @@
         },
         "end_heads_are_the_anchored_heads": true,
         "field_differences": [],
-        "journal_end_hash": "99f1a94e2a6ba1d4977b60671c366b86c9b01d860fc9a8cb6569ff6ee5b7ca7f",
+        "journal_end_hash": "f246df398b781e93946cc60ccc6d9947ab5e90037896181ae025f3953a162364",
         "pairs": {
           "agrees_with_reader": true,
           "claimed_not_witnessed": 0,
@@ -1163,36 +1223,36 @@
           },
           "exit": 0,
           "field_mismatch": 0,
-          "paired": 35,
+          "paired": 32,
           "published": {
             "agrees_with_reader": true,
             "agrees_with_tool": true,
             "fields_differ": [],
             "fields_extra": [],
             "fields_missing": [],
-            "paired": 35,
+            "paired": 32,
             "same_bytes": true,
-            "sha256": "a9459ce49f776e0de1fc2bca747ae536aae89612e48d0942adeba691b764a441",
+            "sha256": "185762283115ed732eb87020166b1fa0ffdc653756353397363d084df1a21f47",
             "verdict": "consistent"
           },
-          "sha256": "a9459ce49f776e0de1fc2bca747ae536aae89612e48d0942adeba691b764a441",
-          "stated": "a9459ce49f776e0de1fc2bca747ae536aae89612e48d0942adeba691b764a441",
+          "sha256": "185762283115ed732eb87020166b1fa0ffdc653756353397363d084df1a21f47",
+          "stated": "185762283115ed732eb87020166b1fa0ffdc653756353397363d084df1a21f47",
           "stated_agrees": true,
           "verdict": "consistent",
           "witnessed_not_claimed": 0
         },
         "problems": [],
         "reconcile_agrees": true,
-        "requests_answered_200": 35,
+        "requests_answered_200": 32,
         "stated": {
           "chain": "octa-chain.v2",
           "claimed_not_witnessed": 0,
-          "decisions": 35,
+          "decisions": 32,
           "result": "consistent",
-          "witnessed_answered_200": 35,
+          "witnessed_answered_200": 32,
           "witnessed_not_claimed": 0
         },
-        "witness_end_hash": "944427e8528aa22ab276e5ef1ac46e8893408e241396f62338d3bc5f3d573831",
+        "witness_end_hash": "3528d2f9bcdbac6e14580232aace0e6cc135210981dcb743294372c5c9c4a5b4",
         "witnessed_naming_no_decision": []
       }
     },
@@ -1201,14 +1261,14 @@
         "both": true,
         "logs": {
           "site-journal": {
-            "checked_at": 1798617129,
-            "line_sha256": "d980a40557c5f06aaa915a04afef1573550418e05987c8b9cc890728fa3fc413",
+            "checked_at": 1798703751,
+            "line_sha256": "d23545e7c187887421eb717eef47511b537142f01ac0ae928bd55dc89075ca77",
             "meaning": "the witness reported no such day at checked_at; not signed by the witness",
             "witness_http": 404
           },
           "site-witness": {
-            "checked_at": 1798617129,
-            "line_sha256": "fae302d8921da7f974486954efdceda43cc51237309150fc55a6e805221ad7a4",
+            "checked_at": 1798703751,
+            "line_sha256": "60bd525715abe4c678db2ad7273ea8e20a7fb150f82524fac95140715687878c",
             "meaning": "the witness reported no such day at checked_at; not signed by the witness",
             "witness_http": 404
           }
@@ -1219,7 +1279,7 @@
       "journal": {
         "adapter": "octa-edge.vlc1-adapter.v3.json",
         "agrees_with_stated": true,
-        "anchored_sha256": "538bcd8b59418a7bf431c188aa2bd4b226004816030c5d523243a844e5825223",
+        "anchored_sha256": "60e33fd06e0b645999f0b022623099826e88c20d8cf425d89048adecfe2d6069",
         "controls": {
           "flip-byte": {
             "attested_level": 0,
@@ -1233,27 +1293,27 @@
           }
         },
         "controls_ok": true,
-        "end_hash": "99f1a94e2a6ba1d4977b60671c366b86c9b01d860fc9a8cb6569ff6ee5b7ca7f",
-        "end_head": "efe193761ab2086e5be0a522a7569fecb6670ac4c45a03b5990118d9c077714e",
-        "export_sha256": "538bcd8b59418a7bf431c188aa2bd4b226004816030c5d523243a844e5825223",
+        "end_hash": "f246df398b781e93946cc60ccc6d9947ab5e90037896181ae025f3953a162364",
+        "end_head": "29851aa88cc3420f0f4d57672d11edb01760fd800aae80ba1876d68ca55e7257",
+        "export_sha256": "60e33fd06e0b645999f0b022623099826e88c20d8cf425d89048adecfe2d6069",
         "grade": {
           "adapter_sha256": "06800ad7dde357e2cf531f77ac7ce9a5d5d6acbcd311edf4e393bf608727f206",
           "attested_level": 5,
           "exit": 0,
           "grade": "structural L4, attested L5",
-          "head_reported": "99f1a94e2a6ba1d4977b60671c366b86c9b01d860fc9a8cb6569ff6ee5b7ca7f",
+          "head_reported": "f246df398b781e93946cc60ccc6d9947ab5e90037896181ae025f3953a162364",
           "structural_level": 4
         },
-        "head": "efe193761ab2086e5be0a522a7569fecb6670ac4c45a03b5990118d9c077714e",
-        "n_checked": 36,
+        "head": "29851aa88cc3420f0f4d57672d11edb01760fd800aae80ba1876d68ca55e7257",
+        "n_checked": 33,
         "problems": [],
-        "records_before_end": 37,
+        "records_before_end": 34,
         "root_kind": "canonical_first_record",
         "stated": {
           "adapter": "octa-edge-vlc1-v3",
           "adapter_sha256": "06800ad7dde357e2cf531f77ac7ce9a5d5d6acbcd311edf4e393bf608727f206",
           "attested_level": 5,
-          "head": "99f1a94e2a6ba1d4977b60671c366b86c9b01d860fc9a8cb6569ff6ee5b7ca7f",
+          "head": "f246df398b781e93946cc60ccc6d9947ab5e90037896181ae025f3953a162364",
           "mutation": null,
           "structural_level": 4
         }
@@ -1261,7 +1321,7 @@
       "witness": {
         "adapter": "octa-edge-witness.vlc1-adapter.v2.json",
         "agrees_with_stated": true,
-        "anchored_sha256": "c135dfdcd7681ad8922bd6258979cf07712d9d5d6063e5fe5088fd872a6f2d83",
+        "anchored_sha256": "5d654483d9004d81982369dfcc5decf6c0b35083c675fda8b23263c5c50e4d4b",
         "controls": {
           "flip-byte": {
             "attested_level": 0,
@@ -1275,27 +1335,27 @@
           }
         },
         "controls_ok": true,
-        "end_hash": "944427e8528aa22ab276e5ef1ac46e8893408e241396f62338d3bc5f3d573831",
-        "end_head": "7da6d814c6698bf158c705ebf2e5fce257b68e8a8968390e6874c7543cdf1897",
-        "export_sha256": "c135dfdcd7681ad8922bd6258979cf07712d9d5d6063e5fe5088fd872a6f2d83",
+        "end_hash": "3528d2f9bcdbac6e14580232aace0e6cc135210981dcb743294372c5c9c4a5b4",
+        "end_head": "9deea4ea5c0b8c120f08a17f34a7e7fa44ad403ca37c757b4305acf322f997c5",
+        "export_sha256": "5d654483d9004d81982369dfcc5decf6c0b35083c675fda8b23263c5c50e4d4b",
         "grade": {
           "adapter_sha256": "eb9aacb864f6448a9ee4f09a3016dc10f9d9ff629fb0da3577d4d7bf7fc5089c",
           "attested_level": 5,
           "exit": 0,
           "grade": "structural L4, attested L5",
-          "head_reported": "944427e8528aa22ab276e5ef1ac46e8893408e241396f62338d3bc5f3d573831",
+          "head_reported": "3528d2f9bcdbac6e14580232aace0e6cc135210981dcb743294372c5c9c4a5b4",
           "structural_level": 4
         },
-        "head": "7da6d814c6698bf158c705ebf2e5fce257b68e8a8968390e6874c7543cdf1897",
-        "n_checked": 36,
+        "head": "9deea4ea5c0b8c120f08a17f34a7e7fa44ad403ca37c757b4305acf322f997c5",
+        "n_checked": 33,
         "problems": [],
-        "records_before_end": 37,
+        "records_before_end": 34,
         "root_kind": "canonical_first_record",
         "stated": {
           "adapter": "octa-edge-witness-vlc1-v2",
           "adapter_sha256": "eb9aacb864f6448a9ee4f09a3016dc10f9d9ff629fb0da3577d4d7bf7fc5089c",
           "attested_level": 5,
-          "head": "944427e8528aa22ab276e5ef1ac46e8893408e241396f62338d3bc5f3d573831",
+          "head": "3528d2f9bcdbac6e14580232aace0e6cc135210981dcb743294372c5c9c4a5b4",
           "mutation": null,
           "structural_level": 4
         }
@@ -1319,7 +1379,7 @@
     },
     "reason": null,
     "schema": "hs-tsunagi-octa-vlc-v1",
-    "seconds": 5.0,
+    "seconds": 6.0,
     "status": "ran"
   },
   "pairs": [
@@ -1830,10 +1890,10 @@
       "what": "the 12 mmr_consistency cases of real MMR proofs over this project's NENRIN ledger and each changed in one place, answered by the TRACE registry's own adapter and by this project's checkpoint reader, and compared by the board; the answer for every case must agree"
     }
   ],
-  "repository_commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+  "repository_commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
   "runs": [
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -1871,7 +1931,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -1941,7 +2001,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -2099,11 +2159,11 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -2157,7 +2217,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -2207,11 +2267,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -2253,11 +2313,11 @@
       "pinned": false,
       "reproduced": 7,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -2455,7 +2515,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned-s28",
       "exit": 0,
       "expected_total": 27,
@@ -2581,7 +2641,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-strict-1",
       "exit": 0,
       "expected_total": 26,
@@ -2703,7 +2763,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -2753,11 +2813,11 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -2883,11 +2943,11 @@
       "pinned": false,
       "reproduced": 28,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -3013,11 +3073,11 @@
       "pinned": false,
       "reproduced": 28,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -3095,11 +3155,11 @@
       "pinned": false,
       "reproduced": 16,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -3133,11 +3193,11 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 12.5,
+      "seconds": 14.4,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -3203,11 +3263,11 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -3365,11 +3425,11 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -3423,7 +3483,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -3477,7 +3537,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -3523,7 +3583,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -3721,7 +3781,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned-s28",
       "exit": 0,
       "expected_total": 27,
@@ -3847,7 +3907,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-strict-1",
       "exit": 0,
       "expected_total": 26,
@@ -3969,7 +4029,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -4023,7 +4083,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4153,7 +4213,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -4283,7 +4343,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -4365,7 +4425,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -4403,7 +4463,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -4469,11 +4529,11 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -4635,7 +4695,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.2-action-presence",
       "exit": 0,
       "expected_total": 9,
@@ -4689,7 +4749,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -4743,7 +4803,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -4789,7 +4849,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned",
       "exit": 0,
       "expected_total": 45,
@@ -4983,11 +5043,11 @@
       "pinned": false,
       "reproduced": 45,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-pinned-s28",
       "exit": 0,
       "expected_total": 27,
@@ -5113,7 +5173,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-conformance-v0-strict-1",
       "exit": 0,
       "expected_total": 26,
@@ -5235,7 +5295,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-interop-v0.4-second-kill",
       "exit": 0,
       "expected_total": 9,
@@ -5289,7 +5349,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -5419,7 +5479,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-bind-v0",
       "exit": 0,
       "expected_total": 28,
@@ -5549,7 +5609,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-span-v0",
       "exit": 0,
       "expected_total": 16,
@@ -5631,7 +5691,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-trace-intake-v0",
       "exit": 0,
       "expected_total": 28,
@@ -6157,7 +6217,7 @@
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "nenrin-interop-v0",
       "exit": 0,
       "expected_total": 5,
@@ -6191,11 +6251,11 @@
       "pinned": false,
       "reproduced": 5,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "nenrin-interop-v0.1",
       "exit": 0,
       "expected_total": 13,
@@ -6261,11 +6321,11 @@
       "pinned": false,
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.4,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "nenrin-interop-v0.2-edge",
       "exit": 0,
       "expected_total": 36,
@@ -6423,11 +6483,11 @@
       "pinned": false,
       "reproduced": 36,
       "scored_by": "board",
-      "seconds": 0.9,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "nenrin-interop-v0.3-survivors",
       "exit": 0,
       "expected_total": 9,
@@ -6481,7 +6541,7 @@
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "nenrin-interop-v0.3-own-proto",
       "exit": 0,
       "expected_total": 7,
@@ -6527,7 +6587,7 @@
       "status": "ran"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -6591,7 +6651,7 @@
       "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
     },
     {
-      "commit": "b691ae3118f6d5834e32c0861005cac2015b303e",
+      "commit": "ada91be9bda11ff89d1faeab247ad269b5a774e4",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -6690,7 +6750,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "musubi-approval-v2",
       "exit": 0,
       "expected_total": 9,
@@ -6749,111 +6809,111 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "implementation",
+      "seconds": 0.2,
+      "status": "ran",
+      "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "musubi-approval-v2",
+      "exit": 0,
+      "expected_total": 9,
+      "implementation": "hs-settle-v1.10-approval",
+      "mode": "rerun",
+      "of": 9,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "v2-action-not-permitted": {
+          "ok": true,
+          "reason": "action_not_permitted_for_approver",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "action_not_permitted_for_approver",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-approver-not-pinned": {
+          "ok": true,
+          "reason": "approver_not_pinned",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "approver_not_pinned",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-bare-action-string": {
+          "ok": true,
+          "reason": "not_an_approver_approval",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "not_an_approver_approval",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-forged-unpinned-key": {
+          "ok": true,
+          "reason": "bad_signature",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "bad_signature",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-malformed-nonce": {
+          "ok": true,
+          "reason": "malformed",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "malformed",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-no-approver-pinned": {
+          "ok": true,
+          "reason": null,
+          "result": "approval_self_asserted",
+          "want": {
+            "reason": null,
+            "result": "approval_self_asserted"
+          }
+        },
+        "v2-replayed-to-other-contract": {
+          "ok": true,
+          "reason": "bad_signature",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "bad_signature",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-tampered-after-signing": {
+          "ok": true,
+          "reason": "bad_signature",
+          "result": "approval_unverified",
+          "want": {
+            "reason": "bad_signature",
+            "result": "approval_unverified"
+          }
+        },
+        "v2-valid-approval": {
+          "ok": true,
+          "reason": null,
+          "result": "approved",
+          "want": {
+            "reason": null,
+            "result": "approved"
+          }
+        }
+      },
+      "pinned": false,
+      "reproduced": 9,
+      "scored_by": "board",
       "seconds": 0.1,
-      "status": "ran",
-      "stdout_sha256": "e3f642d81ab22703d58821a9e9502724e00b1e603ccfa70987445465f7d33b59"
-    },
-    {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
-      "corpus": "musubi-approval-v2",
-      "exit": 0,
-      "expected_total": 9,
-      "implementation": "hs-settle-v1.10-approval",
-      "mode": "rerun",
-      "of": 9,
-      "ours": true,
-      "passed": true,
-      "per_vector": {
-        "v2-action-not-permitted": {
-          "ok": true,
-          "reason": "action_not_permitted_for_approver",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "action_not_permitted_for_approver",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-approver-not-pinned": {
-          "ok": true,
-          "reason": "approver_not_pinned",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "approver_not_pinned",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-bare-action-string": {
-          "ok": true,
-          "reason": "not_an_approver_approval",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "not_an_approver_approval",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-forged-unpinned-key": {
-          "ok": true,
-          "reason": "bad_signature",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "bad_signature",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-malformed-nonce": {
-          "ok": true,
-          "reason": "malformed",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "malformed",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-no-approver-pinned": {
-          "ok": true,
-          "reason": null,
-          "result": "approval_self_asserted",
-          "want": {
-            "reason": null,
-            "result": "approval_self_asserted"
-          }
-        },
-        "v2-replayed-to-other-contract": {
-          "ok": true,
-          "reason": "bad_signature",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "bad_signature",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-tampered-after-signing": {
-          "ok": true,
-          "reason": "bad_signature",
-          "result": "approval_unverified",
-          "want": {
-            "reason": "bad_signature",
-            "result": "approval_unverified"
-          }
-        },
-        "v2-valid-approval": {
-          "ok": true,
-          "reason": null,
-          "result": "approved",
-          "want": {
-            "reason": null,
-            "result": "approved"
-          }
-        }
-      },
-      "pinned": false,
-      "reproduced": 9,
-      "scored_by": "board",
-      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "c8154ba835d2a2994aad7676ecf56f98503a1c10",
+      "commit": "f078668519b5e5c75665fc9f889072f382bed465",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -6924,7 +6984,7 @@
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "c8154ba835d2a2994aad7676ecf56f98503a1c10",
+      "commit": "f078668519b5e5c75665fc9f889072f382bed465",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -6963,7 +7023,7 @@
       "stdout_sha256": "bf88276f294a4815a0a88d888b87a8b744fcae33710dcfef6ce2f6042112c93b"
     },
     {
-      "commit": "c8154ba835d2a2994aad7676ecf56f98503a1c10",
+      "commit": "f078668519b5e5c75665fc9f889072f382bed465",
       "corpus": "a2a-card-sign-v01/s3-unknown-fields (unknown-retain)",
       "exit": 0,
       "expected_total": 13,
@@ -7224,7 +7284,7 @@
       "stdout_sha256": "c20aeb271eb52ccd54b5bea5b1fe107db16d894eda4f50a22d1b332895c498e4"
     },
     {
-      "commit": "c8154ba835d2a2994aad7676ecf56f98503a1c10",
+      "commit": "f078668519b5e5c75665fc9f889072f382bed465",
       "corpus": "a2a-card-sign-v01/s4-dual-name",
       "exit": 0,
       "expected_total": 5,
@@ -7386,9 +7446,9 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "implementation",
-      "seconds": 1.9,
+      "seconds": 2.0,
       "status": "ran",
-      "stdout_sha256": "334a936299bc4b9e372fed631ba727e9c025776e4d85e8cd89b1475257ab4d01"
+      "stdout_sha256": "aa3b08c10d6f5981ebf0d46e1ee770eeab66e44245d950bc97237a8e5c384f79"
     },
     {
       "commit": "b2d1b4b0353fc82be091435103a163f8a95f5344",
@@ -7688,7 +7748,7 @@
       ],
       "reproduced": 13,
       "scored_by": "board",
-      "seconds": 0.6,
+      "seconds": 0.7,
       "status": "ran",
       "stdout_sha256": "f859b85b13e2efde84c934ff7be1e3d708e97f52ad3677fb758f2274b6d89822"
     },
@@ -8384,9 +8444,9 @@
       "pinned": false,
       "reproduced": 11,
       "scored_by": "implementation",
-      "seconds": 2.6,
+      "seconds": 1.7,
       "status": "ran",
-      "stdout_sha256": "34065b4a3bef695078dd80aa259af80fcb26b7e80a824669547890a26d14624b"
+      "stdout_sha256": "a21b9ed1f068d9803ff19e3c1881342d432d6e61695c7bf40c46af94fd944bc9"
     },
     {
       "commit": "9f3bb4063f71c69588cad052c2ace9f11552630f",
@@ -11044,7 +11104,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 3.2,
+      "seconds": 2.6,
       "status": "ran"
     },
     {
@@ -11410,7 +11470,7 @@
         }
       },
       "pinned": true,
-      "report_sha256": "a00f5cc8c4f266a37320573fa47bcf57ae2b3f1a03dee8d507206665623b8e59",
+      "report_sha256": "425a274087fda3d2b2569bf6f417626763e2c3af65da24196376cf3940e7c012",
       "reproduced": 3,
       "scored_by": "board",
       "seconds": 0.1,
@@ -11779,14 +11839,14 @@
         }
       },
       "pinned": true,
-      "report_sha256": "4aa8f8c429baae517de5778de188f1d4958050e38df2adff42ef9a279e41fe79",
+      "report_sha256": "b0a3f63418768585a8901d57b96dd2319d361931060046745418dbf0e8f652b8",
       "reproduced": 3,
       "scored_by": "board",
-      "seconds": 4.7,
+      "seconds": 2.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "erc8404-rvr-canonical-json-v0",
       "exit": 0,
       "expected_total": 38,
@@ -13236,7 +13296,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "erc8404-v4-lab-v0",
       "exit": 0,
       "expected_total": 109,
@@ -13691,7 +13751,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "x402-delivered-resource-v0",
       "exit": 0,
       "expected_total": 12,
@@ -13810,11 +13870,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.8,
+      "seconds": 0.9,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "x402-delivered-resource-v1",
       "exit": 0,
       "expected_total": 14,
@@ -13948,11 +14008,11 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 0.9,
+      "seconds": 1.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-lost-ack-v0",
       "exit": 0,
       "expected_total": 10,
@@ -14010,7 +14070,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-lost-ack-v0",
       "exit": 0,
       "expected_total": 10,
@@ -14068,7 +14128,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-approval-v0",
       "exit": 0,
       "expected_total": 8,
@@ -14114,11 +14174,11 @@
       "pinned": false,
       "reproduced": 8,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-approval-v0",
       "exit": 0,
       "expected_total": 8,
@@ -14164,11 +14224,11 @@
       "pinned": false,
       "reproduced": 8,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-same-key-v0",
       "exit": 0,
       "expected_total": 56,
@@ -14410,7 +14470,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-same-key-v0",
       "exit": 0,
       "expected_total": 56,
@@ -14652,7 +14712,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-forgotten-key-v0",
       "exit": 0,
       "expected_total": 26,
@@ -14774,7 +14834,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-forgotten-key-v0",
       "exit": 0,
       "expected_total": 26,
@@ -14896,7 +14956,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-answer-v0",
       "exit": 0,
       "expected_total": 105,
@@ -15334,7 +15394,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-answer-v0",
       "exit": 0,
       "expected_total": 105,
@@ -15772,7 +15832,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-withdrawn-v0",
       "exit": 0,
       "expected_total": 108,
@@ -16222,7 +16282,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-withdrawn-v0",
       "exit": 0,
       "expected_total": 108,
@@ -16672,7 +16732,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-late-arrival-v0",
       "exit": 0,
       "expected_total": 41,
@@ -16850,11 +16910,11 @@
       "pinned": false,
       "reproduced": 41,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-late-arrival-v0",
       "exit": 0,
       "expected_total": 41,
@@ -17032,11 +17092,11 @@
       "pinned": false,
       "reproduced": 41,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-record-holder-v0",
       "exit": 0,
       "expected_total": 22,
@@ -17142,7 +17202,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-record-holder-v0",
       "exit": 0,
       "expected_total": 22,
@@ -17248,7 +17308,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-ticket-v0",
       "exit": 0,
       "expected_total": 46,
@@ -17450,7 +17510,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-second-ticket-v0",
       "exit": 0,
       "expected_total": 46,
@@ -17652,7 +17712,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-one-night-v0",
       "exit": 0,
       "expected_total": 46,
@@ -17850,11 +17910,11 @@
       "pinned": false,
       "reproduced": 46,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "order-one-night-v0",
       "exit": 0,
       "expected_total": 46,
@@ -18052,11 +18112,1655 @@
       "pinned": false,
       "reproduced": 46,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-open-payment-v0",
+      "exit": 0,
+      "expected_total": 60,
+      "implementation": "hs-order-open-payment-python",
+      "mode": "rerun",
+      "of": 60,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OP-01-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-02-note-changed-later": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-03-price-changed-later": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-04-new-price-was-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-05-new-address-was-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-06-digest-of-the-whole-order": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-07-effect-edited-after-the-digest": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-08-a-remark-inside-the-effect": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-09-relation-not-written": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-10-relation-in-other-words": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-11-minimum-and-more": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-12-exact-and-more": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-13-minimum-and-one-unit-less": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-14-exact-and-one-unit-less": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-15-minimum-with-more-digits": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-16-minimum-with-fewer-digits": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-17-large-amount-one-unit-off": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-18-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-19-amount-with-a-fraction": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-20-amount-of-zero": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-21-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-22-two-halves-of-a-minimum": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-23-another-payer": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-24-another-asset": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-25-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-26-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-27-a-wrong-one-and-the-right-one": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-28-refusal-of-this-attempt": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-29-refusal-alone": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-30-refusal-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-31-refusal-of-another-key": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-32-refusal-of-other-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-33-note-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-34-note-of-another-key": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-35-evidence-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-36-evidence-for-another-digest": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-37-nothing-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-38-nothing-too-early": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-39-nothing-at-the-last-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-40-nothing-in-the-recent-part": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-41-does-not-say-how-far-back": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-42-forgot-the-first-blocks": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-43-searched-from-the-attempt": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-44-nothing-not-final": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-45-no-last-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-46-start-not-written": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-47-nobody-asked": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-48-not-final-yet": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-49-less-is-enough": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-50-more-than-enough": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-51-nobody-signed-for-it": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-52-no-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-53-no-level": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-54-two-servers-disagree": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-55-disagree-the-other-way-round": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-56-first-nothing-then-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-57-not-final-and-too-early": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-58-another-transfer-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-59-other-checkout-says-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-60-refused-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 60,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-open-payment-v0",
+      "exit": 0,
+      "expected_total": 60,
+      "implementation": "hs-order-open-payment-js",
+      "mode": "rerun",
+      "of": 60,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OP-01-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-02-note-changed-later": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-03-price-changed-later": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-04-new-price-was-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-05-new-address-was-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-06-digest-of-the-whole-order": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-07-effect-edited-after-the-digest": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-08-a-remark-inside-the-effect": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-09-relation-not-written": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-10-relation-in-other-words": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-11-minimum-and-more": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-12-exact-and-more": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-13-minimum-and-one-unit-less": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-14-exact-and-one-unit-less": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-15-minimum-with-more-digits": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-16-minimum-with-fewer-digits": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-17-large-amount-one-unit-off": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-18-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-19-amount-with-a-fraction": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-20-amount-of-zero": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-21-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-22-two-halves-of-a-minimum": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-23-another-payer": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-24-another-asset": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-25-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-26-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-27-a-wrong-one-and-the-right-one": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-28-refusal-of-this-attempt": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-29-refusal-alone": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-30-refusal-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-31-refusal-of-another-key": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-32-refusal-of-other-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-33-note-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-34-note-of-another-key": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-35-evidence-of-another-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-36-evidence-for-another-digest": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-37-nothing-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-38-nothing-too-early": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-39-nothing-at-the-last-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-40-nothing-in-the-recent-part": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-41-does-not-say-how-far-back": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-42-forgot-the-first-blocks": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-43-searched-from-the-attempt": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-44-nothing-not-final": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-45-no-last-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-46-start-not-written": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-47-nobody-asked": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-48-not-final-yet": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-49-less-is-enough": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-50-more-than-enough": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-51-nobody-signed-for-it": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-52-no-height": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-53-no-level": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-54-two-servers-disagree": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-55-disagree-the-other-way-round": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-56-first-nothing-then-paid": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-57-not-final-and-too-early": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-58-another-transfer-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-59-other-checkout-says-over": {
+          "ok": true,
+          "reason": null
+        },
+        "OP-60-refused-and-it-is-over": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 60,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-one-transfer-v0",
+      "exit": 0,
+      "expected_total": 54,
+      "implementation": "hs-order-one-transfer-python",
+      "mode": "rerun",
+      "of": 54,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OT-01-fits-both-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-02-fits-both-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-03-found-while-looking-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-04-found-while-looking-for-the-other": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-05-only-one-order-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-06-same-amount-to-the-unit": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-07-memo-names-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-08-memo-names-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-09-memo-names-an-order-not-known-here": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-10-said-twice-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-11-said-twice-differently-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-12-said-twice-differently-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-13-two-others-quarrel": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-14-nobody-behind-the-claim": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-15-a-nameless-claim-does-not-disturb": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-16-said-and-never-seen": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-17-said-of-another-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-18-kept-for-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-19-kept-for-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-20-kept-and-not-looked-up-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-21-kept-and-found-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-22-later-claim-by-B-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-23-later-claim-by-B-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-24-later-memo-agrees": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-25-kept-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-26-kept-for-less-than-expected": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-27-kept-note-without-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-28-two-transfers-in-one-transaction-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-29-two-transfers-in-one-transaction-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-30-the-other-transfer-is-free": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-31-same-tx-on-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-32-same-tx-on-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-33-no-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-34-no-index-and-a-memo": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-35-index-as-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-36-no-transaction-id": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-37-no-index-and-wrong-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-38-seen-twice-and-not-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-39-seen-by-ten": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-40-paid-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-41-paid-twice-second-was-kept": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-42-paid-twice-in-one-transaction": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-43-one-each-after-a-doubt": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-44-the-free-one-is-not-extra": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-45-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-46-memo-and-too-little": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-47-memo-and-another-token": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-48-exactly-and-more-came": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-49-a-very-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-50-nothing-there": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-51-only-the-other-orders-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-52-expected-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-53-the-other-orders-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-54-no-relation": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 54,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-one-transfer-v0",
+      "exit": 0,
+      "expected_total": 54,
+      "implementation": "hs-order-one-transfer-js",
+      "mode": "rerun",
+      "of": 54,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OT-01-fits-both-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-02-fits-both-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-03-found-while-looking-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-04-found-while-looking-for-the-other": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-05-only-one-order-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-06-same-amount-to-the-unit": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-07-memo-names-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-08-memo-names-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-09-memo-names-an-order-not-known-here": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-10-said-twice-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-11-said-twice-differently-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-12-said-twice-differently-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-13-two-others-quarrel": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-14-nobody-behind-the-claim": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-15-a-nameless-claim-does-not-disturb": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-16-said-and-never-seen": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-17-said-of-another-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-18-kept-for-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-19-kept-for-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-20-kept-and-not-looked-up-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-21-kept-and-found-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-22-later-claim-by-B-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-23-later-claim-by-B-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-24-later-memo-agrees": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-25-kept-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-26-kept-for-less-than-expected": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-27-kept-note-without-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-28-two-transfers-in-one-transaction-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-29-two-transfers-in-one-transaction-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-30-the-other-transfer-is-free": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-31-same-tx-on-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-32-same-tx-on-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-33-no-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-34-no-index-and-a-memo": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-35-index-as-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-36-no-transaction-id": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-37-no-index-and-wrong-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-38-seen-twice-and-not-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-39-seen-by-ten": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-40-paid-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-41-paid-twice-second-was-kept": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-42-paid-twice-in-one-transaction": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-43-one-each-after-a-doubt": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-44-the-free-one-is-not-extra": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-45-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-46-memo-and-too-little": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-47-memo-and-another-token": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-48-exactly-and-more-came": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-49-a-very-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-50-nothing-there": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-51-only-the-other-orders-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-52-expected-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-53-the-other-orders-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-54-no-relation": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 54,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-one-transfer-v1",
+      "exit": 0,
+      "expected_total": 78,
+      "implementation": "hs-order-one-transfer-v1-python",
+      "mode": "rerun",
+      "of": 78,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OT-01-fits-both-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-02-fits-both-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-03-found-while-looking-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-04-found-while-looking-for-the-other": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-05-only-one-order-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-06-same-amount-to-the-unit": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-07-memo-names-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-08-memo-names-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-09-memo-names-an-order-not-known-here": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-10-said-twice-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-11-said-twice-differently-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-12-said-twice-differently-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-13-two-others-quarrel": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-14-nobody-behind-the-claim": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-15-a-nameless-claim-does-not-disturb": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-16-said-and-never-seen": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-17-said-of-another-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-18-kept-for-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-19-kept-for-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-20-kept-and-not-looked-up-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-21-kept-and-found-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-22-later-claim-by-B-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-23-later-claim-by-B-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-24-later-memo-agrees": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-25-kept-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-26-kept-for-less-than-expected": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-27-kept-note-without-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-28-two-transfers-in-one-transaction-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-29-two-transfers-in-one-transaction-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-30-the-other-transfer-is-free": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-31-same-tx-on-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-32-same-tx-on-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-33-no-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-34-no-index-and-a-memo": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-35-index-as-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-36-no-transaction-id": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-37-no-index-and-wrong-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-38-seen-twice-and-not-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-39-seen-by-ten": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-40-paid-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-41-paid-twice-second-was-kept": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-42-paid-twice-in-one-transaction": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-43-one-each-after-a-doubt": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-44-the-free-one-is-not-extra": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-45-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-46-memo-and-too-little": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-47-memo-and-another-token": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-48-exactly-and-more-came": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-49-a-very-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-50-nothing-there": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-51-only-the-other-orders-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-52-expected-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-53-the-other-orders-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-54-no-relation": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-55-kept-and-then-the-amount-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-56-kept-asked-about-the-terms-of-then": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-57-it-would-fit-the-new-terms-too": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-58-it-does-not-fit-the-new-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-59-memo-for-the-terms-of-then": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-60-memo-says-old-store-says-new-ask-new": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-61-memo-says-old-store-says-new-ask-old": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-62-kept-under-both-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-63-paid-again-under-the-new-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-64-another-checkout-under-the-same-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-65-the-digest-in-capital-letters": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-66-memo-without-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-67-memo-without-terms-and-one-version-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-68-memo-without-terms-and-the-store-says-them": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-69-memo-without-terms-and-a-note-with-them": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-70-a-note-in-the-form-of-v0": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-71-terms-that-are-an-empty-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-72-no-terms-and-another-order-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-73-no-terms-and-another-order-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-74-spent-and-nobody-knows-on-what": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-75-spent-on-what-and-a-memo-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-76-a-memo-without-a-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-77-a-space-in-the-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-78-a-space-in-the-network": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 78,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
+      "corpus": "order-one-transfer-v1",
+      "exit": 0,
+      "expected_total": 78,
+      "implementation": "hs-order-one-transfer-v1-js",
+      "mode": "rerun",
+      "of": 78,
+      "ours": true,
+      "passed": true,
+      "per_vector": {
+        "OT-01-fits-both-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-02-fits-both-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-03-found-while-looking-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-04-found-while-looking-for-the-other": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-05-only-one-order-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-06-same-amount-to-the-unit": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-07-memo-names-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-08-memo-names-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-09-memo-names-an-order-not-known-here": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-10-said-twice-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-11-said-twice-differently-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-12-said-twice-differently-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-13-two-others-quarrel": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-14-nobody-behind-the-claim": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-15-a-nameless-claim-does-not-disturb": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-16-said-and-never-seen": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-17-said-of-another-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-18-kept-for-A-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-19-kept-for-A-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-20-kept-and-not-looked-up-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-21-kept-and-found-again": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-22-later-claim-by-B-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-23-later-claim-by-B-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-24-later-memo-agrees": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-25-kept-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-26-kept-for-less-than-expected": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-27-kept-note-without-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-28-two-transfers-in-one-transaction-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-29-two-transfers-in-one-transaction-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-30-the-other-transfer-is-free": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-31-same-tx-on-another-network": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-32-same-tx-on-another-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-33-no-index": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-34-no-index-and-a-memo": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-35-index-as-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-36-no-transaction-id": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-37-no-index-and-wrong-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-38-seen-twice-and-not-the-same": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-39-seen-by-ten": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-40-paid-twice": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-41-paid-twice-second-was-kept": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-42-paid-twice-in-one-transaction": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-43-one-each-after-a-doubt": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-44-the-free-one-is-not-extra": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-45-two-halves": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-46-memo-and-too-little": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-47-memo-and-another-token": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-48-exactly-and-more-came": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-49-a-very-large-amount": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-50-nothing-there": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-51-only-the-other-orders-transfer": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-52-expected-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-53-the-other-orders-payment-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-54-no-relation": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-55-kept-and-then-the-amount-changed": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-56-kept-asked-about-the-terms-of-then": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-57-it-would-fit-the-new-terms-too": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-58-it-does-not-fit-the-new-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-59-memo-for-the-terms-of-then": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-60-memo-says-old-store-says-new-ask-new": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-61-memo-says-old-store-says-new-ask-old": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-62-kept-under-both-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-63-paid-again-under-the-new-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-64-another-checkout-under-the-same-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-65-the-digest-in-capital-letters": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-66-memo-without-terms": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-67-memo-without-terms-and-one-version-known": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-68-memo-without-terms-and-the-store-says-them": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-69-memo-without-terms-and-a-note-with-them": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-70-a-note-in-the-form-of-v0": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-71-terms-that-are-an-empty-text": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-72-no-terms-and-another-order-ask-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-73-no-terms-and-another-order-ask-B": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-74-spent-and-nobody-knows-on-what": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-75-spent-on-what-and-a-memo-for-A": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-76-a-memo-without-a-checkout": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-77-a-space-in-the-rail": {
+          "ok": true,
+          "reason": null
+        },
+        "OT-78-a-space-in-the-network": {
+          "ok": true,
+          "reason": null
+        }
+      },
+      "pinned": false,
+      "reproduced": 78,
+      "scored_by": "board",
+      "seconds": 0.0,
+      "status": "ran"
+    },
+    {
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/endorsement",
       "exit": 0,
       "expected_total": 129,
@@ -18590,7 +20294,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/extensions",
       "exit": 0,
       "expected_total": 12,
@@ -18656,7 +20360,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/catalog",
       "exit": 0,
       "expected_total": 12,
@@ -18722,7 +20426,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/endorsement",
       "exit": 0,
       "expected_total": 129,
@@ -19252,11 +20956,11 @@
       "pinned": false,
       "reproduced": 129,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/extensions",
       "exit": 0,
       "expected_total": 12,
@@ -19322,7 +21026,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "ai-catalog-trust-v0/catalog",
       "exit": 0,
       "expected_total": 12,
@@ -19495,7 +21199,7 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 4.1,
+      "seconds": 3.5,
       "status": "ran"
     },
     {
@@ -19621,11 +21325,11 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 4.8,
+      "seconds": 4.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "check-payment-v0",
       "exit": 0,
       "expected_total": 7,
@@ -19699,11 +21403,11 @@
       "pinned": false,
       "reproduced": 7,
       "scored_by": "board",
-      "seconds": 0.3,
+      "seconds": 0.4,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "check-payment-v1",
       "exit": 0,
       "expected_total": 9,
@@ -19877,7 +21581,7 @@
       "pinned": false,
       "reproduced": 9,
       "scored_by": "board",
-      "seconds": 1.1,
+      "seconds": 1.2,
       "status": "ran"
     },
     {
@@ -19955,7 +21659,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "a2a-task-evidence-canon-v0/reference",
       "exit": 0,
       "expected_total": 7,
@@ -20001,7 +21705,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "a2a-task-evidence-canon-v0/rfc8785",
       "exit": 0,
       "expected_total": 7,
@@ -20047,7 +21751,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "a2a-task-evidence-canon-v0/codepoint-ascii-integer",
       "exit": 0,
       "expected_total": 7,
@@ -20093,7 +21797,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "canon-key-order-v0",
       "exit": 0,
       "expected_total": 18,
@@ -20183,7 +21887,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "canon-key-order-v0",
       "exit": 0,
       "expected_total": 18,
@@ -20273,7 +21977,7 @@
       "status": "ran"
     },
     {
-      "commit": "dca99e7c5a36a682d92af2eaac48b9c73fa66338",
+      "commit": "723fe17bacde089b9485b1a28ab8203faab7c49c",
       "corpus": "a2a-task-evidence-canon-v0/rfc8785",
       "exit": 0,
       "expected_total": 7,
@@ -20411,7 +22115,7 @@
       "status": "ran"
     },
     {
-      "commit": "8053a493671f31ada8b61d13589fa1dbb9531c22",
+      "commit": "dc26935e84caf4719d67fa4b661baf889db1ed81",
       "corpus": "trace-anchor-inclusion-v1",
       "exit": 0,
       "expected_total": 27,
@@ -20537,7 +22241,7 @@
       "status": "ran"
     },
     {
-      "commit": "8053a493671f31ada8b61d13589fa1dbb9531c22",
+      "commit": "dc26935e84caf4719d67fa4b661baf889db1ed81",
       "corpus": "trace-canonicalization-v1",
       "exit": 0,
       "expected_total": 4,
@@ -20571,7 +22275,7 @@
       "status": "ran"
     },
     {
-      "commit": "8053a493671f31ada8b61d13589fa1dbb9531c22",
+      "commit": "dc26935e84caf4719d67fa4b661baf889db1ed81",
       "corpus": "trace-policy-resolution-v1",
       "exit": 0,
       "expected_total": 13,
@@ -20763,7 +22467,7 @@
       "pinned": false,
       "reproduced": 27,
       "scored_by": "board",
-      "seconds": 2.1,
+      "seconds": 1.9,
       "status": "ran"
     },
     {
@@ -20845,7 +22549,7 @@
       "pinned": false,
       "reproduced": 16,
       "scored_by": "board",
-      "seconds": 0.9,
+      "seconds": 0.8,
       "status": "ran"
     },
     {
@@ -21073,7 +22777,7 @@
       "pinned": false,
       "reproduced": 14,
       "scored_by": "board",
-      "seconds": 0.8,
+      "seconds": 0.7,
       "status": "ran"
     },
     {
@@ -21139,11 +22843,11 @@
       "pinned": false,
       "reproduced": 12,
       "scored_by": "board",
-      "seconds": 0.7,
+      "seconds": 0.6,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-anchor-inclusion-v1",
       "exit": 0,
       "expected_total": 27,
@@ -21265,11 +22969,11 @@
       "pinned": false,
       "reproduced": 27,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-registry-verifier-v1/batch_inclusion",
       "exit": 0,
       "expected_total": 16,
@@ -21351,7 +23055,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-registry-verifier-v1/producer_signature",
       "exit": 0,
       "expected_total": 4,
@@ -21381,11 +23085,11 @@
       "pinned": false,
       "reproduced": 4,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-canonicalization-v1",
       "exit": 0,
       "expected_total": 4,
@@ -21419,7 +23123,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-registry-verifier-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 3,
@@ -21449,7 +23153,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-registry-verifier-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 2,
@@ -21475,7 +23179,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-registry-verifier-v1/checkpoint_signature",
       "exit": 0,
       "expected_total": 3,
@@ -21505,7 +23209,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-cll-proofs-v1/mmr_inclusion",
       "exit": 0,
       "expected_total": 14,
@@ -21579,7 +23283,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "nenrin-cll-proofs-v1/mmr_consistency",
       "exit": 0,
       "expected_total": 12,
@@ -21645,7 +23349,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "trace-policy-resolution-v1",
       "exit": 0,
       "expected_total": 13,
@@ -21715,7 +23419,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-03-signature-v1",
       "exit": 0,
       "expected_total": 26,
@@ -21837,7 +23541,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-raw",
       "exit": 0,
       "expected_total": 54,
@@ -22071,7 +23775,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-pre03-v1/ed25519-cose",
       "exit": 0,
       "expected_total": 14,
@@ -22145,7 +23849,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-pre03-v1/receipt",
       "exit": 0,
       "expected_total": 90,
@@ -22519,11 +24223,11 @@
       "pinned": false,
       "reproduced": 90,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-pre03-v1/outcome",
       "exit": 0,
       "expected_total": 537,
@@ -24685,11 +26389,11 @@
       "pinned": false,
       "reproduced": 537,
       "scored_by": "board",
-      "seconds": 0.5,
+      "seconds": 0.6,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-03-signature-v2",
       "exit": 0,
       "expected_total": 31,
@@ -24827,11 +26531,11 @@
       "pinned": false,
       "reproduced": 31,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.3,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-06-v1/ed25519-cose",
       "exit": 0,
       "expected_total": 14,
@@ -24905,7 +26609,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-06-v1/receipt",
       "exit": 0,
       "expected_total": 95,
@@ -25299,11 +27003,11 @@
       "pinned": false,
       "reproduced": 95,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-06-v1/outcome",
       "exit": 0,
       "expected_total": 1017,
@@ -29385,11 +31089,11 @@
       "pinned": false,
       "reproduced": 1017,
       "scored_by": "board",
-      "seconds": 1.0,
+      "seconds": 1.3,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "cll-checkpoint-conformance-06-v1/encoding",
       "exit": 0,
       "expected_total": 62,
@@ -29651,11 +31355,11 @@
       "pinned": false,
       "reproduced": 62,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.2,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "mhw-0-b8868ae",
       "exit": 0,
       "expected_total": 10,
@@ -29709,7 +31413,7 @@
       "pinned": false,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 23.7,
+      "seconds": 23.3,
       "status": "ran"
     },
     {
@@ -29767,11 +31471,11 @@
       "pinned": true,
       "reproduced": 10,
       "scored_by": "board",
-      "seconds": 23.3,
+      "seconds": 19.8,
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "verdict-record-03-a867a23",
       "exit": 0,
       "expected_total": 91,
@@ -30155,7 +31859,7 @@
       "pinned": false,
       "reproduced": 90,
       "scored_by": "board",
-      "seconds": 0.0,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -30542,7 +32246,7 @@
       "status": "ran"
     },
     {
-      "commit": "14828c80a91c289d825274fcc3e3855d4f8625de",
+      "commit": "c2eb55801f524906219009c6e4d8ecda2f748a70",
       "corpus": "verdict-record-05-blind-61c4828",
       "exit": 0,
       "expected_total": 72,
@@ -30844,7 +32548,7 @@
       "pinned": false,
       "reproduced": 72,
       "scored_by": "board",
-      "seconds": 0.1,
+      "seconds": 0.0,
       "status": "ran"
     },
     {
@@ -31150,7 +32854,7 @@
       "pinned": true,
       "reproduced": 72,
       "scored_by": "board",
-      "seconds": 0.2,
+      "seconds": 0.1,
       "status": "ran"
     },
     {
@@ -31219,7 +32923,7 @@
       "pinned": true,
       "reproduced": 12,
       "scored_by": "implementation",
-      "seconds": 0.5,
+      "seconds": 0.4,
       "status": "ran",
       "stdout_sha256": "38e02f910f4454f309a26c229d662e3f03676b0270aacbe0855223a900b49f25"
     },
@@ -31482,7 +33186,7 @@
       }
     },
     {
-      "commit": "8a27e45f3578829905310f8ec7be697c83783f17",
+      "commit": "5e3d8de1e859d4ae569e54f4d9efb75c183c2a87",
       "corpus": "nosai-kvrm-receiptos-v1-1691f0d0",
       "exit": 0,
       "expected_total": 3,
@@ -33132,7 +34836,7 @@
       "pinned": false,
       "reproduced": 3,
       "scored_by": "board",
-      "seconds": 2.0,
+      "seconds": 3.4,
       "status": "ran",
       "watch": {
         "run 02 status": "VERIFY_PARTIAL"
@@ -33162,8 +34866,8 @@
       "zambodotdev"
     ],
     "outside_passed": 82,
-    "passed": 183,
-    "refereed_passed": 172,
-    "runs": 184
+    "passed": 189,
+    "refereed_passed": 178,
+    "runs": 190
   }
 }
