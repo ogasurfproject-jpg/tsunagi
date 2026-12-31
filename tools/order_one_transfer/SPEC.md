@@ -8,6 +8,9 @@ fed8eb-arch named this on [aaif/wg-agentic-commerce#17](https://github.com/aaif/
 after [order-open-payment-v0](../order_open_payment/SPEC.md), and posted a fixture of their own there. The cases here are written
 from their description. Their code is not used.
 
+Two points that this version leaves open are closed in [order-one-transfer-v1](../order_one_transfer_v1/SPEC.md): a checkout whose terms
+change after a transfer was kept for it, and an answer that names the transfer in four fields. New readers should start there.
+
 ## Inputs
 
 A case is one JSON object:

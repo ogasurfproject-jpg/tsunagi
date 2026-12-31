@@ -2546,6 +2546,53 @@
       ]
     },
     {
+      "id": "hs-order-one-transfer-v1-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-one-transfer-v1 (tools/order_one_transfer_v1/reader.py): two open orders that expect the same payment when the chain shows one, which of them it paid, and under which terms. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-one-transfer-v1",
+          "cwd": "@hs/tools/order_one_transfer_v1",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 78
+        }
+      ]
+    },
+    {
+      "id": "hs-order-one-transfer-v1-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-one-transfer-v1 (tools/order_one_transfer_v1/reader.mjs): two open orders that expect the same payment when the chain shows one, which of them it paid, and under which terms. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-one-transfer-v1",
+          "cwd": "@hs/tools/order_one_transfer_v1",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 78
+        }
+      ]
+    },
+    {
       "id": "hs-ai-catalog-trust-python",
       "ours": true,
       "author": "ogasurfproject-jpg",

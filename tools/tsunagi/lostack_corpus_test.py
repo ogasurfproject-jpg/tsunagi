@@ -96,6 +96,7 @@ def main():
     one_night(lc)
     open_payment(lc)
     one_transfer(lc)
+    one_transfer_v1(lc)
     approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
@@ -495,6 +496,41 @@ def one_transfer(lc):
         e = s["per_vector"][list(change)[0]]
         ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
         check("one transfer: " + what, ok, s)
+
+
+def one_transfer_v1(lc):
+    """order-one-transfer-v1, the same question when the terms of an order can change (tools/order_one_transfer_v1)."""
+    name, total, where = "order-one-transfer-v1", 78, os.path.join(ROOT, "tools", "order_one_transfer_v1")
+    cases, batch = lc.load(name)
+    check("one transfer v1: the corpus loads with 78 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("one transfer v1: the corpus's own self-test passes (tools/order_one_transfer_v1/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("one transfer v1: the %s reader reproduces 78 of 78" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    spent, space = "OT-57-it-would-fit-the-new-terms-too", "OT-77-a-space-in-the-rail"
+    s = lc.score(name, cases, dict(cases), total)
+    check("one transfer v1: right answers score 78 of 78, and a cell reads all seven fields",
+          s["reproduced"] == total and s["per_vector"][space]["result"] == "settled/said_so/card push/north/tx-1/0/0"
+          and s["per_vector"][spent]["result"] == "unknown/other_terms/null/null/null/null/0")
+    for what, change, why in (
+            ("spending it again on the new terms is a miss",
+             {spent: dict(cases[spent], state="settled", because="kept", rail="token-transfer", network="chain-a", tx="tx-1", index=0)}, None),
+            ("the parts of the transfer cut at another space are a miss", {space: dict(cases[space], rail="card", network="push north")}, None),
+            ("an index that is a text is a miss", {space: dict(cases[space], index="0")}, "index is not a whole number or null"),
+            ("the answer in the form of v0 is a miss",
+             {space: {"state": "settled", "because": "said_so", "by": "card push north tx-1 0", "extra": 0}},
+             "not {state, because, rail, network, tx, index, extra}")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
+        check("one transfer v1: " + what, ok, s)
 
 
 LET_THROUGH = (
