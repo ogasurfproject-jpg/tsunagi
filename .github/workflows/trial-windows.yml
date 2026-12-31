@@ -1,0 +1,46 @@
+name: trial windows
+on:
+  push:
+    branches: [trial/clone-bytes]
+permissions:
+  contents: read
+jobs:
+  every:
+    name: every (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, windows-2025]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - name: bytes
+        shell: bash
+        run: |
+          echo "core.autocrlf here: $(git config --get core.autocrlf || echo not set)"
+          python tools/ci/clone_bytes.py
+          python tools/ci/clone_bytes.py --clone
+          pip install -q cryptography==46.0.3
+      - name: fetch
+        shell: bash
+        run: python -I tools/tsunagi/fetch_hs.py
+      - name: every test
+        shell: bash
+        run: |
+          git ls-files | grep -E "(_test|selftest|/test)[^/]*\.(py|mjs)$" | grep -v "adapters/trace_tests" | tr -d '\r' > list.txt
+          while read -r f; do
+            if [ "${f##*.}" = mjs ]; then c="node"; else c="python -I"; fi
+            s=$SECONDS; timeout 300 $c "$f" > out.txt 2>&1 < /dev/null; rc=$?
+            echo "RC $rc $((SECONDS-s))s $f | $(tail -n 1 out.txt | cut -c1-200)"
+            [ $rc = 0 ] || { echo "--- $f"; tail -n 6 out.txt | cut -c1-300; }
+          done < list.txt
+          exit 0
