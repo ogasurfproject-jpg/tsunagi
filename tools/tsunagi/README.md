@@ -93,7 +93,10 @@ answer (`result`) beside the expected value (`want`).
   (`tools/order_one_night/SPEC.md`; the answer is `{"tell", "because", "each", "customers", "shared"}`). The question is Nathan
   Strickland's too. Since 2026-12-31 also `order-open-payment-v0`, 60 cases of a payment that went out and that nobody answered: is
   the order paid, can the payment still arrive, or does nobody know (`tools/order_open_payment/SPEC.md`; the answer is
-  `{"state", "because", "refusal"}`). It asks as cases the three points that minia2auk made on `aaif/wg-agentic-commerce#17`.
+  `{"state", "because", "refusal"}`). It asks as cases the three points that minia2auk made on `aaif/wg-agentic-commerce#17`. And
+  `order-one-transfer-v0`, 54 cases of two open orders that expect the same payment when the chain shows one: which of them did it
+  pay (`tools/order_one_transfer/SPEC.md`; the answer is `{"state", "because", "by", "extra"}`). The question is fed8eb-arch's, on
+  the same thread.
 - **Refereed by the board, AI Catalog trust manifests** (`"parse": "batch_ai_catalog_referee"`): `ai-catalog-trust-v0`, 153
   cases of when a signed trust manifest counts for a catalog entry, from the AI Catalog specification 0.9 (release candidate for
   1.0, `Agent-Card/ai-catalog` at 579333fa), in three groups: `/endorsement` (129), `/extensions` (12) and `/catalog` (12). The
