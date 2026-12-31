@@ -36,10 +36,11 @@ jobs:
       - name: every test
         shell: bash
         run: |
+          set +e
           git ls-files | grep -E "(_test|selftest|/test)[^/]*\.(py|mjs)$" | grep -v "adapters/trace_tests" | tr -d '\r' > list.txt
           while read -r f; do
             if [ "${f##*.}" = mjs ]; then c="node"; else c="python -I"; fi
-            s=$SECONDS; timeout 300 $c "$f" > out.txt 2>&1 < /dev/null; rc=$?
+            s=$SECONDS; rc=0; timeout 300 $c "$f" > out.txt 2>&1 < /dev/null || rc=$?
             echo "RC $rc $((SECONDS-s))s $f | $(tail -n 1 out.txt | cut -c1-200)"
             [ $rc = 0 ] || { echo "--- $f"; tail -n 6 out.txt | cut -c1-300; }
           done < list.txt
