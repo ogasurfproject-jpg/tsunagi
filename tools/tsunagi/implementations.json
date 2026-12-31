@@ -2452,6 +2452,53 @@
       ]
     },
     {
+      "id": "hs-order-open-payment-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of order-open-payment-v0 (tools/order_open_payment/reader.py): a payment that went out and that nobody answered, and what the chain says about it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-open-payment-v0",
+          "cwd": "@hs/tools/order_open_payment",
+          "cmd": [
+            "python3",
+            "-I",
+            "reader.py",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 60
+        }
+      ]
+    },
+    {
+      "id": "hs-order-open-payment-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of order-open-payment-v0 (tools/order_open_payment/reader.mjs): a payment that went out and that nobody answered, and what the chain says about it. Both readers of this corpus are this project's, so they are not counted as independent of each other or of the corpus; a reader by anyone else is welcome as a row.",
+      "runs": [
+        {
+          "corpus": "order-open-payment-v0",
+          "cwd": "@hs/tools/order_open_payment",
+          "cmd": [
+            "node",
+            "reader.mjs",
+            "--batch",
+            "@in",
+            "@out"
+          ],
+          "parse": "batch_lostack_referee",
+          "total": 60
+        }
+      ]
+    },
+    {
       "id": "hs-ai-catalog-trust-python",
       "ours": true,
       "author": "ogasurfproject-jpg",

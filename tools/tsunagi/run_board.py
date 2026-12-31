@@ -46,7 +46,8 @@ that has no order yet and gets one later (tools/order_late_arrival/SPEC.md), ans
 2026-12-29 also order-second-ticket-v0, 46 cases of two tickets that look the same, for whoever has to act on them
 (tools/order_second_ticket/SPEC.md), answered with {batch, because, orders, give_back}. Also order-one-night-v0, 46 cases of a night
 on which every decision was right and the owner may still have to be told (tools/order_one_night/SPEC.md), answered with
-{tell, because, each, customers, shared}.
+{tell, because, each, customers, shared}. Since 2026-12-31 also order-open-payment-v0, 60 cases of a payment that went out and
+that nobody answered (tools/order_open_payment/SPEC.md), answered with {state, because, refusal}.
 
 AI Catalog trust manifests (parse "batch_ai_catalog_referee"): ai-catalog-trust-v0, 153 cases of when a signed trust manifest
 counts for a catalog entry, from the AI Catalog specification 0.9 at 579333fa (tools/ai_catalog_trust/SPEC.md), in three

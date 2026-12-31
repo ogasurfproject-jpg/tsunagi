@@ -5,6 +5,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `order-open-payment-v0` (60 cases, refereed by the board with the order corpora): a payment went out and nobody
+  answered. It asks as cases the three points minia2auk made on `aaif/wg-agentic-commerce#17`: the note carries the digest of the
+  expected payment and not of the whole order, `exact` or `minimum` is written down, and an empty answer from the chain is absence
+  only when the server searched from the attempt to beyond its last height. 41 plausible wrong readers are each caught.
 - `tools/tsunagi/card_keys/`: which keys the host of a signed Agent Card served, week by week. A signature on a card can be checked
   as long as the host serves the key. After that, a card somebody kept cannot be. The weekly card count already fetches those
   keys, so their public parts are now written down with the day, under the SHA-256 of the card's address, and `card_keys.py
