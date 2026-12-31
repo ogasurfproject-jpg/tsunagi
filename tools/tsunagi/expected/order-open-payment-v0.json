@@ -1,0 +1,3510 @@
+{
+ "cases": [
+  {
+   "about": "The connection dropped. The chain shows the payment that was expected.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-01-paid",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The same, and in the meantime the remark and the text of the order were changed. The payment is the same.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas, cut in eight",
+     "note": "ring three times",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-02-note-changed-later",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The store has raised the total since. The attempt is judged by what was expected when it was made.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "27000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-03-price-changed-later",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The store has raised the total, and somebody paid the new total. That is not the payment that was expected.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "27000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "27000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-04-new-price-was-paid",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The store shows another address today, and that address was paid.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-new",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-new",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-05-new-address-was-paid",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The note carries a digest of the whole order and not of the expected payment. Nobody can say from it which payment was meant.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "56a024a5582a7edb251f8fd1a2800d735b21d93b7310ba79f670b7eea44989f9",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-06-digest-of-the-whole-order",
+   "want": {
+    "because": "effect_changed",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Somebody has changed the amount in the attempt. The digest is still the old one.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "00469d39cfc11b3f98c6a073b720e289b9191de2d2eaff30fd9dec3eac4a723d",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "1",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "1",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-07-effect-edited-after-the-digest",
+   "want": {
+    "because": "effect_changed",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The expected payment has a remark in it. A remark is not part of what the chain can show.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "2339f00d2ca2b657a2f7cceef10a660eb33a1b4843d00f2eafecf8d973e16eb8",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "note": "ring twice",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "2339f00d2ca2b657a2f7cceef10a660eb33a1b4843d00f2eafecf8d973e16eb8",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "2339f00d2ca2b657a2f7cceef10a660eb33a1b4843d00f2eafecf8d973e16eb8",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-08-a-remark-inside-the-effect",
+   "want": {
+    "because": "effect_unclear",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nobody wrote down whether the amount is exact or a minimum. The chain shows just that amount, and still the reader would have to guess.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "6822a4875c0b3cea3d649e2e9f80e0960fe08d02e1c2e54d81b2912917ca3632",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer"
+     },
+     "effect_sha256": "6822a4875c0b3cea3d649e2e9f80e0960fe08d02e1c2e54d81b2912917ca3632",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "6822a4875c0b3cea3d649e2e9f80e0960fe08d02e1c2e54d81b2912917ca3632",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-09-relation-not-written",
+   "want": {
+    "because": "effect_unclear",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The relation is written as \"at least\", which is neither of the two words.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "6192b96f3d58ef30cb3f14c603e55024d7f8b716e48db1c9533d34c6e33e07c4",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "at least"
+     },
+     "effect_sha256": "6192b96f3d58ef30cb3f14c603e55024d7f8b716e48db1c9533d34c6e33e07c4",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "6192b96f3d58ef30cb3f14c603e55024d7f8b716e48db1c9533d34c6e33e07c4",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-10-relation-in-other-words",
+   "want": {
+    "because": "effect_unclear",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The amount is a minimum, and the buyer paid more on purpose.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000001",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "minimum"
+     },
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-11-minimum-and-more",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The amount is exact, and one unit more was paid.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000001",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-12-exact-and-more",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The amount is a minimum, and one unit is missing.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "24999999",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "minimum"
+     },
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-13-minimum-and-one-unit-less",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The amount is exact, and one unit is missing.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "24999999",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-14-exact-and-one-unit-less",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "A minimum of 25000000, and 100000000 was paid. Compared as text it would be less.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "100000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "minimum"
+     },
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-15-minimum-with-more-digits",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "A minimum of 25000000, and 9000000 was paid. Compared as text it would be more.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "9000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "minimum"
+     },
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-16-minimum-with-fewer-digits",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "An amount above 2^53, and one unit less was paid. As a floating point number the two are the same.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "9007199254740992",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "9007199254740993",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-17-large-amount-one-unit-off",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same amount above 2^53, paid to the unit.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "9007199254740993",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "9007199254740993",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "6b3a0dc5493125ae4a7928158263c66fdf3accef9a5c905f28dd26e398d00347",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-18-large-amount",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The amount is written as 25.0 and not in base units.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "97d2437faf46f395bfe5b576a7fbf93158325b600ce65a2ac1860dded7aa3bbc",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25.0",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "97d2437faf46f395bfe5b576a7fbf93158325b600ce65a2ac1860dded7aa3bbc",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "97d2437faf46f395bfe5b576a7fbf93158325b600ce65a2ac1860dded7aa3bbc",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-19-amount-with-a-fraction",
+   "want": {
+    "because": "effect_unclear",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The amount is zero. No payment can show that.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "7ad233470577c15d75554485714bdaa4c55161dd1ea36ffe21e397a00fbc9628",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "0",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "0",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "7ad233470577c15d75554485714bdaa4c55161dd1ea36ffe21e397a00fbc9628",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "7ad233470577c15d75554485714bdaa4c55161dd1ea36ffe21e397a00fbc9628",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-20-amount-of-zero",
+   "want": {
+    "because": "effect_unclear",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Two transactions of half the amount each. Neither of them is the expected one.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "12500000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5041,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "12500000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-21-two-halves",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same with a minimum.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "12500000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5041,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "12500000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "minimum"
+     },
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-22-two-halves-of-a-minimum",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The right amount to the right address, from somebody else's wallet.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-other",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-23-another-payer",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The right number of another token.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "other-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-24-another-asset",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same payment on another network.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-b",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-25-another-network",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same amount, moved in another way than the one that was agreed.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "native-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-26-another-rail",
+   "want": {
+    "because": "no_match",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Two transactions. One is something else, the other one is the expected payment.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "1",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-27-a-wrong-one-and-the-right-one",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The store refused a second request for the same checkout, and the payment is on the chain.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-1",
+     "code": "already_open",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    }
+   },
+   "name": "OP-28-refusal-of-this-attempt",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "this_attempt",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The store refused, and nobody has looked at the chain. A refusal does not say that nothing was paid.",
+   "case": {
+    "answers": [],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-1",
+     "code": "already_open",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    }
+   },
+   "name": "OP-29-refusal-alone",
+   "want": {
+    "because": "no_answer",
+    "refusal": "this_attempt",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The agent started again in a new process. The refusal it holds names another checkout.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-2",
+     "code": "already_open",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    }
+   },
+   "name": "OP-30-refusal-of-another-checkout",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "another_attempt",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The refusal names the same checkout and another key.",
+   "case": {
+    "answers": [],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-1",
+     "code": "already_open",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-2"
+    }
+   },
+   "name": "OP-31-refusal-of-another-key",
+   "want": {
+    "because": "no_answer",
+    "refusal": "another_attempt",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The refusal names the same checkout and key, and another expected payment.",
+   "case": {
+    "answers": [],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-1",
+     "code": "already_open",
+     "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+     "key": "k-1"
+    }
+   },
+   "name": "OP-32-refusal-of-other-terms",
+   "want": {
+    "because": "no_answer",
+    "refusal": "another_attempt",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The note names another checkout than the attempt.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-2",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-33-note-of-another-checkout",
+   "want": {
+    "because": "another_attempt",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The note names another key than the attempt.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-2"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-34-note-of-another-key",
+   "want": {
+    "because": "another_attempt",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The buyer paid the same amount to the same store twice this week. This transaction belongs to the other checkout.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-2",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-35-evidence-of-another-checkout",
+   "want": {
+    "because": "another_attempt",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The answer names the right checkout and another expected payment.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "16813ce4c0150836d3c33f0f34ff58001953b39e6c3e7654fba8931a2d1433c0",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-36-evidence-for-another-digest",
+   "want": {
+    "because": "another_attempt",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The server searched from before the attempt, was past its last height, and found nothing.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-37-nothing-and-it-is-over",
+   "want": {
+    "because": "nothing_can_come",
+    "refusal": "none",
+    "state": "not_settled"
+   }
+  },
+  {
+   "about": "Nothing yet, and the payment could still arrive.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5100,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-38-nothing-too-early",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nothing at the last height itself. The payment can still be in that block.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5150,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-39-nothing-at-the-last-height",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The server looked only at what it remembers from the last minutes.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 5190,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-40-nothing-in-the-recent-part",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nothing, and the server does not say from where it searched.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": null,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-41-does-not-say-how-far-back",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The server no longer holds the first blocks after the attempt.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 5001,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-42-forgot-the-first-blocks",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The server searched from the very height of the attempt.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 5000,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-43-searched-from-the-attempt",
+   "want": {
+    "because": "nothing_can_come",
+    "refusal": "none",
+    "state": "not_settled"
+   }
+  },
+  {
+   "about": "Nothing, at a level that can still be undone.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "confirmed",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-44-nothing-not-final",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "On this rail a payment has no last height, so it can arrive at any time.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": null,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-45-no-last-height",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nobody wrote down at which height the attempt was made.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 0,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": null
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-46-start-not-written",
+   "want": {
+    "because": "not_absence",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nobody has looked at the chain.",
+   "case": {
+    "answers": [],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-47-nobody-asked",
+   "want": {
+    "because": "no_answer",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The payment is there, at a level that can still be undone.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "confirmed",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-48-not-final-yet",
+   "want": {
+    "because": "not_final",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same level, and the buyer and the store had agreed that it is enough.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+      "height": 5040,
+      "level": "confirmed",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "confirmed",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-49-less-is-enough",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "A final answer where a confirmed one would do.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "confirmed",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "d51cccef8cda466ddc9d1f82f3c6d4434b9dfbff5fc785c2ef02ee5bece7ca01",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-50-more-than-enough",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "The payment is there, and the answer does not say who gave it.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-51-nobody-signed-for-it",
+   "want": {
+    "because": "source_not_named",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The payment is there, and the answer does not say how far the server was.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-52-no-height",
+   "want": {
+    "because": "source_not_named",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nothing found, and the answer does not say at which level.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-53-no-level",
+   "want": {
+    "because": "source_not_named",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "One server shows the payment. Another one, past the last height, says that there is none.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-2"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-54-two-servers-disagree",
+   "want": {
+    "because": "sources_disagree",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The same two answers in the other order. The later one does not simply win.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-2"
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-55-disagree-the-other-way-round",
+   "want": {
+    "because": "sources_disagree",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "Nothing at first, too early to mean anything. Asked again, the server shows the payment.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5010,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-56-first-nothing-then-paid",
+   "want": {
+    "because": "matching_transfer",
+    "refusal": "none",
+    "state": "settled"
+   }
+  },
+  {
+   "about": "One server shows the payment, not final yet. Another one has nothing yet.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5030,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-2"
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5032,
+      "level": "processed",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "25000000",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-57-not-final-and-too-early",
+   "want": {
+    "because": "not_final",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The only transfer is of another amount, and the search is complete.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5040,
+      "level": "finalized",
+      "said": "transfer",
+      "source": "node-1",
+      "transfer": {
+       "amount": "1",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      }
+     },
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-58-another-transfer-and-it-is-over",
+   "want": {
+    "because": "nothing_can_come",
+    "refusal": "none",
+    "state": "not_settled"
+   }
+  },
+  {
+   "about": "A complete search that found nothing, for another checkout.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-2",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": null
+   },
+   "name": "OP-59-other-checkout-says-over",
+   "want": {
+    "because": "another_attempt",
+    "refusal": "none",
+    "state": "unknown"
+   }
+  },
+  {
+   "about": "The store refused, and the chain shows that nothing can come any more.",
+   "case": {
+    "answers": [
+     {
+      "checkout_id": "co-1",
+      "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+      "height": 5200,
+      "level": "finalized",
+      "said": "nothing",
+      "searched_from": 4990,
+      "source": "node-1"
+     }
+    ],
+    "attempt": {
+     "checkout_id": "co-1",
+     "effect": {
+      "amount": "25000000",
+      "asset": "dollar-token",
+      "destination": "wallet-store",
+      "finality": "finalized",
+      "network": "chain-a",
+      "payer": "wallet-buyer",
+      "rail": "token-transfer",
+      "relation": "exact"
+     },
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1",
+     "last_valid_height": 5150,
+     "made_at_height": 5000
+    },
+    "entry": {
+     "checkout_id": "co-1",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    },
+    "order_now": {
+     "checkout_id": "co-1",
+     "items": "3 pizzas",
+     "note": "ring twice",
+     "pay_to": "wallet-store",
+     "total": "25000000"
+    },
+    "refusal": {
+     "checkout_id": "co-1",
+     "code": "already_open",
+     "effect_sha256": "23a7be3ed9fc0a19093ef333e7f3dfdffe9928c1935d7ed4e584fa2edc71ef59",
+     "key": "k-1"
+    }
+   },
+   "name": "OP-60-refused-and-it-is-over",
+   "want": {
+    "because": "nothing_can_come",
+    "refusal": "this_attempt",
+    "state": "not_settled"
+   }
+  }
+ ],
+ "corpus": "order-open-payment-v0",
+ "from": "the three points are minia2auk's, in aaif/wg-agentic-commerce#16 and #17",
+ "schema": "hs-tsunagi-open-payment-corpus-v0",
+ "spec": "tools/order_open_payment/SPEC.md"
+}

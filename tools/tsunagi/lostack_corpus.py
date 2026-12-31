@@ -1,6 +1,6 @@
 """The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0,
 order-second-answer-v0, order-withdrawn-v0, order-record-holder-v0, order-late-arrival-v0, order-second-ticket-v0,
-order-one-night-v0, order-same-key-v0 and order-forgotten-key-v0.
+order-one-night-v0, order-open-payment-v0, order-same-key-v0 and order-forgotten-key-v0.
 
 The board scores it itself. It reads the corpus pinned beside this file (expected/order-lost-ack-v0.json, sha256 pinned
 below, built by tools/order_lost_ack/build_corpus.py from tools/order_lost_ack/SPEC.md): one customer approval per case and
@@ -62,6 +62,11 @@ order-one-night-v0 (since 2026-12-29, tools/order_one_night/SPEC.md) is about wh
 and about the owner. The same batch, the same comparison, and an answer of {"tell", "because", "each", "customers", "shared"}. A
 pass shows that the checker, on these cases, tells the owner about a night although every decision in it was allowed, counts
 customers and not gifts or money, and says "not_known" when the book leaves open whether there was one more.
+
+order-open-payment-v0 (since 2026-12-31, tools/order_open_payment/SPEC.md) is about a payment that went out and that nobody
+answered, read from what servers say about the chain. The same batch, the same comparison, and an answer of {"state", "because",
+"refusal"}. A pass shows that the checker, on these cases, keeps to the payment that was expected and not to the order as it is
+today, reads the amount by the relation that is written down, and does not take an empty answer for "it did not happen".
 """
 import hashlib
 import json
@@ -71,7 +76,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-key-v0": 56,
            "order-forgotten-key-v0": 26, "order-second-answer-v0": 105,
            "order-withdrawn-v0": 108, "order-record-holder-v0": 22, "order-late-arrival-v0": 41,
-           "order-second-ticket-v0": 46, "order-one-night-v0": 46}
+           "order-second-ticket-v0": 46, "order-one-night-v0": 46, "order-open-payment-v0": 60}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
@@ -91,7 +96,9 @@ FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
          "order-second-ticket-v0": ("order-second-ticket-v0.json",
                                     "dbc1fc27fb84e2355877f1c7f7fb9370000f59f3873338ff7c0a67019d06a97a"),
          "order-one-night-v0": ("order-one-night-v0.json",
-                                "4c4d842cf935118698226f81d42fe1791c84c18aaa2a4696d56a574e5be30bd0")}
+                                "4c4d842cf935118698226f81d42fe1791c84c18aaa2a4696d56a574e5be30bd0"),
+         "order-open-payment-v0": ("order-open-payment-v0.json",
+                                   "8ef8d9fa2c2dc34a90b65682ac41586226920eb263d273ed9ebbcadea9694ad1")}
 # order-lost-ack-v0 has the schema hs-tsunagi-lost-ack-corpus-v0, and so on
 SCHEMA = {n: "hs-tsunagi-%s-corpus-v0" % n[len("order-"):-len("-v0")] for n in CORPORA}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about
@@ -104,7 +111,8 @@ FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
           "order-record-holder-v0": ("holder", "copy", "record", "next"),
           "order-late-arrival-v0": ("outcome", "final_after", "next"),
           "order-second-ticket-v0": ("batch", "because", "orders", "give_back"),
-          "order-one-night-v0": ("tell", "because", "each", "customers", "shared")}
+          "order-one-night-v0": ("tell", "because", "each", "customers", "shared"),
+          "order-open-payment-v0": ("state", "because", "refusal")}
 NUMBERS = ("orders", "give_back", "customers")   # the fields that are a whole number or null; every other one is text or null
 STATES = {"placed", "duplicate", "not_placed", "unknown"}
 # what the first field of each corpus's answer may be, in the order a problem names them
@@ -118,11 +126,12 @@ HOLDER_WORDS = ("returned", "not_found", "no_answer")
 OUTCOME_WORDS = ("accepted", "never", "open")
 BATCH_WORDS = ("make", "stop", "hold")
 TELL_WORDS = ("yes", "no", "not_known")
+PAYMENT_WORDS = ("settled", "not_settled", "unknown")
 FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WORDS, "order-same-key-v0": VERDICT_WORDS,
          "order-forgotten-key-v0": STATE_WORDS, "order-second-answer-v0": MEANS_WORDS,
          "order-withdrawn-v0": APPROVAL_WORDS, "order-record-holder-v0": HOLDER_WORDS,
          "order-late-arrival-v0": OUTCOME_WORDS, "order-second-ticket-v0": BATCH_WORDS,
-         "order-one-night-v0": TELL_WORDS}
+         "order-one-night-v0": TELL_WORDS, "order-open-payment-v0": PAYMENT_WORDS}
 
 
 def read_pinned(name):

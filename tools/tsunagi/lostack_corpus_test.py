@@ -94,6 +94,7 @@ def main():
     late_arrival(lc)
     second_ticket(lc)
     one_night(lc)
+    open_payment(lc)
     approved_completion()
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0
@@ -418,6 +419,45 @@ def one_night(lc):
         e = s["per_vector"][list(change)[0]]
         ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
         check("one night: " + what, ok, s)
+
+
+def open_payment(lc):
+    """order-open-payment-v0, a payment that went out and that nobody answered (tools/order_open_payment)."""
+    name, total, where = "order-open-payment-v0", 60, os.path.join(ROOT, "tools", "order_open_payment")
+    cases, batch = lc.load(name)
+    check("open payment: the corpus loads with 60 cases and a batch without answers",
+          len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    check("open payment: the corpus's own self-test passes (tools/order_open_payment/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
+    with tempfile.TemporaryDirectory() as d:
+        src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
+        json.dump(batch, open(src, "w"))
+        for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
+            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            check("open payment: the %s reader reproduces 60 of 60" % label, s["reproduced"] == total, s)
+            os.path.exists(out) and os.remove(out)
+    early, note, refused = "OP-38-nothing-too-early", "OP-02-note-changed-later", "OP-29-refusal-alone"
+    s = lc.score(name, cases, dict(cases), total)
+    check("open payment: right answers score 60 of 60, and a cell reads state/because/refusal",
+          s["reproduced"] == total and s["per_vector"][note]["result"] == "settled/matching_transfer/none"
+          and s["per_vector"][refused]["result"] == "unknown/no_answer/this_attempt")
+    for what, change, why in (
+            ("taking an empty answer for absence is a miss",
+             {early: {"state": "not_settled", "because": "nothing_can_come", "refusal": "none"}}, None),
+            ("the right state for another reason is a miss", {early: dict(cases[early], because="no_answer")}, None),
+            ("a changed remark that makes the payment unknown is a miss",
+             {note: {"state": "unknown", "because": "effect_changed", "refusal": "none"}}, None),
+            ("a refusal read as an answer about the payment is a miss",
+             {refused: {"state": "not_settled", "because": "nothing_can_come", "refusal": "this_attempt"}}, None),
+            ("a refusal that is not mentioned is a miss", {refused: dict(cases[refused], refusal="none")}, None),
+            ("an answer without the refusal is a miss",
+             {refused: {k: v for k, v in cases[refused].items() if k != "refusal"}}, "not {state, because, refusal}"),
+            ("a word no spec word names is a miss", {note: dict(cases[note], state="paid")}, "state is not one of settled")):
+        s = lc.score(name, cases, dict(cases, **change), total)
+        e = s["per_vector"][list(change)[0]]
+        ok = s["reproduced"] == total - 1 and not e["ok"] and (why is None or e["problem"].startswith(why))
+        check("open payment: " + what, ok, s)
 
 
 LET_THROUGH = (
