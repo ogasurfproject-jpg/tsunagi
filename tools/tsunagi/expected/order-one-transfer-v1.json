@@ -1,0 +1,6310 @@
+{
+ "cases": [
+  {
+   "about": "Two orders expect at least 10 from the same wallet. One transfer of 12 is there. Asked about the first.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-01-fits-both-ask-A",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, asked about the second.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-02-fits-both-ask-B",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Somebody looked for the first order only and found it. That does not make it the first order's.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-03-found-while-looking-for-A",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "It was found while looking for the second order. For the first it is as open.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-04-found-while-looking-for-the-other",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Only one open order is known here. There may be others.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-05-only-one-order-known",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Both orders expect exactly 12, and one transfer of 12 is there.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "exact"
+      },
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "exact"
+      },
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-06-same-amount-to-the-unit",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The payer's signed memo names the first order.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-07-memo-names-A-ask-A",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The same memo, asked about the second order.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-08-memo-names-A-ask-B",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names a third order that is not in the list.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-C",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-09-memo-names-an-order-not-known-here",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo and the store say the same.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-10-said-twice-the-same",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The memo names the first order, the store the second.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-11-said-twice-differently-ask-A",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, asked about the second.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-12-said-twice-differently-ask-B",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Two other orders claim it. For this one it is another order's in any case.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-C",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-13-two-others-quarrel",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Somebody says whose it is, and it is not written who.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-14-nobody-behind-the-claim",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order. A claim for the second does not say who makes it.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-15-a-nameless-claim-does-not-disturb",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The memo names a transfer that nobody has seen on the chain.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-16-said-and-never-seen",
+   "want": {
+    "because": "not_seen",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo is about another transaction.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-17-said-of-another-transfer",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "It was settled earlier, and the note is still there.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-18-kept-for-A-ask-A",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The transfer was kept for the first order. The second one does not get it again.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-19-kept-for-A-ask-B",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "A new process has only the note.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-20-kept-and-not-looked-up-again",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The same transfer is found three more times. It is one payment, and nothing is extra.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-21-kept-and-found-again",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "It was kept for the first order. Later a memo names the second. Nothing is moved, and somebody has to look.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-22-later-claim-by-B-ask-A",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, asked about the second order. The later claim does not win.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-23-later-claim-by-B-ask-B",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Kept for the first order, and a memo says the same later.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-24-later-memo-agrees",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The note names two orders for one transfer. That must not happen, and it did.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-25-kept-twice",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The note says that it is settled, and the transfer on the chain is of 9.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "9",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-26-kept-for-less-than-expected",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The note does not say which transfer of the transaction it means.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-27-kept-note-without-index",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "One transaction holds two transfers, one for each order. Asked about the first.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 1,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 1,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-28-two-transfers-in-one-transaction-A",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The same, asked about the second.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 1,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 1,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-29-two-transfers-in-one-transaction-B",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 1,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The first transfer of the transaction is kept for the first order. Nobody said whose the second one is.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 1,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-30-the-other-transfer-is-free",
+   "want": {
+    "because": "nobody_said_which",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same transaction id on another network is another transfer.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "b6b420361a66fb33e2c02c668c32b24e6f35729e4d7ff6260f2388a7c9ee2a59",
+      "index": 0,
+      "network": "chain-b",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "b6b420361a66fb33e2c02c668c32b24e6f35729e4d7ff6260f2388a7c9ee2a59"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-b",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "b6b420361a66fb33e2c02c668c32b24e6f35729e4d7ff6260f2388a7c9ee2a59"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-b",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-31-same-tx-on-another-network",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-b",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "And on another rail.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "eeb42baf5426378825aa51fa1f8f10b788a60f751bc56c30bb3ea818c91ab344",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "card-push",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "eeb42baf5426378825aa51fa1f8f10b788a60f751bc56c30bb3ea818c91ab344"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "card-push",
+       "relation": "minimum"
+      },
+      "effect_sha256": "eeb42baf5426378825aa51fa1f8f10b788a60f751bc56c30bb3ea818c91ab344"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "card-push",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-32-same-tx-on-another-rail",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "card-push",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "It fits, and the answer does not say which transfer of the transaction it is.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-33-no-index",
+   "want": {
+    "because": "no_identity",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, and the memo names the transaction. It cannot be joined.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-34-no-index-and-a-memo",
+   "want": {
+    "because": "no_identity",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The index is given as a text.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": "0",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-35-index-as-text",
+   "want": {
+    "because": "no_identity",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "It fits, and the transaction has no id.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": ""
+      }
+     }
+    ]
+   },
+   "name": "OT-36-no-transaction-id",
+   "want": {
+    "because": "no_identity",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Without an index, and of 9.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "9",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-37-no-index-and-wrong-amount",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Two servers show the same transfer with two amounts, 12 and 11.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "11",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-38-seen-twice-and-not-the-same",
+   "want": {
+    "because": "seen_differently",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Ten servers show the same transfer. It is one.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-39-seen-by-ten",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "Two transfers, and the memo of each names the first order. One pays it, one is to be given back.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-40-paid-twice",
+   "want": {
+    "because": "said_so",
+    "extra": 1,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The same, and the second one was kept earlier. It stays the one that paid.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-2"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-41-paid-twice-second-was-kept",
+   "want": {
+    "because": "kept",
+    "extra": 1,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-2"
+   }
+  },
+  {
+   "about": "Both transfers are in one transaction. The index is a number: 9 comes before 10.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 10,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 9,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 10,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 9,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-42-paid-twice-in-one-transaction",
+   "want": {
+    "because": "said_so",
+    "extra": 1,
+    "index": 9,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "One transfer is the first order's. Another one is contested. The clear one is enough.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-43-one-each-after-a-doubt",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "One transfer is the first order's, and nobody said whose the other one is.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-44-the-free-one-is-not-extra",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "Two transfers of 6 for the first order. They are not added up.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "6",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "6",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-45-two-halves",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order, and only 9 came.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "9",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-46-memo-and-too-little",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order, and it is another token.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "other-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-47-memo-and-another-token",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The order expects exactly 12, and 13 came with a memo.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "exact"
+      },
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "exact"
+      },
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "7b86bd8c156fb7a954a9b98bbbaa55b493b99667c696c5f0fd3a901a81ef4b5b",
+      "transfer": {
+       "amount": "13",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-48-exactly-and-more-came",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "An amount that no float holds, one unit too little.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "2e763860a354012cbb2c795c6948e115320d821e5ef9e468ff30de8f5c27348e",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "2e763860a354012cbb2c795c6948e115320d821e5ef9e468ff30de8f5c27348e"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "340282366920938463463374607431768211455",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "2e763860a354012cbb2c795c6948e115320d821e5ef9e468ff30de8f5c27348e"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "340282366920938463463374607431768211454",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-49-a-very-large-amount",
+   "want": {
+    "because": "no_match",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "No transfer, no note, no claim.",
+   "case": {
+    "belongs": [],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-50-nothing-there",
+   "want": {
+    "because": "nothing_seen",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The only transfer is claimed for the second order, and nobody has seen it.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-51-only-the-other-orders-transfer",
+   "want": {
+    "because": "nothing_seen",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The expected payment of the first order was changed after the attempt. Its digest is another one.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "11",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-52-expected-payment-changed",
+   "want": {
+    "because": "effect_changed",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same happened to the second order. The first one is not touched by it.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "11",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-53-the-other-orders-payment-changed",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The expected payment does not say whether 10 is exact or a minimum.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "551d69cf6955fbf69a9655c741f479465145b9d190c08f08a6b20397e0accc95",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "551d69cf6955fbf69a9655c741f479465145b9d190c08f08a6b20397e0accc95"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer"
+      },
+      "effect_sha256": "551d69cf6955fbf69a9655c741f479465145b9d190c08f08a6b20397e0accc95"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-54-no-relation",
+   "want": {
+    "because": "effect_unclear",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "It was settled when the order expected at least 10. Now it expects at least 100. A new process has only the note.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "8a1428c00189214320b9844136bc61e77f0afca5e1fdf5362a8318b7efd56353"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "100",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "8a1428c00189214320b9844136bc61e77f0afca5e1fdf5362a8318b7efd56353"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-55-kept-and-then-the-amount-changed",
+   "want": {
+    "because": "other_terms",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same note, asked about the terms it was settled under.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "100",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "8a1428c00189214320b9844136bc61e77f0afca5e1fdf5362a8318b7efd56353"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-56-kept-asked-about-the-terms-of-then",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The order now expects at least 12, and the transfer is of 12. It was spent on the terms of then.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-57-it-would-fit-the-new-terms-too",
+   "want": {
+    "because": "other_terms",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The order now expects at least 100. That the 12 were spent before is the first thing to know.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "8a1428c00189214320b9844136bc61e77f0afca5e1fdf5362a8318b7efd56353"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "100",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "8a1428c00189214320b9844136bc61e77f0afca5e1fdf5362a8318b7efd56353"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-58-it-does-not-fit-the-new-terms",
+   "want": {
+    "because": "other_terms",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order under the earlier terms.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-59-memo-for-the-terms-of-then",
+   "want": {
+    "because": "other_terms",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the earlier terms, the store the new ones.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-60-memo-says-old-store-says-new-ask-new",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, asked about the earlier terms.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-61-memo-says-old-store-says-new-ask-old",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The note settles one transfer twice, under the earlier terms and under the new ones.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-62-kept-under-both-terms",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "One transfer was spent on the earlier terms, a second one is for the new terms. The first is not extra.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-2"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-2"
+      }
+     }
+    ]
+   },
+   "name": "OT-63-paid-again-under-the-new-terms",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-2"
+   }
+  },
+  {
+   "about": "The second order has the very same terms. The digest alone does not say which order it is.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-64-another-checkout-under-the-same-terms",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The note writes the digest in capital letters. It is not the digest of these terms.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39A29FF32351D2A7F12BA2D2544002FA1F59F30741F341FB7F71C2B1D38BD7EA",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-65-the-digest-in-capital-letters",
+   "want": {
+    "because": "other_terms",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order and not its terms.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-66-memo-without-terms",
+   "want": {
+    "because": "terms_not_said",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, and only one version of the order is known here. There may be others.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-67-memo-without-terms-and-one-version-known",
+   "want": {
+    "because": "terms_not_said",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The store says for which terms it is. The memo does not disagree.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "3610237a4cdc8d0f582ab788443e9e8d4f8a775984d1dec7f48036338b20b683"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-68-memo-without-terms-and-the-store-says-them",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "It was kept under these terms, and the memo names only the checkout.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-69-memo-without-terms-and-a-note-with-them",
+   "want": {
+    "because": "kept",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The note is an old one, without the terms.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": []
+   },
+   "name": "OT-70-a-note-in-the-form-of-v0",
+   "want": {
+    "because": "terms_not_said",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The terms are there and empty.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-71-terms-that-are-an-empty-text",
+   "want": {
+    "because": "terms_not_said",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The memo names the first order without terms, the store names the second.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-72-no-terms-and-another-order-ask-A",
+   "want": {
+    "because": "terms_not_said",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same, asked about the second order.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "the store",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-73-no-terms-and-another-order-ask-B",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The note says that the transfer was spent, and not on which order.",
+   "case": {
+    "belongs": [],
+    "kept": [
+     {
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-74-spent-and-nobody-knows-on-what",
+   "want": {
+    "because": "another_order",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "The same note, and a memo names the first order.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [
+     {
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "tx": "tx-1"
+     }
+    ],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-75-spent-on-what-and-a-memo-for-A",
+   "want": {
+    "because": "contested",
+    "extra": 0,
+    "index": null,
+    "network": null,
+    "rail": null,
+    "state": "unknown",
+    "tx": null
+   }
+  },
+  {
+   "about": "Somebody says something about the transfer and names no order. That is no claim.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "index": 0,
+      "network": "chain-a",
+      "rail": "token-transfer",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "relation": "minimum"
+      },
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "chain-a",
+       "payer": "wallet-buyer",
+       "rail": "token-transfer",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-76-a-memo-without-a-checkout",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "chain-a",
+    "rail": "token-transfer",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "Two transfers whose four parts, written with spaces between them, are the same text. Asked about the first.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "33661f947d153c2615dc6ff3fc41aac10beb54c5d189f8fb1d63c377496cedd6",
+      "index": 0,
+      "network": "north",
+      "rail": "card push",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "f6c50b1e5d18351b17a42da5424561cde28b2d3ee2a18a72d974427a6db3f3df",
+      "index": 0,
+      "network": "push north",
+      "rail": "card",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-A",
+     "effect_sha256": "33661f947d153c2615dc6ff3fc41aac10beb54c5d189f8fb1d63c377496cedd6"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "north",
+       "payer": "wallet-buyer",
+       "rail": "card push",
+       "relation": "minimum"
+      },
+      "effect_sha256": "33661f947d153c2615dc6ff3fc41aac10beb54c5d189f8fb1d63c377496cedd6"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "push north",
+       "payer": "wallet-buyer",
+       "rail": "card",
+       "relation": "minimum"
+      },
+      "effect_sha256": "f6c50b1e5d18351b17a42da5424561cde28b2d3ee2a18a72d974427a6db3f3df"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "north",
+       "payer": "wallet-buyer",
+       "rail": "card push",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "push north",
+       "payer": "wallet-buyer",
+       "rail": "card",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-77-a-space-in-the-rail",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "north",
+    "rail": "card push",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  },
+  {
+   "about": "The same, asked about the second.",
+   "case": {
+    "belongs": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "33661f947d153c2615dc6ff3fc41aac10beb54c5d189f8fb1d63c377496cedd6",
+      "index": 0,
+      "network": "north",
+      "rail": "card push",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect_sha256": "f6c50b1e5d18351b17a42da5424561cde28b2d3ee2a18a72d974427a6db3f3df",
+      "index": 0,
+      "network": "push north",
+      "rail": "card",
+      "said_by": "memo signed by the payer",
+      "tx": "tx-1"
+     }
+    ],
+    "kept": [],
+    "order": {
+     "checkout_id": "order-B",
+     "effect_sha256": "f6c50b1e5d18351b17a42da5424561cde28b2d3ee2a18a72d974427a6db3f3df"
+    },
+    "orders": [
+     {
+      "checkout_id": "order-A",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "north",
+       "payer": "wallet-buyer",
+       "rail": "card push",
+       "relation": "minimum"
+      },
+      "effect_sha256": "33661f947d153c2615dc6ff3fc41aac10beb54c5d189f8fb1d63c377496cedd6"
+     },
+     {
+      "checkout_id": "order-B",
+      "effect": {
+       "amount": "10",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "finality": "finalized",
+       "network": "push north",
+       "payer": "wallet-buyer",
+       "rail": "card",
+       "relation": "minimum"
+      },
+      "effect_sha256": "f6c50b1e5d18351b17a42da5424561cde28b2d3ee2a18a72d974427a6db3f3df"
+     }
+    ],
+    "seen": [
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "north",
+       "payer": "wallet-buyer",
+       "rail": "card push",
+       "tx": "tx-1"
+      }
+     },
+     {
+      "checkout_id": "order-A",
+      "effect_sha256": "39a29ff32351d2a7f12ba2d2544002fa1f59f30741f341fb7f71c2b1d38bd7ea",
+      "transfer": {
+       "amount": "12",
+       "asset": "dollar-token",
+       "destination": "wallet-store",
+       "index": 0,
+       "network": "push north",
+       "payer": "wallet-buyer",
+       "rail": "card",
+       "tx": "tx-1"
+      }
+     }
+    ]
+   },
+   "name": "OT-78-a-space-in-the-network",
+   "want": {
+    "because": "said_so",
+    "extra": 0,
+    "index": 0,
+    "network": "push north",
+    "rail": "card",
+    "state": "settled",
+    "tx": "tx-1"
+   }
+  }
+ ],
+ "corpus": "order-one-transfer-v1",
+ "from": "the question is fed8eb-arch's, in aaif/wg-agentic-commerce#17, and so are the two points that v1 closes",
+ "schema": "hs-tsunagi-one-transfer-corpus-v1",
+ "spec": "tools/order_one_transfer_v1/SPEC.md"
+}

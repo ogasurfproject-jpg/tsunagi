@@ -49,7 +49,8 @@ on which every decision was right and the owner may still have to be told (tools
 {tell, because, each, customers, shared}. Since 2026-12-31 also order-open-payment-v0, 60 cases of a payment that went out and
 that nobody answered (tools/order_open_payment/SPEC.md), answered with {state, because, refusal}. Also order-one-transfer-v0, 54
 cases of two open orders that expect the same payment when the chain shows one (tools/order_one_transfer/SPEC.md), answered with
-{state, because, by, extra}.
+{state, because, by, extra}, and order-one-transfer-v1, 78 cases of the same when the terms of an order can change
+(tools/order_one_transfer_v1/SPEC.md), answered with {state, because, rail, network, tx, index, extra}.
 
 AI Catalog trust manifests (parse "batch_ai_catalog_referee"): ai-catalog-trust-v0, 153 cases of when a signed trust manifest
 counts for a catalog entry, from the AI Catalog specification 0.9 at 579333fa (tools/ai_catalog_trust/SPEC.md), in three

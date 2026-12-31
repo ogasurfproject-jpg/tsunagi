@@ -5,6 +5,12 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `order-one-transfer-v1` (78 cases, refereed by the board with the order corpora). fed8eb-arch ran `order-one-transfer-v0`
+  and [named two points](https://github.com/aaif/wg-agentic-commerce/pull/17#issuecomment-8241997099) that it leaves open. A note that a
+  transfer was spent on an order counted for the same checkout under a new amount: in v1 an order is a checkout under its terms, and a
+  claim names both. And the four parts of a transfer were one text in the answer: in v1 they are four fields. Also new: a claim that does
+  not say the terms, or a note that does not say the checkout, settles nothing. 48 plausible wrong readers are each caught. v0 and its
+  rows stay as they are, so that what was run can be run again.
 - New corpus `order-one-transfer-v0` (54 cases, refereed by the board with the order corpora): two open orders expect the same
   payment, and the chain shows one. A payment that fits does not say which order it was for, so the answer is `unknown` until
   somebody has said whose it is, and a transfer that was kept for one order is not moved by a later claim. The question is

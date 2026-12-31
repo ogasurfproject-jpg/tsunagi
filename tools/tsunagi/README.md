@@ -96,7 +96,9 @@ answer (`result`) beside the expected value (`want`).
   `{"state", "because", "refusal"}`). It asks as cases the three points that minia2auk made on `aaif/wg-agentic-commerce#17`. And
   `order-one-transfer-v0`, 54 cases of two open orders that expect the same payment when the chain shows one: which of them did it
   pay (`tools/order_one_transfer/SPEC.md`; the answer is `{"state", "because", "by", "extra"}`). The question is fed8eb-arch's, on
-  the same thread.
+  the same thread. After running it, fed8eb-arch named two points that it leaves open, and `order-one-transfer-v1`, 78 cases, closes
+  them: a claim names a checkout and its terms, and the answer names the transfer in four fields
+  (`tools/order_one_transfer_v1/SPEC.md`; `{"state", "because", "rail", "network", "tx", "index", "extra"}`).
 - **Refereed by the board, AI Catalog trust manifests** (`"parse": "batch_ai_catalog_referee"`): `ai-catalog-trust-v0`, 153
   cases of when a signed trust manifest counts for a catalog entry, from the AI Catalog specification 0.9 (release candidate for
   1.0, `Agent-Card/ai-catalog` at 579333fa), in three groups: `/endorsement` (129), `/extensions` (12) and `/catalog` (12). The

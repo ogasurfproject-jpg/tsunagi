@@ -1,6 +1,7 @@
 """The order corpora on the TSUNAGI board (parse "batch_lostack_referee"): order-lost-ack-v0, order-second-approval-v0,
 order-second-answer-v0, order-withdrawn-v0, order-record-holder-v0, order-late-arrival-v0, order-second-ticket-v0,
-order-one-night-v0, order-open-payment-v0, order-one-transfer-v0, order-same-key-v0 and order-forgotten-key-v0.
+order-one-night-v0, order-open-payment-v0, order-one-transfer-v0, order-one-transfer-v1, order-same-key-v0 and
+order-forgotten-key-v0.
 
 The board scores it itself. It reads the corpus pinned beside this file (expected/order-lost-ack-v0.json, sha256 pinned
 below, built by tools/order_lost_ack/build_corpus.py from tools/order_lost_ack/SPEC.md): one customer approval per case and
@@ -72,6 +73,10 @@ order-one-transfer-v0 (since 2026-12-31, tools/order_one_transfer/SPEC.md) is ab
 when the chain shows one. The same batch, the same comparison, and an answer of {"state", "because", "by", "extra"}. A pass shows
 that the checker, on these cases, lets one transfer pay one order, counts a transfer that was seen twice once, and does not guess
 the order from the amount.
+
+order-one-transfer-v1 (since 2026-12-31, tools/order_one_transfer_v1/SPEC.md) is the same question when the terms of an order can
+change: a claim names a checkout and its terms, and the answer names the transfer in four fields, {"state", "because", "rail",
+"network", "tx", "index", "extra"}. A pass shows also that what was spent on other terms of the same checkout is not spent again.
 """
 import hashlib
 import json
@@ -82,7 +87,7 @@ CORPORA = {"order-lost-ack-v0": 10, "order-second-approval-v0": 8, "order-same-k
            "order-forgotten-key-v0": 26, "order-second-answer-v0": 105,
            "order-withdrawn-v0": 108, "order-record-holder-v0": 22, "order-late-arrival-v0": 41,
            "order-second-ticket-v0": 46, "order-one-night-v0": 46, "order-open-payment-v0": 60,
-           "order-one-transfer-v0": 54}
+           "order-one-transfer-v0": 54, "order-one-transfer-v1": 78}
 FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
                                "613ea6c350eb62599369b12c92025fc09029a4e268be1c3872d7ee7243c19835"),
          "order-second-approval-v0": ("order-second-approval-v0.json",
@@ -106,9 +111,11 @@ FILES = {"order-lost-ack-v0": ("order-lost-ack-v0.json",
          "order-open-payment-v0": ("order-open-payment-v0.json",
                                    "8ef8d9fa2c2dc34a90b65682ac41586226920eb263d273ed9ebbcadea9694ad1"),
          "order-one-transfer-v0": ("order-one-transfer-v0.json",
-                                   "4204970ab2fe910420041d7a084004c861d8ca4556283f1da140a2aecd32b16c")}
+                                   "4204970ab2fe910420041d7a084004c861d8ca4556283f1da140a2aecd32b16c"),
+         "order-one-transfer-v1": ("order-one-transfer-v1.json",
+                                   "74e3dc84ae4e7d66e47f5f72427dd4aebb94c92bb5e4b5bec074aab961d7447a")}
 # order-lost-ack-v0 has the schema hs-tsunagi-lost-ack-corpus-v0, and so on
-SCHEMA = {n: "hs-tsunagi-%s-corpus-v0" % n[len("order-"):-len("-v0")] for n in CORPORA}
+SCHEMA = {n: "hs-tsunagi-%s-corpus-%s" % (n[len("order-"):-len("-v0")], n[-len("v0"):]) for n in CORPORA}
 # the answer's fields, in the order a cell shows them; the first one is the state of the order the case is about
 FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
           "order-second-approval-v0": ("first_state", "second", "orders"),
@@ -121,8 +128,9 @@ FIELDS = {"order-lost-ack-v0": ("state", "orders", "may_send", "tell_customer"),
           "order-second-ticket-v0": ("batch", "because", "orders", "give_back"),
           "order-one-night-v0": ("tell", "because", "each", "customers", "shared"),
           "order-open-payment-v0": ("state", "because", "refusal"),
-          "order-one-transfer-v0": ("state", "because", "by", "extra")}
-NUMBERS = ("orders", "give_back", "customers", "extra")   # the fields that are a whole number or null; every other one is text or null
+          "order-one-transfer-v0": ("state", "because", "by", "extra"),
+          "order-one-transfer-v1": ("state", "because", "rail", "network", "tx", "index", "extra")}
+NUMBERS = ("orders", "give_back", "customers", "extra", "index")   # the fields that are a whole number or null; every other one is text or null
 STATES = {"placed", "duplicate", "not_placed", "unknown"}
 # what the first field of each corpus's answer may be, in the order a problem names them
 STATE_WORDS = ("placed", "duplicate", "not_placed", "unknown")
@@ -142,7 +150,7 @@ FIRST = {"order-lost-ack-v0": STATE_WORDS, "order-second-approval-v0": STATE_WOR
          "order-withdrawn-v0": APPROVAL_WORDS, "order-record-holder-v0": HOLDER_WORDS,
          "order-late-arrival-v0": OUTCOME_WORDS, "order-second-ticket-v0": BATCH_WORDS,
          "order-one-night-v0": TELL_WORDS, "order-open-payment-v0": PAYMENT_WORDS,
-         "order-one-transfer-v0": WHOSE_WORDS}
+         "order-one-transfer-v0": WHOSE_WORDS, "order-one-transfer-v1": WHOSE_WORDS}
 
 
 def read_pinned(name):
