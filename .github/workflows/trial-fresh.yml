@@ -1,0 +1,41 @@
+# A trial, on this branch only: the rows of others read many seeds of fresh cases, each in its own job.
+name: trial-fresh
+on:
+  push:
+    branches: ["trial/fresh-cases"]
+permissions: {}
+jobs:
+  impl:
+    name: trial (${{ matrix.id }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {id: action-state-group-capsule-emit-task-evidence, n: 60}
+          - {id: zambodotdev-aer-1-python, n: 60}
+          - {id: zambodotdev-aer-1-js, n: 60}
+          - {id: pipavlo82-rvr-v0-python, n: 60}
+          - {id: pipavlo82-rvr-v0-typescript, n: 60}
+          - {id: agentrust-trace-tests, n: 60}
+          - {id: agentrust-trace-verify, n: 15}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - env:
+          ID: ${{ matrix.id }}
+          N: ${{ matrix.n }}
+        run: python3 tools/tsunagi/trial_fresh.py "$ID" "$N"

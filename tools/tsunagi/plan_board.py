@@ -7,7 +7,9 @@ implementation's code runs (run_board.py --record and --replay). Those jobs must
   - heads: the commit each row with a repository runs, its pin or else its default branch head now (git ls-remote),
            so a row and a row that reads its vectors see the same commit, and the board names the commit this run
            resolved, never one an implementation's job names for itself;
-  - gen:   the differential's fresh signed bundles, made here by the generator in this repository.
+  - gen:   the differential's fresh signed bundles, made here by the generator in this repository;
+  - fresh_seed: 32 bytes from the operating system's random source, as 64 hex digits, from which fresh_cases.py makes
+           the night's fresh cases, the same in every job. The board names it, so anyone can make them again.
 They are written as this job's outputs (--github-output). A job output is fixed when the job ends: no later job, and no
 code an implementation runs in its own job, can change what the other jobs read. gen travels gzip-compressed and
 base64-encoded, with the sha256 of its bytes.
@@ -23,7 +25,7 @@ NAME_K of at most PART_CHARS characters each, and --unpack-parts NAME FILE --par
 environment (NAME_1 ... NAME_K, NAME_SHA256) after checking the sha256. A board that needs more than K parts is not put
 in the outputs at all (every part empty), and the keep job reads it from the score job's artifact instead.
 """
-import argparse, base64, gzip, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
+import argparse, base64, gzip, hashlib, importlib.util, json, os, re, secrets, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
@@ -146,7 +148,7 @@ def plan(spec, rb, resolve=ls_remote):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--implementations", default=os.path.join(HERE, "implementations.json"))
-    ap.add_argument("--github-output", metavar="FILE", help="append ids, heads, gen and gen_sha256 to FILE (GITHUB_OUTPUT)")
+    ap.add_argument("--github-output", metavar="FILE", help="append ids, heads, gen, gen_sha256 and fresh_seed to FILE (GITHUB_OUTPUT)")
     ap.add_argument("--unpack", metavar="DIR", help="write ids.json, heads.json, gen.json (and ledger-row.json, octa-row.json) from the environment")
     ap.add_argument("--pack", nargs=2, metavar=("NAME", "FILE"), help="print FILE as the output lines NAME=... and NAME_sha256=...")
     ap.add_argument("--parts", type=int, metavar="K",
@@ -237,7 +239,7 @@ def main(argv=None):
     gen_text, gen_sha = pack(gen)
     lines = ["ids=" + json.dumps(ids, separators=(",", ":")),
              "heads=" + json.dumps(heads, sort_keys=True, separators=(",", ":")),
-             "gen=" + gen_text, "gen_sha256=" + gen_sha]
+             "gen=" + gen_text, "gen_sha256=" + gen_sha, "fresh_seed=" + secrets.token_hex(32)]
     if a.github_output:
         with open(a.github_output, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -245,6 +247,7 @@ def main(argv=None):
     print("TSUNAGI plan: %d implementations, one job each; %d commits resolved%s; fresh bundles %s (%d bytes)"
           % (len(ids), len(heads) - len(errors), "".join("; %s: %s" % (k, rb.plain(v, 200)) for k, v in sorted(errors.items())),
              gen_sha[:16], len(gen)))
+    print("fresh cases: seed " + lines[-1].split("=", 1)[1])
     if gen.startswith(b"{"):
         print("differential: " + rb.plain(json.loads(gen).get("error", ""), 300))
     return 0
