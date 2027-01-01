@@ -87,7 +87,8 @@ if (args[0] === "--batch" && args.length === 3) {
   writeFileSync(args[2], JSON.stringify(out, null, 1));
 } else if (args.length === 1) {
   console.log(JSON.stringify(read(JSON.parse(readFileSync(args[0], "utf8")))));
-} else if (import.meta.url === `file://${process.argv[1]}`) {
+} else if (import.meta.url === (process.platform === "win32" && process.argv[1] !== undefined   // Windows: file:///D:/...
+    ? (await import("node:url")).pathToFileURL(process.argv[1]).href : `file://${process.argv[1]}`)) {
   console.error("usage: node reader.mjs CASE.json | node reader.mjs --batch IN.json OUT.json");
   process.exit(2);
 }

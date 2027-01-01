@@ -21,6 +21,8 @@ import sys
 
 PKG = "tsunagi_a2a_go_card"
 OUT = os.path.join(".tsunagi", "a2a_go_card")
+if os.name == "nt":   # Windows starts .tsunagi/a2a_go_card as a2a_go_card.exe; go build -o adds no .exe itself
+    OUT += ".exe"
 
 
 def main(argv):

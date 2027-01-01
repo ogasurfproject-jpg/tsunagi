@@ -212,7 +212,7 @@ def main(argv):
     if argv:
         print(__doc__, file=sys.stderr)
         return 2
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(s)
     print("%d cases" % len(CASES))
     return 0

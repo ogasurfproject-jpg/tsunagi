@@ -41,7 +41,7 @@ def main(argv):
                 out[v["id"]] = {"value": "pass" if r.record_signature(v["record"])[0] else "fail"}
             except Exception as e:  # a vector's exception is that vector's answer, not the run's end
                 out[v["id"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
-        with open(outp, "w", encoding="utf-8") as fh:
+        with open(outp, "w", encoding="utf-8", newline="\n") as fh:
             json.dump(out, fh, ensure_ascii=False)
         return 0
     for c in batch["cases"]:
@@ -51,7 +51,7 @@ def main(argv):
             out[c["id"]] = {"value": r.registry_producer_signature(c["input"])[0]}
         except Exception as e:  # a case's exception is that case's answer, not the run's end
             out[c["id"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False)
     return 0
 

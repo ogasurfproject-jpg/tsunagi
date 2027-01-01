@@ -30,35 +30,51 @@ def t(name, cond):
 def run(cwd, args=(), go_exit=0):
     bindir = tempfile.mkdtemp(prefix="fakego-")
     go = os.path.join(bindir, "go")
-    with open(go, "w") as f:
+    with open(go, "w", encoding="utf-8", newline="\n") as f:
         f.write(FAKE_GO)
     os.chmod(go, os.stat(go).st_mode | stat.S_IXUSR)
     log = os.path.join(bindir, "go.log")
     env = dict(os.environ, PATH=bindir + os.pathsep + os.environ.get("PATH", ""), GO_LOG=log, GO_EXIT=str(go_exit))
-    p = subprocess.run([sys.executable, "-I", "-B", BUILD] + list(args), cwd=cwd, env=env, capture_output=True, text=True)
-    called = open(log).read().splitlines() if os.path.exists(log) else None
+    p = subprocess.run([sys.executable, "-I", "-B", BUILD] + list(args), cwd=cwd, env=env, capture_output=True, text=True, encoding="utf-8")
+    called = open(log, encoding="utf-8").read().splitlines() if os.path.exists(log) else None
     return p.returncode, called, p.stderr
 
 
 def checkout():
     d = tempfile.mkdtemp(prefix="a2a-go-")
-    with open(os.path.join(d, "go.mod"), "w") as f:
+    with open(os.path.join(d, "go.mod"), "w", encoding="utf-8", newline="\n") as f:
         f.write("module github.com/a2aproject/a2a-go/v2\n")
     return d
 
 
-d = checkout()
-rc, called, _ = run(d)
-t("in a checkout with go.mod: exit 0, main.go copied byte for byte into tsunagi_a2a_go_card/",
-  rc == 0 and open(os.path.join(d, "tsunagi_a2a_go_card", "main.go"), "rb").read() == MAIN)
-t("go is called once, in the checkout, as: go build -o .tsunagi/a2a_go_card ./tsunagi_a2a_go_card",
-  called is not None and os.path.realpath(called[0]) == os.path.realpath(d)
-  and called[1:] == ["build", "-o", os.path.join(".tsunagi", "a2a_go_card"), "./tsunagi_a2a_go_card"])
-t(".tsunagi/ exists for the binary", os.path.isdir(os.path.join(d, ".tsunagi")))
-rc, called, _ = run(d)
-t("a second run over the same checkout works and copies again", rc == 0 and called is not None)
-rc, _, _ = run(checkout(), go_exit=3)
-t("the exit code is go build's", rc == 3)
+NOT_RUN = []
+WHY = "the stand-in go is a #! script first on PATH; Windows starts only go.exe, so the real Go would run instead"
+
+
+def skip(name):   # Windows only: said, counted, never counted as ok
+    NOT_RUN.append(name)
+    print("  NOT RUN (Windows) %s: %s" % (name, WHY))
+
+
+if os.name == "nt":
+    for name in ("in a checkout with go.mod: exit 0, main.go copied byte for byte into tsunagi_a2a_go_card/",
+                 "go is called once, in the checkout, as: go build -o .tsunagi/a2a_go_card ./tsunagi_a2a_go_card",
+                 ".tsunagi/ exists for the binary", "a second run over the same checkout works and copies again",
+                 "the exit code is go build's"):
+        skip(name)
+else:
+    d = checkout()
+    rc, called, _ = run(d)
+    t("in a checkout with go.mod: exit 0, main.go copied byte for byte into tsunagi_a2a_go_card/",
+      rc == 0 and open(os.path.join(d, "tsunagi_a2a_go_card", "main.go"), "rb").read() == MAIN)
+    t("go is called once, in the checkout, as: go build -o .tsunagi/a2a_go_card ./tsunagi_a2a_go_card",
+      called is not None and os.path.realpath(called[0]) == os.path.realpath(d)
+      and called[1:] == ["build", "-o", os.path.join(".tsunagi", "a2a_go_card"), "./tsunagi_a2a_go_card"])
+    t(".tsunagi/ exists for the binary", os.path.isdir(os.path.join(d, ".tsunagi")))
+    rc, called, _ = run(d)
+    t("a second run over the same checkout works and copies again", rc == 0 and called is not None)
+    rc, _, _ = run(checkout(), go_exit=3)
+    t("the exit code is go build's", rc == 3)
 e = tempfile.mkdtemp(prefix="no-go-mod-")
 rc, called, err = run(e)
 t("without go.mod: exit 2, go not called, nothing written",
@@ -66,20 +82,24 @@ t("without go.mod: exit 2, go not called, nothing written",
 rc, called, _ = run(checkout(), args=["x"])
 t("an argument: exit 2, go not called", rc == 2 and called is None)
 f = checkout()
-open(os.path.join(f, "tsunagi_a2a_go_card"), "w").close()
+open(os.path.join(f, "tsunagi_a2a_go_card"), "w", encoding="utf-8", newline="\n").close()
 rc, called, _ = run(f)
 t("tsunagi_a2a_go_card as a file: exit 2, go not called", rc == 2 and called is None)
 s = checkout()
 os.makedirs(os.path.join(s, "tsunagi_a2a_go_card"))
 target = os.path.join(tempfile.mkdtemp(prefix="elsewhere-"), "x.go")
-open(target, "w").close()
+open(target, "w", encoding="utf-8", newline="\n").close()
 os.symlink(target, os.path.join(s, "tsunagi_a2a_go_card", "main.go"))
 rc, called, _ = run(s)
 t("main.go as a symlink: exit 2, go not called, the link's target untouched",
   rc == 2 and called is None and open(target, "rb").read() == b"")
-before = sorted(os.listdir(HERE))
-run(checkout())
-t("nothing is written beside build.py (the board's directory)", sorted(os.listdir(HERE)) == before)
+if os.name == "nt":
+    skip("nothing is written beside build.py (the board's directory)")
+else:
+    before = sorted(os.listdir(HERE))
+    run(checkout())
+    t("nothing is written beside build.py (the board's directory)", sorted(os.listdir(HERE)) == before)
 
-print("build_test %d / %d %s" % (sum(ok), len(ok), "all green" if all(ok) else "RED"))
-sys.exit(0 if all(ok) else 1)
+print("build_test %d / %d %s" % (sum(ok), len(ok), "all green" if all(ok) else "RED")
+      + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+sys.exit(1 if not all(ok) else 77 if NOT_RUN else 0)

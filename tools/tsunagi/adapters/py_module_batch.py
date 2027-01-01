@@ -46,7 +46,7 @@ def main():
             out[c["name"]] = as_sig(verify(json.loads(json.dumps(c["bundle"]))))
         except Exception as e:  # a crash is recorded as this case's result, never hidden
             out[c["name"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}
-    json.dump(out, open(outp, "w", encoding="utf-8"))
+    json.dump(out, open(outp, "w", encoding="utf-8", newline="\n"))
     print("wrote %d verdict signatures (%s)" % (len(out), mod))
     return 0
 

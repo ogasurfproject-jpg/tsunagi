@@ -40,7 +40,7 @@ def sha(path):
 
 
 def git(args, timeout=600):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     return subprocess.run(["git"] + args, capture_output=True, timeout=timeout, env=env)
 
 
@@ -154,7 +154,7 @@ def run(corpus, out_path):
     pinned = os.path.join(PREP, folder)
 
     def all_error(why):
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump({r: {"error": why} for r in runs}, f)
         print(why, file=sys.stderr)
     if not os.path.isdir(pinned):
@@ -175,7 +175,7 @@ def run(corpus, out_path):
         for e, argv in (("check.py", [sys.executable, "-I", "-B", "-S", "check.py", "--emit", emit]),
                         ("audit.mjs", ["node", "audit.mjs"])):
             try:
-                p = subprocess.run(argv, cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace")
+                p = subprocess.run(argv, cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace", encoding="utf-8")
                 exits[e], said[e] = p.returncode, p.stdout
                 if p.returncode != 0:
                     print("%s exited %d: %s" % (e, p.returncode, (p.stderr or p.stdout)[-600:]), file=sys.stderr)
@@ -209,7 +209,7 @@ def run(corpus, out_path):
                           "audit": {"outcome": a[0] if a else None,
                                     "result_digest_matches": (a[1] == digest) if a and isinstance(digest, str) else None},
                           "audit_summary": summary, "evaluator": dict(mine), "exits": dict(exits)}
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(answers, f)
 
 

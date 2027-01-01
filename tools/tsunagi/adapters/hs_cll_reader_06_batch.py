@@ -96,7 +96,7 @@ def main(src, dst):
                 out[c["id"]] = {"error": "%s: %s" % (type(e).__name__, e)}
     else:
         raise SystemExit("not a CLL corpus of draft -06: %r" % corpus)
-    json.dump(out, open(dst, "w", encoding="utf-8"), indent=1, sort_keys=True)
+    json.dump(out, open(dst, "w", encoding="utf-8", newline="\n"), indent=1, sort_keys=True)
     return 0
 
 

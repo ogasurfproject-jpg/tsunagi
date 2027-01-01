@@ -28,9 +28,9 @@ def ans(case):
     v,s,r=rule(case["claims"],case["executions"],case["registry"]); return {"name":case["name"],"verdict":v,"score":s,"reason_code":r,"output_digest":hashlib.sha256(canon({"verdict":v,"score":s,"reason_code":r})).hexdigest()}
 def go(cases):
     with tempfile.TemporaryDirectory() as d:
-        f=os.path.join(d,"in.json"); json.dump(cases,open(f,"w")); o=json.loads(subprocess.run([sys.argv[1],f],capture_output=True,check=True).stdout)
+        f=os.path.join(d,"in.json"); json.dump(cases,open(f,"w", encoding="utf-8", newline="\n")); o=json.loads(subprocess.run([sys.argv[1],f],capture_output=True,check=True).stdout)
     return [{k:v for k,v in a.items() if k!="gaps"} for a in o]
-cases=[c for f in sys.argv[2:] for c in json.load(open(f))]
+cases=[c for f in sys.argv[2:] for c in json.load(open(f, encoding="utf-8"))]
 if cases: print(len(cases),"cases, the same:", go(cases)==[ans(c) for c in cases])
 R=random.Random(7); P=R.choice
 def ev(ch):
