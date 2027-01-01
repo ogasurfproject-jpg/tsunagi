@@ -5,6 +5,12 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- New corpus `nosai-kvrm-n3-rule5-draft2-5e3d8de1` (6 cases, parse `batch_n3_referee`): the cases C to H of ReceiptOS N3, rule 5,
+  draft 2, from pipavlo82/erc8373-independent-review at 5e3d8de1, with one row for this project's Python reader and one for
+  its JavaScript reader, as Pavlo Tvardovskyi proposed in #69. The board compares each record byte for byte and shows the two
+  booleans that say which comparison failed. Six receipts, one origin, all past rules 1, 3 and 4; the v1 corpus and its rows
+  stay as they are. New adapter `record_files_batch.py` for a reader that takes a case's files as arguments and prints one
+  record: what the reader writes goes to files with a limit, and what it leaves running in its own group is stopped.
 - New corpus `order-one-transfer-v1` (78 cases, refereed by the board with the order corpora). fed8eb-arch ran `order-one-transfer-v0`
   and [named two points](https://github.com/aaif/wg-agentic-commerce/pull/17#issuecomment-8241997099) that it leaves open. A note that a
   transfer was spent on an order counted for the same checkout under a new amount: in v1 an order is a checkout under its terms, and a

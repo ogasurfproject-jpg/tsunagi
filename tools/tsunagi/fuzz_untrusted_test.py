@@ -206,7 +206,7 @@ def correct(label, cases):
     """A correct answer to every case, in the shape each scorer reads."""
     if label == "receipt":
         return {k: {"accepted": w, "why": []} for k, w in cases.items()}
-    if label in ("lostack", "aicatalog"):
+    if label in ("lostack", "aicatalog", "n3"):
         return {k: dict(w) for k, w in cases.items()}
     if label == "payment":
         return {k: {"settled": w[0], "reviewed": w[1], "why": []} for k, w in cases.items()}
@@ -238,7 +238,7 @@ def correct(label, cases):
 SCORED = 0
 for label, mod in (("receipt", rb.RECEIPT), ("lostack", rb.LOSTACK), ("payment", rb.PAYMENT), ("cll", rb.CLL),
                    ("trace", rb.TRACE), ("v4lab", rb.V4LAB), ("receiptos", rb.RECEIPTOS),
-                   ("avow", rb.AVOW), ("kvrmref", rb.KVRMREF), ("aicatalog", rb.AICATALOG)):
+                   ("avow", rb.AVOW), ("kvrmref", rb.KVRMREF), ("aicatalog", rb.AICATALOG), ("n3", rb.N3)):
     for name in list(mod.CORPORA)[:3 if label == "aicatalog" else 2]:
         cases = mod.load(name)[0]
         check_score("%s.score(%s)" % (label, name), lambda res, m=mod, n=name, c=cases: m.score(n, c, res, len(c)), cases,

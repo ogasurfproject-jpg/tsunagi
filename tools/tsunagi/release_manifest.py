@@ -76,7 +76,8 @@ def _loaders(rb):
                        ("batch_payment_referee", rb.PAYMENT), ("batch_v4lab_referee", rb.V4LAB),
                        ("batch_trace_referee", rb.TRACE), ("batch_cll_referee", rb.CLL),
                        ("batch_receiptos_referee", rb.RECEIPTOS), ("batch_avow_referee", rb.AVOW),
-                       ("batch_kvrm_reference_referee", rb.KVRMREF), ("batch_ai_catalog_referee", rb.AICATALOG)):
+                       ("batch_kvrm_reference_referee", rb.KVRMREF), ("batch_ai_catalog_referee", rb.AICATALOG),
+                       ("batch_n3_referee", rb.N3)):
         for name in mod.CORPORA:
             out.append((name, label, lambda n=name, m=mod: m.load(n)[0]))
     return out
