@@ -85,7 +85,7 @@ def run_case(files, checker, trusted, timeout, here, extra=()):
             cmd += ["--trusted-key", k]
         cmd += list(extra)
         try:
-            p = subprocess.run(cmd, cwd=t, capture_output=True, text=True, timeout=timeout)
+            p = subprocess.run(cmd, cwd=t, capture_output=True, text=True, timeout=timeout, encoding="utf-8")
         except subprocess.TimeoutExpired:
             return answer(None, "", "", timed_out=True)
         return answer(p.returncode, p.stdout, p.stderr)
@@ -114,7 +114,7 @@ def main(argv):
         return 2
     cases = json.load(open(rest[0], encoding="utf-8"))
     out = {c["name"]: run_case(c["files"], checker, trusted, timeout, here, extra) for c in cases}
-    with open(rest[1], "w", encoding="utf-8") as fh:
+    with open(rest[1], "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False, indent=1)
     return 0
 

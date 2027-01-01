@@ -30,7 +30,7 @@ import argparse, json, os, subprocess, sys, tempfile, time
 
 
 def git(*args, check=True, text=True):
-    p = subprocess.run(["git", *args], capture_output=True, text=text)
+    p = subprocess.run(["git", *args], capture_output=True, text=text, encoding="utf-8" if text else None)
     if check and p.returncode != 0:
         err = p.stderr or p.stdout
         raise SystemExit("git %s failed: %s" % (" ".join(args[:3]), (err if text else err.decode("utf-8", "replace")).strip()[-400:]))
@@ -125,7 +125,7 @@ def say(msg, summary=True):
     print(msg, flush=True)
     s = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary and s:
-        with open(s, "a", encoding="utf-8") as f:
+        with open(s, "a", encoding="utf-8", newline="\n") as f:
             f.write(msg + "\n")
 
 
@@ -145,7 +145,7 @@ def main(argv=None):
 
     def out(committed):
         if a.github_output:
-            with open(a.github_output, "a", encoding="utf-8") as f:
+            with open(a.github_output, "a", encoding="utf-8", newline="\n") as f:
                 f.write("committed=%s\n" % ("true" if committed else "false"))
 
     base = git("rev-parse", "--verify", a.base + "^{commit}").stdout.strip()

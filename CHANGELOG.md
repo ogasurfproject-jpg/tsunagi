@@ -14,6 +14,14 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   those do not show). The job that runs a program is handed the cases and never the seed. The board names the
   seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
   `differential`, outside the board core, so every re-derivation still gives the core it gave.
+- A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
+  it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
+  had already given.
+- A command that is there and cannot be started (a file without the right to run, or that is no program) is exit 126 on its row. Until
+  now it ended the run it was in.
+- The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
+  such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
+  cases too, and reads a board whose cases an older maker made.
 - A checker of verdict records that are carried as SCITT Signed Statements (`tools/vr_scitt`), written from the public text of
   draft-wright-verdict-record-03 and of the rule Sencor AI, S.L. published for four records it signed. It reads CBOR, COSE_Sign1 and
   a Sigstore bundle, runs the rule again and opens no connection. Its result came after it, signed in a run of

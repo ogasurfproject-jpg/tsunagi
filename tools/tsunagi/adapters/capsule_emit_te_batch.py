@@ -73,7 +73,7 @@ def main():
             out[c["name"]] = {"canonical_hex": seen[0].hex()}
         except Exception as e:  # a failure is recorded as this case's answer, never hidden
             out[c["name"]] = {"error": ("%s: %s" % (type(e).__name__, e))[:200]}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False, sort_keys=True)
     return 0
 

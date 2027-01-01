@@ -126,7 +126,7 @@ def main(argv):
                 out[b["name"]] = read(b["case"])
             except Exception as e:   # one malformed case does not take the others with it
                 out[b["name"]] = {"error": "%s: %s" % (type(e).__name__, e)}
-        with open(argv[2], "w", encoding="utf-8") as f:
+        with open(argv[2], "w", encoding="utf-8", newline="\n") as f:
             json.dump(out, f, indent=1, sort_keys=True)
         return 0
     if len(argv) == 1:

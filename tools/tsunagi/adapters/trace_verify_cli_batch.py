@@ -36,12 +36,12 @@ def main(argv):
             files = {}
             for part, value in (("claim", v["claim"]), ("proof", v["receipt"]), ("entry", v["entry"])):
                 files[part] = os.path.join(tmp, "%d-%s.json" % (k, part))
-                with open(files[part], "w", encoding="utf-8") as fh:
+                with open(files[part], "w", encoding="utf-8", newline="\n") as fh:
                     fh.write(json.dumps(value, ensure_ascii=True) + "\n")
             cmd = [sys.executable, "-E", "-s", "-B", "-m", "trace_verify", "--claim", files["claim"], "--proof", files["proof"],
                    "--entry", files["entry"], "--no-verify-signature", "--json"]
             try:
-                p = subprocess.run(cmd, cwd=src, capture_output=True, text=True, timeout=60)
+                p = subprocess.run(cmd, cwd=src, capture_output=True, text=True, timeout=60, encoding="utf-8")
             except subprocess.TimeoutExpired:
                 out[v["id"]] = {"error": "no exit within 60 seconds"}
                 continue
@@ -49,7 +49,7 @@ def main(argv):
                 out[v["id"]] = {"value": VERDICT[p.returncode]}
             else:
                 out[v["id"]] = {"error": "exit %d: %s" % (p.returncode, (p.stderr or p.stdout).strip()[-200:])}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False)
     return 0
 

@@ -103,7 +103,7 @@ def die(state, point, want):
     """Stop here once in this STATE_DIR, when --die-once names this point."""
     mark = os.path.join(state, "died")
     if point == want and not os.path.exists(mark):
-        open(mark, "w").close()
+        open(mark, "w", encoding="utf-8", newline="\n").close()
         os._exit(3)
 
 

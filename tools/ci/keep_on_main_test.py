@@ -17,10 +17,22 @@ def t(name, ok, info=""):
         print("     " + str(info)[-1200:])
 
 
+NOT_RUN = []
+
+
+def not_run(name, why):
+    """Windows only: a case that cannot run there is said, counted, and never counted as passed (exit 77)."""
+    print("NOT RUN (Windows) %s: %s" % (name, why), flush=True)
+    NOT_RUN.append(name)
+
+
 def sh(cwd, *args, check=True):
     p = subprocess.run(list(args), cwd=cwd, capture_output=True, text=True,
                        env=dict(os.environ, GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t", GIT_COMMITTER_NAME="t",
-                                GIT_COMMITTER_EMAIL="t@t", GIT_TERMINAL_PROMPT="0"))
+                                GIT_COMMITTER_EMAIL="t@t", GIT_TERMINAL_PROMPT="0",
+                                # Windows: the test's repositories keep LF, as on the Linux runner (Git for Windows has autocrlf=true)
+                                **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"}
+                                   if os.name == "nt" else {})), encoding="utf-8")
     if check and p.returncode:
         raise RuntimeError("%s: %s" % (" ".join(args), p.stderr))
     return p
@@ -35,7 +47,7 @@ def world(td, files):
     sh(seed, "git", "checkout", "-q", "-b", "main")
     for p, text in files.items():
         os.makedirs(os.path.dirname(os.path.join(seed, p)) or seed, exist_ok=True)
-        open(os.path.join(seed, p), "w").write(text)
+        open(os.path.join(seed, p), "w", encoding="utf-8", newline="\n").write(text)
     sh(seed, "git", "add", "-A")
     sh(seed, "git", "commit", "-q", "-m", "base")
     sh(seed, "git", "push", "-q", "origin", "main")
@@ -47,7 +59,7 @@ def world(td, files):
 
 def write(repo, p, text):
     os.makedirs(os.path.dirname(os.path.join(repo, p)) or repo, exist_ok=True)
-    open(os.path.join(repo, p), "w").write(text)
+    open(os.path.join(repo, p), "w", encoding="utf-8", newline="\n").write(text)
 
 
 def keep(repo, *args):
@@ -58,7 +70,7 @@ def main_file(origin, td, p):
     c = os.path.join(td, "check-%d" % len(os.listdir(td)))
     sh(td, "git", "clone", "-q", "-b", "main", origin, c)
     f = os.path.join(c, p)
-    return open(f).read() if os.path.exists(f) else None
+    return open(f, encoding="utf-8").read() if os.path.exists(f) else None
 
 
 def run():
@@ -85,7 +97,7 @@ def run():
         gh = os.path.join(td, "gh_out")
         rb = keep(b, "--message", "B", "--union", "s/h.jsonl", "--newer", "s/status.json", "generated_at", "--github-output", gh, "--", "s")
         t("--newer: main already holds a later status: B writes nothing, rc 0, committed=false",
-          rb.returncode == 0 and "newer" in rb.stdout and open(gh).read() == "committed=false\n"
+          rb.returncode == 0 and "newer" in rb.stdout and open(gh, encoding="utf-8").read() == "committed=false\n"
           and main_file(origin, td, "s/status.json") == '{"generated_at": "3"}\n', rb.stdout)
     # 3. another workflow's commit lands meanwhile on another file: kept; B's own file on top
     with tempfile.TemporaryDirectory() as td:
@@ -116,7 +128,7 @@ def run():
         rb = keep(b, "--message", "B", "--github-output", gh, "--", "p")
         n = sh(os.path.join(td, "A"), "git", "rev-list", "--count", "origin/main").stdout.strip()
         t("main already holds the same: B rc 0, nothing committed, committed=false",
-          rb.returncode == 0 and "already holds" in rb.stdout and open(gh).read() == "committed=false\n", rb.stdout)
+          rb.returncode == 0 and "already holds" in rb.stdout and open(gh, encoding="utf-8").read() == "committed=false\n", rb.stdout)
     # 6. nothing changed at all
     with tempfile.TemporaryDirectory() as td:
         origin, a, b = world(td, {"p/f": "0\n"})
@@ -126,7 +138,7 @@ def run():
     with tempfile.TemporaryDirectory() as td:
         origin, a, b = world(td, {"p/f": "0\n"})
         hook = os.path.join(origin, "hooks", "pre-receive")
-        open(hook, "w").write("#!/bin/sh\necho refused >&2\nexit 1\n")
+        open(hook, "w", encoding="utf-8", newline="\n").write("#!/bin/sh\necho refused >&2\nexit 1\n")
         os.chmod(hook, 0o755)
         write(b, "p/f", "1\n")
         rb = keep(b, "--message", "B", "--", "p")
@@ -151,7 +163,7 @@ def run():
         gh = os.path.join(td, "gh_out")
         rb = keep(b, "--message", "B", "--merge", "README.md", "--github-output", gh, "--", "ops", "README.md")
         t("--merge: the same lines changed on both sides: rc 1, README.md named, nothing pushed",
-          rb.returncode == 1 and "same lines of README.md" in rb.stdout and open(gh).read() == "committed=false\n"
+          rb.returncode == 1 and "same lines of README.md" in rb.stdout and open(gh, encoding="utf-8").read() == "committed=false\n"
           and "by hand" in main_file(origin, td, "README.md") and main_file(origin, td, "ops/n.json") == "{}\n", rb.stdout + rb.stderr)
     # 10. --merge, main deleted the file meanwhile: red, not brought back
     with tempfile.TemporaryDirectory() as td:
@@ -191,7 +203,7 @@ def run():
         sh(b, "git", "fetch", "-q", "--no-tags", "origin", "main")
         base = sh(b, "git", "rev-parse", "FETCH_HEAD").stdout.strip()
         sh(b, "git", "checkout", "-q", "--no-overlay", base, "--", "k")
-        kept = json.load(open(os.path.join(b, "k", "history.json")))
+        kept = json.load(open(os.path.join(b, "k", "history.json"), encoding="utf-8"))
         write(b, "k/history.json", json.dumps(kept + ["nB"]) + "\n")
         rb = keep(b, "--message", "B", "--base", base, "--", "k")
         t("--base: the history goes on from main's last one; main's other files stay; the tools at the run's commit are not touched",
@@ -202,7 +214,7 @@ def run():
     with tempfile.TemporaryDirectory() as td:
         origin, a, _ = world(td, {"README.md": page, "h.jsonl": "h0\n"})
         b = os.path.join(td, "S")
-        sh(td, "git", "clone", "-q", "--depth", "1", "-b", "main", "file://" + origin, b)
+        sh(td, "git", "clone", "-q", "--depth", "1", "-b", "main", ("file:///" + origin.replace("\\", "/") if os.name == "nt" else "file://" + origin), b)
         write(a, "README.md", page.replace("intro", "a better intro")); write(a, "h.jsonl", "h0\nhA\n")
         keep(a, "--message", "A", "--", "README.md", "h.jsonl")
         write(b, "README.md", page.replace("count 1", "count 2")); write(b, "h.jsonl", "h0\nhB\n")
@@ -211,45 +223,53 @@ def run():
         t("the same from a shallow clone", rb.returncode == 0 and "a better intro" in got and "count 2" in got
           and main_file(origin, td, "h.jsonl") == "h0\nhA\nhB\n", rb.stdout + rb.stderr)
     # 15. a fetch that fails once (the network) is tried again; one that never works is red, and this run's files stay on disk
-    with tempfile.TemporaryDirectory() as td:
-        origin, a, b = world(td, {"p/f": "0\n"})
-        shim = os.path.join(td, "shim")
-        os.makedirs(shim)
-        with open(os.path.join(shim, "git"), "w") as f:
-            f.write('#!/bin/sh\nif [ "$1" = fetch ] && [ ! -e "%s/failed" ]; then touch "%s/failed"; echo "no network" >&2; exit 128; fi\nexec "%s" "$@"\n'
-                    % (td, td, shutil.which("git")))
-        os.chmod(os.path.join(shim, "git"), 0o755)
-        write(b, "p/f", "1\n")
-        path, os.environ["PATH"] = os.environ["PATH"], shim + os.pathsep + os.environ["PATH"]
-        try:
-            rb = keep(b, "--message", "B", "--", "p")
-        finally:
-            os.environ["PATH"] = path
-        write(a, "p/f", "2\n")
-        sh(a, "git", "remote", "set-url", "origin", os.path.join(td, "nowhere.git"))
-        ra = keep(a, "--message", "A", "--", "p")
-        t("a fetch that fails once: rc 0 at the second try; one that never works: rc 1 after the attempts",
-          rb.returncode == 0 and "fetch failed (attempt 1)" in rb.stdout and main_file(origin, td, "p/f") == "1\n"
-          and ra.returncode == 1 and "fetch failed 2 times" in ra.stdout and open(os.path.join(a, "p", "f")).read() == "2\n",
-          (rb.stdout, ra.stdout, ra.stderr))
+    if os.name == "nt":
+        not_run("a fetch that fails once: rc 0 at the second try; one that never works: rc 1 after the attempts",
+                "the stand-in git is a #! script first on PATH; Windows starts only git.exe")
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            origin, a, b = world(td, {"p/f": "0\n"})
+            shim = os.path.join(td, "shim")
+            os.makedirs(shim)
+            with open(os.path.join(shim, "git"), "w", encoding="utf-8", newline="\n") as f:
+                f.write('#!/bin/sh\nif [ "$1" = fetch ] && [ ! -e "%s/failed" ]; then touch "%s/failed"; echo "no network" >&2; exit 128; fi\nexec "%s" "$@"\n'
+                        % (td, td, shutil.which("git")))
+            os.chmod(os.path.join(shim, "git"), 0o755)
+            write(b, "p/f", "1\n")
+            path, os.environ["PATH"] = os.environ["PATH"], shim + os.pathsep + os.environ["PATH"]
+            try:
+                rb = keep(b, "--message", "B", "--", "p")
+            finally:
+                os.environ["PATH"] = path
+            write(a, "p/f", "2\n")
+            sh(a, "git", "remote", "set-url", "origin", os.path.join(td, "nowhere.git"))
+            ra = keep(a, "--message", "A", "--", "p")
+            t("a fetch that fails once: rc 0 at the second try; one that never works: rc 1 after the attempts",
+              rb.returncode == 0 and "fetch failed (attempt 1)" in rb.stdout and main_file(origin, td, "p/f") == "1\n"
+              and ra.returncode == 1 and "fetch failed 2 times" in ra.stdout and open(os.path.join(a, "p", "f"), encoding="utf-8").read() == "2\n",
+              (rb.stdout, ra.stdout, ra.stderr))
     # 16. the old form in case 1: B's pull --rebase conflicts and the job is red
-    with tempfile.TemporaryDirectory() as td:
-        origin, a, b = world(td, {"ops/status/history.jsonl": "h0\n", "ops/status/STATUS.md": "old\n"})
-        for repo, tag in ((a, "A"), (b, "B")):
-            write(repo, "ops/status/history.jsonl", "h0\nh%s\n" % tag); write(repo, "ops/status/STATUS.md", tag + "\n")
-        old = '''git add ops/status
-git commit -q -m "$T"
-for i in 1 2; do
-  if git pull -q --rebase origin main && git push -q; then exit 0; fi
-  git rebase --abort 2>/dev/null || true
-done
-exit 1'''
-        ra = sh(a, "bash", "-c", old.replace("$T", "A"), check=False)
-        rb = sh(b, "bash", "-c", old.replace("$T", "B"), check=False)
-        t("the old form (pull --rebase) in the same case: A rc 0, B rc 1 (the 2026-12-25 red)", ra.returncode == 0 and rb.returncode == 1,
-          (ra.returncode, rb.returncode, rb.stderr[-300:]))
-    print("%d failed" % len(FAILS))
-    return 1 if FAILS else 0
+    if os.name == "nt":
+        not_run("the old form (pull --rebase) in the same case: A rc 0, B rc 1 (the 2026-12-25 red)",
+                "the old form is a bash script; there is no bash of its own on Windows (bash.exe is WSL's)")
+    else:
+        with tempfile.TemporaryDirectory() as td:
+            origin, a, b = world(td, {"ops/status/history.jsonl": "h0\n", "ops/status/STATUS.md": "old\n"})
+            for repo, tag in ((a, "A"), (b, "B")):
+                write(repo, "ops/status/history.jsonl", "h0\nh%s\n" % tag); write(repo, "ops/status/STATUS.md", tag + "\n")
+            old = '''git add ops/status
+    git commit -q -m "$T"
+    for i in 1 2; do
+      if git pull -q --rebase origin main && git push -q; then exit 0; fi
+      git rebase --abort 2>/dev/null || true
+    done
+    exit 1'''
+            ra = sh(a, "bash", "-c", old.replace("$T", "A"), check=False)
+            rb = sh(b, "bash", "-c", old.replace("$T", "B"), check=False)
+            t("the old form (pull --rebase) in the same case: A rc 0, B rc 1 (the 2026-12-25 red)", ra.returncode == 0 and rb.returncode == 1,
+              (ra.returncode, rb.returncode, rb.stderr[-300:]))
+    print("%d failed" % len(FAILS) + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILS else 77 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

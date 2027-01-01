@@ -7,7 +7,7 @@ import mldsa65 as m
 
 ok = bad = 0
 reasons = {}
-for g in json.load(open(sys.argv[1]))["testGroups"]:
+for g in json.load(open(sys.argv[1], encoding="utf-8"))["testGroups"]:
     if g["parameterSet"] != "ML-DSA-65" or g["preHash"] == "preHash":
         continue
     for t in g["tests"]:

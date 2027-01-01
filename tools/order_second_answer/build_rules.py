@@ -335,7 +335,7 @@ def main(argv):
             same = f.read() == s
         print("rules.json is what this file makes" if same else "rules.json differs from what this file makes")
         return 0 if same else 1
-    with open(p, "w", encoding="utf-8") as f:
+    with open(p, "w", encoding="utf-8", newline="\n") as f:
         f.write(s)
     print("rules.json: %d rules, %d places, %d sources" % (len(RULES), len(WHERE), len(SOURCES)))
     return 0

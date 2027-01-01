@@ -64,16 +64,16 @@ def main():
     t("python reader: every case", all(reader.read(c["case"]) == c["want"] for c in C["cases"]))
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump([{"name": c["name"], "case": c["case"]} for c in C["cases"]], open(src, "w"))
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
-        js = json.load(open(dst)) if r.returncode == 0 else {}
+        json.dump([{"name": c["name"], "case": c["case"]} for c in C["cases"]], open(src, "w", encoding="utf-8", newline="\n"))
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True, encoding="utf-8")
+        js = json.load(open(dst, encoding="utf-8")) if r.returncode == 0 else {}
     t("javascript reader: every case", js == want)
     for kind in ("no-confirmation-means-no-order", "trusts-any-signature", "ignores-as-of", "counts-keys-not-orders",
                  "only-the-approval-key"):
         read = mutant(kind)
         caught = sorted(c["name"] for c in C["cases"] if read(c["case"]) != c["want"])
         t("wrong reader '%s' is caught (%s)" % (kind, ", ".join(caught) or "by no case"), bool(caught))
-    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the corpus file is what build_corpus.py makes", r.returncode == 0)
     print("%d failed" % FAILS)
     return 1 if FAILS else 0

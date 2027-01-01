@@ -24,7 +24,7 @@ def load(path):
             return yaml.safe_load(f)
     except ImportError:
         out = subprocess.run(["ruby", "-ryaml", "-rjson", "-e", "puts JSON.dump(YAML.load_file(ARGV[0]))", path],
-                             capture_output=True, text=True, check=True).stdout
+                             capture_output=True, text=True, check=True, encoding="utf-8").stdout
         return json.loads(out)
 
 

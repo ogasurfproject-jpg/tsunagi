@@ -187,7 +187,8 @@ def main(argv=None):
     ap.add_argument("--timeout", type=float, default=30)
     ap.add_argument("--json", metavar="OUT")
     a = ap.parse_args(argv)
-    store = shlex.split(a.store)
+    store = shlex.split(a.store) if os.name != "nt" else [   # Windows: a path's \ is not an escape there
+        x[1:-1] if len(x) > 1 and x[0] == x[-1] == '"' else x for x in shlex.split(a.store, posix=False)]
     codes = [c for c in a.reuse_codes.split(",") if c]
     UNREADABLE[:] = [c for c in a.unreadable_codes.split(",") if c and c not in codes]
     path = a.pairs or os.path.join(HERE, "pairs_text.json" if a.amounts == "text" else "pairs.json")
@@ -225,7 +226,7 @@ def main(argv=None):
     print("%d of %d pairs as SPEC.md asks, %d not; %s" % (len(rows) - wrong - skipped, len(rows), wrong, how))
     print("pairs not read by the store: %d" % skipped)
     if a.json:
-        with open(a.json, "w", encoding="utf-8") as f:
+        with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             json.dump({"store": a.store, "reuse_codes": codes, "unreadable_codes": UNREADABLE, "amounts": a.amounts,
                        "same": a.same, "pairs": os.path.basename(path), "rows": rows}, f, indent=1, ensure_ascii=False)
     return 1 if wrong else 3 if skipped else 0
