@@ -1123,6 +1123,423 @@ def make_intake(d):
             "[" + ",".join('{"name":"%s","bundle":%s}' % (i, t) for i, (_, t, _) in zip(ids, made)) + "]", {i: w for i, (_, _, w) in zip(ids, made)})
 
 
+# ---- NENRIN provenance bundles: who delegated, who ran, what was agreed first (nenrin-interop-v0.2-edge) -----------------
+
+B58 = "123456789ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz"
+LETTERS64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+
+
+def did_key(raw):
+    """did:key of a raw Ed25519 public key. The payload starts with 0xed, so base58btc writes no leading 1."""
+    n, out = int.from_bytes(b"\xed\x01" + raw, "big"), ""
+    while n:
+        n, r = divmod(n, 58)
+        out = B58[r] + out
+    return "did:key:z" + out
+
+
+def moment(ms, d=None):
+    """Milliseconds since 1970 as a timestamp; with d, the fraction is left out where it is zero and a draw says so."""
+    s, ms = divmod(ms, 1000)
+    days, s = divmod(s, 86400)
+    y = 1970
+    while days >= (366 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 365):
+        days -= 366 if y % 4 == 0 and (y % 100 or y % 400 == 0) else 365
+        y += 1
+    m = 1
+    while days >= _days(y, m):
+        days -= _days(y, m)
+        m += 1
+    return "%04d-%02d-%02dT%02d:%02d:%02d%sZ" % (y, m, days + 1, s // 3600, s // 60 % 60, s % 60,
+                                                 "" if ms == 0 and (d is None or d.chance(3, 4)) else ".%03d" % ms)
+
+
+def _days(y, m):
+    return 29 if m == 2 and y % 4 == 0 and (y % 100 or y % 400 == 0) else (31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31)[m - 1]
+
+
+# What can be wrong with a bundle, or only unusual, and what a case of it is said to be. One fault at most from each group, so
+# that what each adds is known: bundle_answer below adds them up from the rule's own steps (provenance-v0/VERIFIER.md, 3).
+DELEGATION = {
+    "giver witness": "an observation whose witness is the one the hop comes from",
+    "taker witness": "an observation whose witness is the one the hop goes to",
+    "observation id": "an observation whose id is not the hash of what it says",
+    "changed last": "the last observation changed after it was signed",
+    "changed middle": "an observation changed after it was signed, and a later one names it",
+    "witness signature": "an observation signed by another key than its witness's",
+    "edge signature": "a hop signed by another key than the one it comes from",
+    "gap": "a hop number left out",
+    "root": "a first hop that names an observation before it",
+    "broken": "a later hop that names an observation nobody gave",
+    "no observation": "an element of observations that is not an object",
+    "two verdicts": "two witnesses of one hop who say different things",
+    "none": "no observations",
+}
+EXECUTION = {
+    "grant id": "a grant whose ref is not the hash of what it says",
+    "receipt id": "a receipt whose id is not the hash of what it says",
+    "window form": "a grant whose first or last instant is there and is no instant",
+    "grant changed": "the grant changed after it was signed",
+    "receipt changed": "the receipt changed after it was signed",
+    "provider signature": "the receipt signed by another key than its provider's",
+    "signature form": "the receipt's signature written in another base64 than the standard one",
+    "caller signature": "the grant signed by another key than its caller's",
+    "other provider": "a receipt by another provider than the grant names",
+    "early": "run one millisecond before the grant allows",
+    "late": "run one millisecond after the grant allows",
+    "no instant": "a time of running that is no instant",
+    "other action": "the receipt says another action was run than the grant allows",
+    "unbound": "a receipt for another grant",
+    "no grant": "a receipt and no grant",
+    "no receipt": "a grant and no receipt",
+    "nothing run": "no grant and no receipt",
+    "two receipts": "two receipts of the named provider for one grant",
+    "one receipt twice": "one receipt given twice, its members in another order",
+    "second by nobody": "a second receipt, signed by another key than its provider's",
+    "no receipt object": "an element of receipts that is not an object",
+    "open grant": "a grant that names no provider",
+    "own digest": "a grant or a receipt with the digest of its action beside it",
+    "other digest": "a grant or a receipt with the digest of another action beside it",
+    "digest form": "a grant or a receipt with a digest beside it that the rule cannot read, or under another name",
+    "first instant": "run at the first instant the grant allows",
+    "last instant": "run at the last instant the grant allows",
+}
+PREFLIGHT = {
+    "intent": "an intent declared first",
+    "intent early": "an intent declared before the grant allows",
+    "intent late": "an intent declared after the grant allows",
+    "intent instant": "an intent declared at a time that is no instant",
+    "intent id": "an intent whose id is not the hash of what it says",
+    "intent digest": "an intent with another digest beside it than its action's",
+    "intent signature": "an intent signed by another key than its provider's",
+    "intent changed": "an intent changed after it was signed",
+    "intent action": "an intent for another action than the grant allows",
+    "intent provider": "an intent of another provider than the grant names",
+    "intent unbound": "an intent for another grant",
+    "no intent object": "an intent that is not an object",
+}
+EVIDENCE = {
+    "evidence false": "evidence that is present and false, empty or zero",
+    "no evidence": "no evidence named",
+    "evidence kind": "evidence of a kind the rule does not know",
+    "evidence digest": "evidence whose digest is not 64 lowercase hex digits",
+    "evidence system": "evidence that does not say which system holds it",
+    "evidence form": "evidence that is a list, a string or an empty object",
+}
+LINKAGE = {
+    "other link": "an observation that links another receipt",
+    "capital link": "an observation that links the receipt's id in capitals",
+    "no link": "no observation links the receipt",
+    "capital scheme": "a link whose scheme is in capitals, which is no link",
+}
+IDENTITY = {
+    "no task": "a bundle that does not name its task",
+    "other task": "a bundle that names another task than its records",
+    "one other task": "one record of another task, signed as it is",
+}
+SIGNATURES = {
+    "unsigned": "a bundle that says signatures are not asked",
+    "asked anyway": "a bundle whose require_signatures is not the value false, so they are asked",
+}
+GROUPS = (DELEGATION, EXECUTION, PREFLIGHT, EVIDENCE, LINKAGE, IDENTITY, SIGNATURES)
+SIGNED_BADLY = ("witness signature", "edge signature", "caller signature", "provider signature", "signature form", "second by nobody", "intent signature")
+
+
+def make_bundle(d, faults):
+    """(a bundle with these faults, the answer: verdict, refusals, findings)."""
+    f = set(faults)
+    ref, find = set(), set()
+    a_, b_, c_, x_ = keys = [Key(d) for _ in range(4)]
+    for k in keys:
+        k.id = did_key(k.public)
+    signed = lambda k, v: base64.b64encode(k.sign(utf8_sorted(v))).decode("ascii")   # noqa: E731
+    digest = lambda v: hashlib.sha256(utf8_sorted(v)).hexdigest()                     # noqa: E731
+    mixed = lambda v: {k: v[k] for k in d.shuffled(list(v))}                          # noqa: E731
+    task = "task_" + label(d)
+    action = {"tool": "a2a." + label(d), "target": "/" + label(d), "args_sha256": d.hex(32)}
+    if d.chance(1, 2):
+        action["args"] = {"n": d.below(10 ** 6), label(d): text(d), "deep": [d.below(9), {"on": d.chance(1, 2), "no": None}]}
+
+    def other(v, but=()):
+        """The same action with one of its words changed, and not one of `but`."""
+        while True:
+            k = d.pick(("tool", "target", "args_sha256"))
+            w = dict(v, **{k: flip(d, v[k]) if k == "args_sha256" else v[k] + d.pick(LETTERS)})
+            if w not in but:
+                return w
+
+    def beside(v, how):
+        """The digest of an action as a record carries it beside itself: its own, another action's, or one that cannot be read."""
+        b = {"type": "canonical_request_digest", "canonicalization": "musubi-canonical-v0", "preimage_profile": "task-execution-bind-v0/action",
+             "digest": {"alg": "sha-256", "value": digest(v if how != "other digest" else other(v))}}
+        if how == "digest form":
+            k = d.pick(("type", "canonicalization", "preimage_profile", "alg", "value", "digest", "all"))
+            if k in b and k != "digest":
+                b[k] = d.pick((b[k].upper(), "", None, b[k] + "1"))
+            elif k == "all":
+                return d.pick((None, False, [], [b], b["digest"]["value"], {}))
+            else:
+                b["digest"] = (d.pick((None, b["digest"]["value"], [b["digest"]], {})) if k == "digest" else
+                               dict(b["digest"], alg=d.pick(("SHA-256", "sha256", None))) if k == "alg" else dict(b["digest"], value=b["digest"]["value"].upper()))
+        return b
+    nb = (1700000000 + d.below(10 ** 8)) * 1000
+    na = nb + 3600000
+    at = {"early": nb - 1, "late": na + 1, "first instant": nb, "last instant": na}.get(next((x for x in f if x in EXECUTION), ""), nb + d.between(600000, 3500000))
+    strict = not f & {"early", "late", "intent early", "intent late"}   # a bound the fault needs is there
+    asked = "unsigned" not in f
+    not_an_instant = lambda w: d.pick((w[:-1] + "+00:00", w.lower(), w[:5] + "02-30" + w[10:], w[:11] + "24" + w[13:], w[:17] + "60" + w[19:],   # noqa: E731
+                                       "0000" + w[4:], w + "\n", w.replace("T", " "), None, 5))
+    it = task + "x" if "one other task" in f else task
+    other_task = d.pick(["grant", "receipt"] + (["observation"] if "none" not in f else [])) if "one other task" in f else ""
+    self_ = d.chance(1, 8) and "open grant" not in f
+
+    # the grant
+    grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, "action": action,
+             "caller_id": (b_ if self_ else a_).id, "provider_id": b_.id, "nonce": d.hex(8), "not_before": moment(nb, d), "not_after": moment(na, d)}
+    if "open grant" in f:
+        if d.chance(1, 2):
+            del grant["provider_id"]
+        else:
+            grant["provider_id"] = None
+    if strict and d.chance(1, 4):
+        grant[d.pick(("not_before", "not_after"))] = None
+    if "window form" in f:
+        k, t = d.pick((("not_before", nb), ("not_after", na)))
+        grant[k] = d.pick((moment(t if k == "not_before" else t + 86400000)[:10], moment(t, d)[:-1] + "+00:00", 0, False, ""))
+    if d.chance(1, 4):
+        grant["x" + d.hex(2)] = text(d)
+    gref = digest(grant)
+    grant = dict(grant, grant_ref=gref, caller_sig=signed(x_ if "caller signature" in f else b_ if self_ else a_, grant))
+    if "grant changed" in f:
+        grant["nonce"] = flip(d, grant["nonce"])
+    if "grant id" in f:
+        grant["grant_ref"] = flip(d, gref)
+    how = next((x for x in f if x in ("own digest", "other digest", "digest form")), "")
+    at_grant = d.chance(1, 2)
+    if how and at_grant:
+        grant["action_binding"] = beside(action, how)
+
+    # the receipt, and what it says was the outcome
+    def evidence():
+        e = {"kind": d.pick(("bitcoin_tx", "ledger_record", "document_sha256", "url_sha256")), "ref": d.hex(32), "system": label(d)}
+        if "evidence kind" in f:
+            e["kind"] = d.pick(("ledger", "Ledger_record", "sha256", ""))
+        if "evidence digest" in f:
+            e["ref"] = d.pick((e["ref"][1:], e["ref"] + "0", "0x" + e["ref"][2:], "A" + e["ref"][1:]))
+        if "evidence system" in f:
+            e["system"] = d.pick(("", None, 5))
+        if "evidence form" in f:
+            return d.pick(([], {}, [e], "sha256:" + e["ref"]))
+        return e
+    outcome = {"status": "completed", "result_sha256": d.hex(32)}
+    if "no evidence" not in f:
+        outcome["evidence"] = d.pick((None, False, 0, "")) if "evidence false" in f else evidence()
+    done = other(action) if "other action" in f else action
+    runs = c_ if "other provider" in f else b_
+    when = moment(at, d)
+    if "no instant" in f:
+        when = not_an_instant(when)
+    receipt = {"schema": "task-execution-bind-v0/receipt", "task_id": it if other_task == "receipt" else task, "grant_ref": d.hex(32) if "unbound" in f else gref,
+               "executed_action": mixed(done), "outcome": outcome, "provider_id": runs.id, "executed_at": when}
+
+    def finished(r, key=None):
+        sig = signed(key or runs, r)
+        if "signature form" in f and key is None:
+            sig = d.pick((sig[:-3] + LETTERS64[LETTERS64.index(sig[-3]) + d.between(1, 15)] + "==", sig.rstrip("="), sig + "\n", sig[:20] + " " + sig[21:], sig.replace("=", "").ljust(len(sig), "A"), sig[:40]))
+        return dict(r, receipt_id=digest(r), provider_sig=sig)
+    main = finished(receipt, x_ if "provider signature" in f else None)
+    rid = main["receipt_id"]
+    if "receipt changed" in f:
+        main["outcome"] = dict(outcome, status=d.pick(("failed", "partly", "")))
+    if "receipt id" in f:
+        main["receipt_id"] = flip(d, rid)
+    if how and not at_grant:
+        main["action_binding"] = beside(done, how)
+    more = []
+    if f & {"two receipts", "second by nobody"}:
+        again = dict(receipt, outcome=dict(outcome, result_sha256=d.hex(32)))
+        more.append(finished(again, x_ if "second by nobody" in f else None))
+    if "one receipt twice" in f:
+        more.append(mixed(main))
+    if "no receipt object" in f:
+        more.append(d.pick((5, "receipt", None, [], True)))
+    has_grant, has_receipt = not f & {"no grant", "nothing run"}, not f & {"no receipt", "nothing run"}
+
+    # step 2
+    pair = not f & {"grant changed", "grant id", "receipt changed", "receipt id", "other digest", "digest form", "unbound", "other provider",
+                    "no instant", "early", "late", "window form"}
+    two = "two receipts" in f or "second by nobody" in f and not asked
+    reconciled = (has_grant and has_receipt and not two and not f & {"grant id", "receipt changed", "receipt id", "other provider", "unbound", "open grant"}
+                  and not (asked and f & {"provider signature", "signature form"}))
+    if has_grant != has_receipt:
+        ref.add("execution_incomplete_pair")
+    elif not has_grant:
+        find.add("no_execution_records")
+    else:
+        if not pair or "other action" in f:
+            ref.add("execution_invalid")
+        if pair:
+            find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
+        if asked and f & {"grant changed", "caller signature", "receipt changed", "provider signature", "signature form"}:
+            ref.add("execution_signature_invalid")
+        if two:
+            ref.add("execution_equivocation")
+        elif not reconciled:
+            ref.add("execution_unreconciled")
+    if "no receipt object" in f:
+        ref.add("execution_invalid")
+
+    # step 3
+    intent, plan = None, next((x for x in f if x in PREFLIGHT), "")
+    if plan == "no intent object":
+        intent = d.pick((5, "intent", True, [1]))
+        ref.add("preflight_invalid")
+    elif plan:
+        by = c_ if plan == "intent provider" else b_
+        wants = other(action, (done,)) if plan == "intent action" else action
+        i = {"schema": "task-execution-bind-v0/intent", "task_id": task, "grant_ref": d.hex(32) if plan == "intent unbound" else gref, "proposed_action": mixed(wants),
+             "provider_id": by.id, "declared_at": moment({"intent early": nb - d.between(1, 10 ** 6), "intent late": na + d.between(1, 10 ** 6)}.get(plan, nb + d.between(0, 599000)), d)}
+        if plan == "intent instant":
+            i["declared_at"] = not_an_instant(i["declared_at"])
+        intent = dict(i, intent_id=digest(i), intent_sig=signed(x_ if plan == "intent signature" else by, i))
+        if plan == "intent id":
+            intent["intent_id"] = flip(d, intent["intent_id"])
+        if plan == "intent digest" or plan == "intent" and d.chance(1, 2):
+            intent["action_binding"] = beside(wants, "own digest" if plan == "intent" else d.pick(("other digest", "digest form")))
+        if plan == "intent changed":
+            intent["declared_at"] = moment(nb + d.between(600000, 700000), d)
+        if not has_grant:
+            ref.add("preflight_without_grant")
+        else:
+            provider_ok = plan != "intent provider" or "open grant" in f
+            good = not f & {"grant changed", "grant id", "window form"} and provider_ok and plan not in (
+                "intent changed", "intent unbound", "intent early", "intent late", "intent instant", "intent id", "intent digest")
+            if not good or plan == "intent action":
+                ref.add("preflight_invalid")
+            if good:
+                find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
+            if asked and plan in ("intent signature", "intent changed"):
+                ref.add("preflight_signature_invalid")
+            if reconciled and wants != done:
+                find.add("declared_executed_divergence")
+
+    # step 4
+    if has_receipt:
+        if f & {"evidence kind", "evidence digest", "evidence system", "evidence form"}:
+            ref.add("evidence_invalid")
+        else:
+            find.add("no_evidence_bound" if f & {"evidence false", "no evidence"} else "evidence_bound_unchecked")
+
+    # step 1, the delegation, and the links step 5 reads
+    hops, seen = [], []
+    n = 0 if "none" in f else d.pick((2, 2, 3)) if f & {"changed middle", "gap", "broken"} else d.pick((1, 1, 2, 3))
+    path = [a_, b_, c_, x_]
+    links = {"other link": "nenrin-exec://" + d.hex(32), "capital link": "nenrin-exec://" + rid.upper(), "no link": None,
+             "capital scheme": "NENRIN-EXEC://" + rid}
+    link = next((links[x] for x in f if x in links), "nenrin-exec://" + rid)
+    linked = d.below(n) if n else 0
+    lone = d.between(1, n - 1) - 1 if "changed middle" in f else n - 1      # the observation a fault changes stands alone at its hop
+    before = []
+    for s in range(n):
+        seq = s + 1 if "gap" in f and s >= 1 else s
+        both = "two verdicts" in f and s == linked or (s != lone and d.chance(1, 4))
+        here, word = [], d.pick(("ok", "pass", "done as asked", text(d, 1, 6)))
+        for w in range(2 if both else 1):
+            wit = Key(d)
+            wit.id = did_key(wit.public)
+            named = wit
+            if f & {"giver witness", "taker witness"} and s == n - 1 and w == 0:
+                named = path[s if "giver witness" in f else s + 1]
+            prev = d.pick(before) if before else None
+            if "root" in f and s == 0 or "broken" in f and s == n - 1:
+                prev = d.hex(32)
+            o = {"task_id": it if other_task == "observation" and s == 0 else task, "hop": {"seq": seq, "from": path[s].id, "to": path[s + 1].id},
+                 "prev_evidence_id": prev, "conduct": {"verdict": word + ("?" if "two verdicts" in f and s == linked and w else ""),
+                                                       "detail_ref": link if s == linked and w == 0 else d.pick((None, "https://%s.example/" % label(d), "nenrin://x"))},
+                 "witness_id": named.id, "observed_at": moment(at, d)}
+            edge = {"task_id": o["task_id"], "hop": o["hop"]}
+            last = s == n - 1 and w == 0
+            o = dict(o, evidence_id=digest(o), witness_sig=signed(x_ if "witness signature" in f and last else named, o),
+                     edge_sig=signed(wit if "edge signature" in f and last else path[s], edge))
+            if "changed last" in f and last or "changed middle" in f and s == lone:
+                o["observed_at"] = moment(at + d.between(1, 10 ** 6) * 1000, d)
+            if "observation id" in f and last:
+                o["evidence_id"] = flip(d, o["evidence_id"])
+            here.append(o)
+        before = [o["evidence_id"] for o in here]
+        seen += here
+    if f & {"giver witness", "taker witness", "observation id", "changed last", "changed middle", "no observation"} or asked and f & {"witness signature", "edge signature"}:
+        ref.add("delegation_observation_invalid")
+    if f & {"changed middle", "gap", "root", "broken"}:
+        ref.add("delegation_chain_broken")
+    if "two verdicts" in f:
+        find.add("witness_disagreement")
+    if "none" in f:
+        find.add("no_delegation_observations")
+    elif reconciled:
+        if f & {"other link", "capital link"}:
+            ref.add("linkage_receipt_mismatch")
+        if f & {"no link", "capital scheme"}:
+            find.add("no_digest_link")
+    seen = d.shuffled(seen)
+    if "no observation" in f:
+        seen.insert(d.below(len(seen) + 1), d.pick((5, "observation", None, [], True)))
+
+    # step 0, and the bundle
+    bundle = {"task_id": task}
+    if "no task" in f:
+        bundle["task_id"] = d.pick(("", None, 5, []))
+        if d.chance(1, 2):
+            del bundle["task_id"]
+        ref.add("task_id_missing")
+    if "other task" in f:
+        bundle["task_id"] = task + "y"
+    if f & {"unsigned", "asked anyway"}:
+        bundle["require_signatures"] = False if "unsigned" in f else d.pick((0, None, "", "false", True))
+    records = bool(n) or has_grant or has_receipt or isinstance(intent, dict)
+    theirs = {"grant": has_grant, "receipt": has_receipt, "observation": bool(n)}.get(other_task, False)
+    if f & {"no task", "other task"} and records or theirs:
+        ref.add("task_id_mismatch")
+    if seen or d.chance(1, 2):
+        bundle["observations"] = seen
+    if has_grant:
+        bundle["grant"] = mixed(grant)
+    if has_receipt:
+        if d.chance(1, 4):
+            more.insert(0, main)
+        else:
+            bundle["receipt"] = mixed(main)
+        if more:
+            bundle["receipts"] = more
+    if intent is not None:
+        bundle["intent"] = intent
+    return mixed(bundle), {"verdict": "refused" if ref else "accepted", "refusals": sorted(ref), "findings": sorted(find)}
+
+
+def make_bundles(d):
+    """Three bundles with nothing wrong, two that say whether signatures are asked and have a wrong one, and each fault once:
+    alone, or two times of three beside one of another group."""
+    made = []
+
+    def put(*faults):
+        b, a = make_bundle(d, faults)
+        made.append(({"expect": a}, b, "; and ".join(g[x] for x in faults for g in GROUPS if x in g) or "a bundle with nothing wrong in it"))
+    for _ in range(3):
+        put()
+    for x in SIGNATURES:           # whether signatures are asked shows where one is wrong
+        put(x, d.pick(SIGNED_BADLY))
+    left = d.shuffled([(n, x) for n, g in enumerate(GROUPS) for x in g])
+    while left:
+        n, x = left.pop()
+        beside = next((y for y in left if y[0] != n), None) if d.chance(2, 3) else None
+        if beside:
+            left.remove(beside)
+        put(x, *(beside[1:] if beside else ()))
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
+            {i: w for i, (_, _, w) in zip(ids, made)})
+
+
 # ---- x402: payments read from a chain's answers, and one delivered resource ----------------------------------------------
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -1306,6 +1723,7 @@ CORPORA = {
     REGISTRY + "mmr_consistency": ("batch_trace_referee", make_mmr_consistency, "tsunagi-trace-registry-batch-v1"),
     REGISTRY + "checkpoint_signature": ("batch_trace_referee", make_checkpoint_signature, "tsunagi-trace-registry-batch-v1"),
     "nenrin-trace-intake-v0": ("batch_referee", make_intake, None),
+    "nenrin-interop-v0.2-edge": ("batch_referee", make_bundles, None),
     "musubi-approval-v2": ("batch_approval_referee", make_approvals, None),
     "check-payment-v1": ("batch_payment_referee", make_payments, None),
     "x402-delivered-resource-v1": ("batch_receipt_referee", make_delivered, None),

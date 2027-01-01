@@ -42,8 +42,8 @@ def by_path(name, path):
 def run_adapter(cwd, batch, extra=()):
     with tempfile.TemporaryDirectory(prefix="payment-test-") as t:
         i, o = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        json.dump(batch, open(i, "w", encoding="utf-8"))
-        p = subprocess.run([sys.executable, "-I", ADAPTER] + list(extra) + [i, o], cwd=cwd, capture_output=True, text=True)
+        json.dump(batch, open(i, "w", encoding="utf-8", newline="\n"))
+        p = subprocess.run([sys.executable, "-I", ADAPTER] + list(extra) + [i, o], cwd=cwd, capture_output=True, text=True, encoding="utf-8")
         return p.returncode, (json.load(open(o, encoding="utf-8")) if os.path.isfile(o) else None), p.stderr
 
 
@@ -61,7 +61,7 @@ def main():
                if os.path.isfile(os.path.join(CP, "source", n, f))} for n in cases}
     check("every case's inputs are the pinned source, byte for byte", all(b["files"] == src[b["name"]] for b in batch))
 
-    p = subprocess.run([sys.executable, "-I", os.path.join(CP, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", os.path.join(CP, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("the pinned corpus is what tools/x402_check_payment/build_corpus.py builds from source/", p.returncode == 0, p.stdout + p.stderr)
     theirs = {n: json.load(open(os.path.join(CP, "source", n, "expected.json"), encoding="utf-8")) for n in cases}
     check("the corpus's answers are the author's expected answers", all(cases[n] == (theirs[n]["settled"], theirs[n]["reviewed"]) for n in cases))
@@ -108,7 +108,7 @@ def main():
         txt = open(os.path.join(CP, "reader.py"), encoding="utf-8").read()
         cut = 'if ev["pubkey"] != PUBLISHED_KEY and ev["pubkey"] not in trusted:'
         check("the reader has the trusted-key check this test removes", txt.count(cut) == 1)
-        open(os.path.join(t, "reader.py"), "w", encoding="utf-8").write(txt.replace(cut, "if False:"))
+        open(os.path.join(t, "reader.py"), "w", encoding="utf-8", newline="\n").write(txt.replace(cut, "if False:"))
         shutil.copyfile(os.path.join(ROOT, "tools", "x402_receipt", "reader.py"), os.path.join(t, "x402_receipt_reader.py"))
         code, out, err = run_adapter(t, batch, ["--checker", "reader.py", "--checker-arg", "--rules=v0"])
         s = pc.score(NAME, cases, out, 7)
@@ -201,7 +201,7 @@ def main():
             for a, b in edits:
                 check("the reader has the line this control changes (%s)" % a.strip()[:60], cut.count(a) == 1)
                 cut = cut.replace(a, b)
-            open(os.path.join(t, "reader.py"), "w", encoding="utf-8").write(cut)
+            open(os.path.join(t, "reader.py"), "w", encoding="utf-8", newline="\n").write(cut)
             shutil.copyfile(os.path.join(ROOT, "tools", "x402_receipt", "reader.py"), os.path.join(t, "x402_receipt_reader.py"))
             code, out, err = run_adapter(t, b1, ["--checker", "reader.py"])
             s = pc.score(V1, c1, out, 9)
@@ -212,10 +212,10 @@ def main():
           == {"settled": "VERIFIED", "reviewed": "UNSCOPED", "why": ["no bound args"]})
     check("UNSCOPED with exit 0 is an error", "error" in ad.answer(0, "SETTLED      VERIFIED\nREVIEWED     UNSCOPED\n", ""))
     case = os.path.join(CP, "source", diff[0])
-    p = subprocess.run([sys.executable, "-I", os.path.join(CP, "reader.py"), "--tx", open(os.path.join(case, "tx.txt")).read().strip(),
+    p = subprocess.run([sys.executable, "-I", os.path.join(CP, "reader.py"), "--tx", open(os.path.join(case, "tx.txt"), encoding="utf-8").read().strip(),
                         "--replay", os.path.join(case, "rpc.json"), "--verdict", os.path.join(case, "verdict.json"), "--offline"],
-                       capture_output=True, text=True)
-    q = subprocess.run(p.args + ["--rules", "v0"], capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
+    q = subprocess.run(p.args + ["--rules", "v0"], capture_output=True, text=True, encoding="utf-8")
     check("the reader exits 3 on an unscoped verdict, and 0 on the same verdict under --rules v0",
           p.returncode == 3 and "REVIEWED     UNSCOPED" in p.stdout and q.returncode == 0 and "REVIEWED     VERIFIED" in q.stdout, (p.stdout, q.stdout))
 

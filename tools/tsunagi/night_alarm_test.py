@@ -68,11 +68,11 @@ t("is_fetch_failure: not another setup failure, nor a row that ran, nor words an
 # ---- through run_board itself: a setup step that cannot reach its registry, and one that is broken
 with tempfile.TemporaryDirectory(prefix="tsunagi-fetch-") as td:
     setup_net = os.path.join(td, "setup_net.py")
-    open(setup_net, "w").write("import sys\nsys.stderr.write('npm error code EAI_AGAIN\\nnpm error request to https://registry.npmjs.org/x failed\\n')\nsys.exit(1)\n")
+    open(setup_net, "w", encoding="utf-8", newline="\n").write("import sys\nsys.stderr.write('npm error code EAI_AGAIN\\nnpm error request to https://registry.npmjs.org/x failed\\n')\nsys.exit(1)\n")
     setup_own = os.path.join(td, "setup_own.py")
-    open(setup_own, "w").write("import sys\nsys.stderr.write('npm error code E404\\n')\nsys.exit(1)\n")
+    open(setup_own, "w", encoding="utf-8", newline="\n").write("import sys\nsys.stderr.write('npm error code E404\\n')\nsys.exit(1)\n")
     say = os.path.join(td, "say.py")
-    open(say, "w").write("print('5/5 verdict signatures reproduced')\n")
+    open(say, "w", encoding="utf-8", newline="\n").write("print('5/5 verdict signatures reproduced')\n")
     spec = {"implementations": [
         {"id": "n", "ours": False, "author": "a", "repo": None, "language": "JavaScript",
          "runs": [{"corpus": "nenrin-interop-v0", "cwd": td, "setup": [sys.executable, setup_net], "cmd": [sys.executable, say],
@@ -162,7 +162,7 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-alarm-") as td:
 
     # the command the keep job runs, and its exit code
     bp = os.path.join(td, "board.json"); open(bp, "wb").write(raw)
-    hp = os.path.join(td, "history.json"); open(hp, "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+    hp = os.path.join(td, "history.json"); open(hp, "w", encoding="utf-8", newline="\n").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
     def cli(*a):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -174,8 +174,8 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-alarm-") as td:
     code, outp = cli("--board", bp, "--history", hp, "--anchors", empty)
     t("cli: no anchor exits 1 and says so", code == 1 and outp.startswith("RED anchor: "))
     fb = dict(kb, runs=[row(r_net)])
-    fbp = os.path.join(td, "fboard.json"); open(fbp, "w").write(json.dumps(fb))
-    hp2 = os.path.join(td, "history2.json"); open(hp2, "w").write(json.dumps(h))
+    fbp = os.path.join(td, "fboard.json"); open(fbp, "w", encoding="utf-8", newline="\n").write(json.dumps(fb))
+    hp2 = os.path.join(td, "history2.json"); open(hp2, "w", encoding="utf-8", newline="\n").write(json.dumps(h))
     code, outp = cli("--board", fbp, "--history", hp2)
     t("cli: a row that could not fetch two days in a row exits 1 and names it (anchor not checked without --anchors)",
       code == 1 and "RED fetch: x | c could not fetch over the network on 2 UTC days in a row (since 2026-12-19)" in outp
@@ -198,8 +198,8 @@ t("receipts: a record of another board is red", "were not read for the board" in
 for bad in (None, [], "x", st("maybe")):
     t("receipts: a record this alarm cannot read is red (%r)" % (bad if not isinstance(bad, dict) else bad["read"],), NA.receipts_alarm(bad, bd, 2) is not None)
 with tempfile.TemporaryDirectory() as td3:
-    bp3 = os.path.join(td3, "board.json"); open(bp3, "w").write(json.dumps(bd))
-    hp3 = os.path.join(td3, "history.json"); open(hp3, "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+    bp3 = os.path.join(td3, "board.json"); open(bp3, "w", encoding="utf-8", newline="\n").write(json.dumps(bd))
+    hp3 = os.path.join(td3, "history.json"); open(hp3, "w", encoding="utf-8", newline="\n").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
     def cli3(*a):
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
@@ -207,10 +207,10 @@ with tempfile.TemporaryDirectory() as td3:
         return code, buf.getvalue()
     code, outp = cli3("--board", bp3, "--history", hp3)
     t("cli: without rederivations_read.json beside the board (nights before it existed) the receipts are not checked", code == 0 and "not checked" in outp, outp)
-    open(os.path.join(td3, "rederivations_read.json"), "w").write(json.dumps(st("file", why="x could not be read")))
+    open(os.path.join(td3, "rederivations_read.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(st("file", why="x could not be read")))
     code, outp = cli3("--board", bp3, "--history", hp3)
     t("cli: rederivations_read.json beside the board is read by default, and a broken file is red", code == 1 and outp.startswith("RED receipts: "), outp)
-    open(os.path.join(td3, "rederivations_read.json"), "w").write("{not json")
+    open(os.path.join(td3, "rederivations_read.json"), "w", encoding="utf-8", newline="\n").write("{not json")
     code, outp = cli3("--board", bp3, "--history", hp3)
     t("cli: a rederivations_read.json that cannot be read is red", code == 1, outp)
     code, outp = cli3("--board", bp3, "--history", hp3, "--receipts", os.path.join(td3, "none.json"))
@@ -279,7 +279,7 @@ t("the log text: a stream that wrote nothing says so", RB.setup_log_text("r", 2,
 # ---- ci_run.py prints it in the job's log, where no line of it is read as a workflow command
 with tempfile.TemporaryDirectory(prefix="setup-output-test-") as d:
     p = os.path.join(d, "setup-output.txt")
-    open(p, "w").write(log)
+    open(p, "w", encoding="utf-8", newline="\n").write(log)
 
     def printed(env):
         old = {k: os.environ.get(k) for k in env}

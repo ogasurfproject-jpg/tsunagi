@@ -165,9 +165,47 @@ if node:
 else:
     print("skip the node round trip (no node here)")
 
+# ---- cases of a re-derivation's own (the referee that counts them is run_board.py, tested in fresh_cases_test.py)
+def fresh(seed, right=3):
+    wrong = [{"case": "fresh-2", "what": "a | b", "want": "fail", "got": "pass"}] if right == 2 else []
+    return {"status": "not_run", "reason": "x", "fresh": {"schema": "hs-tsunagi-fresh-v1", "seed": seed, "corpora": [
+        {"corpus": "c1", "cases": 3, "cases_sha256": "1" * 64, "all_right": right, "skipped": {"z": "not | cloned", "b": "no time"},
+         "rows": [{"implementation": "a", "ours": False, "right": right, "of": 3, "wrong": wrong, "extra": 1}]}]}}
+
+
+own = dict(copy.deepcopy(again), differential=fresh("5" * 64, 2))
+v0, vo = RD.verdict(board, again, "a" * 40, "b" * 40), RD.verdict(board, own, "a" * 40, "b" * 40)
+t("own cases: outside the core: the verdict and every other member are what they were",
+  {k: x for k, x in vo.items() if k != "fresh"} == v0 and vo["verdict"] == "same" and "fresh" not in v0)
+t("own cases: counted over the rows that read them, each wrong answer and each row that did not read them named",
+  (vo["fresh"]["cases"], vo["fresh"]["right"], vo["fresh"]["answers"], vo["fresh"]["seed"]) == (3, 2, 3, "5" * 64)
+  and vo["fresh"]["rows"] == [{"corpus": "c1", "implementation": "a", "right": 2, "of": 3, "extra": 1, "wrong": fresh("", 2)["fresh"]["corpora"][0]["rows"][0]["wrong"]}]
+  and [(x["implementation"], x["why"]) for x in vo["fresh"]["not_read"]] == [("b", "no time"), ("z", "not | cloned")] and "as_the_night" not in vo["fresh"])
+m = RD.md(vo)
+t("own cases: the summary says them in words", "3 cases that did not exist before this run" in m and "2 of 3 answers are right" in m and "- wrong: a on `c1`, fresh-2 (a ? b): pass, not fail" in m
+  and "- not read: z on `c1`: not ? cloned" in m and "did not exist" not in RD.md(v0))
+night_f = dict(copy.deepcopy(board), differential=fresh("5" * 64, 2))
+va, vb, vc_ = (RD.verdict(night_f, dict(copy.deepcopy(again), differential=f)) for f in (fresh("5" * 64, 2), fresh("5" * 64, 3), fresh("6" * 64, 2)))
+t("own cases: with the night's seed it says whether the answers are the night's, with another seed it does not",
+  va["fresh"]["as_the_night"] is True and vb["fresh"]["as_the_night"] is False and "as_the_night" not in vc_["fresh"]
+  and "answered as it did that night" in RD.md(va) and "is not what it was that night" in RD.md(vb) and "The night's own 3 fresh cases" in RD.md(va))
+t("own cases: a board whose record of them is not one gives none", all("fresh" not in RD.verdict(board, dict(copy.deepcopy(again), differential=x))
+                                                                     for x in (None, 5, {}, {"fresh": None}, {"fresh": {"seed": 5, "corpora": []}}, {"fresh": {"seed": "5" * 64}})))
+with tempfile.TemporaryDirectory() as d_:
+    for name_, o in (("night.json", board), ("own.json", own), ("none.json", again)):
+        json.dump(o, open(os.path.join(d_, name_), "w"))
+    def cli(name_):
+        o_ = os.path.join(d_, "out-" + name_)
+        p_ = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rederive.py"), "verdict", "--board", os.path.join(d_, "night.json"), "--rederived", os.path.join(d_, name_),
+                             "--github-output", o_], capture_output=True, text=True)
+        return p_.returncode, p_.stdout.split("\n"), open(o_).read()
+    a_, b_ = cli("own.json"), cli("none.json")
+    t("own cases: printed on a line of their own, and a job's output", a_[0] == b_[0] == 0 and "TSUNAGI_OWN_CASES 3 2 3" in a_[1] and "own_cases=2 right of 3 answers to 3 cases\n" in a_[2]
+      and not any("OWN_CASES" in x for x in b_[1]) and "own_cases" not in b_[2] and a_[1][0] == b_[1][0])
+
 # ---- receipts read from the attestation
 REPO, SUBJ = "someone/their-ci", None
-res = RD.verdict(board, again, "c" * 40, "d" * 40)
+res = RD.verdict(board, own, "c" * 40, "d" * 40)      # with cases of its own: the receipts read it as they read one without
 raw = RD.result_bytes(res)
 SUBJ = hashlib.sha256(raw).hexdigest()
 
@@ -408,10 +446,10 @@ try:
             for f in os.listdir(td2):
                 os.remove(os.path.join(td2, f))
         bd = dict(board, measured_at=board_day + "T19:30:00Z", board_sha256=bsha)
-        open(os.path.join(td2, "board.json"), "w").write(json.dumps(bd))
-        open(os.path.join(td2, "history.json"), "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+        open(os.path.join(td2, "board.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(bd))
+        open(os.path.join(td2, "history.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
         if md is not None:
-            open(os.path.join(td2, "BOARD.md"), "w").write(md)
+            open(os.path.join(td2, "BOARD.md"), "w", encoding="utf-8", newline="\n").write(md)
         txt_, sha_ = RR.pack(payload) if payload is not None else ("", "")
         os.environ["RECEIPTS"], os.environ["RECEIPTS_SHA256"] = txt_, sha_
         with contextlib.redirect_stdout(io.StringIO()):
@@ -419,7 +457,7 @@ try:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
-        return open(os.path.join(td2, "BOARD.md")).read(), code, buf.getvalue()
+        return open(os.path.join(td2, "BOARD.md"), encoding="utf-8").read(), code, buf.getvalue()
     ok_payload = {"schema": "hs-tsunagi-receipts-v2", "unreadable": False, "problems": [], "dropped": [], "receipts": [g]}
     md_, code, out = night(ok_payload, fresh=True)
     t("night: rows read: the section is tonight's, and no alarm", "THE NIGHT BEFORE" not in md_ and "(1, of which 1 agree)" in md_ and code == 0, out)
@@ -444,7 +482,7 @@ try:
     md_, code, out = night(dict(ok_payload, problems=["row 2 is not in the form"]), board_day="2026-12-30", bsha="6" * 64, md=None)
     t("night: rows that are not read: the others are shown, the section says so, and the night is red",
       "(1, of which 1 agree)" in md_ and "not read, so tonight's run is red (1): row 2 is not in the form" in md_ and code == 1 and "not read" in out, out)
-    open(os.path.join(td2, "board.json"), "w").write(json.dumps(dict(board, measured_at="2026-12-31T19:30:00Z", board_sha256="7" * 64)))
+    open(os.path.join(td2, "board.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(dict(board, measured_at="2026-12-31T19:30:00Z", board_sha256="7" * 64)))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
@@ -549,10 +587,12 @@ try:
     open(bp, "wb").write(good)
 
     def cli(*args):
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rederive.py")] + list(args), capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rederive.py")] + list(args), capture_output=True, text=True, encoding="utf-8")
         return r.returncode, r.stdout, r.stderr
     rc, out, err = cli("verdict", "--board", bp, "--rederived", bp, "--out", op)
-    t("read: the same board twice is a verdict, exit 0", rc == 0 and out.rstrip().endswith(" same") and err == "", (rc, out, err))
+    said = out.splitlines()   # a second line when the night's board has fresh cases: the same board answers them as it did
+    t("read: the same board twice is a verdict, exit 0", rc == 0 and said[0].endswith(" same") and err == ""
+      and [x.startswith("TSUNAGI_OWN_CASES ") and x.endswith(" as-the-night") for x in said[1:]] == [True] * bool(RD.own_cases(board, board)), (rc, out, err))
     damaged = {"empty": b"", "cut short": good[:len(good) // 2], "UTF-8 with a byte order mark": b"\xef\xbb\xbf" + good,
                "UTF-16LE as PowerShell 5.1 writes it": b"\xff\xfe" + good.decode().encode("utf-16-le"), "UTF-16BE": b"\xfe\xff" + good.decode().encode("utf-16-be"),
                "UTF-16LE without a mark": good.decode().encode("utf-16-le"), "a byte that is not UTF-8": good.replace(b'"schema"', b'"sch\xe9ma"', 1),

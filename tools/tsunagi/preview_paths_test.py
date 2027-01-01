@@ -35,7 +35,7 @@ def main():
         p = os.path.join(ROOT, f)
         return open(p, encoding="utf-8").read() if os.path.isfile(p) else ""
     # the folders of this repository only: fetch_hs.py puts others beside them, and a new pin starts the preview by itself
-    listed = subprocess.run(["git", "ls-files", "-z", "tools"], cwd=ROOT, capture_output=True, text=True, check=True).stdout
+    listed = subprocess.run(["git", "ls-files", "-z", "tools"], cwd=ROOT, capture_output=True, text=True, check=True, encoding="utf-8").stdout
     folders = sorted({f.split("/")[1] for f in listed.split("\0") if f.count("/") > 1})
     with open(os.path.join(ROOT, ".github", "workflows", "tsunagi-preview.yml"), encoding="utf-8") as f:
         workflow = f.read()

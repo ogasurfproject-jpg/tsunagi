@@ -52,7 +52,7 @@ def test(fn):
 
 
 def write_exe(path, text):
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     os.chmod(path, stat.S_IRWXU)
 
@@ -70,7 +70,7 @@ def stand_ins(unit_body):
     write_exe(os.path.join(b, "pkill"), "#!/bin/bash\nexit 1\n")
     census = os.path.join(d, "census")
     os.makedirs(os.path.join(census, "cards"))
-    with open(os.path.join(census, "foreseen.json"), "w") as f:
+    with open(os.path.join(census, "foreseen.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"N00001-0": {}}, f)
     return d, b, cap, census
 
@@ -108,7 +108,7 @@ def unit_a_properties():
     d, b, cap, census = stand_ins("exit 0")
     code, out, err = stage(b, "prepare", "python", census)
     need(os.path.exists(cap), "prepare did not call systemd-run: exit %s %s %s" % (code, out[-200:], err[-300:]))
-    args = open(cap).read().split("\n")
+    args = open(cap, encoding="utf-8").read().split("\n")
     props = {}
     for i, a in enumerate(args):
         if a == "-p" and i + 1 < len(args):
@@ -146,7 +146,7 @@ def test_units_cannot_write_the_tool_cache_or_the_runners_home():
     props_a, _ = unit_a_properties()
     d, b, cap, census = stand_ins("exit 0")
     stage(b, "ask", "python", census)
-    args = open(cap).read().split("\n")
+    args = open(cap, encoding="utf-8").read().split("\n")
     props_b = {}
     for i, a in enumerate(args):
         if a == "-p" and i + 1 < len(args):
@@ -175,7 +175,7 @@ def test_unit_b_reaches_no_socket_of_a_root_daemon_that_goes_out_to_the_network(
     d, b, cap, census = stand_ins("exit 0")
     stage(b, "ask", "python", census)
     need(os.path.exists(cap), "ask did not call systemd-run")
-    args = open(cap).read().split("\n")
+    args = open(cap, encoding="utf-8").read().split("\n")
     hidden, tmpfs = [], []
     for i, a in enumerate(args):
         if a == "-p" and i + 1 < len(args):
@@ -215,6 +215,9 @@ def test_what_prepare_shows_holds_no_runner_command():
 
 
 def main():
+    if os.name == "nt":   # said, counted as not run (exit 77), never as ok
+        print("NOT RUN (Windows) sdk_stage_attack_test.py: sdk_stage.sh is a bash script for the Linux runner (sudo, systemd-run, pgrep, pkill); there is no bash of its own on Windows (bash.exe is WSL's)")
+        return 77
     need_bash = subprocess.run(["bash", "-n", STAGE], capture_output=True)
     print("bash -n sdk_stage.sh: exit %d" % need_bash.returncode)
     for fn in (test_what_the_sdk_prints_in_ask_does_not_reach_the_log,
