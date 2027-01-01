@@ -360,10 +360,10 @@ def print_setup_log(path):
 
 def _outputs(passed, reproduced, of, board, lines):
     if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
     if os.environ.get("GITHUB_OUTPUT"):
-        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
+        with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
             f.write("passed=%s\nreproduced=%s\nof=%s\nboard_sha256=%s\n"
                     % ("true" if passed else "false", reproduced, of, board.get("board_sha256")))
 
@@ -373,7 +373,7 @@ def run_rows(spec, dirs, out, controls=()):
     clones itself: board.json, or None when the board could not run, which is then on stderr."""
     os.makedirs(out, exist_ok=True)
     spec_path = os.path.join(out, "implementations-under-test.json")
-    with open(spec_path, "w", encoding="utf-8") as f:
+    with open(spec_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(spec, f, indent=2)
     setup_log = os.path.join(out, "setup-output.txt")
     if os.path.lexists(setup_log):
@@ -381,7 +381,7 @@ def run_rows(spec, dirs, out, controls=()):
     p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ",".join(list(dirs) + list(controls))]
                        + [x for i, d in dirs.items() for x in ("--local", i + "=" + d)]
                        + ["--no-differential", "--implementations", spec_path, "--setup-log", setup_log],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     print_setup_log(setup_log)
     if p.returncode != 0:
         print("the board could not run (exit %d):\n%s" % (p.returncode, (p.stderr or p.stdout)[-2000:]), file=sys.stderr)
@@ -414,7 +414,7 @@ def main_rows(o):
     else:
         repo = o.repo
         if not repo:
-            g = subprocess.run(["git", "-C", impl, "remote", "get-url", "origin"], capture_output=True, text=True)
+            g = subprocess.run(["git", "-C", impl, "remote", "get-url", "origin"], capture_output=True, text=True, encoding="utf-8")
             repo = g.stdout.strip() if g.returncode == 0 else ""
         ids, left = rows_of(spec, repo)
         if not ids:
@@ -465,7 +465,7 @@ def main(argv=None):
         if len(a) > 2 or (rid and rid not in {i["id"] for i in registry()["implementations"]}):
             print("ci_run.py workflow, or ci_run.py workflow <the id of one row>; ci_run.py rows lists them", file=sys.stderr)
             return 2
-        g = subprocess.run(["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True)
+        g = subprocess.run(["git", "-C", HERE, "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8")
         print(workflow_file(g.stdout.strip() if g.returncode == 0 else "<full commit sha>", rid), end="")
         return 0
     if a[:1] == ["list"]:

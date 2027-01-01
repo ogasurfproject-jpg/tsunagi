@@ -36,7 +36,7 @@ def main(argv):
             out[c["name"]] = {"state": a.get("state"), "steps": a.get("steps"), "named": a.get("named")}
         except Exception as e:  # one case's crash is its answer, not the run's end
             out[c["name"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}
-    with open(argv[2], "w", encoding="utf-8") as f:
+    with open(argv[2], "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, sort_keys=True, ensure_ascii=False)
     return 0
 

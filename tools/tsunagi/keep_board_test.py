@@ -26,12 +26,46 @@ def reseal(b):
     return b
 
 
+FR = RB.FRESH
+
+
+def with_todays_cases(board):
+    """The kept board's fresh cases, as this checkout's fresh_cases.py makes them from the same seed. On main the board
+    is the last night's; a change of the maker since then would make other cases of its seed, and the keep job only ever
+    sees a board made by its own checkout. What is remade is an honest night's record: every row right."""
+    f = (board.get("differential") or {}).get("fresh")
+    if not f:
+        return board
+    there, out = {c["corpus"]: c for c in f["corpora"]}, []
+    for corpus in FR.CORPORA:
+        if corpus in there:
+            c = there[corpus]
+            answers, batch, _ = FR.make(corpus, f["seed"])
+            n, sha = len(answers), FR.digest(answers, batch)
+            if (c["cases"], c["cases_sha256"]) != (n, sha):
+                c = dict(c, cases=n, cases_sha256=sha, all_right=n if c["rows"] else None, rows=[
+                    {"implementation": r["implementation"], "ours": r["ours"], "right": n, "of": n, "wrong": []} for r in c["rows"]])
+            out.append(c)
+    if out == f["corpora"]:
+        return board
+    return reseal(dict(board, differential=dict(board["differential"], fresh=dict(f, corpora=out))))
+
+
 def registry_of(board, spec):
     """The registry as the board's run read it. In the keep job the board and the registry come from one commit. Here
     the kept board can be older than this checkout's implementations.json (a row added, a total raised since), so the
     fields keep_board.py compares are taken from the board, in the order its runs came, over this checkout's rows.
     Every tampering below changes a copy of the board after this, so it is checked against the board's own registry."""
     rows = {i["id"]: copy.deepcopy(i) for i in spec["implementations"]}
+    # the rows that read fresh cases that night, by corpus: they are the ones whose parse the keep job compares by name
+    read = {c["corpus"]: {r["implementation"] for r in c["rows"]} | set(c["skipped"])
+            for c in ((board.get("differential") or {}).get("fresh") or {"corpora": []})["corpora"]}
+
+    def parse(x):
+        its = FR.CORPORA.get(x["corpus"], (None,))[0]
+        if x["scored_by"] != "board":
+            return "count_line"
+        return its if x["implementation"] in read.get(x["corpus"], ()) else next(p for p in RB.BOARD_SCORED if p != its)
     order = []
     for r in board["runs"]:
         if r["implementation"] not in order:
@@ -49,9 +83,8 @@ def registry_of(board, spec):
             row["pin"] = h["pinned"]
         else:
             row.pop("pin", None)
-        # parse: only whether the board scores it counts here (scored_by); mode: only when the row declared one
-        row["runs"] = [dict({"corpus": x["corpus"], "total": x["expected_total"],
-                             "parse": "batch_referee" if x["scored_by"] == "board" else "count_line"},
+        # parse: whether the board scores it (scored_by) and whether it reads fresh cases; mode: only when declared
+        row["runs"] = [dict({"corpus": x["corpus"], "total": x["expected_total"], "parse": parse(x)},
                             **({"mode": x["mode"]} if x.get("mode_declared") else {}))
                        for x in board["runs"] if x["implementation"] == iid]
         out.append(row)
@@ -66,6 +99,8 @@ hist0 = json.load(open(os.path.join(KEPT, "history.json"), encoding="utf-8"))
 # and the keep job takes only today's definition, so a board from before a change of it is named again under today's.
 if RB.BOARD_CORE.named_schema(board0) not in (None, RB.BOARD_CORE.SCHEMA):
     reseal(board0)
+asked = copy.deepcopy(board0)
+board0 = with_todays_cases(board0)
 spec = registry_of(board0, spec_now)
 commit = board0["repository_commit"]
 older = dict(board0, measured_at="2000-01-01T00:00:00Z")   # a kept board from before
@@ -90,19 +125,19 @@ def run_keep(board, kept_board=older, kept_hist=None, commit=commit, expect=None
     try:
         with open(os.path.join(tin, "board.json"), "wb") as f:
             f.write(raw if raw is not None else (json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        with open(os.path.join(tin, "BOARD.md"), "w") as f:
+        with open(os.path.join(tin, "BOARD.md"), "w", encoding="utf-8", newline="\n") as f:
             f.write("[click here](https://example.invalid)\n")   # never read
         os.makedirs(os.path.join(tin, "badges"))
-        with open(os.path.join(tin, "badges", "zzz-not-registered.json"), "w") as f:
+        with open(os.path.join(tin, "badges", "zzz-not-registered.json"), "w", encoding="utf-8", newline="\n") as f:
             f.write('{"message": "owned"}\n')                       # never read
         if kept_board is not None:
-            with open(os.path.join(tout, "board.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tout, "board.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(kept_board, f)
         if kept_hist is not None:
-            with open(os.path.join(tout, "history.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tout, "history.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(kept_hist, f)
         code, lines = kb.keep(tin, tout, spec, commit, expect, now)
-        files = sorted(os.path.relpath(os.path.join(dp, f), tout) for dp, _, fs in os.walk(tout) for f in fs)
+        files = sorted(os.path.relpath(os.path.join(dp, f), tout).replace(os.sep, "/") for dp, _, fs in os.walk(tout) for f in fs)
         out = {f: open(os.path.join(tout, f), "rb").read() for f in files}
         return code, lines, out
     finally:
@@ -124,7 +159,7 @@ code, lines, out = run_keep(board0, expect="0" * 64)
 t("keep: any other board handed over, even an honest one, is refused and nothing is written",
   code == 1 and "not the board the scoring job made" in lines[0] and set(out) == {"board.json"} and json.loads(out["board.json"]) == older)
 p = subprocess.run([sys.executable, os.path.join(kb.HERE, "keep_board.py"), "--in", "/nonexistent", "--out", "/nonexistent",
-                    "--expect-board-sha", ""], capture_output=True, text=True)
+                    "--expect-board-sha", ""], capture_output=True, text=True, encoding="utf-8")
 t("keep: a scoring job that reported no board (empty output) is refused before anything is read",
   p.returncode == 1 and "reported no board" in p.stdout)
 
@@ -263,6 +298,26 @@ code, lines, out = run_keep(board0)
 kb.MAX_BOARD = keep_max
 t("refuse R15: a board.json larger than any night's", code == 1 and "more than" in lines[0])
 
+# ---- the night's fresh cases on the kept board ---------------------------------------------------------------------
+if (board0.get("differential") or {}).get("fresh"):
+    fresh = lambda b: b["differential"]["fresh"]   # noqa: E731
+    asked_first = lambda b: next(c for c in fresh(b)["corpora"] if c["rows"])   # noqa: E731
+    refused("fresh cases: a corpus left out", lambda b: fresh(b)["corpora"].pop(), "not the corpora this checkout makes cases for")
+    refused("fresh cases: a wrong answer not listed", lambda b: asked_first(b)["rows"][0].update(right=asked_first(b)["cases"] - 1, wrong=[]),
+            "the counts do not add up")
+    refused("fresh cases: a row left out", lambda b: asked_first(b)["rows"].pop(), "not the registry's rows")
+    refused("fresh cases: another seed than the cases are from", lambda b: fresh(b).update(
+        seed=("0" if fresh(b)["seed"][0] != "0" else "1") + fresh(b)["seed"][1:]), "not the cases the seed gives")
+    was = copy.deepcopy(asked)   # a board of a night before a change of the maker: other cases of its seed, one corpus fewer
+    fresh(was)["corpora"] = fresh(was)["corpora"][1:]
+    for c in fresh(was)["corpora"][:2]:
+        c.update(cases=c["cases"] - 1, cases_sha256="0" * 64, all_right=c["cases"] - 1)
+        for r in c["rows"]:
+            r.update(right=c["cases"], of=c["cases"])
+    was = with_todays_cases(reseal(was))
+    t("fresh cases: a kept board made by an older maker of cases is read as today's maker gives them",
+      kb.check(was, registry_of(was, spec_now), commit, older, NOW) == [] and len(fresh(was)["corpora"]) == len(fresh(board0)["corpora"]) - 1)
+
 # ---- plain(): what run_board.py makes of outside text ----------------------------------------------------------
 p = RB.plain("a|b [c](d) <e> `f` \\g\nh\ti\x07j")
 t("plain: | [ ] < > ` \\ and control characters become ?, line breaks become spaces",
@@ -285,13 +340,81 @@ if os.name == "posix":
     try:
         os.kill(pid, 0)
         # a zombie of an ended process is not running; read its state when /proc is there
-        st = open("/proc/%d/stat" % pid).read().split()[2] if os.path.exists("/proc/%d/stat" % pid) else "R"
+        st = open("/proc/%d/stat" % pid, encoding="utf-8").read().split()[2] if os.path.exists("/proc/%d/stat" % pid) else "R"
         alive = st not in ("Z", "X")
     except ProcessLookupError:
         alive = False
     t("sh: a background process the command left running is ended with it", code == 0 and pid > 0 and not alive and secs < 20)
     code, out, err, secs = RB.sh(["sh", "-c", "sleep 30"], timeout=1)
     t("sh: a command past its time is ended, and says so", code == 124 and "timeout" in err and secs < 20)
+elif os.name == "nt":   # the same two, without sh: the job object must end what the command left
+    left = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], "
+            "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(p.pid)")
+    code, out, err, secs = RB.sh([sys.executable, "-c", left], timeout=30)
+    pid = int(out.strip() or 0)
+    time.sleep(0.3)
+    seen = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    alive = seen.returncode != 0 or ('"%d"' % pid) in seen.stdout   # tasklist that cannot answer is not "ended"
+    t("sh (Windows): a background process the command left running is ended with it", code == 0 and pid > 0 and not alive and secs < 20)
+    code, out, err, secs = RB.sh([sys.executable, "-c", "import time; time.sleep(30)"], timeout=1)
+    t("sh (Windows): a command past its time is ended, and says so", code == 124 and "timeout" in err
+      and "not seen to end" not in err and secs < 20)
+
+    # A command is in its job before it runs an instruction. cmd.exe starts "start /b" at once, far sooner than a Python
+    # would; and while the step that puts it into the job takes a second, it has written nothing.
+    def gone(mark):   # no process whose command line holds the mark
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", "@(Get-CimInstance Win32_Process -Filter \"Name='ping.exe'\" | "
+                            "Where-Object { $_.CommandLine -like '*%s*' }).Count" % mark], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return r.returncode == 0 and r.stdout.strip() == "0"
+    there = subprocess.Popen(["ping", "-n", "47", "127.0.0.1"], stdout=subprocess.DEVNULL)
+    seen = gone("-n 47")
+    there.kill()
+    there.wait(timeout=15)
+    t("the question below sees such a process while it runs", seen is False)
+    code, out, err, secs = RB.sh(["cmd", "/c", "start", "/b", "ping", "-n", "47", "127.0.0.1"], timeout=5)
+    time.sleep(0.3)
+    t("sh (Windows): what cmd.exe starts at once is ended with it", code in (0, 124) and "not seen to end" not in err
+      and gone("-n 47") and secs < 20)
+    with tempfile.TemporaryDirectory() as td:
+        real, wrote, asked = RB._job_windows, os.path.join(td, "wrote"), []
+
+        class K32:   # kernel32 as it is, but for the one call named
+            def __init__(self, k32, **instead):
+                self.__dict__.update(instead, k32=k32)
+
+            def __getattr__(self, name):
+                return getattr(self.k32, name)
+
+        def slow():
+            k32, nt, job = real()
+
+            def assign(j, h):
+                time.sleep(1)
+                asked.append(os.path.exists(wrote))
+                return k32.AssignProcessToJobObject(j, h)
+            return K32(k32, AssignProcessToJobObject=assign), nt, job
+        RB._job_windows = slow
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        t("sh (Windows): a command runs nothing before it is in its job", code == 0 and asked == [False] and os.path.exists(wrote))
+        os.remove(wrote)
+
+        def never():
+            k32, nt, job = real()
+            return K32(k32, AssignProcessToJobObject=lambda j, h: 0), nt, job
+        RB._job_windows = never
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        time.sleep(0.5)
+        t("sh (Windows): a command that no job takes is not run, exit 126, and says so", code == 126
+          and err.startswith("not started: AssignProcessToJobObject failed") and not os.path.exists(wrote))
+        RB._job_windows = real
+
+        ending, RB._end_tree_windows = RB._end_tree_windows, lambda p, job: (ending(p, job)[0] and False, "1 left")
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo answer"], cwd=td)
+        RB._end_tree_windows = ending
+        t("sh (Windows): an answer beside something that did not end is not read", (code, out) == (125, "")
+          and err == "ended; not seen to end: 1 left")
 
 print("")
 if fail:

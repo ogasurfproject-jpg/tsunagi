@@ -44,7 +44,7 @@ def git(*args, cwd=None):
     env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_CONFIG_NOSYSTEM="1", HOME=os.environ.get("HOME", "/nonexistent"))
     return subprocess.run(["git", "-c", "core.symlinks=false", "-c", "core.hooksPath=/dev/null",
                            "-c", "advice.detachedHead=false"] + list(args),
-                          cwd=cwd, env=env, check=True, capture_output=True, text=True).stdout
+                          cwd=cwd, env=env, check=True, capture_output=True, text=True, encoding="utf-8").stdout
 
 
 def load_pin():
@@ -91,7 +91,7 @@ def main(argv):
             raise SystemExit("fetch_hs: set path %s is not under any path of hs_pin.json" % p)
     stamp = "%s %s" % (pin["commit"], which)
     if check:
-        ok = os.path.exists(STAMP) and open(STAMP).read().strip() in (stamp, "%s all" % pin["commit"]) \
+        ok = os.path.exists(STAMP) and open(STAMP, encoding="utf-8").read().strip() in (stamp, "%s all" % pin["commit"]) \
             and all(glob.glob(os.path.join(ROOT, p.rstrip("/"))) for p in paths)
         print("present at %s" % pin["commit"][:12] if ok else "not present at the pinned commit")
         return 0 if ok else 1
@@ -142,7 +142,7 @@ def main(argv):
                 shutil.rmtree(d)
             elif os.path.lexists(d):
                 os.remove(d)
-    with open(STAMP, "w") as f:
+    with open(STAMP, "w", encoding="utf-8", newline="\n") as f:
         f.write(stamp + "\n")
     say("copied %d paths (%s) of %s at %s" % (len(paths), which, pin["repo"], pin["commit"][:12]))
     return 0

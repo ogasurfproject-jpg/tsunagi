@@ -112,7 +112,7 @@ def main():
     try:
         d = os.path.join(tmp, "v")
         shutil.copytree(tc.DIR, d)
-        open(os.path.join(d, "28-made-up.json"), "w").write("{}")
+        open(os.path.join(d, "28-made-up.json"), "w", encoding="utf-8", newline="\n").write("{}")
         tc.DIR = d
         check("a folder holding a file that is not one of the 27 pinned ones is refused",
               refused_with(lambda: tc.load(NAME), "other files than the 27 pinned"))
@@ -200,14 +200,14 @@ def main():
         d = os.path.join(tmp, "r")
         shutil.copytree(tc.REGISTRY_DIR, d)
         tc.REGISTRY_DIR = d
-        open(os.path.join(d, "verifier-v2.json"), "w").write("{}")
+        open(os.path.join(d, "verifier-v2.json"), "w", encoding="utf-8", newline="\n").write("{}")
         check("a folder holding another file beside the pinned copy is refused",
               refused_with(lambda: tc.load(bi), "holds other files than verifier-v1.json"))
         os.remove(os.path.join(d, "verifier-v2.json"))
         text = open(os.path.join(d, "verifier-v1.json"), encoding="utf-8").read()
 
         def as_pinned(t):   # a changed copy, pinned as if it were the real one: what the inventory alone refuses
-            open(os.path.join(d, "verifier-v1.json"), "w", encoding="utf-8").write(t)
+            open(os.path.join(d, "verifier-v1.json"), "w", encoding="utf-8", newline="\n").write(t)
             tc.REGISTRY_PIN = hashlib.sha256(t.encode("utf-8")).hexdigest()
 
         doc = json.loads(text)
@@ -279,7 +279,7 @@ def main():
         d = os.path.join(tmp, "c")
         shutil.copytree(tc.CANON_DIR, d)
         tc.CANON_DIR = d
-        open(os.path.join(d, "05-made-up.json"), "w").write("{}")
+        open(os.path.join(d, "05-made-up.json"), "w", encoding="utf-8", newline="\n").write("{}")
         check("a canonicalization folder holding another file is refused",
               refused_with(lambda: tc.load(CAN), "other files than the 4 pinned"))
         os.remove(os.path.join(d, "05-made-up.json"))
@@ -287,7 +287,7 @@ def main():
 
         def as_pinned_c(obj):
             text = json.dumps(obj)
-            open(os.path.join(d, "01-non-ascii-values.json"), "w", encoding="utf-8").write(text)
+            open(os.path.join(d, "01-non-ascii-values.json"), "w", encoding="utf-8", newline="\n").write(text)
             tc.CANON_FILES["01-non-ascii-values.json"] = hashlib.sha256(text.encode("utf-8")).hexdigest()
         as_pinned_c(dict(doc, diverges_under=["sort_keys_default", "made_up"]))
         check("even pinned, a vector naming a form TRACE's test does not have is refused",
@@ -357,7 +357,7 @@ def main():
         d = os.path.join(tmp, "p")
         shutil.copytree(tc.POLICY_DIR, d)
         tc.POLICY_DIR = d
-        open(os.path.join(d, "policies", "policy-bundle-gone.json"), "w").write("{}")
+        open(os.path.join(d, "policies", "policy-bundle-gone.json"), "w", encoding="utf-8", newline="\n").write("{}")
         check("a policy folder holding a file that is not pinned is refused (the bundle 11 cites must stay missing)",
               refused_with(lambda: tc.load(POL), "other files than the 18 pinned"))
         os.remove(os.path.join(d, "policies", "policy-bundle-gone.json"))

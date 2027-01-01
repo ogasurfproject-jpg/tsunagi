@@ -356,13 +356,19 @@ def main():
     check("the seed is first written in a log when every such job has ended", "impl" in needs["score"])
     check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 4 \\\n            || echo "no fresh cases in this job"' in job["impl"])
     gate = re.search(r'(          if \[ "\$FRESH_ATTEMPT".*?\n          fi\n)', job["score"], re.S)[1]
-    said = [subprocess.run(["bash", "-ec", gate + 'echo "seed=[$FRESH_SEED]"'], env=dict(os.environ, FRESH_SEED=A, FRESH_ATTEMPT=x, GITHUB_RUN_ATTEMPT=y, GITHUB_STEP_SUMMARY=os.devnull),
-                           capture_output=True, text=True).stdout for x, y in (("1", "1"), ("1", "2"), ("", "2"), ("2", "2"))]
-    check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
+    not_run = 0
+    if os.name == "nt":   # said, counted, and never counted as passed (exit 77)
+        not_run = 1
+        print("NOT RUN (Windows) fresh cases count only in the attempt that drew them: the step is a bash script for the Linux "
+              "runner; there is no bash of its own on Windows (bash.exe is WSL's)", flush=True)
+    else:
+        said = [subprocess.run(["bash", "-ec", gate + 'echo "seed=[$FRESH_SEED]"'], env=dict(os.environ, FRESH_SEED=A, FRESH_ATTEMPT=x, GITHUB_RUN_ATTEMPT=y, GITHUB_STEP_SUMMARY=os.devnull),
+                               capture_output=True, text=True).stdout for x, y in (("1", "1"), ("1", "2"), ("", "2"), ("2", "2"))]
+        check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
     check("a night without fresh cases still has its board", "!cancelled() && needs.decide.outputs.run == 'true'" in job["plan"] and "!cancelled() && needs.plan.result == 'success'" in job["impl"])
 
-    print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
-    return 1 if FAILS else 0
+    print("%d checks, %d failed%s" % (COUNT[0], len(FAILS), ", %d not run on Windows" % not_run if not_run else ""))
+    return 1 if FAILS else 77 if not_run else 0
 
 
 def answer_of(corpus, want):

@@ -39,11 +39,11 @@ sys.exit(4 if bad else 0)
 
 
 def git(*a, cwd=None):
-    return subprocess.run(["git"] + list(a), cwd=cwd, env=ENV, capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git"] + list(a), cwd=cwd, env=ENV, capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()
 
 
 def tool(*a, cwd):
-    return subprocess.run([sys.executable, "-I", "-B", TOOL] + list(a), cwd=cwd, env=ENV, capture_output=True, text=True)
+    return subprocess.run([sys.executable, "-I", "-B", TOOL] + list(a), cwd=cwd, env=ENV, capture_output=True, text=True, encoding="utf-8")
 
 
 def check(name, ok, detail=""):
@@ -58,21 +58,21 @@ def main():
         os.makedirs(src)
         git("init", "-q", src)
         git("config", "uploadpack.allowAnySHA1InWant", "true", cwd=src)
-        with open(os.path.join(src, "a.txt"), "w") as f:
+        with open(os.path.join(src, "a.txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write("first\n")
         git("add", "a.txt", cwd=src)
         git("commit", "-q", "-m", "first", cwd=src)
         first = git("rev-parse", "HEAD", cwd=src)
-        with open(os.path.join(src, "a.txt"), "w") as f:
+        with open(os.path.join(src, "a.txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write("second\n")
         os.symlink("/etc/passwd", os.path.join(src, "link"))
-        with open(os.path.join(src, ".gitignore"), "w") as f:
+        with open(os.path.join(src, ".gitignore"), "w", encoding="utf-8", newline="\n") as f:
             f.write("obj/\n")
         git("add", "a.txt", "link", ".gitignore", cwd=src)
         git("commit", "-q", "-m", "second", cwd=src)
         second = git("rev-parse", "HEAD", cwd=src)
         extra = os.path.join(t, "extra.go")
-        with open(extra, "w") as f:
+        with open(extra, "w", encoding="utf-8", newline="\n") as f:
             f.write("package main\n")
         work = os.path.join(t, "work")
         os.makedirs(work)
@@ -80,7 +80,7 @@ def main():
         # The older commit, not the head: exactly what was asked for.
         r = tool(src, first, "old", cwd=work)
         check("the commit asked for, not the head", r.returncode == 0 and git("rev-parse", "HEAD", cwd=os.path.join(work, "old")) == first
-              and open(os.path.join(work, "old", "a.txt")).read() == "first\n", r.stderr)
+              and open(os.path.join(work, "old", "a.txt"), encoding="utf-8").read() == "first\n", r.stderr)
 
         # A copy, a command run in the directory, a symlink as a plain file.
         r = tool(src, second, "new", "--copy", extra, "pkg/main.go", "--", sys.executable, "-I", "-c",
@@ -88,11 +88,11 @@ def main():
         new = os.path.join(work, "new")
         check("the command's exit code is the tool's", r.returncode == 7, "exit %d: %s" % (r.returncode, r.stderr))
         check("the command ran in the directory", os.path.exists(os.path.join(new, "ran"))
-              and os.path.realpath(open(os.path.join(new, "ran")).read()) == os.path.realpath(new))
-        check("--copy put the file inside the directory", open(os.path.join(new, "pkg", "main.go")).read() == "package main\n")
+              and os.path.realpath(open(os.path.join(new, "ran"), encoding="utf-8").read()) == os.path.realpath(new))
+        check("--copy put the file inside the directory", open(os.path.join(new, "pkg", "main.go"), encoding="utf-8").read() == "package main\n")
         link = os.path.join(new, "link")
         check("a symlink is a plain file holding its target's name", os.path.isfile(link) and not os.path.islink(link)
-              and open(link).read() == "/etc/passwd")
+              and open(link, encoding="utf-8").read() == "/etc/passwd")
 
         # Refusals.
         r = tool(src, second, "new", cwd=work)
@@ -111,7 +111,7 @@ def main():
                     "if os.path.exists(c) else 1; open(c, 'w').write(str(n))\n%s" % (work, name + ".n", body)]
 
         def runs(name):
-            return open(os.path.join(work, name + ".n")).read()
+            return open(os.path.join(work, name + ".n"), encoding="utf-8").read()
         r = tool(src, second, "flaky", "--", *counted("flaky", "sys.exit(3 if n == 1 else 0)"), cwd=work)
         check("a command that fails once and then passes is a pass, run twice, its first failure said",
               r.returncode == 0 and runs("flaky") == "2"
@@ -133,7 +133,7 @@ def main():
         r = tool(src, second, "stale2", "--", *counted("stale2", "open('a.txt', 'w').write('changed'); sys.exit(3 if n == 1 else 0)"),
                  cwd=work)
         check("a pass on the second run keeps what that run made", r.returncode == 0
-              and open(os.path.join(work, "stale2", "a.txt")).read() == "changed", "exit %d" % r.returncode)
+              and open(os.path.join(work, "stale2", "a.txt"), encoding="utf-8").read() == "changed", "exit %d" % r.returncode)
         # A first run that leaves git's index lock behind: the checkout cannot be put back.
         r = tool(src, second, "unclean", "--", *counted("unclean", "open('.git/index.lock', 'w').close(); sys.exit(3)"), cwd=work)
         check("a checkout that cannot be put back is not run a second time, and that failure is the answer",

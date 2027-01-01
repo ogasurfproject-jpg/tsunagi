@@ -687,7 +687,7 @@ def main(argv):
             out[c["name"]] = read_vector(c["vector"], impl)
         except Exception as e:  # one case's failure is that case's answer
             out[c["name"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
-    with open(argv[2], "w", encoding="utf-8") as f:
+    with open(argv[2], "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, sort_keys=True, ensure_ascii=False, indent=1)
         f.write("\n")
     return 0

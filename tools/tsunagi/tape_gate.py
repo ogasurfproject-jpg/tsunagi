@@ -132,7 +132,7 @@ def gate(ids, jobs, logs_dir, out_dir):
         with open(os.path.join(out_dir, iid + ".json"), "wb") as f:
             f.write(raw)
         ok.append(iid)
-    with open(os.path.join(out_dir, "_refused.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "_refused.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(refused, sort_keys=True, indent=1) + "\n")
     return ok, refused
 

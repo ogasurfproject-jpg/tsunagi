@@ -84,7 +84,8 @@ def canonical(obj):
 def git(*args, cwd=None, timeout=900):
     p = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", *args], cwd=cwd,
                        capture_output=True, text=True, timeout=timeout,
-                       env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1"))
+                       env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1",
+                                 **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {})), encoding="utf-8")   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     if p.returncode != 0:
         raise Stop("git %s: %s" % (" ".join(args[:3]), (p.stderr or p.stdout).strip()[-300:]))
     return p.stdout.strip()
@@ -159,7 +160,7 @@ def patch_offline(rb, fetch_dir):
         src = commits.get((repo, commit))
         if src is None:
             return False, "gather did not fetch %s at %s" % (repo, (commit or "")[:12])
-        return orig_fetch("file://" + src, dest, commit, timeout)
+        return orig_fetch(("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src), dest, commit, timeout)
     rb.fetch_commit = fetch_commit
     for mod_name, env in (("MHW", "TSUNAGI_MHW_SOURCE"), ("VR", "TSUNAGI_VR_SOURCE")):
         mod = getattr(rb, mod_name, None)
@@ -308,7 +309,7 @@ class Engine:
         argv = [self.name, *args]
         if stdout is not None:
             return subprocess.run(argv, stdout=stdout, stderr=subprocess.STDOUT, timeout=timeout)
-        return subprocess.run(argv, capture_output=capture, text=True, timeout=timeout)
+        return subprocess.run(argv, capture_output=capture, text=True, timeout=timeout, encoding="utf-8")
 
     def ok(self, *args, timeout=None):
         p = self(*args, timeout=timeout)
@@ -428,7 +429,7 @@ def cmd_gather(a, eng):
     plan = os.path.join(d, "plan")
     os.makedirs(plan, exist_ok=True)
     for name, obj in (("ids.json", ids), ("heads.json", heads)):
-        with open(os.path.join(plan, name), "w", encoding="utf-8") as f:
+        with open(os.path.join(plan, name), "w", encoding="utf-8", newline="\n") as f:
             json.dump(obj, f, sort_keys=True)
     night12 = a.board_commit[:12]
     say("plan: night %s, %d rows, %d with a commit" % (rederive.night(board), len(ids), sum(1 for x in heads.values() if isinstance(x, str))))
@@ -471,7 +472,7 @@ def cmd_gather(a, eng):
             ls_remote[repo] = git("ls-remote", "--tags", repo, timeout=120)
         except Stop as e:
             say("could not read the tags of %s: %s" % (repo, e))
-    with open(os.path.join(fetch, "index.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(fetch, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"commits": entries, "ls_remote": ls_remote}, f, sort_keys=True, indent=1)
     os.chmod(fetch, 0o755)
 
@@ -507,7 +508,7 @@ def cmd_gather(a, eng):
         eng("rm", "-f", name)
         if not re.fullmatch(r"(sha256:)?[0-9a-f]{64}", new) or eng.image_id(new) != new:
             return iid, "the engine gave no id for the kept container (%r)" % new[:80]
-        with open(os.path.join(images, iid + ".id"), "w", encoding="ascii") as f:
+        with open(os.path.join(images, iid + ".id"), "w", encoding="ascii", newline="\n") as f:
             f.write(new + "\n")
         with open(sp, "wb") as f:
             f.write(raw)
@@ -527,7 +528,7 @@ def cmd_gather(a, eng):
            "made_image": made_id, "made_tag": made_tag, "plan": {"ids": ids, "heads": heads}, "rows": rows,
            "fetch": {"commits": entries, "ls_remote_sha256": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in ls_remote.items()}},
            "gather_seconds": round(time.time() - t0, 1), "engine": eng.name}
-    with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(man, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     say("gathered %d rows in %.0f s; manifest.json sha256 %s" % (len(ids), time.time() - t0, sha256_file(os.path.join(d, "manifest.json"))))
     return 0
@@ -639,7 +640,7 @@ def cmd_run(a, eng):
             say("ran %s (exit %s, %ss)" % (iid, code, seconds[iid]))
     os.makedirs(os.path.join(rd, "out"))
     os.chmod(os.path.join(rd, "out"), 0o777)
-    with open(os.path.join(rd, "jobs.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(rd, "jobs.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(jobs) + "\n")
     shutil.copy2(os.path.join(d, "src", "night", "ops", "tsunagi", "board.json"), os.path.join(rd, "night-board.json"))
     s0 = time.time()
@@ -662,7 +663,7 @@ def cmd_run(a, eng):
              "result_sha256": sha256_file(result), "network": "none", "probe": probe.stdout.strip()[:200],
              "row_seconds": seconds, "score_seconds": round(time.time() - s0, 1), "run_seconds": round(time.time() - t0, 1),
              "engine": eng.name, "attested": False}
-    with open(os.path.join(rd, "local.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(rd, "local.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(local, indent=1, sort_keys=True) + "\n")
     print("result sha256 %s" % local["result_sha256"])
     print("rederived %s %s %s" % (night, core, verdict), flush=True)

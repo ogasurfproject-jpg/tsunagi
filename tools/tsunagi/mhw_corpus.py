@@ -50,9 +50,9 @@ def _builder():
 
 
 def _git(*args):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     return subprocess.run(["git", "-c", "core.hooksPath=/dev/null", *args], check=True, capture_output=True,
-                          text=True, env=env, timeout=300).stdout.strip()
+                          text=True, env=env, timeout=300, encoding="utf-8").stdout.strip()
 
 
 def build(name):

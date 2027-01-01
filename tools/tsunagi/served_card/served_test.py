@@ -74,7 +74,7 @@ def stand_in_answers(cases, receiver, admit_broken=False):
 
 def run_all(root, issuers):
     fake = os.path.join(root, "fake_server.py")
-    with open(fake, "w") as f:
+    with open(fake, "w", encoding="utf-8", newline="\n") as f:
         f.write(FAKE)
     total_bad = 0
     for issuer in issuers:
@@ -112,13 +112,13 @@ def whole(root, fake):
     repo = os.path.join(root, "sdk")
     git = ["git", "-C", repo, "-c", "user.name=x", "-c", "user.email=x@example.com", "-c", "commit.gpgsign=false"]
     subprocess.run(["git", "init", "-q", repo], check=True)
-    with open(os.path.join(repo, "adapter.py"), "w") as f:
+    with open(os.path.join(repo, "adapter.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, os, sys\nprint(json.dumps({'results': [{'id': json.load(open(os.path.join(sys.argv[1], n)))['id'], "
                 "'admitted': True} for n in sorted(os.listdir(sys.argv[1]))]}))\n")
     subprocess.run(git + ["add", "adapter.py"], check=True)
     subprocess.run(git + ["commit", "-q", "-m", "x"], check=True)
-    commit = subprocess.run(git + ["rev-parse", "HEAD"], check=True, capture_output=True, text=True).stdout.strip()
-    url, warned = "file://" + repo, []
+    commit = subprocess.run(git + ["rev-parse", "HEAD"], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
+    url, warned = ("file:///" + repo.replace("\\", "/") if os.name == "nt" else "file://" + repo), []
     kept = (served.repo_url, served.issuer_plan, served.receiver_plan, served.time.sleep, served.warn)
     setup = [[sys.executable, "-I", "-c", "import os; assert os.path.exists('adapter.py')"]]
     try:
@@ -130,23 +130,23 @@ def whole(root, fake):
         t("the head of a repository is read", served.head_of(url) == commit)
         out = os.path.join(root, "whole")
         code = served.serve("go", commit, out)
-        m = json.load(open(os.path.join(out, "manifest-go.json")))
+        m = json.load(open(os.path.join(out, "manifest-go.json"), encoding="utf-8"))
         t("serve: exit 0, at that commit, every card kept", code == 0 and m["head"] == commit and
           len(os.listdir(os.path.join(out, "cases"))) == 2 * len(model.KINDS["go"]) and not warned)
         ans = os.path.join(root, "whole-answers", "go.json")
         code = served.receive("go", commit, out, ans)
-        a = json.load(open(ans))
+        a = json.load(open(ans, encoding="utf-8"))
         t("receive: exit 0, at that commit, every card answered", code == 0 and a["head"] == commit and
           len(a["results"]) == 2 * len(model.KINDS["go"]) and all(r["admitted"] is True for r in a["results"].values()))
         none = os.path.join(root, "whole-none")
         code = served.serve("go", "0" * 40, none)
         t("serve: a commit that cannot be fetched is kept with the reason, and is not a red job", code == 0 and
-          "could not be fetched" in json.load(open(os.path.join(none, "manifest-go.json")))["setup_error"])
+          "could not be fetched" in json.load(open(os.path.join(none, "manifest-go.json"), encoding="utf-8"))["setup_error"])
         code = served.receive("go", "0" * 40, out, ans)
-        t("receive: the same", code == 0 and "could not be fetched" in json.load(open(ans))["setup_error"])
+        t("receive: the same", code == 0 and "could not be fetched" in json.load(open(ans, encoding="utf-8"))["setup_error"])
         served.receiver_plan = lambda sdk, cases: (url, setup[0], [sys.executable, "-I", "-c", "raise SystemExit('no')"], {})
         t("receive: an adapter without a report is kept with what it said", served.receive("go", commit, out, ans) == 0
-          and json.load(open(ans))["report_error"].strip() == "no")
+          and json.load(open(ans, encoding="utf-8"))["report_error"].strip() == "no")
         t("each of the three was said in a warning", len(warned) == 3)
     finally:
         served.repo_url, served.issuer_plan, served.receiver_plan, served.time.sleep, served.warn = kept
@@ -156,7 +156,7 @@ def main():
     print("model.py")
     t("prediction.json is what model.py gives", subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "model.py"), "--check"],
                                                                 capture_output=True).returncode == 0)
-    p = json.load(open(os.path.join(HERE, "prediction.json")))
+    p = json.load(open(os.path.join(HERE, "prediction.json"), encoding="utf-8"))
     t("the prediction covers every issuer, card and receiver",
       all(set(p["answers"][i]) == set(model.KINDS[s]) and all(set(r) == {"guard"} | set(model.RECEIVERS) for r in p["answers"][i].values())
           for i, (s, _, _) in model.ISSUERS.items()))
@@ -188,7 +188,7 @@ def main():
     root = tempfile.mkdtemp(prefix="served-test-")
     bad = run_all(root, list(model.ISSUERS))
     t("every card was served both ways, as one JSON object", bad == 0)
-    m = json.load(open(os.path.join(root, "served", "go", "manifest-go.json")))
+    m = json.load(open(os.path.join(root, "served", "go", "manifest-go.json"), encoding="utf-8"))
     raw = open(os.path.join(root, "served", "go", "raw", "go.dual_json.bare.bin"), "rb").read()
     t("the bytes are kept as they came", m["cards"]["dual_json"]["bare"]["sha256"] == served.hashlib.sha256(raw).hexdigest())
     case = open(os.path.join(root, "served", "go", "cases", "go.dual_json.bare.json"), "rb").read()
@@ -200,7 +200,7 @@ def main():
         served.write_json(os.path.join(answers, r + ".json"), stand_in_answers(cases, r))
     out = os.path.join(root, "table.json")
     code = served.table(os.path.join(root, "served"), answers, out)
-    doc = json.load(open(out))
+    doc = json.load(open(out, encoding="utf-8"))
     cells = [c for x in doc["rows"] for c in x["cells"].values()]
     t("table: exit 0, every cell answered", code == 0 and all(c["answer"] in "yn" for c in cells))
     t("table: every answer is the predicted one", all(c["expected"] == c["answer"] for c in cells))
@@ -217,7 +217,7 @@ def main():
     served.write_json(os.path.join(answers, "go.json"), stand_in_answers(cases, "go", admit_broken=True))
     out2 = os.path.join(root, "table2.json")
     served.table(os.path.join(root, "served"), answers, out2)
-    doc2 = json.load(open(out2))
+    doc2 = json.load(open(out2, encoding="utf-8"))
     flagged = {(x["issuer"], r) for x in doc2["rows"] for r, c in x["cells"].items() if c.get("not_counted")}
     t("a client that admits the changed card does not count on any card of that server",
       flagged == {(i, "go") for i in model.ISSUERS})
@@ -229,7 +229,7 @@ def main():
     served.write_json(os.path.join(answers, "go.json"), stand_in_answers(cases, "go"))
     t("table: a cell without an answer is shown, and is not a red run",
       served.table(os.path.join(root, "served"), answers, os.path.join(root, "t3.json")) == 0
-      and any(c["answer"] == "?" for x in json.load(open(os.path.join(root, "t3.json")))["rows"] for c in x["cells"].values()))
+      and any(c["answer"] == "?" for x in json.load(open(os.path.join(root, "t3.json"), encoding="utf-8"))["rows"] for c in x["cells"].values()))
     nobody = os.path.join(root, "nobody")
     os.makedirs(nobody)
     for r in model.RECEIVERS:
@@ -238,7 +238,7 @@ def main():
     t("table: exit 1 when not one cell has an answer", served.table(os.path.join(root, "served"), nobody, os.path.join(root, "t4.json")) == 1)
     t("table: a client that could not be set up is named with the reason",
       "- the client of go at %s gave no answer: `no 'uv' here`" % model.RECEIVERS["go"][:12]
-      in served.markdown(json.load(open(os.path.join(root, "t4.json")))))
+      in served.markdown(json.load(open(os.path.join(root, "t4.json"), encoding="utf-8"))))
     served.write_json(os.path.join(answers, "dotnet.json"), stand_in_answers(cases, "dotnet"))
     flipped = copy.deepcopy(doc)
     flipped["rows"][0]["cells"]["go"]["answer"] = "n" if doc["rows"][0]["cells"]["go"]["answer"] == "y" else "y"
@@ -288,7 +288,7 @@ def main():
                             "testkey_jwks.json")
         if os.path.exists(jwks):
             pub = key.public_key().public_numbers()
-            k = json.load(open(jwks))["keys"][0]
+            k = json.load(open(jwks, encoding="utf-8"))["keys"][0]
             b = lambda s: int.from_bytes(served_b64(s), "big")
             t("and its public half is the key the adapters read", (b(k["x"]), b(k["y"])) == (pub.x, pub.y) and k["kid"] == model.HEADER["kid"])
     except ImportError:

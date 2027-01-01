@@ -305,9 +305,9 @@ def write(report, out_dir):
     for c in DASHES:
         md = md.replace(c, "-")
     js = json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n"
-    with open(os.path.join(out_dir, "IMPLEMENTATIONS.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "IMPLEMENTATIONS.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
-    with open(os.path.join(out_dir, "implementation_report.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "implementation_report.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(js)
     return md, js
 
