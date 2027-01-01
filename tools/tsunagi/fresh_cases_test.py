@@ -344,22 +344,63 @@ def main():
         check("the board tool refuses a seed that is not one", r.returncode == 2 and "64 lowercase hex digits" in r.stderr)
     RB.FRESH_SEED = None
 
+    def jobs_of(name):
+        wf = open(os.path.join(ROOT, ".github", "workflows", name), encoding="utf-8").read()
+        wf = "\n".join(x.split(" # ")[0] for x in wf.split("\n") if not x.lstrip().startswith("#"))
+        job = dict(re.findall(r"^  ([a-z]+):\n((?:(?!  [a-z]).*\n)+)", wf[wf.index("\njobs:\n") + 7:] + "\n", re.M))
+        return job, {n: set(re.findall(r"[a-z]+", re.search(r"^    needs: (.+)$", b, re.M)[1])) if re.search(r"^    needs: ", b, re.M) else set() for n, b in job.items()}
+
+    def attempts(body):      # what the seed is when the cases were drawn in attempt x and attempt y is scored
+        gate = re.search(r'(          if \[ "\$FRESH_ATTEMPT".*?\n          fi\n)', body, re.S)[1]
+        return [subprocess.run(["bash", "-ec", gate + 'echo "seed=[$FRESH_SEED]"'], env=dict(os.environ, FRESH_SEED=s, FRESH_ATTEMPT=x, GITHUB_RUN_ATTEMPT=y, GITHUB_STEP_SUMMARY=os.devnull),
+                               capture_output=True, text=True).stdout for s, x, y in ((A, "1", "1"), (A, "1", "2"), (A, "", "2"), (A, "2", "2"), ("", "1", "2"))]
     # who holds the seed, in the nightly workflow: the job that draws it and the job that scores
-    wf = open(os.path.join(ROOT, ".github", "workflows", "tsunagi-board.yml"), encoding="utf-8").read()
-    wf = "\n".join(x.split(" # ")[0] for x in wf.split("\n") if not x.lstrip().startswith("#"))
-    job = dict(re.findall(r"^  ([a-z]+):\n((?:(?!  [a-z]).*\n)+)", wf[wf.index("\njobs:\n") + 7:] + "\n", re.M))
-    needs = {n: set(re.findall(r"[a-z]+", re.search(r"^    needs: (.+)$", b, re.M)[1])) if re.search(r"^    needs: ", b, re.M) else set() for n, b in job.items()}
+    job, needs = jobs_of("tsunagi-board.yml")
     check("the jobs of the workflow are read", {"decide", "fresh", "plan", "impl", "ledger", "octa", "score", "seal", "keep"} <= set(job))
     check("only the job that draws the seed and the job that scores name it", {n for n, b in job.items() if re.search(r"fresh_seed|outputs\.seed|FRESH_SEED|fresh-seed", b)} == {"fresh", "score"})
     check("the plan hands on the cases and nothing else of that job", set(re.findall(r"needs\.fresh\.[a-z_.0-9]+", job["plan"])) == {"needs.fresh.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")})
     check("no job that runs someone else's program needs the job that draws it", "fresh" in needs["plan"] and needs["impl"] == {"plan"} and {n for n in job if "fresh" in needs[n]} == {"plan", "score"})
     check("the seed is first written in a log when every such job has ended", "impl" in needs["score"])
     check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 4 \\\n            || echo "no fresh cases in this job"' in job["impl"])
-    gate = re.search(r'(          if \[ "\$FRESH_ATTEMPT".*?\n          fi\n)', job["score"], re.S)[1]
-    said = [subprocess.run(["bash", "-ec", gate + 'echo "seed=[$FRESH_SEED]"'], env=dict(os.environ, FRESH_SEED=A, FRESH_ATTEMPT=x, GITHUB_RUN_ATTEMPT=y, GITHUB_STEP_SUMMARY=os.devnull),
-                           capture_output=True, text=True).stdout for x, y in (("1", "1"), ("1", "2"), ("", "2"), ("2", "2"))]
-    check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
+    said = attempts(job["score"])
+    check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
     check("a night without fresh cases still has its board", "!cancelled() && needs.decide.outputs.run == 'true'" in job["plan"] and "!cancelled() && needs.plan.result == 'success'" in job["impl"])
+
+    # the same in the workflow that makes a night's board again and draws cases of its own
+    job, needs = jobs_of("tsunagi-rederive.yml")
+    check("re-derivation: the jobs are read", set(job) == {"resolve", "own", "cases", "impl", "score", "rederived"})
+    check("re-derivation: only the job that draws the seed and the job that scores name it",
+          {n for n, b in job.items() if re.search(r"fresh_seed|outputs\.seed|FRESH_SEED|fresh-seed|needs\.own\.outputs *}}|toJSON", b)} == {"own", "score"})
+    check("re-derivation: the cases are handed on without it, and no row's job needs the job that draws it",
+          set(re.findall(r"needs\.own\.[a-z_.0-9]+", job["cases"])) == {"needs.own.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")}
+          and {n for n in job if "own" in needs[n]} == {"cases", "score"} and needs["impl"] == {"resolve", "cases"} and "impl" in needs["score"])
+    said = attempts(job["score"])
+    check("re-derivation: a run's own cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False]
+          and "no cases of its own" in said[1] and "no cases" not in said[4] and "attempt: ${{ github.run_attempt }}" in job["own"])
+    check("re-derivation: without its own cases the board is still made again", all("!cancelled() && needs.resolve.result == 'success'" in job[n] for n in ("cases", "impl", "score"))
+          and 'if [ -n "$FRESH_CASES_SHA256" ]; then' in job["impl"] and '|| echo "no cases of its own in this job"' in job["impl"])
+    # the three steps that carry them, run here as the workflow writes them, for a night with fresh cases and for one from before
+    step = lambda b, name: "\n".join(x[10:] for x in re.search(r"      - name: %s.*?\n(?:        (?!run:).*\n)*        run: \|\n((?:          .*\n)+)" % re.escape(name), b)[1].split("\n"))  # noqa: E731
+    with tempfile.TemporaryDirectory() as td:
+        out, env = os.path.join(td, "out"), dict(os.environ, RUNNER_TEMP=td, GITHUB_OUTPUT=os.path.join(td, "out"), GITHUB_STEP_SUMMARY=os.devnull)
+        open(out, "w").close()
+        r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=ROOT, env=env, capture_output=True, text=True)
+        got = dict(x.split("=", 1) for x in open(out).read().split("\n") if x)
+        check("re-derivation: the seed is drawn and not printed", r.returncode == 0 and F.SEED.fullmatch(got.get("fresh_seed", "")) is not None and got["fresh_seed"] not in r.stdout + r.stderr)
+        give = {"FRESH_" + k[6:].upper(): v for k, v in got.items() if k.startswith("fresh_cases_")}
+        r = subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **give), capture_output=True, text=True)
+        p = os.path.join(td, "plan", "fresh-cases.xz")
+        check("re-derivation: a row's job gets the cases of that seed", r.returncode == 0 and os.path.isfile(p)
+              and {c: F.batch_sha256(b) for c, b in F.read_batches(open(p, "rb").read()).items()} == {c: F.batch_sha256(F.make(c, got["fresh_seed"])[1]) for c in F.CORPORA})
+        os.remove(p)
+        r = [subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **e), capture_output=True, text=True).returncode for e in
+             (dict.fromkeys(give, ""), dict(give, FRESH_CASES_2=""))]
+        check("re-derivation: with no cases, or cases that did not arrive whole, the job goes on without them", r == [0, 0] and not os.path.isfile(p))
+        os.makedirs(os.path.join(td, "old", "tools", "tsunagi"))
+        open(os.path.join(td, "old", "tools", "tsunagi", "plan_board.py"), "w").write("import sys; sys.exit(1)\n")
+        open(out, "w").close()
+        r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=os.path.join(td, "old"), env=env, capture_output=True, text=True)
+        check("re-derivation: a night from before the board had fresh cases draws none, and is not red", r.returncode == 0 and "did not have fresh cases yet" in r.stdout and open(out).read() == "")
 
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
     return 1 if FAILS else 0

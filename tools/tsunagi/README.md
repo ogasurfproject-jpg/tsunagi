@@ -399,6 +399,7 @@ seed of the first attempt may have been printed, so that board has no fresh case
 
 A row reads them after everything else it runs, and they have a time of their own (5 minutes a command, 10 minutes together,
 none started 40 minutes after the row's run began): a program that hangs on a new case loses its fresh cases, never its cells.
+Nor does one that never stops printing take its cells with it: a command that prints more than 32 MB is ended.
 
 What a fresh case does not show:
 
@@ -428,6 +429,9 @@ have tonight's fresh bundles instead.
 Use the checkout of the commit the board names (`repository_commit`): a later commit may make other cases from the same seed.
 Before the keep job writes a board to `main` it makes the night's cases again and refuses a board whose cases, sha256 or
 notes differ.
+
+Whoever makes a whole night's board again draws a seed of their own at the same time, and the rows answer cases that nobody had
+seen before that run: [REDERIVE.md](REDERIVE.md#cases-of-your-own).
 
 ## A scored case does not change under its name
 

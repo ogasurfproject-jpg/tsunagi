@@ -9,7 +9,7 @@ it checks on the machine before the run stage. No container engine and no networ
 The rows: one with a setup step and a command that reads what the setup made (as a pip, npm or dotnet setup does), and
 one with a command only. Each step writes a line to a log outside the rows, so the test sees what ran and where.
 """
-import base64, gzip, hashlib, importlib.util, json, os, shutil, subprocess, sys, tempfile
+import base64, gzip, hashlib, importlib.util, json, lzma, os, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -68,6 +68,20 @@ MUTANTS = [
      'if hashlib.sha256(idx.get("ls_remote", {}).get(repo, "").encode()).hexdigest() != sha:', 'if False:'),
     ("gather line: a record that does not match its sha256 is taken",
      'if hashlib.sha256(raw).hexdigest() != sha:\n        raise Stop("%s: its setup record', 'if False:\n        raise Stop("%s: its setup record'),
+    ("cases: the row is not handed this run's cases",
+     '(["--fresh-batches", C_CASES] if a.cases else [])', '[]'),
+    ("cases: the scoring does not make them again",
+     '(["--fresh-seed", open(C_SEED, encoding="ascii").read().strip()] if a.cases else [])', '[]'),
+    ("cases: the seed is mounted in a row's container",
+     '*(["-v", "%s:%s:ro" % (cases, C_CASES)] if cases else []),', '*(["-v", "%s:%s:ro" % (cases, C_CASES), "-v", "%s:%s:ro" % (os.path.join(os.path.dirname(os.path.dirname(cases)), "seed"), C_SEED)] if cases else []),'),
+    ("cases: the container that makes them has the network",
+     'return ["run", "--rm", "--network", "none", *safe_args(), "--memory", "2g"', 'return ["run", "--rm", *safe_args(), "--memory", "2g"'),
+    ("cases: a seed that is not new each time", 'return secrets.token_hex(32), None', 'return "5" * 64, None'),
+    ("cases: made for a night from before the board had them",
+     'if not os.path.isfile(os.path.join(tsu, "fresh_cases.py")) or', 'if'),
+    ("cases: made although none were asked for", 'if which == "none":', 'if False:'),
+    ("cases: the night's are drawn here", 'if which == "own":', 'if True:'),
+    ("cases: the night's seed is taken as it stands", 'isinstance(s, str) and HEX64.fullmatch(s)', 's'),
     ("gather line: two different records are taken",
      '    if len(found) != 1:\n        raise Stop("%s: its gather container', '    if not found:\n        raise Stop("%s: its gather container'),
 ]
@@ -234,7 +248,7 @@ def run_tests(rl, td):
     def run_row(iid, setup_path=None, logs=run_logs, n=None):
         rl.C_EXT = os.path.join(td, "ext-" + iid)
         rl.C_SETUP = setup_path or os.path.join(td, "setup-%s.json" % iid)
-        code, out = capture(rl.inside_run, A(id=iid))
+        code, out = capture(rl.inside_run, A(id=iid, cases=False))
         if n is not None:
             open(os.path.join(logs, "%d.txt" % n), "w").write(out)
         return code, out
@@ -261,7 +275,7 @@ def run_tests(rl, td):
         shutil.copytree(logs, os.path.join(runs, "logs"))
         shutil.copy2(jobs_tsv, os.path.join(runs, "jobs.tsv"))
         rl.C_RUNS, rl.C_NIGHT, rl.C_TOOLS, rl.C_OUT = runs, night_board, TOOLS, out
-        code, text = capture(rl.inside_score, A(board_commit="a" * 40, tools_commit="b" * 40))
+        code, text = capture(rl.inside_score, A(board_commit="a" * 40, tools_commit="b" * 40, cases=False))
         res = json.load(open(os.path.join(out, "tsunagi-rederivation.json"))) if os.path.isfile(os.path.join(out, "tsunagi-rederivation.json")) else {}
         return code, text, res
     code, text, res = score(run_logs, os.path.join(td, "run-jobs.tsv"), "score1")
@@ -306,6 +320,8 @@ def run_tests(rl, td):
     g(ext, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "--allow-empty", "-m", "moved")
     code, out = run_row("plain")
     t("run: a gathered clone at another commit than the night's is refused (exit 3)", code == 3)
+
+    test_cases(rl, td)
 
     # what the scoring would fetch, answered from what gather fetched
     class RB:
@@ -375,6 +391,122 @@ def run_tests(rl, td):
 
     print("%d failed" % len(FAILS))
     return 1 if FAILS else 0
+
+
+ANSWERS = """import json, sys
+b = json.load(open(sys.argv[1], encoding="utf-8"))
+b = b if isinstance(b, list) else b.get("vectors", b.get("cases"))
+right = json.load(open("right.json"))
+json.dump({i: right.get(i, {"value": "pass"}) for i in (c.get("id") or c.get("name") for c in b)}, open(sys.argv[2], "w"))
+"""
+
+
+def test_cases(rl, td):
+    """Fresh cases of the run's own: made from the seed in a container that runs no row, handed to the row without it, and made
+    again where the answers are scored. The row here knows the published answers and, by this test's doing, the answers to this
+    seed's cases but one."""
+    import fresh_cases as F
+    import keep_board as KB
+    RB, corpus, seed = KB.RB, "trace-anchor-inclusion-v1", "cd" * 32
+    d = os.path.join(td, "cases")
+    src = os.path.join(d, "src")
+    os.makedirs(src)
+    frozen = RB.TRACE.load(corpus)[0]
+    answers, batch, _ = F.make(corpus, seed)
+    off = sorted(k for k in answers if answers[k] == "fail")[0]
+    right = {**{k: {"value": v} for k, v in frozen.items()}, **{k: {"value": v if k != off else "pass"} for k, v in answers.items()}}
+    json.dump(right, open(os.path.join(src, "right.json"), "w"))
+    open(os.path.join(src, "answers.py"), "w").write(ANSWERS)
+    subprocess.run(["git", "init", "-q", src], check=True)
+    g(src, "config", "uploadpack.allowAnySHA1InWant", "true")
+    g(src, "add", "."); g(src, "-c", "user.email=t@t", "-c", "user.name=t", "commit", "-q", "-m", "row"); head = g(src, "rev-parse", "HEAD")
+    spec = {"implementations": [{"id": "reads", "ours": False, "author": "someone", "repo": "file://" + src, "language": "Python",
+                                 "runs": [{"corpus": corpus, "cwd": "@impl", "cmd": [sys.executable, "answers.py", "@in", "@out"],
+                                           "parse": F.CORPORA[corpus][0], "total": len(frozen)}]}], "pairs": []}
+    sp = os.path.join(d, "spec.json")
+    json.dump(spec, open(sp, "w"))
+    was = os.environ.get("TSUNAGI_LOCAL_TEST_SPEC"), rl.C_PLAN, rl.C_EXT, rl.C_SETUP, rl.C_RUNS, rl.C_NIGHT, rl.C_OUT
+    os.environ["TSUNAGI_LOCAL_TEST_SPEC"] = sp
+    plan = os.path.join(d, "plan")
+    os.makedirs(plan)
+    json.dump(["reads"], open(os.path.join(plan, "ids.json"), "w"))
+    json.dump({"reads": head}, open(os.path.join(plan, "heads.json"), "w"))
+    rl.C_PLAN, rl.C_EXT = plan, os.path.join(d, "ext")
+    try:
+        code, out = capture(rl.inside_gather, A(id="reads"))
+        lp = os.path.join(d, "gather.txt")
+        open(lp, "w").write(out)
+        rl.C_SETUP = os.path.join(d, "setup.json")
+        open(rl.C_SETUP, "wb").write(rl.read_gather_line(lp, "reads"))
+        rl.C_SEED, rl.C_OUT = os.path.join(d, "seed"), os.path.join(d, "made")
+        os.makedirs(rl.C_OUT)
+        open(rl.C_SEED, "w").write(seed + "\n")
+        code, out = capture(rl.inside_cases, A())
+        rl.C_CASES = os.path.join(rl.C_OUT, "cases.xz")
+        raw = open(rl.C_CASES, "rb").read() if os.path.isfile(rl.C_CASES) else b""
+        got = F.read_batches(raw) if raw else {}
+        t("cases: the file holds every corpus's cases of this seed, and not the seed",
+          code == 0 and set(got) == set(F.CORPORA) and F.batch_sha256(got[corpus]) == F.batch_sha256(batch)
+          and seed.encode() not in lzma.decompress(raw) and seed not in out and "TSUNAGI_LOCAL_CASES" in out)
+
+        def board_of(name, cases, night):
+            logs = os.path.join(d, name + "-in", "logs")
+            os.makedirs(logs)
+            held = os.path.join(d, "seed-away")
+            os.rename(rl.C_SEED, held)          # no row's container has it
+            try:
+                code, out = capture(rl.inside_run, A(id="reads", cases=cases))
+            finally:
+                os.rename(held, rl.C_SEED)
+            open(os.path.join(logs, "1.txt"), "w").write(out)
+            open(os.path.join(d, name + "-in", "jobs.tsv"), "w").write("1\timpl (reads)\tcompleted\tsuccess\n")
+            rl.C_RUNS, rl.C_NIGHT, rl.C_OUT = os.path.join(d, name + "-in"), night, os.path.join(d, name)
+            os.makedirs(rl.C_OUT)
+            code2, text = capture(rl.inside_score, A(board_commit="a" * 40, tools_commit="b" * 40, cases=cases))
+            p = os.path.join(rl.C_OUT, "tsunagi-rederivation.json")
+            return code, code2, text, (json.load(open(p)) if os.path.isfile(p) else {}), os.path.join(rl.C_OUT, "board-out", "board.json"), seed in out
+        # the night: a board without cases, made here the same way; its own comparison is with an empty one and is not read
+        empty = os.path.join(d, "empty.json")
+        json.dump({"schema": "hs-tsunagi-board-v1", "measured_at": "2026-01-01T00:00:00Z", "implementations": {}, "runs": [], "pairs": []}, open(empty, "w"))
+        night = board_of("plain", False, empty)[4]
+        c1, c2, text, res, _, told = board_of("with", True, night)
+        f = res.get("fresh") or {}
+        n = len(answers)
+        t("cases: the row answers them in its own container, which never holds the seed", c1 == 0 and not told and [r["implementation"] for r in f.get("rows", [])] == ["reads"])
+        t("cases: one wrong answer is counted and named, and the board core is still the night's: same",
+          c2 == 0 and res.get("verdict") == "same" and (f.get("cases"), f.get("answers"), f.get("right")) == (sum(len(F.make(c, seed)[0]) for c in F.CORPORA if c == corpus), n, n - 1)
+          and [(w["case"], w["want"], w["got"]) for w in f["rows"][0]["wrong"]] == [(off, "fail", "pass")] and "TSUNAGI_OWN_CASES %d %d %d" % (n, n - 1, n) in text)
+        t("cases: the result names the seed, so anyone can make them again", f.get("seed") == seed and f["corpora"][0]["cases_sha256"] == F.digest(answers, batch))
+        t("cases: a run without them says nothing about any", "fresh" not in board_of("none", False, night)[3])
+        # the night's own seed: as that night, and not
+        nb = json.load(open(os.path.join(d, "with", "board-out", "board.json")))
+        p = os.path.join(d, "fresh-night.json")
+        json.dump(nb, open(p, "w"))
+        t("cases: the night's own seed gives the night's answers, and the result says so", board_of("again", True, p)[3]["fresh"].get("as_the_night") is True)
+        nb["differential"]["fresh"]["corpora"][0]["rows"][0]["right"] -= 1
+        json.dump(nb, open(p, "w"))
+        x = board_of("again2", True, p)
+        t("cases: and it says so when they are not", x[3]["fresh"].get("as_the_night") is False and x[3]["verdict"] == "same" and " not-as-the-night" in x[2])
+    finally:
+        os.environ["TSUNAGI_LOCAL_TEST_SPEC"], rl.C_PLAN, rl.C_EXT, rl.C_SETUP, rl.C_RUNS, rl.C_NIGHT, rl.C_OUT = was
+
+    # which seed, and who is given it
+    made = os.path.join(d, "old")
+    os.makedirs(os.path.join(made, "tools", "tsunagi"))
+    open(os.path.join(made, "tools", "tsunagi", "run_board.py"), "w").write('ap.add_argument("--fresh-batches")\n')
+    board = {"differential": {"fresh": {"seed": seed}}}
+    a, b = rl.seed_for("own", board, TOOLS)[0], rl.seed_for("own", board, TOOLS)[0]
+    t("cases: a run's own seed is new each time, and never the night's", all(rl.HEX64.fullmatch(x) for x in (a, b)) and len({a, b, seed}) == 3)
+    t("cases: the night's seed is the one its board names", rl.seed_for("night", board, TOOLS) == (seed, None))
+    t("cases: a board that names none, or something else, gives none",
+      all(rl.seed_for("night", x, TOOLS)[0] is None for x in ({}, {"differential": None}, {"differential": {"fresh": {"seed": "zz"}}}, {"differential": {"fresh": {"seed": 5}}})))
+    t("cases: none are made when none are asked for", rl.seed_for("none", board, TOOLS) == (None, "not asked for"))
+    t("cases: none are made for a night from before the board had them", rl.seed_for("own", board, made)[0] is None and rl.seed_for("night", board, made)[0] is None)
+    mounts = lambda argv: [argv[i + 1] for i, x in enumerate(argv) if x == "-v"]  # noqa: E731
+    ra, ca = rl.run_argv("img", "r1", "/p", "/f", "/s.json", "/runs/x/cases/out/cases.xz"), rl.cases_argv("img", "/runs/x/cases/seed", "/runs/x/cases/out")
+    t("cases: a row's container is given the file of cases and not the seed", any("cases.xz" in m for m in mounts(ra)) and not any("seed" in m for m in mounts(ra)) and ra[-1] == "--cases")
+    t("cases: without them nothing is mounted or said", len(mounts(rl.run_argv("img", "r1", "/p", "/f", "/s.json"))) == 3 and "--cases" not in rl.run_argv("img", "r1", "/p", "/f", "/s.json"))
+    t("cases: the container that makes them has no network", ca[ca.index("--network") + 1] == "none" if "--network" in ca else False)
 
 
 def test_checks(rl, td):

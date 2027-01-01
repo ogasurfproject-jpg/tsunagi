@@ -14,6 +14,14 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   those do not show). The job that runs a program is handed the cases and never the seed. The board names the
   seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
   `differential`, outside the board core, so every re-derivation still gives the core it gave.
+- A re-derivation asks questions of its own. Whoever makes a night's board again, with `tsunagi-rederive.yml` in their own repository or
+  `rederive_local.py` on their own machine, now also draws a seed there and has every row answer the fresh cases it gives: cases that
+  nobody had seen, this project included. The result names the seed, counts the right answers row by row and lists each wrong one, inside
+  the file that is attested. They change no verdict. `rederive_local.py run --cases night` asks the night's own cases again and says
+  whether every row answers as it did.
+- A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
+  it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
+  had already given.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.
