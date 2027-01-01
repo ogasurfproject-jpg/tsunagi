@@ -63,7 +63,7 @@ def node_bytes(cases):
     """{name: hex} from writer.mjs, through its batch form."""
     with tempfile.TemporaryDirectory() as t:
         i, o = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        json.dump([{"name": n, "input": x} for n, x, _ in cases], open(i, "w", encoding="utf-8"))
+        json.dump([{"name": n, "input": x} for n, x, _ in cases], open(i, "w", encoding="utf-8", newline="\n"))
         subprocess.run(["node", os.path.join(HERE, "writer.mjs"), "--batch", i, o], check=True)
         out = json.load(open(o, encoding="utf-8"))
     return {n: a["canonical_hex"] for n, a in out.items()}

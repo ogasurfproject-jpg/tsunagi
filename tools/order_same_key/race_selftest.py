@@ -38,8 +38,8 @@ def race(store, *args, codes="key_reused"):
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "race.json")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_race.py"), "--store", store, "--reuse-codes", codes,
-                            "--json", out] + list(args), capture_output=True, text=True, timeout=600)
-        rounds = json.load(open(out))["rounds"] if os.path.exists(out) else []
+                            "--json", out] + list(args), capture_output=True, text=True, timeout=600, encoding="utf-8")
+        rounds = json.load(open(out, encoding="utf-8"))["rounds"] if os.path.exists(out) else []
     groups = {}
     for x in rounds:
         for g in x["groups"]:
@@ -86,8 +86,8 @@ def texts():
         out = os.path.join(d, "r.json")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_race.py"), "--store", EX + " --text-only",
                             "--reuse-codes", "key_reused", "--unreadable-codes", "amount_not_text", "--rounds", "2",
-                            "--big-amounts", "--json", out], capture_output=True, text=True, timeout=600)
-        rounds = json.load(open(out))["rounds"] if os.path.exists(out) else []
+                            "--big-amounts", "--json", out], capture_output=True, text=True, timeout=600, encoding="utf-8")
+        rounds = json.load(open(out, encoding="utf-8"))["rounds"] if os.path.exists(out) else []
     t("a store that reads only text, sent numbers: every group is counted apart as not read, exit 3",
       r.returncode == 3 and len(rounds) == 2 and all(g.get("not_read") and not g["problems"] for x in rounds for g in x["groups"])
       and "groups not read by the store: 8" in r.stdout)
@@ -197,7 +197,7 @@ else:
 def chaos():
     with tempfile.TemporaryDirectory() as d:
         p = os.path.join(d, "chaos_store.py")
-        with open(p, "w") as f:
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(CHAOS % (ODD,))
         rc, groups, n, err = race("%s -I %s" % (sys.executable, p), "--rounds", "3", "--width", "4", "--big-amounts",
                                   "--busy-codes", "in_progress")

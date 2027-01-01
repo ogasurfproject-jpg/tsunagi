@@ -128,12 +128,12 @@ def answer(read, case):
 def javascript(batch):
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        with open(src, "w") as f:
+        with open(src, "w", encoding="utf-8", newline="\n") as f:
             json.dump(batch, f)
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True, encoding="utf-8")
         if r.returncode:
             return {}
-        with open(dst) as f:
+        with open(dst, encoding="utf-8") as f:
             return {k: ("error" if "error" in v else v) for k, v in json.load(f).items()}
 
 
@@ -207,7 +207,7 @@ def main():
     batch = [{"name": c["name"], "case": c["case"]} for c in cases]
     n = len(build_corpus.CASES)
     t("the corpus holds %d cases" % n, len(cases) == len(want) == n)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the corpus file is what build_corpus.py makes", r.returncode == 0)
     t("a wait that ends when the store forgets the key says so in the rule",
       {r["id"] for r in R["rules"] if r.get("wait_within")} == set(build_rules.WAIT_WITHIN)

@@ -45,7 +45,7 @@ def main(argv):
             if answers is not None and (not isinstance(answers, list) or len(answers) != len(ids)):
                 answers, why = None, "standard output is not one answer per row"
     out = dict(zip(ids, answers)) if answers is not None else {i: {"error": why} for i in ids}
-    with open(path_out, "w", encoding="utf-8") as fh:
+    with open(path_out, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False)
     if why:
         print(why, file=sys.stderr)

@@ -34,7 +34,7 @@ def main():
     if got != BINARY_SHA256:
         raise SystemExit("bun %s binary sha256 %s, pinned %s" % (VERSION, got, BINARY_SHA256))
     os.chmod(binary, 0o755)
-    reported = subprocess.run([binary, "--version"], check=True, capture_output=True, text=True).stdout.strip()
+    reported = subprocess.run([binary, "--version"], check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     if reported != VERSION:
         raise SystemExit("bun reports %r, pinned %s" % (reported, VERSION))
     print("bun %s at %s (sha256 %s)" % (reported, binary, got))

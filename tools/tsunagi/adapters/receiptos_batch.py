@@ -40,7 +40,7 @@ def sha(path):
 
 
 def git(args, timeout=600):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     return subprocess.run(["git"] + args, capture_output=True, timeout=timeout, env=env)
 
 
@@ -97,9 +97,9 @@ def setup(corpus, from_tar=None):
     base = os.path.join(PREP, folder)
     want = [(n, d) for n, d in src["evaluators"].items()]
     for c in corpus["cases"]:
-        want += [(os.path.join("records", c["name"], f), v["sha256"]) for f, v in c["files"].items()]
+        want += [("records/%s/%s" % (c["name"], f), v["sha256"]) for f, v in c["files"].items()]
     for rel, digest in want:
-        p = os.path.join(base, rel)
+        p = os.path.join(base, *rel.split("/"))
         if not os.path.isfile(p) or os.path.islink(p) or sha(p) != digest:
             sys.exit("not checked: %s in the pinned folder is not the file the corpus names" % rel)
     print("pinned folder %s at %s copied and checked (%d files)" % (folder, pin, len(want)))
@@ -154,7 +154,7 @@ def run(corpus, out_path):
     pinned = os.path.join(PREP, folder)
 
     def all_error(why):
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump({r: {"error": why} for r in runs}, f)
         print(why, file=sys.stderr)
     if not os.path.isdir(pinned):
@@ -175,7 +175,7 @@ def run(corpus, out_path):
         for e, argv in (("check.py", [sys.executable, "-I", "-B", "-S", "check.py", "--emit", emit]),
                         ("audit.mjs", ["node", "audit.mjs"])):
             try:
-                p = subprocess.run(argv, cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace")
+                p = subprocess.run(argv, cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace", encoding="utf-8")
                 exits[e], said[e] = p.returncode, p.stdout
                 if p.returncode != 0:
                     print("%s exited %d: %s" % (e, p.returncode, (p.stderr or p.stdout)[-600:]), file=sys.stderr)
@@ -209,7 +209,7 @@ def run(corpus, out_path):
                           "audit": {"outcome": a[0] if a else None,
                                     "result_digest_matches": (a[1] == digest) if a and isinstance(digest, str) else None},
                           "audit_summary": summary, "evaluator": dict(mine), "exits": dict(exits)}
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(answers, f)
 
 

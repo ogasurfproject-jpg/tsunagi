@@ -41,7 +41,7 @@ def main(argv):
                     out[v["id"]] = {"value": f.status.value}
             except Exception as e:  # a vector's exception is that vector's answer, not the run's end
                 out[v["id"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:200])}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False)
     return 0
 

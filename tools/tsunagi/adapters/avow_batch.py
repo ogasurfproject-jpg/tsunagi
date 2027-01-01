@@ -97,7 +97,7 @@ def setup(corpus, mode, from_zip=None, release_verify=None):
     with open(zpath, "xb") as f:
         f.write(data)
     p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "zip_unpack.py"), zpath, z["sha256"],
-                        os.path.join(PREP, "tree")], capture_output=True, text=True, timeout=600)
+                        os.path.join(PREP, "tree")], capture_output=True, text=True, timeout=600, encoding="utf-8")
     if p.returncode != 0:
         sys.exit("not checked: the pinned zip was not unpacked: %s" % (p.stderr or p.stdout)[-300:].strip())
     folder = pinned_folder(os.path.join(PREP, "tree"), src)
@@ -116,7 +116,7 @@ def setup(corpus, mode, from_zip=None, release_verify=None):
             sys.exit("not checked: verify.mjs could not be fetched from the release %s (%s)" % (src["release"], str(e)[:200]))
         with open(os.path.join(PREP, "release-verify.mjs"), "xb") as f:
             f.write(body)
-    with open(os.path.join(PREP, "state.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(PREP, "state.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(state, f)
     print("pinned zip %s (sha256 %s) unpacked, folder %s; evaluator: %s" % (z["name"], z["sha256"][:16], folder,
           "the zip's verify.mjs" if mode == "zip" else "verify.mjs attached to the release %s tonight" % src["release"]))
@@ -181,7 +181,7 @@ def run(corpus, out_path):
     names = [c["name"] for c in corpus["cases"]]
 
     def all_error(why):
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump({r: {"error": why} for r in names}, f)
         print(why, file=sys.stderr)
     try:
@@ -203,7 +203,7 @@ def run(corpus, out_path):
         mine = {"verify.mjs": sha(open(ev, "rb").read()), "from": "the zip" if state["evaluator"] == "zip" else "the release tonight"}
         print("evaluator: verify.mjs %s from %s" % (mine["verify.mjs"], mine["from"]), file=sys.stderr)
         try:
-            p = subprocess.run(["node", "verify.mjs"], cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace")
+            p = subprocess.run(["node", "verify.mjs"], cwd=work, capture_output=True, timeout=TIMEOUT, text=True, errors="replace", encoding="utf-8")
             code, said = p.returncode, p.stdout[:OUT_CAP]
             if p.returncode != 0:
                 print("verify.mjs exited %d: %s" % (p.returncode, (p.stderr or p.stdout)[-600:]), file=sys.stderr)
@@ -214,7 +214,7 @@ def run(corpus, out_path):
     ans, commitment, result = read_output(said.splitlines(), names)
     for n in names:
         ans[n].update({"commitment": commitment, "result": result, "evaluator": dict(mine), "exits": {"verify.mjs": code}})
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(ans, f)
 
 

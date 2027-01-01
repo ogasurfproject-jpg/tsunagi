@@ -73,9 +73,9 @@ WRONG = (
 def run(src, work, name):
     """Write one reader into work and run it. Returns (exit status, the case its first failed assertion names)."""
     f = os.path.join(work, re.sub(r"\W+", "_", name) + ".cjs")
-    with open(f, "w", encoding="utf-8") as out:
+    with open(f, "w", encoding="utf-8", newline="\n") as out:
         out.write(src)
-    r = subprocess.run(["node", f], capture_output=True, text=True, cwd=work)
+    r = subprocess.run(["node", f], capture_output=True, text=True, cwd=work, encoding="utf-8")
     m = re.search(r"AssertionError[^:]*: (.*)", r.stderr)
     return r.returncode, (m.group(1).strip() if m else "")
 

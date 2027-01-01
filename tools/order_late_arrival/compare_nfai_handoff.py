@@ -71,7 +71,7 @@ def rule(x):
 def javascript(cases):
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        with open(src, "w", encoding="utf-8") as f:
+        with open(src, "w", encoding="utf-8", newline="\n") as f:
             json.dump([{"name": k, "case": v} for k, v in cases.items()], f)
         subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], check=True)
         with open(dst, encoding="utf-8") as f:

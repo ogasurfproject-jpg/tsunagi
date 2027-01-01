@@ -5,18 +5,40 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
-- Fresh cases every night for 15 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
-  frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to them; only the
-  NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 430 cases in the corpora's own forms:
-  canonical JSON (RFC 8785, ERC-8404's, AER-1's), TRACE anchors, record signatures and policies, the TRACE registry's five
-  operations, the ledger's TRACE intake, a pinned approver's signature, x402 payments and a delivered resource. Each case is built
-  from its answer and no reader is asked (the two x402 corpora hold copies of one recorded purchase, and the README says what
-  those do not show). The job that runs a program is handed the cases and never the seed. The board names the
-  seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
-  `differential`, outside the board core, so every re-derivation still gives the core it gave.
+- Fresh cases every night for 16 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
+  frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to them; only
+  the NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 470 cases in the corpora's
+  own forms: canonical JSON (RFC 8785, ERC-8404's, AER-1's), TRACE anchors, record signatures and policies, the TRACE registry's
+  five operations, the ledger's TRACE intake, NENRIN provenance bundles (55 kinds of fault or edge, each once a night), a pinned
+  approver's signature, x402 payments and a delivered resource. Each case is built from its answer and no reader is asked (the two
+  x402 corpora hold copies of one recorded purchase, and the README says what those do not show). The job that runs a program is
+  handed the cases and never the seed. The board names the seed once the answers are in, so anyone makes a night's cases again. A
+  wrong answer is listed and changes no cell. They stand under `differential`, outside the board core, so every re-derivation
+  still gives the core it gave.
+- An author's own CI is asked new questions too. Every run of `tsunagi-conformance.yml` or `ci_run.py`, on a row of the board or on one
+  corpus and a command, now also draws a seed, makes cases from it that did not exist before, where the corpus allows, and has the
+  program answer them. The summary says how many were right, what each wrong one was, and the seed that gives them again. They change
+  no result and fail no job unless it asks for that (`fresh: fail`). A program that knows the published answers by heart passes the
+  corpus and is caught here.
+- A re-derivation asks questions of its own. Whoever makes a night's board again, with `tsunagi-rederive.yml` in their own repository or
+  `rederive_local.py` on their own machine, now also draws a seed there and has every row answer the fresh cases it gives: cases that
+  nobody had seen, this project included. The result names the seed, counts the right answers row by row and lists each wrong one, inside
+  the file that is attested. They change no verdict. `rederive_local.py run --cases night` asks the night's own cases again and says
+  whether every row answers as it did.
+- A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
+  it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
+  had already given.
+- The board's tools and tests run on Windows too. Of the 72 test files 60 pass whole there; the other 12 leave out the cases that need
+  a Linux runner, name each one, and end with 77, never with 0. A command is put into a job object before its first instruction, or is
+  not run. In a trial on GitHub's Windows and Linux runners this project's rows gave the same board core on both, and the official Go
+  SDK's row passed on both.
+- A command that is there and cannot be started (a file without the right to run, or that is no program) is exit 126 on its row. Until
+  now it ended the run it was in.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.
+- A last job of the nightly run, `ahead`, runs every offline test of the plan job again, on main with the board just kept. A board
+  that would stop the next night's plan is red the same night, not a day later with a board lost.
 - A checker of verdict records that are carried as SCITT Signed Statements (`tools/vr_scitt`), written from the public text of
   draft-wright-verdict-record-03 and of the rule Sencor AI, S.L. published for four records it signed. It reads CBOR, COSE_Sign1 and
   a Sigstore bundle, runs the rule again and opens no connection. Its result came after it, signed in a run of

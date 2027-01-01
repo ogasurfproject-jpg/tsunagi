@@ -63,6 +63,9 @@ This project's own first re-derivation, of the night of 2026-12-24, took 4 minut
    program that prints a clock does this every time, and it is no part of the verdict (section 1). The same goes for a tag
    that an author pushed after that night.
 
+   Since the board has fresh cases (2027-01), your run also asks questions of its own: see "Cases of your own" in section 2.
+   The summary says how many of the answers were right and names each wrong one. They are no part of the verdict.
+
 5. Tell us by pull request: add one line to `ops/tsunagi/rederivations.json`, with a comma after the line before it
    and none after the last line,
 
@@ -219,6 +222,32 @@ read (it is not there, it was cut short, or it is not UTF-8 without a byte order
 Rows of the nights before 2026-12-08 (when each row got its own job and the plan named each commit) cannot be made
 again this way.
 
+### Cases of your own
+
+A night's board can be made again only because everything in it is fixed: the commits, the corpora, the answers. For the same
+reason, making it again says nothing about cases that are not in it. So since the board has fresh cases, a re-derivation also
+draws a seed itself, 32 bytes from its own machine's random source, and makes cases from it with the night's own
+[`fresh_cases.py`](fresh_cases.py). They did not exist before your run. Nobody has seen them: not the rows' authors, and not
+this project, which cannot have prepared for them either. Each row answers them in the same job as the rest, and your run
+counts the answers.
+
+- A row is handed the cases, never the seed or the answers. In the workflow the seed goes from the job that draws it to the
+  job that scores, and a job can read only the outputs of the jobs it names in `needs`. On your own machine the seed is not
+  mounted in any row's container.
+- The result holds the seed, the sha256 of each corpus's cases, how many answers were right for each row, and each wrong
+  answer with what the case was (the member `fresh`, in the same attested file). Anyone can make your cases again from the seed
+  and run any program on them: `python3 -I tools/tsunagi/fresh_cases.py --seed <seed>` at the night's `repository_commit`.
+- They are outside the core. A wrong answer changes no verdict: `same` says that the night's board is what it was, and the
+  cases of your own say how the same programs did on questions nobody had seen.
+- A wrong answer shows that the program and `fresh_cases.py` read the corpus's rule differently on that case. Which of the two
+  is wrong is for people to say, and it can be this project's file. Please open an issue with the seed and the case.
+- "Re-run failed jobs" counts none, because the seed has then stood in a log. Start a new run instead.
+- A night from before the board had fresh cases has no `fresh_cases.py` to make them with: the run says so and goes on.
+
+What they do not show: how a program does outside those fifteen corpora and the kinds of case `fresh_cases.py` makes, which are
+written down there. And the draw is your run's own word, as the whole result is: a run in this project's account is not
+independent here either.
+
 ### Without GitHub: on your own machine
 
 Everything above runs on GitHub's runners. `tools/tsunagi/rederive_local.py` makes the same board again on one Linux
@@ -255,7 +284,10 @@ python3 tools/tsunagi/rederive_local.py gather --board-commit <40 hex: the night
 python3 tools/tsunagi/rederive_local.py run --dir ~/tsunagi-night
 ```
 
-The last line `run` prints is `rederived <night> <board core made again> <verdict>`, with the three verdicts above. The
+`run` prints `rederived <night> <board core made again> <verdict>`, with the three verdicts above, and then
+`your own cases: <cases>, answers: <answers>, right: <right>` (above). Each run draws new ones, so two runs of one night have
+different result files and the same core. `--cases night` hands the rows the night's own fresh cases instead and says whether
+every row answers as it did that night; `--cases none` hands them none. The
 result is `~/tsunagi-night/runs/<time>/tsunagi-rederivation.json`, in the same schema as the workflow's
 (`hs-tsunagi-rederivation-v1`). Before `run` you can cut the machine off the network: it reads nothing but that
 directory and the local images. Run it as often as you like. `rederive_local.py save --dir ~/tsunagi-night` writes the
@@ -297,7 +329,8 @@ What this does not say:
 The last job of the workflow attests its result with `actions/attest` (Sigstore, no key, no secret). The subject is the
 result file `tsunagi-rederivation.json`, canonical JSON (schema `hs-tsunagi-rederivation-v1`: `night`, `board_commit`,
 `tools_commit`, `repository_commit`, `board_sha256`, `board_core_sha256`, `core`, `core_schema`, `verdict`,
-`not_re_derivable`, `mismatches`, `outputs_differ`, `notes_differ`), and the predicate is the same JSON, of type
+`not_re_derivable`, `mismatches`, `outputs_differ`, `notes_differ`, and `fresh` when the run had cases of its own), and the
+predicate is the same JSON, of type
 `https://github.com/ogasurfproject-jpg/tsunagi/blob/main/tools/tsunagi/REDERIVE.md#rederivation-v1`. A mismatch names
 its cell as `<implementation id>|<corpus>` (`<implementation id>|` for a row's commit, `board|` for anything else) and
 the place inside it as `path`. The values of a mismatch are written as they are, except that a float, or an integer

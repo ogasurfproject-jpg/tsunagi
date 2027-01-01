@@ -526,6 +526,8 @@ jobs:
       # keep_board.py refuses a board unless the checkout is the commit it was made at; keep_on_main.py then puts the
       # kept files onto the main of this moment.
       CHECKOUT_IS_THE_RUNS_COMMIT: "keep_board.py checks the board against the commit it was made at"
+    outputs:
+      kept: ${{ steps.k.outputs.kept }}
     permissions:
       contents: write
       id-token: write
@@ -643,3 +645,45 @@ jobs:
           set -o pipefail
           python3 -I tools/tsunagi/night_alarm.py --board ops/tsunagi/board.json --history ops/tsunagi/history.json \
             --anchors ops/tsunagi/anchors | tee -a "$GITHUB_STEP_SUMMARY"
+
+  # The plan job runs the offline tests before any program runs, and some of them read the board that is on main: last
+  # night's. A board with something new in it could fail them, and would cost the next night's board a day after it was
+  # kept. So the same tests run again on main with the board just kept, the same night. Nothing is undone here: red means the next night's
+  # plan would stop, with the time until then to mend it.
+  ahead:
+    needs: keep
+    if: ${{ !cancelled() && needs.keep.outputs.kept == '1' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: What the offline tests' own implementation needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/checker.txt
+      - name: Every offline test of the plan job, with the board just kept
+        run: |
+          red=0
+          for f in run_board_test implementation_report_test keep_board_test plan_board_test fresh_cases_test board_core_test \
+                   rederive_test test_tally_rederivations tape_gate_test night_alarm_test record_replay_test; do
+            if python3 "tools/tsunagi/$f.py" > "$RUNNER_TEMP/$f.log" 2>&1; then
+              echo "ok  $f: $(tail -n 1 "$RUNNER_TEMP/$f.log")" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              red=1
+              echo "RED $f: the next night's plan would stop here" | tee -a "$GITHUB_STEP_SUMMARY"
+              cat "$RUNNER_TEMP/$f.log"
+            fi
+          done
+          exit $red
