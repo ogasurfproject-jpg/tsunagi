@@ -399,6 +399,7 @@ seed of the first attempt may have been printed, so that board has no fresh case
 
 A row reads them after everything else it runs, and they have a time of their own (5 minutes a command, 10 minutes together,
 none started 40 minutes after the row's run began): a program that hangs on a new case loses its fresh cases, never its cells.
+Nor does one that never stops printing take its cells with it: a command that prints more than 32 MB is ended.
 
 What a fresh case does not show:
 

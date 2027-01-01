@@ -172,10 +172,10 @@ def both(batch):
     """({name: python's answer}, {name: javascript's answer}) for a batch."""
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        with open(src, "w") as f:
+        with open(src, "w", encoding="utf-8", newline="\n") as f:
             json.dump(batch, f)
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
-        js = json.load(open(dst)) if r.returncode == 0 else {}
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True, encoding="utf-8")
+        js = json.load(open(dst, encoding="utf-8")) if r.returncode == 0 else {}
     py = {}
     for b in batch:
         try:
@@ -190,15 +190,15 @@ def run_store(store, codes="key_reused", *more):
     with tempfile.TemporaryDirectory() as d:
         out = os.path.join(d, "rows.json")
         r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "run_store.py"), "--store", store, "--reuse-codes", codes,
-                            "--json", out] + list(more), capture_output=True, text=True, timeout=600)
-        rows = json.load(open(out))["rows"] if os.path.exists(out) else []
+                            "--json", out] + list(more), capture_output=True, text=True, timeout=600, encoding="utf-8")
+        rows = json.load(open(out, encoding="utf-8"))["rows"] if os.path.exists(out) else []
     return r.returncode, {x["name"]: x for x in rows}
 
 
 def stores():
     """run_store.py on the example store, its wrong stores, the store stopped in the middle, and stores that break."""
     ex = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
-    n = len(json.load(open(os.path.join(HERE, "pairs.json")))["pairs"])
+    n = len(json.load(open(os.path.join(HERE, "pairs.json"), encoding="utf-8"))["pairs"])
     rc, rows = run_store(ex)
     t("example store: every pair as SPEC.md asks", rc == 0 and len(rows) == n and all(x["ok"] for x in rows.values()))
     p13 = rows.get("P-13-three-times", {})
@@ -246,7 +246,7 @@ def stores():
 def texts():
     """run_store.py --amounts text, and a store that does not read amounts written as JSON numbers."""
     ex = "%s -I %s" % (sys.executable, os.path.join(HERE, "example_store.py"))
-    n = len(json.load(open(os.path.join(HERE, "pairs_text.json")))["pairs"])
+    n = len(json.load(open(os.path.join(HERE, "pairs_text.json"), encoding="utf-8"))["pairs"])
     rc, rows = run_store(ex, "key_reused", "--amounts", "text")
     sent = [v for x in rows.values() for side in ("first", "second") for v in [x.get("case", {}).get(side, {}).get("terms", {})]
             if isinstance(v.get("amount"), dict)]
@@ -336,13 +336,13 @@ def main():
         print("     %s: %s, want %s" % (n, got[n], want[n]))
     with tempfile.TemporaryDirectory() as d:
         src, dst, one = (os.path.join(d, n) for n in ("in.json", "out.json", "one.json"))
-        json.dump([{"name": c["name"], "case": c["case"]} for c in C["cases"]], open(src, "w"))
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
-        js = json.load(open(dst)) if r.returncode == 0 else {}
+        json.dump([{"name": c["name"], "case": c["case"]} for c in C["cases"]], open(src, "w", encoding="utf-8", newline="\n"))
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True, encoding="utf-8")
+        js = json.load(open(dst, encoding="utf-8")) if r.returncode == 0 else {}
         one_case = [c for c in C["cases"] if c["name"] == "SK-02-same-written-otherwise"][0]
-        with open(one, "w") as f:   # the file as the corpus writes it, member order and 4200.0 kept
+        with open(one, "w", encoding="utf-8", newline="\n") as f:   # the file as the corpus writes it, member order and 4200.0 kept
             json.dump(one_case["case"], f)
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), one], capture_output=True, text=True)
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), one], capture_output=True, text=True, encoding="utf-8")
         js1 = json.loads(r.stdout) if r.returncode == 0 else None
     t("javascript reader: every case", js == want)
     for n in sorted(n for n in want if js.get(n) != want[n]):
@@ -362,7 +362,7 @@ def main():
         caught = sorted(c["name"][:5] for c in C["cases"] if read(c["case"]) != c["want"])
         print("     %-28s %s" % (kind, ", ".join(caught) or "NO CASE"))
         t("wrong reader '%s' is caught by two cases or more" % kind, len(caught) >= 2)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the corpus file, pairs.json and pairs_text.json are what build_corpus.py makes", r.returncode == 0)
     stores()
     print("%d failed" % FAILS)

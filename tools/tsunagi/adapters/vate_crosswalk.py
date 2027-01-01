@@ -28,7 +28,7 @@ def say(msg):
 
 
 def run(argv, cwd=None):
-    r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True)
+    r = subprocess.run(argv, cwd=cwd, capture_output=True, text=True, encoding="utf-8")
     if r.returncode != 0:
         tail = (r.stderr or r.stdout).strip()[-600:]
         say("exit %d from %s\n%s" % (r.returncode, " ".join(os.path.basename(a) if i == 0 else a for i, a in enumerate(argv)), tail))
@@ -68,7 +68,7 @@ def setup():
         if not os.path.exists(v):
             say("installed, but %s is missing: %s" % (k, v))
             return 2
-    with open(MARK, "w", encoding="utf-8") as f:
+    with open(MARK, "w", encoding="utf-8", newline="\n") as f:
         json.dump(PINS, f)
     say("runtimes installed at %s" % RT)
     return 0

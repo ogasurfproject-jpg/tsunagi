@@ -7,7 +7,7 @@ import json
 import pathlib
 import sys
 
-src = pathlib.Path(__file__).with_name("second.py").read_text()
+src = pathlib.Path(__file__).with_name("second.py").read_text(encoding="utf-8")
 body = "import hashlib, json\n" + src[src.index("def canon"):src.index("def go(")]
 W=[
 ("gate 2 looks at action events only",'for e in x}-set(reg)','for e in A}-set(reg)'),

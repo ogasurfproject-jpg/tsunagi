@@ -11,7 +11,7 @@ folder = sys.argv[1]
 now = r.seconds(sys.argv[sys.argv.index("--now") + 1]) if "--now" in sys.argv else __import__("time").time()
 say = "--say" in sys.argv
 files = {}
-for line in open(os.path.join(folder, "SHA256SUMS")):
+for line in open(os.path.join(folder, "SHA256SUMS"), encoding="utf-8"):
     want, name = line.split()
     raw = open(os.path.join(folder, name), "rb").read()
     if hashlib.sha256(raw).hexdigest() != want:

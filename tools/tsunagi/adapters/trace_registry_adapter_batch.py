@@ -54,7 +54,7 @@ def main(argv):
     for c in json.load(open(inp, encoding="utf-8"))["cases"]:
         request = json.dumps({"id": c["id"], "operation": c["operation"], "input": c["input"]})
         try:
-            p = subprocess.run(cmd, cwd=root, input=request, capture_output=True, text=True, timeout=TIMEOUT)
+            p = subprocess.run(cmd, cwd=root, input=request, capture_output=True, text=True, timeout=TIMEOUT, encoding="utf-8")
         except subprocess.TimeoutExpired:
             out[c["id"]] = {"error": "no exit within %d seconds" % TIMEOUT}
             continue
@@ -65,7 +65,7 @@ def main(argv):
             out[c["id"]] = {"value": reply(c["id"], p.stdout)}
         except ValueError as e:
             out[c["id"]] = {"error": "%s (%s)" % (str(e)[:160], p.stdout.strip()[:80])}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False)
     return 0
 

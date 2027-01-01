@@ -36,16 +36,16 @@ def main():
     check("the three groups hold 153 cases, and no batch carries an answer, a note or a section",
           sum(len(c) for c, _ in groups.values()) == 153
           and all(set(b) == {"name", "case"} and set(b["case"]) <= set(ac.SHOWN) for _, batch in groups.values() for b in batch))
-    r = subprocess.run([sys.executable, os.path.join(TOOL, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(TOOL, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("the pinned corpus is what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
 
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
         for name, (cases, batch) in groups.items():
-            with open(src, "w", encoding="utf-8") as f:
+            with open(src, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(batch, f)
             for label, cmd in (("Python", [sys.executable, "-I", "reader.py"]), ("JavaScript", ["node", "reader.mjs"])):
-                p = subprocess.run(cmd + ["--batch", src, dst], cwd=TOOL, capture_output=True, text=True)
+                p = subprocess.run(cmd + ["--batch", src, dst], cwd=TOOL, capture_output=True, text=True, encoding="utf-8")
                 with open(dst, encoding="utf-8") as f:
                     s = ac.score(name, cases, json.load(f) if p.returncode == 0 else None, len(cases))
                 check("the %s reader reproduces %d of %d of %s" % (label, len(cases), len(cases), name), s["reproduced"] == len(cases), p.stderr or s)

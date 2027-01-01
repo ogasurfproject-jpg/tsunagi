@@ -303,7 +303,7 @@ def main():
         sys.exit("usage: reader.py --batch IN OUT")
     with open(sys.argv[2], encoding="utf-8") as f:
         batch = json.load(f)
-    with open(sys.argv[3], "w", encoding="utf-8") as f:
+    with open(sys.argv[3], "w", encoding="utf-8", newline="\n") as f:
         json.dump({b["name"]: read(b["case"]) for b in batch}, f)
 
 
