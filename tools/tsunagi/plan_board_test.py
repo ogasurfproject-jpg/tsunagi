@@ -129,7 +129,7 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
           F.read_batches(raw) == json.loads(json.dumps({c: F.make(c, seed)[1] for c in F.CORPORA})))
         seen.append(seed)
         values, sha = pb.pack_parts(raw, 4)
-        t("fresh: the file fits in four outputs, with room for a third more", sha and sum(map(len, values)) * 4 < 3 * 4 * pb.PART_CHARS and pb.unpack_parts(values, sha) == raw)
+        t("fresh: the file fits in four outputs, with room for a fifth more", sha and sum(map(len, values)) * 6 < 5 * 4 * pb.PART_CHARS and pb.unpack_parts(values, sha) == raw)
     t("fresh: another run draws another seed", seen[0] != seen[1])
 
     # The board, from the score job to the keep job, in parts: one environment variable holds at most 128 KiB on Linux.

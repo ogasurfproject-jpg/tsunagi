@@ -131,6 +131,23 @@ def main():
     check("the edge of the 300 seconds is asked on both sides", all(
         {"issued 301 seconds after now", "a signed record, issued 300 seconds after now"} <= set(made["nenrin-trace-intake-v0", s][2].values()) for s in (A, B)))
 
+    import calendar
+    d = F.Draw(A, "moments")
+    at = [d.below(4102444800) * 1000 + d.below(1000) for _ in range(2000)] + [951782400000, 951868800000, 1709164800000, 4107542400000 - 1000]
+    check("a moment is written as the calendar has it", all(calendar.timegm(time.strptime(F.moment(x)[:19], "%Y-%m-%dT%H:%M:%S")) * 1000
+                                                            + int((F.moment(x)[19:-1] or ".000")[1:]) == x for x in at))
+    edge = "nenrin-interop-v0.2-edge"
+    every = [w for g in F.GROUPS for w in g.values()]
+    check("the bundles ask every kind once a night, alone or beside one of another group, and some bundles have nothing wrong", all(
+        sorted(x for w in made[edge, s][2].values() for x in w.split("; and ") if x in every) == sorted(every)
+        and list(made[edge, s][2].values()).count("a bundle with nothing wrong in it") == 3 for s in (A, B)) and len(every) == len(set(every)))
+    check("and over eight nights the answers name every refusal and finding of the rule's steps 0 to 5",
+          {x for k in range(8) for v in F.make(edge, "%02x" % k * 32)[0].values() for x in v["expect"]["refusals"] + v["expect"]["findings"]} == {
+              "task_id_missing", "task_id_mismatch", "delegation_observation_invalid", "delegation_chain_broken", "execution_incomplete_pair", "execution_invalid",
+              "execution_signature_invalid", "execution_unreconciled", "execution_equivocation", "preflight_without_grant", "preflight_invalid", "preflight_signature_invalid",
+              "evidence_invalid", "linkage_receipt_mismatch", "no_delegation_observations", "witness_disagreement", "no_execution_records", "open_grant", "self_authorized",
+              "declared_executed_divergence", "no_evidence_bound", "evidence_bound_unchecked", "no_digest_link"})
+
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
     on = lambda c: [i["id"] for i in ours["implementations"] for r in i["runs"] if r["corpus"] == c and r["parse"] == F.CORPORA[c][0]]  # noqa: E731
@@ -403,7 +420,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "1358c4a6c0aa6b8e94cbb4018f43d1cd8170d29869f40de75dbe5b310af128a3"
+FIXED = "1ee1ae01a80387c013c661c71ae2adf61ea29592faa3006fa81cf2ee80e48e25"
 
 if __name__ == "__main__":
     sys.exit(main())

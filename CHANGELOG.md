@@ -5,15 +5,20 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
-- Fresh cases every night for 15 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
+- Fresh cases every night for 16 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
   frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to them; only the
-  NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 430 cases in the corpora's own forms:
+  NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 470 cases in the corpora's own forms:
   canonical JSON (RFC 8785, ERC-8404's, AER-1's), TRACE anchors, record signatures and policies, the TRACE registry's five
-  operations, the ledger's TRACE intake, a pinned approver's signature, x402 payments and a delivered resource. Each case is built
-  from its answer and no reader is asked (the two x402 corpora hold copies of one recorded purchase, and the README says what
+  operations, the ledger's TRACE intake, NENRIN provenance bundles (55 kinds of fault or edge, each once a night), a pinned
+  approver's signature, x402 payments and a delivered resource. Each case is built from its answer and no reader is asked (the two x402 corpora hold copies of one recorded purchase, and the README says what
   those do not show). The job that runs a program is handed the cases and never the seed. The board names the
   seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
   `differential`, outside the board core, so every re-derivation still gives the core it gave.
+- An author's own CI is asked new questions too. Every run of `tsunagi-conformance.yml` or `ci_run.py`, on a row of the board or on one
+  corpus and a command, now also draws a seed, makes cases from it that did not exist before, where the corpus allows, and has the
+  program answer them. The summary says how many were right, what each wrong one was, and the seed that gives them again. They change
+  no result and fail no job unless it asks for that (`fresh: fail`). A program that knows the published answers by heart passes the
+  corpus and is caught here.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.

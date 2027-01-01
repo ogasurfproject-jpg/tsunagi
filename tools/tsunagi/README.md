@@ -412,8 +412,9 @@ What a fresh case does not show:
   board, with what the case was, and changes no cell.
 
 Corpora without fresh cases yet: those whose cases need a key or a log that only their author has (`mhw-0`), the verdict
-record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. The NENRIN bundles
-have tonight's fresh bundles instead.
+record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. Of the NENRIN
+corpora `nenrin-interop-v0.2-edge` has them (55 kinds of fault or edge in signed bundles, each once a night), and every row that
+reads NENRIN bundles has tonight's fresh bundles as well.
 
 ## The same fresh cases again
 
@@ -566,6 +567,14 @@ merged here, `tsunagi-conformance-outside.yml` calls it this way on every outsid
 On your own machine, with this repository checked out beside yours, `python3 tools/tsunagi/fetch_hs.py` once and then
 `python3 tools/tsunagi/ci_run.py --impl-dir <your checkout>` does the same with the toolchains you have.
 
+**New questions.** The corpora are public, answers included, so a program can be right on them because it knows them. For the
+corpora whose cases can be made (`python3 -I tools/tsunagi/fresh_cases.py --list`), every run above and below also draws a
+seed, makes cases that did not exist before, and has your program answer them with the same command. The summary says how many were right, what each
+wrong one was, and the seed that gives them again on your machine (`--fresh-seed`). They change nothing in the result and
+do not fail the job: with `fresh: fail` a wrong answer does, and `fresh: none` asks none. Your program runs beside the tool that
+made the cases here, so this tells you something about your program; to somebody else it is worth what your word is worth.
+The nightly board keeps the two apart: there the job that runs your program never holds the seed.
+
 **One corpus and your command, without a row.** In your repository, pinned to a full commit sha of this repository:
 
     jobs:
@@ -581,7 +590,7 @@ Inputs: `corpus`, `command` (with `{in}` and `{out}` where the files go, and `{b
 `sparse-checkout` (paths of your repository to check out), `python-version`, `node-version`, `dotnet-version`,
 `go-version`, `uv-version`, and for the two kinds below `readings`, `upstream`, `mode` and `records`. `repository` and
 `ref` name another public repository to test instead of yours, with a row or with a corpus and a command. Outputs: `passed`,
-`reproduced`, `of`, `board-sha256`. The job checks out your repository at the commit under test and, from this one,
+`reproduced`, `of`, `board-sha256`, and for the new questions `fresh-right`, `fresh-of`, `fresh-seed`. The job checks out your repository at the commit under test and, from this one,
 only the board's tools and corpora (about 2 MB) at the commit of the workflow you pinned. Its token is read only and it
 reads no secret. The result is in the job summary; the job fails unless every case reproduces and your command exits 0.
 With `report-only: true` it fails only when the run could not be made (ci_run.py exit 2, or an error it did not catch):
