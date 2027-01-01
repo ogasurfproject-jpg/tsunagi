@@ -1516,7 +1516,7 @@ def _end_tree_windows(p, job):
     if left is None:
         return False, "the job object could not be asked"
     if left:
-        return False, "%d processes of its job object still running 10 seconds after they were ended" % left
+        return False, "still running in its job object 10 seconds after it was ended: %d" % left
     try:
         p.wait(timeout=15)
     except subprocess.TimeoutExpired:

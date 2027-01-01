@@ -408,6 +408,18 @@ elif os.name == "nt":   # the same two, without sh: the job object must end what
         time.sleep(0.5)
         t("sh (Windows): a command that no job takes is not run, exit 126, and says so", code == 126
           and err.startswith("not started: AssignProcessToJobObject failed") and not os.path.exists(wrote))
+
+        def weak():   # a job whose end does nothing until it is closed
+            k32, nt, job = real()
+
+            def close(h):
+                k32.TerminateJobObject(h, 1)
+                return k32.CloseHandle(h)
+            return K32(k32, TerminateJobObject=lambda h, c: 0, CloseHandle=close), nt, job
+        RB._job_windows = weak
+        code, out, err, secs = RB.sh(["cmd", "/c", "start", "/b", "ping", "-n", "47", "127.0.0.1"], timeout=2)
+        t("sh (Windows): what is still running in the job is counted, and said", code == 124
+          and "not seen to end: still running in its job object 10 seconds after it was ended: 1" in err)
         RB._job_windows = real
 
         ending, RB._end_tree_windows = RB._end_tree_windows, lambda p, job: (ending(p, job)[0] and False, "1 left")
