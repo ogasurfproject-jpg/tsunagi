@@ -1604,7 +1604,7 @@ def read_back(data):
             return None
 
 
-def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors):
+def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors, timeout=TIMEOUT):
     """Write a batch, run a batch-capable implementation on it: [exit, output file as base64 or None, seconds, tail]."""
     with tempfile.TemporaryDirectory(prefix="tsunagi-io-") as t:
         io = {"@in": os.path.join(t, "in.json"), "@out": os.path.join(t, "out.json")}
@@ -1614,17 +1614,17 @@ def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors):
             else:
                 json.dump(cases_batch, f, ensure_ascii=False)
         argv = [expand(x, impl_dir, HERE, vectors, io) for x in cmd]
-        code, out, err, secs = sh(argv, cwd=cwd, env=env)
+        code, out, err, secs = sh(argv, cwd=cwd, env=env, timeout=timeout)
         data = _file_b64(io["@out"])
     return [code, data, secs, tails(err, out)]
 
 
-def run_batch(cases_batch, cmd, cwd, env, impl_dir, vectors, iid=None, key=None):
+def run_batch(cases_batch, cmd, cwd, env, impl_dir, vectors, iid=None, key=None, timeout=TIMEOUT):
     """Return (exit, out dict or None, seconds, stderr tail); through outside() when iid and key are given."""
     if iid is None:
-        code, data, secs, tail = run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors)
+        code, data, secs, tail = run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors, timeout)
     else:
-        code, data, secs, tail = outside(iid, key, lambda: run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors))
+        code, data, secs, tail = outside(iid, key, lambda: run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors, timeout))
     return code, read_back(data), secs, plain(tail)
 
 
@@ -2123,6 +2123,18 @@ FRESH_SCORE = {"batch_canonical_referee": lambda corpus, cases, result, total: s
                "batch_payment_referee": lambda corpus, cases, result, total: PAYMENT.score(corpus, cases, result, total),
                "batch_receipt_referee": lambda corpus, cases, result, total: RECEIPT.score(corpus, cases, result, total)}
 FRESH_WRONG_KEPT = 12   # the wrong answers of one row that the board lists; the rest are counted
+# The fresh cases are read after everything else a row has to run, in the same job, and that job is ended at 60 minutes with
+# nothing recorded. So they have a time of their own: a command is ended after FRESH_CALL seconds, all of them together get
+# FRESH_BUDGET, and none is started when this program has run for FRESH_LATEST. What is not read for that reason is named so.
+FRESH_CALL, FRESH_BUDGET, FRESH_LATEST = 300, 600, 40 * 60
+BEGAN = time.monotonic()
+NO_TIME = "no time was left for these cases after the row's own runs"
+
+
+def fresh_seconds(spent):
+    """How long the next command on fresh cases may run, in seconds: 0 when it is not to be started."""
+    left = min(FRESH_CALL, FRESH_BUDGET - spent, FRESH_LATEST - (time.monotonic() - BEGAN))
+    return left if left >= 5 else 0
 
 
 def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
@@ -2135,7 +2147,7 @@ def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
     if FRESH_SEED is None and FRESH_BATCHES is None:
         return None
     ran = {(r["implementation"], r["corpus"]) for r in rows if r.get("status") == "ran"}
-    corpora = []
+    corpora, spent = [], {}
     for corpus, (parse, _, _) in FRESH.CORPORA.items():
         runs = [(impl, ri, run) for impl in spec["implementations"] for ri, run in enumerate(impl["runs"])
                 if run["corpus"] == corpus and run["parse"] == parse]
@@ -2163,17 +2175,28 @@ def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
             if (iid, corpus) not in ran:
                 skipped[iid] = "its run on the corpus itself did not run"
                 continue
-            step = "fresh|%d|%s" % (ri, corpus)
+            if TAPE_MODE == "replay" and corpus in _fresh_list(iid, "fresh_no_time"):
+                skipped[iid] = NO_TIME
+                continue
+            secs = fresh_seconds(spent.get(iid, 0)) if TAPE_MODE != "replay" else FRESH_CALL
+            if not secs:
+                if TAPE_MODE == "record":
+                    RECORDING.setdefault("fresh_no_time", []).append(corpus)
+                skipped[iid] = NO_TIME
+                continue
+            step, t0 = "fresh|%d|%s" % (ri, corpus), time.monotonic()
             try:
                 cwd = expand(run["cwd"], dirs.get(iid), HERE, vectors)
                 env = {k: expand(v, dirs.get(iid), HERE, vectors) for k, v in (run.get("env") or {}).items()}
-                code, result, _, tail = run_batch(batch, run["cmd"], cwd, env, dirs.get(iid), vectors, iid=iid, key=step)
+                code, result, _, tail = run_batch(batch, run["cmd"], cwd, env, dirs.get(iid), vectors, iid=iid, key=step, timeout=secs)
             except NoTape as x:
                 skipped[iid] = x.why or no_tape(iid)
                 continue
             except Exception as x:   # one implementation's failure never stops the board
                 skipped[iid] = "the run failed: %s" % type(x).__name__
                 continue
+            finally:
+                spent[iid] = spent.get(iid, 0) + time.monotonic() - t0
             if after_outside(iid, step, snap):
                 skipped[iid] = "the run changed files the board scores against; they were restored and its answers are not used"
                 continue
@@ -2201,6 +2224,11 @@ def _fresh_read(iid):
     """The sha256 of each batch of fresh cases that the implementation's own job says it read, by corpus."""
     x = (TAPES.get(iid) or {}).get("fresh_batches")
     return x if isinstance(x, dict) else {}
+
+
+def _fresh_list(iid, member):
+    x = (TAPES.get(iid) or {}).get(member)
+    return [c for c in x if isinstance(c, str)] if isinstance(x, list) else []
 
 
 def _fresh_got(e):
@@ -2317,9 +2345,11 @@ def fresh_md(f):
          "The corpora above are public, answers included. So every night the programs also read cases that did not exist "
          "the day before: %d of them tonight, for %d corpora, in each corpus's own form, made by "
          "[fresh_cases.py](../../tools/tsunagi/fresh_cases.py) from the seed below, each with the answer it was made from. The same seed "
-         "gives the same cases again on any machine: `python3 -I tools/tsunagi/fresh_cases.py --board ops/tsunagi/board.json`. A "
+         "gives the same cases again on any machine, in a checkout of this board's `repository_commit`: "
+         "`python3 -I tools/tsunagi/fresh_cases.py --board ops/tsunagi/board.json`. A "
          "wrong answer is listed below and changes no cell above: the program and this project's maker of the case read a "
-         "rule differently there, and people decide which is wrong." % (n, len(f["corpora"])), "",
+         "rule differently there, and people decide which is wrong. The cases of the two x402 corpora are, for the most part or "
+         "all, one recorded purchase written anew or changed in one place, since only its author has its keys." % (n, len(f["corpora"])), "",
          "Seed: `%s`" % f["seed"], "", "| corpus | fresh cases | right answers |", "|---|---|---|"]
     for c in f["corpora"]:
         said = ["%s %d/%d%s" % (r["implementation"], r["right"], r["of"], " and %d answers to cases not asked" % r["extra"] if r.get("extra") else "")

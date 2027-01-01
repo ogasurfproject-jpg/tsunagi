@@ -22,8 +22,9 @@ reader, of this project or of anyone else, is asked for an answer, and this file
 What the cases are. Only kinds of case that the public corpus holds or the corpus's own written rule names, with new
 values, sizes, positions and keys: each maker below names the kinds. A case's name is a number and says nothing about its
 answer. The notes, which say what each case is, are not in the batch. Two corpora hold one real purchase signed by keys
-this project does not have, so their fresh cases are the recorded files and copies of them changed at drawn places
-(the payments also have made ones, with no verdict).
+this project does not have, so their fresh cases are the recorded files, copies of them with the JSON written anew (other
+order, other space, the same values: the same answer), and copies changed at drawn places. The payments also have made ones,
+with no verdict. README.md says what such copies do not show.
 
 What a right answer on every fresh case shows: that the program, at that commit, gave the answer on cases that did not
 exist before the night. This file is public, but without the seed it gives other cases, and the job that runs a program is
@@ -118,7 +119,7 @@ class Raw:
 
 LETTERS = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ"
 PLAIN = LETTERS + "0123456789 -_.:/,;+*=@#$%&()!?'~^|<>[]{}"
-ESCAPED = "\"\\/\b\f\n\r\t\x00\x01\x1f\x0b"
+ESCAPED = "\"\\/\b\f\n\r\t\x00\x01\x1f\x0b\x7f"
 LATIN = "\u00e9\u00df\u00f1\u0153\u0416\u03a9\u05d0\u0627"
 WIDE = "\u898b\u7a4d\u66f8\u58c1\u5de5\u4e8b\u30ea\u3042\uac00\u2028\u2029\u20ac"
 HIGH = "\ue000\uf8ff\ufb33\uff5e\uffe5\uff61\ufffd"                       # above the surrogates, below U+10000
@@ -1112,7 +1113,11 @@ def make_intake(d):
     r = signed(Key(d))
     put("signature_invalid", r, "signed by another key than the record carries", later(r))
     r = signed()
-    put("iat_in_future", r, "issued more than 300 seconds after now", r["iat"] - 301 - d.below(10 ** 6))
+    put("iat_in_future", r, "issued more than 300 seconds after now", r["iat"] - 302 - d.below(10 ** 6))
+    r = signed()
+    put("iat_in_future", r, "issued 301 seconds after now", r["iat"] - 301)
+    r = signed()
+    put(None, r, "a signed record, issued 300 seconds after now", r["iat"] - 300)
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)},
             "[" + ",".join('{"name":"%s","bundle":%s}' % (i, t) for i, (_, t, _) in zip(ids, made)) + "]", {i: w for i, (_, _, w) in zip(ids, made)})
@@ -1134,6 +1139,18 @@ def recorded(name):
     if hashlib.sha256(raw).hexdigest() != RECORDED[name]:
         raise ValueError("expected/%s is not the file these cases are made from" % name)
     return json.loads(raw.decode("utf-8"))
+
+
+def relaid(d, t):
+    """A JSON text written anew with the same values: the members of every object in a drawn order, other space, characters
+    beyond ASCII escaped or not. Who reads the JSON finds the same; who compares bytes does not."""
+    def turned(v):
+        if isinstance(v, dict):
+            return {k: turned(v[k]) for k in d.shuffled(list(v))}
+        return [turned(x) for x in v] if isinstance(v, list) else v
+    k = d.below(5)
+    return json.dumps(turned(json.loads(t)), ensure_ascii=d.chance(1, 2), indent=None if k > 2 else k + 1,
+                      separators=(",", ":") if k == 4 else None) + "\n" * d.below(2)
 
 
 def another(d, t):
@@ -1194,6 +1211,8 @@ def make_payments(d):
     real = {c["name"]: c["files"] for c in recorded("check-payment-v1.json")["cases"]}
     whole_, scoped = real["accept-onesource-reviewed-with-args"], ("VERIFIED", "VERIFIED")
     made.append((scoped, dict(whole_), "the recorded payment, its verdict and its bound args"))
+    for _ in range(4):
+        made.append((scoped, dict(whole_), "the recorded payment, its verdict and its bound args, the JSON files written anew"))
     made.append((("VERIFIED", "UNSCOPED"), {k: v for k, v in whole_.items() if k != "args.json"}, "the recorded payment and its verdict, without the bound args"))
     made.append((("VERIFIED", "NOT REVIEWED"), {k: v for k, v in whole_.items() if k in ("tx.txt", "rpc.json")}, "the recorded payment, without its verdict"))
     for _ in range(6):
@@ -1214,6 +1233,8 @@ def make_payments(d):
                      "the recorded payment; one character of its bound %s changed" % k))
     f = dict(whole_, **chain())
     made.append((("VERIFIED", "INVALID"), f, "a made payment with the recorded payment's verdict and bound args"))
+    made = [(a, f if w == "the recorded payment, its verdict and its bound args" else
+             {n: relaid(d, t) if n.endswith(".json") else t for n, t in f.items()}, w) for a, f, w in made]
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "files": f} for i, (_, f, _) in zip(ids, made)], {i: w for i, (_, _, w) in zip(ids, made)})
 
@@ -1224,6 +1245,14 @@ def make_delivered(d):
     def dump(v):
         return json.dumps(v, indent=1, ensure_ascii=False) + "\n"
     made = [(True, {}, "the recorded files")]
+    for i in range(7):   # the same purchase, as another writer of JSON would have written it; delivered_body.json is hashed byte for byte
+        f = {}
+        for n, k in (("terms.json", ("resource", "description")), ("verdict.json", ("_source",)), ("receipt.json", ("_source",))) if i > 2 else ():
+            v = json.loads(base[n])
+            at = v[k[0]] if len(k) == 2 else v
+            at[k[-1]] = text(d, 4, 40)
+            f[n] = dump(v)
+        made.append((True, f, "the recorded files, the JSON written anew" + (", with other words in the members no rule reads" if f else "")))
     for _ in range(3):
         made.append((False, {"delivered_body.json": another(d, base["delivered_body.json"])}, "one character of the delivered body changed"))
     for _ in range(3):
@@ -1251,6 +1280,8 @@ def make_delivered(d):
         at = step if where == "signature" else step["authorization"]
         at[where] = "0x" + flip(d, at[where][2:])
         made.append((False, {"trace.json": dump(t)}, "one digit of the payer's %s changed" % where))
+    made = [(a, f if w == "the recorded files" else
+             {n: f.get(n, t) if n == "delivered_body.json" else relaid(d, f.get(n, t)) for n, t in base.items()}, w) for a, f, w in made]
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "files": dict(base, **f)} for i, (_, f, _) in zip(ids, made)],
             {i: w for i, (_, _, w) in zip(ids, made)})

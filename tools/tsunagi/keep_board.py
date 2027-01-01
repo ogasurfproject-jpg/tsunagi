@@ -108,7 +108,7 @@ def _int(v, lo=0, hi=None):
 
 def _fresh(f, spec, why):
     """Tonight's fresh cases: made again here from the seed the board names, so the corpora, the number of cases, their
-    sha256 and what each listed case is are this checkout's own, never the board's word. The rows are the registry's rows
+    sha256, what each listed case is and the answer it was made from are this checkout's own, never the board's word. The rows are the registry's rows
     on each corpus, each read or skipped with a plain reason, and the counts add up."""
     FR = RB.FRESH
     if not (isinstance(f, dict) and set(f) == {"schema", "seed", "corpora"} and f["schema"] == FR.SCHEMA
@@ -128,6 +128,7 @@ def _fresh(f, spec, why):
             why.append(tag + ": other members than a record of them has"); continue
         answers, batch, notes = FR.make(c["corpus"], f["seed"])
         n = len(answers)
+        want_of = {k: RB._fresh_word(e["want"]) for k, e in RB.FRESH_SCORE[FR.CORPORA[c["corpus"]][0]](c["corpus"], answers, {}, n)["per_vector"].items()}
         if c["cases"] != n or c["cases_sha256"] != FR.digest(answers, batch):
             why.append(tag + ": not the cases the seed gives"); continue
         rows, sk = c["rows"], c["skipped"]
@@ -142,7 +143,8 @@ def _fresh(f, spec, why):
                     and len(w) == min(n - r["right"], RB.FRESH_WRONG_KEPT)):
                 why.append(tag + ": %s: the counts do not add up" % RB.plain(r["implementation"], 120)); break
             if not all(isinstance(x, dict) and set(x) == {"case", "what", "want", "got"} and isinstance(x["case"], str) and x["case"] in notes
-                       and x["what"] == notes[x["case"]] and is_plain(x["want"], 200) and is_plain(x["got"], 200) for x in w) \
+                       and x["what"] == notes[x["case"]] and x["want"] == want_of[x["case"]] and is_plain(x["want"], 200)
+                       and is_plain(x["got"], 200) for x in w) \
                     or len({x["case"] for x in w}) != len(w):
                 why.append(tag + ": %s: a wrong answer is not one of these cases, in plain words" % RB.plain(r["implementation"], 120)); break
         else:

@@ -394,11 +394,22 @@ the public corpus holds or its own rule names.
 The makers are public, so a program that had the seed could compute the answers. The job that runs a program is handed the
 cases and not the seed: the seed is an output of a job that no such job needs, it is printed nowhere before all of them have
 ended, and the job that scores their answers makes the cases again and reads no record of other cases
-(`.github/workflows/tsunagi-board.yml`; `fresh_cases_test.py` checks the file).
+(`.github/workflows/tsunagi-board.yml`; `fresh_cases_test.py` checks the file). When failed jobs of a run are run again, the
+seed of the first attempt may have been printed, so that board has no fresh cases.
 
-What a fresh case does not show. It shows the kinds of case its maker makes and no others. And when a program and a maker
-differ, the maker can be the one that is wrong. So a wrong answer on a fresh case is listed on the board, with what the case
-was, and changes no cell.
+A row reads them after everything else it runs, and they have a time of their own (5 minutes a command, 10 minutes together,
+none started after 40): a program that hangs on a new case loses its fresh cases, never its cells.
+
+What a fresh case does not show:
+
+- It shows the kinds of case its maker makes and no others. A case that must be refused has one fault, so which of two faults
+  a program names first is not asked.
+- `x402-delivered-resource-v1`, and the reviewed payments of `check-payment-v1`, are one recorded purchase: written anew with the
+  same values, or changed in one place. Only its author has the keys to make another. A program that compares bytes with the
+  published files misses most of the accepted ones, but a program that keeps the purchase and compares its values would pass
+  without checking a signature.
+- When a program and a maker differ, the maker can be the one that is wrong. So a wrong answer on a fresh case is listed on the
+  board, with what the case was, and changes no cell.
 
 Corpora without fresh cases yet: those whose cases need a key or a log that only their author has (`mhw-0`), the verdict
 record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. The NENRIN bundles

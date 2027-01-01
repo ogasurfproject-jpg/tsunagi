@@ -107,10 +107,12 @@ jobs:
     permissions:
       contents: read
     outputs:
+      attempt: ${{ github.run_attempt }}
       seed: ${{ steps.f.outputs.fresh_seed }}   # read by score alone (tools/tsunagi/fresh_cases_test.py checks this file)
       cases_1: ${{ steps.f.outputs.fresh_cases_1 }}
       cases_2: ${{ steps.f.outputs.fresh_cases_2 }}
       cases_3: ${{ steps.f.outputs.fresh_cases_3 }}
+      cases_4: ${{ steps.f.outputs.fresh_cases_4 }}
       cases_sha256: ${{ steps.f.outputs.fresh_cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -125,7 +127,7 @@ jobs:
         id: f
         run: |
           python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
-          python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 3 >> "$GITHUB_OUTPUT"
+          python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 4 >> "$GITHUB_OUTPUT"
 
   plan:
     needs: [decide, fresh]
@@ -142,6 +144,7 @@ jobs:
       fresh_cases_1: ${{ needs.fresh.outputs.cases_1 }}
       fresh_cases_2: ${{ needs.fresh.outputs.cases_2 }}
       fresh_cases_3: ${{ needs.fresh.outputs.cases_3 }}
+      fresh_cases_4: ${{ needs.fresh.outputs.cases_4 }}
       fresh_cases_sha256: ${{ needs.fresh.outputs.cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -236,10 +239,12 @@ jobs:
           FRESH_CASES_1: ${{ needs.plan.outputs.fresh_cases_1 }}
           FRESH_CASES_2: ${{ needs.plan.outputs.fresh_cases_2 }}
           FRESH_CASES_3: ${{ needs.plan.outputs.fresh_cases_3 }}
+          FRESH_CASES_4: ${{ needs.plan.outputs.fresh_cases_4 }}
           FRESH_CASES_SHA256: ${{ needs.plan.outputs.fresh_cases_sha256 }}
         run: |
-          rc=0; python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 3 || rc=$?
-          if [ "$rc" != 0 ] && [ "$rc" != 3 ]; then exit "$rc"; fi   # 3: the night has none
+          # Without them (none were made, or they did not arrive whole) this row's own runs go on, and its fresh cases are not read.
+          python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 4 \
+            || echo "no fresh cases in this job" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run this implementation, and record what its code answered (the tape goes into this job's own log)
         env:
           ID: ${{ matrix.id }}
@@ -403,8 +408,15 @@ jobs:
         id: s
         env:
           FRESH_SEED: ${{ needs.fresh.outputs.seed }}
+          FRESH_ATTEMPT: ${{ needs.fresh.outputs.attempt }}
         run: |
           set -o pipefail
+          # "Re-run failed jobs" keeps the outputs of a job that went well: the seed is then the one an earlier attempt has
+          # named in its log, and a row's job that ran again could have read it there. So fresh cases count only in the
+          # attempt that drew them. "Re-run all jobs" draws new ones.
+          if [ "$FRESH_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]; then
+            FRESH_SEED=""; echo "no fresh cases on this board: they were drawn in attempt ${FRESH_ATTEMPT:-none}, this is attempt $GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           gen=(); [ -f "$RUNNER_TEMP/plan/gen.json" ] && gen=(--gen "$RUNNER_TEMP/plan/gen.json")
           python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" "${gen[@]}" --fresh-seed "$FRESH_SEED" \
             --ledger-in "$RUNNER_TEMP/plan/ledger-row.json" --octa-in "$RUNNER_TEMP/plan/octa-row.json" --history-in ops/tsunagi/history.json \

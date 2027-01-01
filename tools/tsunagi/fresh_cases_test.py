@@ -13,6 +13,7 @@ import re
 import subprocess
 import sys
 import tempfile
+import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -108,6 +109,28 @@ def main():
                   {shape(json.loads(w)).__repr__() for w in words} <= {shape(json.loads(json.dumps(v["expect"] if isinstance(v, dict) and "expect" in v else v))).__repr__() for v in cases.values()} | {"'NoneType'"})
         check("%s: every note is plain words" % c, all(KB.is_plain(n, 200) and RB.plain_head(n, 200) == n for n in notes.values()))
 
+    # the two corpora made from one recorded purchase: comparing with the public files gives no full night
+    for c, name, yes in (("x402-delivered-resource-v1", None, True), ("check-payment-v1", "accept-onesource-reviewed-with-args", ("VERIFIED", "VERIFIED"))):
+        doc = F.recorded(c + ".json")
+        base = doc["files"] if name is None else next(x["files"] for x in doc["cases"] if x["name"] == name)
+        for s in (A, B):
+            ans, b, notes = made[c, s]
+            same = {x["name"]: x["files"] == base for x in b}
+            good = [k for k, a in ans.items() if (a is True if yes is True else tuple(a) == yes)]
+            check("%s: a program that only compares bytes with the published files misses the accepted cases but one" % c,
+                  sum(same[k] for k in good) == 1 and len(good) >= 5 and not any(same[k] for k in ans if k not in good))
+            read = lambda fs: {n: json.loads(t) if n.endswith(".json") and n != "delivered_body.json" else t for n, t in fs.items()}  # noqa: E731
+            check("%s: the bytes of a file written anew say nothing of the answer" % c,
+                  all(x["files"][n] != base[n] for x in b if not same[x["name"]] for n in x["files"] if n in base and n.endswith(".json") and n != "delivered_body.json"))
+            check("%s: an accepted copy holds the same values, its free words aside" % c,
+                  all(read(x["files"]) == read(base) for x in b if x["name"] in good and "other words" not in notes[x["name"]]))
+    d = F.Draw(A, "relaid")
+    deep = {"b": [1, {"z": "\u00e9\U0001f600", "a": None}], "a": {"y": 0.5, "x": [True, "/"]}, "c": 12345678901234567890}
+    t = [F.relaid(d, json.dumps(deep)) for _ in range(60)]
+    check("a JSON text written anew holds the same values, in other orders and spaces", all(json.loads(x) == deep for x in t) and len(set(t)) > 30)
+    check("the edge of the 300 seconds is asked on both sides", all(
+        {"issued 301 seconds after now", "a signed record, issued 300 seconds after now"} <= set(made["nenrin-trace-intake-v0", s][2].values()) for s in (A, B)))
+
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
     on = lambda c: [i["id"] for i in ours["implementations"] for r in i["runs"] if r["corpus"] == c and r["parse"] == F.CORPORA[c][0]]  # noqa: E731
@@ -176,6 +199,7 @@ def main():
         refused("a wrong answer hidden", lambda g: g["corpora"][0]["rows"][0]["wrong"].pop())
         refused("the same wrong answer listed twice", lambda g: g["corpora"][0]["rows"][0]["wrong"].__setitem__(1, g["corpora"][0]["rows"][0]["wrong"][0]))
         refused("a wrong answer whose case does not exist", lambda g: g["corpora"][0]["rows"][0]["wrong"][0].update(case="fresh-999"))
+        refused("another answer than the case was made from", lambda g: g["corpora"][0]["rows"][0]["wrong"][0].update(want="anything at all"))
         refused("a note that is not what the case is", lambda g: g["corpora"][0]["rows"][0]["wrong"][0].update(what="an easy one"))
         refused("an answer with a table bar in it", lambda g: g["corpora"][0]["rows"][0]["wrong"][0].update(got="a | b"))
         refused("more cases right for everybody than for one", lambda g: g["corpora"][0].update(all_right=g["corpora"][0]["cases"]))
@@ -231,6 +255,24 @@ def main():
         d = RB.run_board(dict(spec, pairs=[]), td)[3]
         check("and a run with no differential says so beside them", d["status"] == "not_run" and d["fresh"]["seed"] == A)
 
+        # a program that hangs on the new cases: its job's time is kept for what it ran before
+        open(os.path.join(td, "hang.py"), "w").write("import time; time.sleep(60)")
+        slow = {"implementations": [{"id": "hangs", "ours": False, "author": "x", "runs": [
+            {"corpus": c, "parse": F.CORPORA[c][0], "total": 1, "cwd": td, "cmd": [sys.executable, "hang.py", "@in", "@out"]} for c in F.CORPORA]}]}
+        r3 = [{"implementation": "hangs", "corpus": c, "status": "ran"} for c in F.CORPORA]
+        times, RB.FRESH_CALL, RB.FRESH_BUDGET, t0 = (RB.FRESH_CALL, RB.FRESH_BUDGET, RB.BEGAN), 5, 9, time.monotonic()
+        try:
+            g = RB.fresh_cases(slow, {"hangs": {}}, {"hangs": None}, {}, r3)
+            took = time.monotonic() - t0
+            RB.FRESH_CALL, RB.FRESH_BUDGET, RB.BEGAN = times[0], times[1], time.monotonic() - RB.FRESH_LATEST
+            late = RB.fresh_cases(slow, {"hangs": {}}, {"hangs": None}, {}, r3)
+        finally:
+            RB.FRESH_CALL, RB.FRESH_BUDGET, RB.BEGAN = times
+        why = [c["skipped"]["hangs"] for c in g["corpora"]]
+        check("a program that hangs is ended, and the cases after it are not started", "timeout after 5s" in why[0] and why[1:] == [RB.NO_TIME] * (len(why) - 1) and took < 20)
+        check("nothing is started late in the job", all(c["skipped"]["hangs"] == RB.NO_TIME for c in late["corpora"]))
+        check("the row's 60 minutes hold its own runs and all of the fresh cases' time", RB.FRESH_LATEST + RB.FRESH_CALL <= 46 * 60 and RB.FRESH_BUDGET <= 600)
+
         # recorded in its own job, which is handed the cases and not the seed; scored in another
         open(os.path.join(td, "spec.json"), "w").write(json.dumps(dict(spec, pairs=[])))
         common = ["--implementations", os.path.join(td, "spec.json"), "--no-ledger-vlc", "--no-octa-vlc", "--fresh-seed", A]
@@ -276,6 +318,9 @@ def main():
                                                                          and bool(c["rows"]) == (c["corpus"] != c0) for c in g["corpora"]))
         g = replay("otherseed", seed=B)
         check("nor is any of it when the cases are made from another seed", all("other fresh cases" in c["skipped"]["knows-the-frozen-answers"] for c in g["corpora"]))
+        g = replay("notime", lambda x: x.update(fresh_no_time=[c0], steps={k: v for k, v in x["steps"].items() if not (k.startswith("fresh|") and k.endswith("|" + c0))}))
+        check("a record that says no time was left for a corpus is skipped there, with that reason",
+              all((c["skipped"].get("knows-the-frozen-answers") == RB.NO_TIME) == (c["corpus"] == c0) for c in g["corpora"]))
         for name, change in (("none", lambda x: x.pop("fresh_batches")), ("list", lambda x: x.update(fresh_batches=[1]))):
             g = replay(name, change)
             check("a record that names no cases is skipped: " + name, all("handed no fresh cases" in c["skipped"]["knows-the-frozen-answers"] for c in g["corpora"]))
@@ -306,9 +351,14 @@ def main():
     needs = {n: set(re.findall(r"[a-z]+", re.search(r"^    needs: (.+)$", b, re.M)[1])) if re.search(r"^    needs: ", b, re.M) else set() for n, b in job.items()}
     check("the jobs of the workflow are read", {"decide", "fresh", "plan", "impl", "ledger", "octa", "score", "seal", "keep"} <= set(job))
     check("only the job that draws the seed and the job that scores name it", {n for n, b in job.items() if re.search(r"fresh_seed|outputs\.seed|FRESH_SEED|fresh-seed", b)} == {"fresh", "score"})
-    check("the plan hands on the cases and nothing else of that job", set(re.findall(r"needs\.fresh\.[a-z_.0-9]+", job["plan"])) == {"needs.fresh.outputs.cases_%s" % x for x in ("1", "2", "3", "sha256")})
+    check("the plan hands on the cases and nothing else of that job", set(re.findall(r"needs\.fresh\.[a-z_.0-9]+", job["plan"])) == {"needs.fresh.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")})
     check("no job that runs someone else's program needs the job that draws it", "fresh" in needs["plan"] and needs["impl"] == {"plan"} and {n for n in job if "fresh" in needs[n]} == {"plan", "score"})
     check("the seed is first written in a log when every such job has ended", "impl" in needs["score"])
+    check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 4 \\\n            || echo "no fresh cases in this job"' in job["impl"])
+    gate = re.search(r'(          if \[ "\$FRESH_ATTEMPT".*?\n          fi\n)', job["score"], re.S)[1]
+    said = [subprocess.run(["bash", "-ec", gate + 'echo "seed=[$FRESH_SEED]"'], env=dict(os.environ, FRESH_SEED=A, FRESH_ATTEMPT=x, GITHUB_RUN_ATTEMPT=y, GITHUB_STEP_SUMMARY=os.devnull),
+                           capture_output=True, text=True).stdout for x, y in (("1", "1"), ("1", "2"), ("", "2"), ("2", "2"))]
+    check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
     check("a night without fresh cases still has its board", "!cancelled() && needs.decide.outputs.run == 'true'" in job["plan"] and "!cancelled() && needs.plan.result == 'success'" in job["impl"])
 
     print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
@@ -353,7 +403,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "c141075f75ab09ba641b0eb18453ed125f367e3cd56f38992703d4344dc65e11"
+FIXED = "1358c4a6c0aa6b8e94cbb4018f43d1cd8170d29869f40de75dbe5b310af128a3"
 
 if __name__ == "__main__":
     sys.exit(main())
