@@ -114,6 +114,24 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
                        capture_output=True, text=True)
     t("pack: a file that is not there packs as empty outputs", p.stdout == "row=\nrow_sha256=\n")
 
+    # The night's fresh cases: the seed goes to one output, the cases to a file, and nothing prints the seed.
+    F = rb.FRESH
+    seen = []
+    for k in (1, 2):
+        xz, gho = os.path.join(td, "fresh%d.xz" % k), os.path.join(td, "gho%d" % k)
+        p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--fresh", xz, "--github-output", gho], capture_output=True, text=True)
+        line = open(gho).read()
+        seed = line[len("fresh_seed="):-1]
+        raw = open(xz, "rb").read()
+        t("fresh: the seed is the only output, 64 hex digits (run %d)" % k, p.returncode == 0 and line.startswith("fresh_seed=") and bool(F.SEED.fullmatch(seed)))
+        t("fresh: it is printed nowhere and is not in the file", seed not in p.stdout + p.stderr and seed.encode() not in raw and seed not in json.dumps(F.read_batches(raw)))
+        t("fresh: the file holds the cases that seed gives, without the answers",
+          F.read_batches(raw) == json.loads(json.dumps({c: F.make(c, seed)[1] for c in F.CORPORA})))
+        seen.append(seed)
+        values, sha = pb.pack_parts(raw, 3)
+        t("fresh: the file fits in three outputs, with room for a third more", sha and sum(map(len, values)) * 4 < 3 * 3 * pb.PART_CHARS and pb.unpack_parts(values, sha) == raw)
+    t("fresh: another run draws another seed", seen[0] != seen[1])
+
     # The board, from the score job to the keep job, in parts: one environment variable holds at most 128 KiB on Linux.
     big = os.urandom(150000)   # does not compress: about 200000 characters of base64, three parts of 100000 at most
     values, bsha = pb.pack_parts(big, 4)

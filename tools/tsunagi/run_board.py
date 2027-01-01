@@ -160,6 +160,11 @@ frozen answer), every implementation that can take a batch reads them, and the b
 of them disagree. A disagreement is a finding about the spec, the reference or the other implementation; a person
 triages it, never this script.
 
+Nightly fresh cases (fresh_cases.py): for the corpora whose answers can be made, and not only looked up, new cases in the
+corpus's own form are made every night from one seed the plan draws and the board names, each with the answer it was made
+from, and every row registered on such a corpus reads them with its own command. They change no cell: the board lists
+each wrong answer beside what the case was. --fresh-seed with a board's seed gives that night's cases again.
+
 History and badges: each run is added to history.json (consecutive passing runs, the commit each cell last moved to),
 and badges/<id>.json is a shields.io endpoint an author can put in their own README. A row whose setup could not fetch
 over the network (npm, PyPI, the Go module proxy, NuGet) is not run with a reason that says so; its history cell keeps
@@ -199,7 +204,8 @@ The cloning and running part needs no token and no secret; the workflow runs it 
 Nightly, no implementation runs where the board is scored (since 2026-12-08). Each implementation runs in a job of its
 own with --record: every call to its code (a setup step, a command, a batch, the differential's batch) goes through
 outside(), which runs it and writes what came back to a tape, at the commit the run's plan resolved (--heads), on the
-fresh bundles the plan made once (--gen). The scoring job runs with --replay: the same calls are answered from the tapes
+fresh bundles the plan made once (--gen) and the night's fresh cases (--fresh-batches: the cases alone, never the seed they
+were made from, so a program's job holds nothing its answers could be computed from). The scoring job runs with --replay: the same calls are answered from the tapes
 that tape_gate.py found to be each implementation's own job's record, and nothing outside runs there, so code an
 implementation runs can change its own answers, never the referee, the corpora, the board's files or another
 implementation's answers. A tape that is missing, made at another commit, or that ran another commit than the plan's
@@ -873,6 +879,18 @@ def _board_core():
 BOARD_CORE = _board_core()
 
 
+def _fresh():
+    """fresh_cases.py beside this file: each night's new cases for the corpora whose answers can be made from a seed.
+    Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_fresh_cases", os.path.join(HERE, "fresh_cases.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+FRESH = _fresh()
+
+
 def canonical(obj):
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"))
 
@@ -1115,6 +1133,11 @@ def tidy(board):
         for x in d.get("disagreements") or []:
             if isinstance(x.get("by"), dict):
                 x["by"] = {k: plain_head(v, 200) for k, v in x["by"].items()}
+        for c in (d.get("fresh") or {}).get("corpora") or []:
+            c["skipped"] = {k: plain_head(v, 300) for k, v in c["skipped"].items()}
+            for r in c["rows"]:
+                for w in r["wrong"]:
+                    w.update({k: plain_head(w[k], 200) for k in ("what", "want", "got")})
     return board
 
 
@@ -1171,6 +1194,8 @@ TAPE_MODE = None
 RECORDING = None
 TAPES = {}
 GEN_PATH = None
+FRESH_SEED = None  # --fresh-seed: what this run's fresh cases are made from (fresh_cases.py); without it none are made
+FRESH_BATCHES = None  # --fresh-batches, with --record: the cases alone, by corpus; the run is recorded and read elsewhere
 SETUP_LOG = None  # --setup-log: where every failed setup's whole output goes (ci_run.py prints it in the job's log)
 HEADS = None      # --heads: the commit of every row with a repository, resolved once by the run's plan job
 REFUSED = {}      # why a tape was left out (tape_gate.py's _refused.json, or load_tapes)
@@ -1219,7 +1244,7 @@ def step_ok(key, val):
     if kind == "crosswalk":
         return (len(val) == 5 and code_ok(val[0]) and _text(val[1]) and _text(val[2]) and _num(val[3], 0, 86400)
                 and (val[4] is None or _text(val[4])))
-    if kind in ("batch", "diff"):
+    if kind in ("batch", "diff", "fresh"):
         return len(val) == 4 and code_ok(val[0]) and (val[1] is None or _text(val[1])) and _num(val[2], 0, 86400) and _text(val[3])
     return False
 
@@ -1970,6 +1995,11 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         "basis": "both reproduce every expectation of the corpus"})
         pairs.append(out)
     diff = differential(spec, heads, dirs, vectors, snap)
+    new = fresh_cases(spec, heads, dirs, vectors, rows, snap)
+    if new is not None:
+        # inside the differential, which the board core leaves out: every re-derivation, with whatever tools, still
+        # gives the core it gave before there were fresh cases
+        diff = dict(diff or {"status": "not_run", "reason": "no differential was asked for in this run"}, fresh=new)
     return rows, pairs, heads, diff
 
 
@@ -2085,6 +2115,108 @@ def differential(spec, heads, dirs, vectors, snap=None):
             "note": "fresh keys and signatures every run; there is no frozen answer, only whether the implementations agree"}
 
 
+# How a fresh case's answer is compared: with the corpus's own scorer, so an answer's form is the corpus's.
+FRESH_SCORE = {"batch_canonical_referee": lambda corpus, cases, result, total: score_canonical(cases, result, total),
+               "batch_trace_referee": lambda corpus, cases, result, total: TRACE.score(corpus, cases, result, total),
+               "batch_referee": lambda corpus, cases, result, total: refereed(corpus, 0, result, total, cases),
+               "batch_approval_referee": lambda corpus, cases, result, total: score_approval(cases, result, total),
+               "batch_payment_referee": lambda corpus, cases, result, total: PAYMENT.score(corpus, cases, result, total),
+               "batch_receipt_referee": lambda corpus, cases, result, total: RECEIPT.score(corpus, cases, result, total)}
+FRESH_WRONG_KEPT = 12   # the wrong answers of one row that the board lists; the rest are counted
+
+
+def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
+    """Tonight's fresh cases (fresh_cases.py), each corpus's read by every row registered on it with the command the row
+    is registered with; None when this run has no seed. A row is compared with the answers the cases were made from. It
+    changes no cell of the board: a wrong answer here is listed here, with what the case was, for people to read.
+    With the cases alone (FRESH_BATCHES, in the job that runs a program) every row reads them and nothing is compared:
+    the tape holds the answers and the sha256 of each batch that was read, and the scoring job, which has the seed, makes
+    the cases again and reads no tape whose batches were others."""
+    if FRESH_SEED is None and FRESH_BATCHES is None:
+        return None
+    ran = {(r["implementation"], r["corpus"]) for r in rows if r.get("status") == "ran"}
+    corpora = []
+    for corpus, (parse, _, _) in FRESH.CORPORA.items():
+        runs = [(impl, ri, run) for impl in spec["implementations"] for ri, run in enumerate(impl["runs"])
+                if run["corpus"] == corpus and run["parse"] == parse]
+        if not runs:
+            continue
+        if FRESH_SEED is None:
+            if corpus not in FRESH_BATCHES:
+                continue
+            answers, batch, notes = {}, FRESH_BATCHES[corpus], {}
+        else:
+            answers, batch, notes = FRESH.make(corpus, FRESH_SEED)
+        sha = FRESH.batch_sha256(batch)
+        if TAPE_MODE == "record":
+            RECORDING.setdefault("fresh_batches", {})[corpus] = sha
+        total, got, skipped, right = len(answers), [], {}, None
+        for impl, ri, run in runs:
+            iid = impl["id"]
+            if heads[iid].get("clone_error"):
+                skipped[iid] = heads[iid]["clone_error"] if iid in REPLAY_REASON else "not cloned"
+                continue
+            if TAPE_MODE == "replay" and _fresh_read(iid).get(corpus) != sha:
+                skipped[iid] = (no_tape(iid) if iid not in TAPES else "its own job read other fresh cases than this run made"
+                                if corpus in _fresh_read(iid) else "its own job was handed no fresh cases of this corpus")
+                continue
+            if (iid, corpus) not in ran:
+                skipped[iid] = "its run on the corpus itself did not run"
+                continue
+            step = "fresh|%d|%s" % (ri, corpus)
+            try:
+                cwd = expand(run["cwd"], dirs.get(iid), HERE, vectors)
+                env = {k: expand(v, dirs.get(iid), HERE, vectors) for k, v in (run.get("env") or {}).items()}
+                code, result, _, tail = run_batch(batch, run["cmd"], cwd, env, dirs.get(iid), vectors, iid=iid, key=step)
+            except NoTape as x:
+                skipped[iid] = x.why or no_tape(iid)
+                continue
+            except Exception as x:   # one implementation's failure never stops the board
+                skipped[iid] = "the run failed: %s" % type(x).__name__
+                continue
+            if after_outside(iid, step, snap):
+                skipped[iid] = "the run changed files the board scores against; they were restored and its answers are not used"
+                continue
+            if FRESH_SEED is None:   # the answers are on the tape, and nothing here knows which are right
+                continue
+            if code != 0 or not isinstance(result, dict):
+                skipped[iid] = plain_head("no readable output (exit %d): %s" % (code, tail), 300)
+                continue
+            res = FRESH_SCORE[parse](corpus, answers, result, total)
+            per = res["per_vector"]
+            wrong = [{"case": k, "what": notes[k], "want": _fresh_word(per[k]["want"]), "got": _fresh_word(_fresh_got(per[k]))}
+                     for k in answers if not per[k]["ok"]]
+            row = {"implementation": iid, "ours": impl["ours"], "right": res["reproduced"], "of": total, "wrong": wrong[:FRESH_WRONG_KEPT]}
+            if res.get("extra_cases"):
+                row["extra"] = len(set(result) - set(answers))
+            got.append(row)
+            good = {k for k in answers if per[k]["ok"]}
+            right = good if right is None else right & good
+        corpora.append({"corpus": corpus, "cases": total, "cases_sha256": FRESH.digest(answers, batch), "rows": got,
+                        "all_right": None if right is None else len(right), "skipped": skipped})
+    return None if FRESH_SEED is None else {"schema": FRESH.SCHEMA, "seed": FRESH_SEED, "corpora": corpora}
+
+
+def _fresh_read(iid):
+    """The sha256 of each batch of fresh cases that the implementation's own job says it read, by corpus."""
+    x = (TAPES.get(iid) or {}).get("fresh_batches")
+    return x if isinstance(x, dict) else {}
+
+
+def _fresh_got(e):
+    """What a scorer says was answered: the answer, with its reason where the corpus has one, or what is wrong with it."""
+    if e.get("result") is None:
+        return e.get("problem") or e.get("error") or "no answer"
+    return {"result": e["result"], "reason": e["reason"]} if isinstance(e["want"], dict) else e["result"]
+
+
+def _fresh_word(v):
+    """An answer as plain words: true and false for the two, a result and its reason, otherwise the scorer's own word."""
+    if isinstance(v, dict):
+        v = "%s (%s)" % (v["result"], v["reason"]) if v.get("reason") else v["result"]
+    return {True: "true", False: "false"}[v] if isinstance(v, bool) else plain_head(v, 200)
+
+
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
                 "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee",
@@ -2178,6 +2310,31 @@ def badges(board):
 RAW = "https://raw.githubusercontent.com/ogasurfproject-jpg/horizon-shield/main/ops/tsunagi/badges/"
 
 
+def fresh_md(f):
+    """Tonight's fresh cases on BOARD.md."""
+    n = sum(c["cases"] for c in f["corpora"])
+    L = ["", "## Tonight's fresh cases", "",
+         "The corpora above are public, answers included. So every night the programs also read cases that did not exist "
+         "the day before: %d of them tonight, for %d corpora, in each corpus's own form, made by "
+         "[fresh_cases.py](../../tools/tsunagi/fresh_cases.py) from the seed below, each with the answer it was made from. The same seed "
+         "gives the same cases again on any machine: `python3 -I tools/tsunagi/fresh_cases.py --board ops/tsunagi/board.json`. A "
+         "wrong answer is listed below and changes no cell above: the program and this project's maker of the case read a "
+         "rule differently there, and people decide which is wrong." % (n, len(f["corpora"])), "",
+         "Seed: `%s`" % f["seed"], "", "| corpus | fresh cases | right answers |", "|---|---|---|"]
+    for c in f["corpora"]:
+        said = ["%s %d/%d%s" % (r["implementation"], r["right"], r["of"], " and %d answers to cases not asked" % r["extra"] if r.get("extra") else "")
+                for r in c["rows"]] + ["%s not read: %s" % (k, v) for k, v in sorted(c["skipped"].items())]
+        L.append("| %s | %d | %s |" % (c["corpus"], c["cases"], "; ".join(said)))
+    wrong = [(c["corpus"], r["implementation"], w) for c in f["corpora"] for r in c["rows"] for w in r["wrong"]]
+    if wrong:
+        L += ["", "| corpus | implementation | case | what the case is | answer it was made from | answer given |", "|---|---|---|---|---|---|"]
+        L += ["| %s | %s | %s | %s | %s | %s |" % (c, i, w["case"], w["what"], w["want"], w["got"]) for c, i, w in wrong]
+        more = sum(r["of"] - r["right"] - len(r["wrong"]) for c in f["corpora"] for r in c["rows"])
+        if more:
+            L += ["", "%d more wrong answers are counted above and not listed." % more]
+    return L
+
+
 def to_md(board, hist=None):
     cells = (hist or {}).get("cells", {})
     s = board["summary"]
@@ -2266,6 +2423,8 @@ def to_md(board, hist=None):
             for k, v in sorted(d.get("skipped", {}).items()):
                 L.append("")
                 L.append("Skipped %s: %s" % (k, v))
+    if d and d.get("fresh"):
+        L += fresh_md(d["fresh"])
     lv = board.get("ledger_vlc")
     if isinstance(lv, dict):
         L += ["", "## The ledger, graded by an outside checker", ""] + LEDGER_VLC.to_md(lv, (hist or {}).get("ledger_vlc"))
@@ -2304,6 +2463,12 @@ def main():
     ap.add_argument("--replay", metavar="DIR",
                     help="score from the tapes in DIR (<id>.json) and run no implementation's code here")
     ap.add_argument("--gen", metavar="FILE", help="the differential's fresh bundles, made once for every job of a run")
+    ap.add_argument("--fresh-seed", metavar="HEX",
+                    help="also make fresh cases from this seed (fresh_cases.py) and have every row registered on their corpora "
+                         "read them; a board's own seed gives that night's cases again. Empty: none")
+    ap.add_argument("--fresh-batches", metavar="FILE",
+                    help="with --record: have the row read these fresh cases (plan_board.py --fresh) and record its answers; "
+                         "whoever scores the record needs the seed, and this run does not have it")
     ap.add_argument("--ledger-only", metavar="FILE", help="run only the ledger's VLC-1 grade and write its row to FILE")
     ap.add_argument("--ledger-in", metavar="FILE", help="the ledger row that the ledger's own job wrote")
     ap.add_argument("--no-octa-vlc", action="store_true", help="skip OCTA's nightly row (it needs the network; --only skips it too)")
@@ -2317,7 +2482,17 @@ def main():
     a = ap.parse_args()
     global SETUP_LOG
     SETUP_LOG = os.path.abspath(a.setup_log) if a.setup_log else None
-    global KEEP_REPORTS, TAPE_MODE, RECORDING, TAPES, GEN_PATH, HEADS, REFUSED, REPLAY_DEADLINE
+    global KEEP_REPORTS, TAPE_MODE, RECORDING, TAPES, GEN_PATH, HEADS, REFUSED, REPLAY_DEADLINE, FRESH_SEED, FRESH_BATCHES
+    if a.fresh_seed and not FRESH.SEED.fullmatch(a.fresh_seed):
+        ap.error("--fresh-seed: 64 lowercase hex digits")
+    FRESH_SEED, FRESH_BATCHES = a.fresh_seed or None, None
+    if a.fresh_batches:
+        if not a.record or FRESH_SEED:
+            ap.error("--fresh-batches goes with --record, and without --fresh-seed")
+        try:
+            FRESH_BATCHES = FRESH.read_batches(open(a.fresh_batches, "rb").read())
+        except (OSError, ValueError) as x:
+            ap.error("--fresh-batches: %s" % x)
     KEEP_REPORTS = os.path.abspath(a.keep_reports) if a.keep_reports else None
     GEN_PATH = os.path.abspath(a.gen) if a.gen else None
     if a.heads:
@@ -2468,6 +2643,13 @@ def main():
                   % (diff["bundles"], len(diff["implementations"]), ", ".join(diff["implementations"]), diff["agree"], len(diff["disagreements"])))
         else:
             print("differential: not run: " + diff["reason"])
+        if diff.get("fresh"):
+            f = diff["fresh"]
+            print("fresh cases: %d for %d corpora from the seed %s; %d rows read them, %d of %d answers right%s" % (
+                sum(c["cases"] for c in f["corpora"]), len(f["corpora"]), f["seed"], sum(len(c["rows"]) for c in f["corpora"]),
+                sum(r["right"] for c in f["corpora"] for r in c["rows"]), sum(r["of"] for c in f["corpora"] for r in c["rows"]),
+                "".join("; %s on %s: %d wrong" % (r["implementation"], c["corpus"], r["of"] - r["right"])
+                        for c in f["corpora"] for r in c["rows"] if r["right"] != r["of"])))
     if ledger is not None:
         print(LEDGER_VLC.summary(ledger))
     if octa is not None:
