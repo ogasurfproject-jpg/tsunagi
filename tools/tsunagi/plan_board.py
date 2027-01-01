@@ -12,6 +12,12 @@ They are written as this job's outputs (--github-output). A job output is fixed 
 code an implementation runs in its own job, can change what the other jobs read. gen travels gzip-compressed and
 base64-encoded, with the sha256 of its bytes.
 
+--fresh FILE, in a job before the plan, draws the night's seed: 32 bytes from the operating system's random source, as 64
+hex digits, from which fresh_cases.py makes the night's fresh cases. FILE gets the cases alone, for the jobs that run
+programs, and the seed becomes that job's output fresh_seed, which only the scoring job reads: a job sees the outputs of the
+jobs it needs, and a job that runs a program does not need this one. Nothing here prints the seed, since a finished job's log
+can be read by anyone. The board names it once the night's answers are in, so anyone can make the cases again.
+
 --unpack DIR, in a later job, writes them back as files (ids.json, heads.json, gen.json) from the environment
 (PLAN_IDS, PLAN_HEADS, PLAN_GEN, PLAN_GEN_SHA256), and the ledger's row too when LEDGER_ROW is set (the OCTA row when OCTA_ROW is), after checking
 each sha256 it was given. --pack NAME FILE prints FILE as an output line pair NAME=..., NAME_sha256=....
@@ -23,7 +29,7 @@ NAME_K of at most PART_CHARS characters each, and --unpack-parts NAME FILE --par
 environment (NAME_1 ... NAME_K, NAME_SHA256) after checking the sha256. A board that needs more than K parts is not put
 in the outputs at all (every part empty), and the keep job reads it from the score job's artifact instead.
 """
-import argparse, base64, gzip, hashlib, importlib.util, json, os, re, subprocess, sys, tempfile
+import argparse, base64, gzip, hashlib, importlib.util, json, os, re, secrets, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
@@ -146,7 +152,8 @@ def plan(spec, rb, resolve=ls_remote):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--implementations", default=os.path.join(HERE, "implementations.json"))
-    ap.add_argument("--github-output", metavar="FILE", help="append ids, heads, gen and gen_sha256 to FILE (GITHUB_OUTPUT)")
+    ap.add_argument("--github-output", metavar="FILE", help="append ids, heads, gen and gen_sha256 to FILE (GITHUB_OUTPUT); with --fresh, fresh_seed")
+    ap.add_argument("--fresh", metavar="FILE", help="draw a seed and write the fresh cases it gives to FILE, without the answers")
     ap.add_argument("--unpack", metavar="DIR", help="write ids.json, heads.json, gen.json (and ledger-row.json, octa-row.json) from the environment")
     ap.add_argument("--pack", nargs=2, metavar=("NAME", "FILE"), help="print FILE as the output lines NAME=... and NAME_sha256=...")
     ap.add_argument("--parts", type=int, metavar="K",
@@ -231,6 +238,18 @@ def main(argv=None):
                     f.write(row)
         print("plan: %d implementations, %d heads, gen %s" % (len(ids), len(heads), os.environ.get("PLAN_GEN_SHA256", "")[:16]))
         return 0 if ok else 1
+    if a.fresh:
+        fresh, seed = _run_board().FRESH, secrets.token_hex(32)
+        made = {corpus: fresh.make(corpus, seed)[:2] for corpus in fresh.CORPORA}
+        raw = fresh.batch_bytes({c: batch for c, (_, batch) in made.items()})
+        with open(a.fresh, "wb") as f:
+            f.write(raw)
+        if a.github_output:
+            with open(a.github_output, "a", encoding="utf-8") as f:
+                f.write("fresh_seed=" + seed + "\n")
+        print("TSUNAGI fresh cases: %d for %d corpora, %d bytes; the board names the seed when the answers are in"
+              % (sum(len(answers) for answers, _ in made.values()), len(made), len(raw)))
+        return 0
     spec = json.load(open(a.implementations, encoding="utf-8"))
     rb = _run_board()
     ids, heads, gen = plan(spec, rb)

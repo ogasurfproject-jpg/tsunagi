@@ -371,14 +371,63 @@ answer (`result`) beside the expected value (`want`).
   bundles with new keys on every run. Every implementation listed under `differential` reads the same batch, and the
   board lists each bundle on which any two of them disagree. There is no frozen answer; a disagreement is a finding
   about the spec, the reference or an implementation, and a person triages it.
+- **Tonight's fresh cases.** For the corpora whose answers can be made, and not only looked up, `fresh_cases.py` makes
+  new cases every night in the corpus's own form, and every row registered on that corpus reads them with the command it
+  is registered with. There is nothing to add to a row. `python3 -I tools/tsunagi/fresh_cases.py --list` names the
+  corpora. See [the next section](#what-refereeing-does-and-does-not-stop) for why, and
+  [below](#the-same-fresh-cases-again) for how to make a night's cases again.
 
 ## What refereeing does and does not stop
 
 The board loads every corpus before any outside code runs, and after each run it checks that the corpora, the
 generator and its own tools are byte for byte what they were; a run that changed them is restored and marked not a
 pass. That stops a verifier from reporting a count it did not earn. It does not stop a verifier written to the
-answers: `expected.json` is public. Tonight's fresh bundles are the check for that, since they are new every run and
-have no published answer.
+answers: `expected.json` is public. Tonight's fresh bundles and fresh cases are the check for that, since neither
+existed the day before. (The cases of the two x402 corpora are copies of one public purchase, and check less: see below.)
+
+A fresh case is built from its answer: a value is made and written twice, loosely (the input) and in the canonical form
+(the answer); a tree is built and a proof cut from it; a record is signed, or changed in one place after it was signed.
+No reader is asked for an answer, ours included. One seed of 32 random bytes is drawn a night, every case follows from it,
+and the board names it. A case's name is a number, and what the case is stays out of the batch. The kinds of case are those
+the public corpus holds or its own rule names.
+
+The makers are public, so a program that had the seed could compute the answers. The job that runs a program is handed the
+cases and not the seed: the seed is an output of a job that no such job needs, it is printed nowhere before all of them have
+ended, and the job that scores their answers makes the cases again and reads no record of other cases
+(`.github/workflows/tsunagi-board.yml`; `fresh_cases_test.py` checks the file). When failed jobs of a run are run again, the
+seed of the first attempt may have been printed, so that board has no fresh cases.
+
+A row reads them after everything else it runs, and they have a time of their own (5 minutes a command, 10 minutes together,
+none started 40 minutes after the row's run began): a program that hangs on a new case loses its fresh cases, never its cells.
+
+What a fresh case does not show:
+
+- It shows the kinds of case its maker makes and no others. Where a corpus's rule does not say which of two faults comes first
+  (in `trace-policy-resolution-v1`, a relative URI with the digest of another bundle), no case asks it.
+- `x402-delivered-resource-v1`, and the reviewed payments of `check-payment-v1`, are one recorded purchase: written anew with the
+  same values, or changed in one place. Only its author has the keys to make another. A program that compares bytes with the
+  published files misses most of the accepted ones, but a program that keeps the purchase and compares its values would pass
+  without checking a signature.
+- When a program and a maker differ, the maker can be the one that is wrong. So a wrong answer on a fresh case is listed on the
+  board, with what the case was, and changes no cell.
+
+Corpora without fresh cases yet: those whose cases need a key or a log that only their author has (`mhw-0`), the verdict
+record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. The NENRIN bundles
+have tonight's fresh bundles instead.
+
+## The same fresh cases again
+
+`ops/tsunagi/board.json` names the night's seed (`differential.fresh.seed`). From it, with Python 3 and nothing installed:
+
+    python3 -I tools/tsunagi/fresh_cases.py --board ops/tsunagi/board.json         # each corpus's cases by sha256, as the board gives them
+    python3 -I tools/tsunagi/fresh_cases.py --board ops/tsunagi/board.json --corpus trace-anchor-inclusion-v1 \
+        --batch in.json --answers answers.json --notes notes.json                  # what a program is handed, the answers, what each case is
+    python3 tools/tsunagi/run_board.py --out /tmp/board --only <your-id> --no-differential --no-ledger-vlc --no-octa-vlc \
+        --fresh-seed <the seed>                                                    # a row on a night's cases; any 64 hex digits make others
+
+Use the checkout of the commit the board names (`repository_commit`): a later commit may make other cases from the same seed.
+Before the keep job writes a board to `main` it makes the night's cases again and refuses a board whose cases, sha256 or
+notes differ.
 
 ## A scored case does not change under its name
 

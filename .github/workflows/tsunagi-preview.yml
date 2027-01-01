@@ -32,6 +32,7 @@ on:
       - "tools/order_forgotten_key/**"
       - "tools/order_second_answer/**"
       - "tools/ci/**"
+      - ".github/workflows/tsunagi-board.yml"   # fresh_cases_test.py reads who holds the night's seed in it
       - ".github/workflows/tsunagi-preview.yml"
 
 permissions:
@@ -129,6 +130,8 @@ jobs:
         run: python3 -I tools/tsunagi/v4lab_corpus_test.py
       - name: How the board referees a repeated exercise (ReceiptOS, a pinned control beside the newest program), offline
         run: python3 -I tools/tsunagi/receiptos_corpus_test.py
+      - name: How each night's fresh cases are made from a seed, read by this project's readers, and kept, offline
+        run: python3 -I tools/tsunagi/fresh_cases_test.py
       - name: How the board referees ReceiptOS N3, rule 5, draft 2, and this project's two readers of it, offline
         run: python3 -I tools/tsunagi/n3_corpus_test.py
       - name: How the board referees a repeated exercise (AgentAvow's reveal, a pinned control beside the release's verifier), offline

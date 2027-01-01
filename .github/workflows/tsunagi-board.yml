@@ -2,8 +2,13 @@
 #
 # Each implementation lives in its author's own repository (tools/tsunagi/implementations.json). Since 2026-12-08 each
 # one runs in a job of its own, and the board is scored in a job where no implementation's code runs:
+#   fresh   draws the seed of the night's fresh cases and makes them (tools/tsunagi/fresh_cases.py). Its outputs are the
+#           cases, which the plan hands on, and the seed, which only the score job reads: GitHub gives a job the outputs of
+#           the jobs it needs, and no impl job needs this one. The seed is in no log before score, which starts after
+#           every impl job has ended;
 #   plan    makes once what every job shares (the ids, the commit each row runs, the differential's fresh bundles) and
-#           hands it over as job outputs, which no later job can change (tools/tsunagi/plan_board.py);
+#           hands it over, with the fresh cases, as job outputs, which no later job can change
+#           (tools/tsunagi/plan_board.py);
 #   impl    one job per implementation, read-only token, no secrets: clones that row at the commit the plan resolved,
 #           runs it, and records every call to its code with what came back (run_board.py --record), then prints the
 #           tape into its own log (gzip and base64 in parts) with its sha256. No tape travels as an artifact: code an
@@ -93,9 +98,40 @@ jobs:
           print(why)
           PY
 
-  plan:
+  # A failure here is red and costs the night its fresh cases, never the board: plan, impl and score go on without them.
+  fresh:
     needs: decide
     if: needs.decide.outputs.run == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      attempt: ${{ github.run_attempt }}
+      seed: ${{ steps.f.outputs.fresh_seed }}   # read by score alone (tools/tsunagi/fresh_cases_test.py checks this file)
+      cases_1: ${{ steps.f.outputs.fresh_cases_1 }}
+      cases_2: ${{ steps.f.outputs.fresh_cases_2 }}
+      cases_3: ${{ steps.f.outputs.fresh_cases_3 }}
+      cases_4: ${{ steps.f.outputs.fresh_cases_4 }}
+      cases_sha256: ${{ steps.f.outputs.fresh_cases_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the commit in tools/tsunagi/hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: The night's seed, and the cases it gives (the seed is not printed)
+        id: f
+        run: |
+          python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
+          python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 4 >> "$GITHUB_OUTPUT"
+
+  plan:
+    needs: [decide, fresh]
+    if: ${{ !cancelled() && needs.decide.outputs.run == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     permissions:
@@ -105,6 +141,11 @@ jobs:
       heads: ${{ steps.p.outputs.heads }}
       gen: ${{ steps.p.outputs.gen }}
       gen_sha256: ${{ steps.p.outputs.gen_sha256 }}
+      fresh_cases_1: ${{ needs.fresh.outputs.cases_1 }}
+      fresh_cases_2: ${{ needs.fresh.outputs.cases_2 }}
+      fresh_cases_3: ${{ needs.fresh.outputs.cases_3 }}
+      fresh_cases_4: ${{ needs.fresh.outputs.cases_4 }}
+      fresh_cases_sha256: ${{ needs.fresh.outputs.cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -128,6 +169,8 @@ jobs:
         run: python3 tools/tsunagi/keep_board_test.py
       - name: What the plan hands every job, offline
         run: python3 -I tools/tsunagi/plan_board_test.py
+      - name: How each night's fresh cases are made from a seed, and read, offline
+        run: python3 -I tools/tsunagi/fresh_cases_test.py
       - name: The board core, and the fields it leaves out, offline
         run: python3 -I tools/tsunagi/board_core_test.py
       - name: Re-derivation, its receipts and the anchors, offline
@@ -148,6 +191,7 @@ jobs:
 
   impl:
     needs: plan
+    if: ${{ !cancelled() && needs.plan.result == 'success' }}
     name: impl (${{ matrix.id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60   # each command has its own 15 minutes (run_board.py TIMEOUT); a job held past this is not run
@@ -190,14 +234,26 @@ jobs:
           PLAN_GEN: ${{ needs.plan.outputs.gen }}
           PLAN_GEN_SHA256: ${{ needs.plan.outputs.gen_sha256 }}
         run: python3 tools/tsunagi/plan_board.py --unpack "$RUNNER_TEMP/plan"
+      - name: The night's fresh cases, without their answers or the seed they came from
+        env:
+          FRESH_CASES_1: ${{ needs.plan.outputs.fresh_cases_1 }}
+          FRESH_CASES_2: ${{ needs.plan.outputs.fresh_cases_2 }}
+          FRESH_CASES_3: ${{ needs.plan.outputs.fresh_cases_3 }}
+          FRESH_CASES_4: ${{ needs.plan.outputs.fresh_cases_4 }}
+          FRESH_CASES_SHA256: ${{ needs.plan.outputs.fresh_cases_sha256 }}
+        run: |
+          # Without them (none were made, or they did not arrive whole) this row's own runs go on, and its fresh cases are not read.
+          python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 4 \
+            || echo "no fresh cases in this job" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run this implementation, and record what its code answered (the tape goes into this job's own log)
         env:
           ID: ${{ matrix.id }}
         run: |
           set -o pipefail
+          fresh=(); [ -f "$RUNNER_TEMP/plan/fresh-cases.xz" ] && fresh=(--fresh-batches "$RUNNER_TEMP/plan/fresh-cases.xz")
           mkdir -p "$RUNNER_TEMP/tape"
           python3 tools/tsunagi/run_board.py --record "$RUNNER_TEMP/tape/$ID.json" --only "$ID" \
-            --heads "$RUNNER_TEMP/plan/heads.json" --gen "$RUNNER_TEMP/plan/gen.json" --no-ledger-vlc --no-octa-vlc \
+            --heads "$RUNNER_TEMP/plan/heads.json" --gen "$RUNNER_TEMP/plan/gen.json" "${fresh[@]}" --no-ledger-vlc --no-octa-vlc \
             --out "$RUNNER_TEMP/board-out" | tee "$RUNNER_TEMP/record.out"
           grep -v '^TSUNAGI_TAPE_PART ' "$RUNNER_TEMP/record.out" >> "$GITHUB_STEP_SUMMARY" || true
 
@@ -280,7 +336,7 @@ jobs:
           if-no-files-found: warn
 
   score:
-    needs: [plan, impl, ledger, octa]
+    needs: [fresh, plan, impl, ledger, octa]
     if: ${{ !cancelled() && needs.plan.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -350,10 +406,19 @@ jobs:
             --logs "$RUNNER_TEMP/logs" --out "$RUNNER_TEMP/tapes" --min-share 0.5 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Score every implementation from its own job's record (no implementation runs here)
         id: s
+        env:
+          FRESH_SEED: ${{ needs.fresh.outputs.seed }}
+          FRESH_ATTEMPT: ${{ needs.fresh.outputs.attempt }}
         run: |
           set -o pipefail
+          # "Re-run failed jobs" keeps the outputs of a job that went well: the seed is then the one an earlier attempt has
+          # named in its log, and a row's job that ran again could have read it there. So fresh cases count only in the
+          # attempt that drew them. "Re-run all jobs" draws new ones.
+          if [ "$FRESH_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ]; then
+            FRESH_SEED=""; echo "no fresh cases on this board: they were drawn in attempt ${FRESH_ATTEMPT:-none}, this is attempt $GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           gen=(); [ -f "$RUNNER_TEMP/plan/gen.json" ] && gen=(--gen "$RUNNER_TEMP/plan/gen.json")
-          python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" "${gen[@]}" \
+          python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" "${gen[@]}" --fresh-seed "$FRESH_SEED" \
             --ledger-in "$RUNNER_TEMP/plan/ledger-row.json" --octa-in "$RUNNER_TEMP/plan/octa-row.json" --history-in ops/tsunagi/history.json \
             --ext-dir "$RUNNER_TEMP/ext" --keep-reports board-out/reports --out board-out | tee -a "$GITHUB_STEP_SUMMARY"
           sha=$(python3 -c 'import json; print(json.load(open("board-out/board.json", encoding="utf-8"))["board_sha256"])')

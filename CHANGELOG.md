@@ -5,6 +5,15 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- Fresh cases every night for 15 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
+  frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to them; only the
+  NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 430 cases in the corpora's own forms:
+  canonical JSON (RFC 8785, ERC-8404's, AER-1's), TRACE anchors, record signatures and policies, the TRACE registry's five
+  operations, the ledger's TRACE intake, a pinned approver's signature, x402 payments and a delivered resource. Each case is built
+  from its answer and no reader is asked (the two x402 corpora hold copies of one recorded purchase, and the README says what
+  those do not show). The job that runs a program is handed the cases and never the seed. The board names the
+  seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
+  `differential`, outside the board core, so every re-derivation still gives the core it gave.
 - A checker of verdict records that are carried as SCITT Signed Statements (`tools/vr_scitt`), written from the public text of
   draft-wright-verdict-record-03 and of the rule Sencor AI, S.L. published for four records it signed. It reads CBOR, COSE_Sign1 and
   a Sigstore bundle, runs the rule again and opens no connection. Its result came after it, signed in a run of
