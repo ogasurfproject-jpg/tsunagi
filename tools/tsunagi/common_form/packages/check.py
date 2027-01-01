@@ -114,7 +114,7 @@ def check(b, at, work, no_git, skip_npm):
     if no_git:
         t("VENDORED.json names no commit without git", v["commit"] is None)
     else:
-        head = subprocess.run(["git", "-C", b.ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+        head = subprocess.run(["git", "-C", b.ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8").stdout.strip()
         t("VENDORED.json names the commit checked out", v["commit"] == head and len(head) == 40)
 
     # Installed, and asked about every card.
@@ -181,7 +181,7 @@ def check(b, at, work, no_git, skip_npm):
       pkg["description"].startswith("An independent tool, not part of the A2A project"))
     proj = os.path.join(work, "proj")
     os.makedirs(proj)
-    with open(os.path.join(proj, "package.json"), "w") as f:
+    with open(os.path.join(proj, "package.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write('{"name": "probe", "version": "0.0.0", "private": true}\n')
     code, _, err = run([npm, "install", "--offline", "--no-audit", "--no-fund", "--ignore-scripts", "--silent", tgz], cwd=proj)
     t("npm installs the tarball without the registry", code == 0)

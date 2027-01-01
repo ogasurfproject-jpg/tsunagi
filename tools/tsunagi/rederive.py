@@ -17,6 +17,12 @@ The reusable workflow .github/workflows/tsunagi-rederive.yml runs this in anyone
              differs           some cell of a row that was made again is not the same; every such cell is listed.
            It prints TSUNAGI_REDERIVED <night> <board core of B> <board core of R> <verdict>.
 
+Cases of its own: a re-derivation draws a seed itself, and the rows also answer the fresh cases that seed gives
+(fresh_cases.py at the night's repository_commit). Nobody, this project included, saw those cases before. R then holds them
+under differential.fresh, and the result says under fresh how many were right, row by row, and each wrong answer. They are
+outside the core and change no verdict: they say how the rows answered, not whether the night's board is what it was. A
+night from before the board had fresh cases gives a result without them.
+
 The sha256 of what a run printed or wrote is outside the core, since a program may print a clock. The ones that differ
 are listed apart (outputs_differ), and change no verdict.
 A cell the night cut to a note so the board fit the run's outputs (run_board.py fit()) is cut the same way in R before
@@ -235,12 +241,34 @@ def verdict(orig, again, board_commit=None, tools_commit=None):
         return out
     mism = listed(rest)
     printed = [c for c in BC.outputs_differ(orig, again) if not about_gone(c)]
-    return {"schema": "hs-tsunagi-rederivation-v1", "night": night(orig), "board_commit": board_commit, "tools_commit": tools_commit,
+    fresh = own_cases(orig, again)
+    return {**({} if fresh is None else {"fresh": stable(fresh)}), "schema": "hs-tsunagi-rederivation-v1", "night": night(orig), "board_commit": board_commit, "tools_commit": tools_commit,
             "repository_commit": orig.get("repository_commit"), "board_sha256": orig.get("board_sha256"),
             "board_core_sha256": a, "core": b, "core_schema": BC.SCHEMA, "verdict": v,
             "not_re_derivable": [{"implementation": k, "why": gone[k]} for k in sorted(gone)],
             "mismatches": mism, "mismatches_total": len(rest), "excluded": [list(x[:2]) for x in BC.EXCLUDED],
             "outputs_differ": listed(printed), "outputs_differ_total": len(printed), "notes_differ": notes}
+
+
+def own_cases(orig, again):
+    """What the rows answered on the fresh cases of R's seed, or None when R has none. Lists only: an object whose names
+    look like numbers would come back from the attestation in another order."""
+    def of(board):
+        d = board.get("differential") if isinstance(board, dict) else None
+        f = d.get("fresh") if isinstance(d, dict) else None
+        return f if isinstance(f, dict) and isinstance(f.get("seed"), str) and isinstance(f.get("corpora"), list) else None
+    f, theirs = of(again), of(orig)
+    if f is None:
+        return None
+    rows = [dict({"corpus": c["corpus"], "implementation": r["implementation"], "right": r["right"], "of": r["of"], "wrong": r["wrong"]},
+                 **({"extra": r["extra"]} if "extra" in r else {})) for c in f["corpora"] for r in c["rows"]]
+    out = {"schema": f["schema"], "seed": f["seed"], "cases": sum(c["cases"] for c in f["corpora"]),
+           "corpora": [{"corpus": c["corpus"], "cases": c["cases"], "cases_sha256": c["cases_sha256"]} for c in f["corpora"]],
+           "right": sum(r["right"] for r in rows), "answers": sum(r["of"] for r in rows), "rows": rows,
+           "not_read": [{"corpus": c["corpus"], "implementation": i, "why": c["skipped"][i]} for c in f["corpora"] for i in sorted(c["skipped"])]}
+    if theirs is not None and theirs["seed"] == f["seed"]:   # the night's own seed again: the night's answers are to compare with
+        out["as_the_night"] = theirs == f
+    return out
 
 
 def result_bytes(res):
@@ -257,6 +285,22 @@ def md(res):
              "| board_sha256 of the night | `%s` |" % res["board_sha256"],
              "| board commit | `%s` |" % res["board_commit"],
              "| repository_commit | `%s` |" % res["repository_commit"], ""]
+    f = res.get("fresh")
+    if f:
+        lines += ["%s, made from the seed `%s`: %d rows read them, and %d of %d answers are right. They are outside the core and "
+                  "change no verdict. The same cases again, at repository_commit: `python3 -I tools/tsunagi/fresh_cases.py --seed %s`"
+                  % ("The night's own %d fresh cases" % f["cases"] if "as_the_night" in f else
+                     "%d cases that did not exist before this run" % f["cases"], f["seed"],
+                     len({r["implementation"] for r in f["rows"]}), f["right"], f["answers"], f["seed"])
+                  + ("" if "as_the_night" not in f else ". Every row answered as it did that night." if f["as_the_night"] else
+                     ". Some answer, or which rows read them, is not what it was that night."), ""]
+        for r in f["rows"]:
+            for w in r["wrong"]:
+                lines.append("- wrong: %s on `%s`, %s (%s): %s, not %s" % tuple(str(x).replace("`", "?").replace("|", "?") for x in
+                             (r["implementation"], r["corpus"], w["case"], w["what"], w["got"], w["want"])))
+        for x in f["not_read"]:
+            lines.append("- not read: %s on `%s`: %s" % (x["implementation"], x["corpus"], x["why"].replace("|", "?")))
+        lines.append("")
     for x in res["not_re_derivable"]:
         lines.append("- not re-derivable: %s: %s" % (x["implementation"], x["why"].replace("|", "?")))
     if res["mismatches"]:
@@ -308,7 +352,7 @@ def run(a, ap):
         ids, heads = plan(board, read_json(a.implementations))
         os.makedirs(a.out, exist_ok=True)
         for name, obj in (("ids.json", ids), ("heads.json", heads)):
-            with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
+            with open(os.path.join(a.out, name), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(obj, f, sort_keys=True)
         print("rederive plan: night %s, %d rows, %d with a commit" % (night(board), len(ids), sum(1 for x in heads.values() if isinstance(x, str))))
         return 0
@@ -320,15 +364,21 @@ def run(a, ap):
         with open(a.result, "wb") as f:
             f.write(result_bytes(res))
     if a.out:
-        with open(a.out, "w", encoding="utf-8") as f:
+        with open(a.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     if a.github_output:
-        with open(a.github_output, "a", encoding="utf-8") as f:
+        with open(a.github_output, "a", encoding="utf-8", newline="\n") as f:
             f.write("board_core=%s\ncore=%s\nverdict=%s\nnight=%s\n" % (res["board_core_sha256"], res["core"], res["verdict"], res["night"]))
+            if "fresh" in res:
+                f.write("own_cases=%d right of %d answers to %d cases\n" % (res["fresh"]["right"], res["fresh"]["answers"], res["fresh"]["cases"]))
     if a.summary:
-        with open(a.summary, "a", encoding="utf-8") as f:
+        with open(a.summary, "a", encoding="utf-8", newline="\n") as f:
             f.write(md(res))
     print("TSUNAGI_REDERIVED %s %s %s %s" % (res["night"], res["board_core_sha256"], res["core"], res["verdict"]))
+    if "fresh" in res:
+        f = res["fresh"]
+        print("TSUNAGI_OWN_CASES %d %d %d%s" % (f["cases"], f["right"], f["answers"],
+                                                "" if "as_the_night" not in f else " as-the-night" if f["as_the_night"] else " not-as-the-night"))
     return 0
 
 

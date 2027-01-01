@@ -196,7 +196,7 @@ def test_a_week_in_which_no_signed_card_was_read_is_not_green():
     path = os.path.join(out, "2027-01-04.json")
     if not os.path.exists(path):      # since the fourth version: the job is red, and the next run of the day can look again
         return code != 0, "look exit %s and no file" % code
-    d = json.load(open(path))
+    d = json.load(open(path, encoding="utf-8"))
     log = os.path.join(tmp("n4-none-log-"), "log")
     acode, asaid, _ = base.quiet("accept", path, "--sha256", hashlib.sha256(open(path, "rb").read()).hexdigest(), "--log", log)
     out2 = os.path.join(tmp("n4-none2-"), "out")

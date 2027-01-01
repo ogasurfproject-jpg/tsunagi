@@ -144,7 +144,7 @@ def made_up_folder(d, cases, commitment, brk=None):
     open(os.path.join(d, "made-up-results.json"), "wb").write(raw)
     open(os.path.join(d, "expected-results.json"), "wb").write(raw)
     open(os.path.join(d, "manifest.json"), "wb").write(b'{"made_up": true}\n')
-    open(os.path.join(d, "verify.mjs"), "w", encoding="utf-8").write(VERIFY_MJS % json.dumps(brk))
+    open(os.path.join(d, "verify.mjs"), "w", encoding="utf-8", newline="\n").write(VERIFY_MJS % json.dumps(brk))
     return d
 
 
@@ -200,8 +200,8 @@ def main():
         ac.HERE = saved
         check("a pinned file changed by one word is refused before anything runs", refused)
         f1, f2 = os.path.join(t, "er.json"), os.path.join(t, "m.json")
-        open(f1, "w").write("{}")
-        open(f2, "w").write("{}")
+        open(f1, "w", encoding="utf-8", newline="\n").write("{}")
+        open(f2, "w", encoding="utf-8", newline="\n").write("{}")
         try:
             ac.build(f1, f2)
             refused = False
@@ -331,27 +331,27 @@ def main():
             doc["source"]["manifest_sha256"] = hashlib.sha256(open(os.path.join(good, "manifest.json"), "rb").read()).hexdigest()
             doc["source"]["expected_results_sha256"] = hashlib.sha256(open(os.path.join(good, "expected-results.json"), "rb").read()).hexdigest()
             cpath = os.path.join(t, "corpus.json")
-            json.dump(doc, open(cpath, "w"))
+            json.dump(doc, open(cpath, "w", encoding="utf-8", newline="\n"))
             tc, _ = ac.from_doc(doc, 6)
 
             def verifier(brk):
                 p = os.path.join(t, "verify-%s.mjs" % brk)
-                open(p, "w", encoding="utf-8").write(VERIFY_MJS % json.dumps(brk))
+                open(p, "w", encoding="utf-8", newline="\n").write(VERIFY_MJS % json.dumps(brk))
                 return p
 
             def adapter(tag, mode, zpath=zp, rv=None, corpus=cpath):
                 cwd = os.path.join(t, "checkout-" + tag)
                 os.makedirs(cwd)
-                open(os.path.join(cwd, "README.md"), "w").write("the row's checkout")
+                open(os.path.join(cwd, "README.md"), "w", encoding="utf-8", newline="\n").write("the row's checkout")
                 a = [sys.executable, "-I", "-B", ADAPTER, "setup", corpus, mode, "--from-zip", zpath] + (["--release-verify", rv] if rv else [])
-                s = subprocess.run(a, cwd=cwd, capture_output=True, text=True, timeout=600)
+                s = subprocess.run(a, cwd=cwd, capture_output=True, text=True, timeout=600, encoding="utf-8")
                 if s.returncode != 0:
                     return s.returncode, s.stdout + s.stderr, None, "", cwd
                 inp, out = os.path.join(t, tag + "-in.json"), os.path.join(t, tag + "-out.json")
-                json.dump([{"name": n} for n in IDS], open(inp, "w"))
+                json.dump([{"name": n} for n in IDS], open(inp, "w", encoding="utf-8", newline="\n"))
                 r = subprocess.run([sys.executable, "-I", "-B", ADAPTER, "run", corpus, inp, out], cwd=cwd, capture_output=True,
-                                   text=True, timeout=600)
-                got = json.load(open(out)) if r.returncode == 0 and os.path.exists(out) else None
+                                   text=True, timeout=600, encoding="utf-8")
+                got = json.load(open(out, encoding="utf-8")) if r.returncode == 0 and os.path.exists(out) else None
                 return 0, s.stdout, got, r.stderr, cwd
 
             code, said, got, err, cwd = adapter("control", "zip")
@@ -412,7 +412,7 @@ def main():
                 b = open(zpath, "rb").read()
                 d["source"]["zip"].update(sha256=hashlib.sha256(b).hexdigest(), bytes=len(b))
                 p = os.path.join(t, tag + ".json")
-                json.dump(d, open(p, "w"))
+                json.dump(d, open(p, "w", encoding="utf-8", newline="\n"))
                 return p
             for what, extra in (("a path that climbs out", [("../outside.txt", "x")]),
                                 ("a path that climbs out from inside the folder", [("blind-round-2026-12/../../outside.txt", "x")])):
@@ -448,7 +448,7 @@ def main():
             os.makedirs(d)
             out = os.path.join(t, "no-setup-out.json")
             subprocess.run([sys.executable, "-I", "-B", ADAPTER, "run", cpath, os.devnull, out], cwd=d, capture_output=True, timeout=60)
-            got = json.load(open(out))
+            got = json.load(open(out, encoding="utf-8"))
             check("run without setup answers every case with not checked", all(got[k]["error"].startswith("not checked") for k in IDS))
 
             # the whole board, run_board() itself, on the two rows: the made-up corpus pinned in place of the real one

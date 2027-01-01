@@ -80,11 +80,11 @@ check("no output file, and an output that is not an object", "no readable" in mc
 
 with tempfile.TemporaryDirectory() as d:
     src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump(batch, f)
     p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "..", "mhw0", "mhw_reader.py"), "batch", src, dst],
-                       capture_output=True, text=True)
-    got = json.load(open(dst)) if p.returncode == 0 else None
+                       capture_output=True, text=True, encoding="utf-8")
+    got = json.load(open(dst, encoding="utf-8")) if p.returncode == 0 else None
     r = mc.score(NAME, cases, got, 10)
     check("this project's reader: 10 of 10, every case on exactly the ids its vector names", r["reproduced"] == r["of"] == 10, r)
 
@@ -111,7 +111,7 @@ with tempfile.TemporaryDirectory() as d:
     if src:
         bad = os.path.join(d, "src")
         shutil.copytree(src, bad, ignore=shutil.ignore_patterns(".git"))
-        with open(os.path.join(bad, "LICENSE"), "a", encoding="utf-8") as f:
+        with open(os.path.join(bad, "LICENSE"), "a", encoding="utf-8", newline="\n") as f:
             f.write("\n")
         os.environ[mc.SOURCE_ENV] = bad
         mc._BUILT.clear()

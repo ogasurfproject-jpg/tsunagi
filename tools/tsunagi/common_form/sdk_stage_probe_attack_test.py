@@ -102,7 +102,7 @@ def test_file_sockets_lists_every_socket_a_client_can_reach():
     # the same kind of false ok in the count of /run: a folder that cannot be listed is not an empty one
     d = tempfile.mkdtemp(prefix="n4-run-")
     os.makedirs(os.path.join(d, "run"))
-    open(os.path.join(d, "run", "a.socket-stand-in"), "w").close()
+    open(os.path.join(d, "run", "a.socket-stand-in"), "w", encoding="utf-8", newline="\n").close()
     os.chmod(os.path.join(d, "run"), stat.S_IXUSR | stat.S_IWUSR)        # 0300: can be passed through, not listed
     count = probe._files_under(os.path.join(d, "run"))[0]
     there = os.path.exists(os.path.join(d, "run", "a.socket-stand-in"))
@@ -148,7 +148,7 @@ def test_a_folder_that_is_shut_to_the_user_holds_nothing_for_it():
         for mode in (0o000, 0o300, 0o700):
             f = os.path.join(d, "m%o" % mode)
             os.makedirs(f)
-            open(os.path.join(f, "x"), "w").close()
+            open(os.path.join(f, "x"), "w", encoding="utf-8", newline="\n").close()
             os.chmod(f, mode)
             got["%04o" % mode] = probe._files_under(f)[0]
             real, os.getuid = os.getuid, lambda: -5              # the same folder, as if it were somebody else's
@@ -195,13 +195,21 @@ def test_the_probe_measures_every_address_of_the_machine():
 
 
 def main():
+    linux_only = {   # Windows only: said, counted as NOT RUN, never as ok
+        test_file_sockets_lists_every_socket_a_client_can_reach: "it makes listening Unix sockets as this user and as another (os.getuid)",
+        test_a_folder_that_is_shut_to_the_user_holds_nothing_for_it: "it shuts folders with chmod in a forked child (os.fork, POSIX modes)"}
     for fn in (test_file_sockets_reads_the_usual_forms,
                test_file_sockets_lists_every_socket_a_client_can_reach,
                test_a_folder_that_is_shut_to_the_user_holds_nothing_for_it,
                test_the_probe_measures_every_address_of_the_machine):
+        if os.name == "nt" and fn in linux_only:
+            RESULTS.append("NOT RUN")
+            print("NOT RUN (Windows) %s  [%s]" % (fn.__name__, linux_only[fn]), flush=True)
+            continue
         test(fn)
-    print("%d tests: %d NG (hole open), %d ok (closed), %d SETUP" % (len(RESULTS), RESULTS.count("NG"), RESULTS.count("ok"), RESULTS.count("SETUP")))
-    return 1 if RESULTS.count("NG") or RESULTS.count("SETUP") else 0
+    print("%d tests: %d NG (hole open), %d ok (closed), %d SETUP" % (len(RESULTS), RESULTS.count("NG"), RESULTS.count("ok"), RESULTS.count("SETUP"))
+          + (", %d NOT RUN (Windows)" % RESULTS.count("NOT RUN") if "NOT RUN" in RESULTS else ""))
+    return 1 if RESULTS.count("NG") or RESULTS.count("SETUP") else 77 if "NOT RUN" in RESULTS else 0
 
 
 if __name__ == "__main__":

@@ -575,7 +575,7 @@ def main():
     res = {}
     for fn in sorted(os.listdir(d)):
         if fn.endswith(".json"):
-            v = json.load(open(os.path.join(d, fn)))
+            v = json.load(open(os.path.join(d, fn), encoding="utf-8"))
             if any(k in v for k in ("expected", "expected_under_02", "depends_on_interpretation", "decided_by")):
                 sys.exit("answer field present in input; mask first")
             try:

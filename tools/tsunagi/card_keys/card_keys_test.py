@@ -129,7 +129,7 @@ def main():
     log2 = os.path.join(tempfile.mkdtemp(prefix="card-keys-log-"), "log")
     week(log2, "2027-01-04", {HOST + "/pem": signed(a, "k1", {"jku": HOST + "/pem-keys"}), HOST + "/own": signed(b, "k2", {"jwk": {k: v for k, v in b[1].items() if k != "d"}}), HOST + "/one": signed(other, "k3", {"jku": HOST + "/one-key"})},
          {HOST + "/pem-keys": {"k1": a[2], "note": "hello"}, jwks: None, HOST + "/one-key": other[1]})
-    rows = {r["card"]: [k["thumbprint"] for k in r["keys"] if k["holds"]] for r in json.load(open(os.path.join(log2, "2027-01-04.json")))["cards"]}
+    rows = {r["card"]: [k["thumbprint"] for k in r["keys"] if k["holds"]] for r in json.load(open(os.path.join(log2, "2027-01-04.json"), encoding="utf-8"))["cards"]}
     t("a PEM under its kid, a key inside the card, a key that is not in a set", rows == {ck.name_of(HOST + "/pem"): [ta], ck.name_of(HOST + "/own"): [tb], ck.name_of(HOST + "/one"): [ck.thumbprint(ck.public_part(other[1]))]})
     t("a private member never leaves public_part, and a key with half its members is none", ck.public_part(a[1]) == {k: a[1][k] for k in ("crv", "kty", "x", "y")} and ck.public_part({"kty": "EC", "crv": "P-256", "x": "aa"}) is None and ck.public_part({"kty": "RSA", "n": "a b", "e": "AQAB"}) is None)
 
@@ -138,19 +138,19 @@ def main():
     big = {"jwks": {"keys": [make_key("x%d" % i)[1] for i in range(40)]}}
     ck.MAX_ROWS = 9000
     week(log4, "2027-01-04", {CARD: old, HOST + "/big": signed(a, "k1", {"jku": HOST + "/big-keys"})}, {jwks: {"keys": [a[1]]}, HOST + "/big-keys": big["jwks"]})
-    d = json.load(open(os.path.join(log4, "2027-01-04.json")))
+    d = json.load(open(os.path.join(log4, "2027-01-04.json"), encoding="utf-8"))
     t("the biggest card is the one that finds no room, and the look says so", [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == {"failed": 0, "no_time": 0, "no_room": 1})
     ck.MAX_ROWS = keep_rows
     ck.row_of = lambda address, *x: {}["what this card says"] if address == HOST + "/bad" else keep_row_of(address, *x)
     code, said, _ = week(log4, "2027-01-11", {CARD: old, HOST + "/bad": old}, {jwks: {"keys": [a[1]]}})
-    d = json.load(open(os.path.join(log4, "2027-01-11.json")))
+    d = json.load(open(os.path.join(log4, "2027-01-11.json"), encoding="utf-8"))
     t("a card this program fails on is counted, and nothing it says is shown", code == 0 and [r["card"] for r in d["cards"]] == [ck.name_of(CARD)] and d["cards_not_read"] == {"failed": 1, "no_time": 0, "no_room": 0} and "KeyError" in said and "::warning::" in said and "what this" not in said)
     code, said, err = week(log4, "2027-01-18", {HOST + "/bad": old}, {jwks: {"keys": [a[1]]}})
     t("a week in which no card could be read has no look, and is red", code == 2 and not os.path.exists(os.path.join(log4, "2027-01-18.json")) and "no look is written" in said + err)
     ck.row_of = keep_row_of
     keep_seconds, ck.CARD_SECONDS = ck.CARD_SECONDS, -1
     code, said, _ = week(log4, "2027-01-18", {CARD: old}, {jwks: {"keys": [a[1]]}})
-    d = json.load(open(os.path.join(log4, "2027-01-18.json")))
+    d = json.load(open(os.path.join(log4, "2027-01-18.json"), encoding="utf-8"))
     t("a card that takes too long costs its own row", code == 0 and d["cards"] == [] and d["cards_not_read"] == {"failed": 0, "no_time": 1, "no_room": 0} and "::warning::" in said)
     ck.CARD_SECONDS = keep_seconds
     t("an RSA key with an exponent of more than 64 bits is none", ck.public_part({"kty": "RSA", "e": "A" * 12, "n": "AQAB"}) is None and ck.public_part({"kty": "RSA", "e": "A" * 11, "n": "AQAB"}) is not None)
@@ -161,7 +161,7 @@ def main():
     census.save(ck.LEAVE_OUT, [ck.name_of(CARD)])
     log3 = os.path.join(tempfile.mkdtemp(prefix="card-keys-log-"), "log")
     week(log3, "2027-01-04", {CARD: old}, {jwks: {"keys": [a[1]]}})
-    t("a card whose owner asked is not written down", json.load(open(os.path.join(log3, "2027-01-04.json")))["cards"] == [])
+    t("a card whose owner asked is not written down", json.load(open(os.path.join(log3, "2027-01-04.json"), encoding="utf-8"))["cards"] == [])
     ck.LEAVE_OUT = keep_list
     empty = tempfile.mkdtemp()
     census.save(os.path.join(empty, census.NOT_COUNTED), {"at": "x"})

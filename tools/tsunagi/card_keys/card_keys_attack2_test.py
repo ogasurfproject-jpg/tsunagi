@@ -133,7 +133,7 @@ def test_a_long_rsa_key_served_as_pem_does_not_lose_the_week():
                                 {JWKS: {"keys": [A[1]]}, j2: {"big": pem}})
     need(code == 0, "look did not end well: %s %s" % (said, err))
     path = os.path.join(out, "2027-01-04.json")
-    longest = max(len(v) for r in json.load(open(path))["cards"] for k in r["keys"] for v in k["jwk"].values())
+    longest = max(len(v) for r in json.load(open(path, encoding="utf-8"))["cards"] for k in r["keys"] for v in k["jwk"].values())
     log = os.path.join(tmp("ak2-biglog-"), "log")
     acode, asaid, aerr = accept(path, log)
     good = good_card_on_file(log, "2027-01-04") if acode == 0 else (False, "nothing on file")
@@ -317,7 +317,7 @@ def test_answers_in_takes_odd_json_only_as_values():
     fs = os.path.join(d, "foreseen.json")
     census.save(fs, {n: {} for n in NAMES})
     f = os.path.join(ask, "answers_python.json")
-    with open(f, "w") as h:
+    with open(f, "w", encoding="utf-8", newline="\n") as h:
         h.write('{"version": "python", "answers": {"N00001-0": "-", "N00002-0": "-", "N00002-1": "-"}}')
     os.chmod(f, 0)
     so = io.StringIO()
@@ -342,9 +342,15 @@ def main():
                test_answers_in_refuses_another_repository_than_the_one_measure_names,
                test_answers_in_refuses_a_time_that_is_no_time,
                test_answers_in_takes_odd_json_only_as_values):
+        if os.name == "nt" and fn.__name__.startswith("test_answers_in_"):   # said, counted as NOT RUN, never as ok
+            RESULTS.append("NOT RUN")
+            print("NOT RUN (Windows) %s  [answers_in.py takes a file only as the SDKs' own Linux user wrote it "
+                  "(st_uid, O_NOFOLLOW, dir_fd); Windows has none of these]" % fn.__name__, flush=True)
+            continue
         test(fn)
-    print("%d tests: %d NG (hole open), %d ok (closed), %d SETUP" % (len(RESULTS), RESULTS.count("NG"), RESULTS.count("ok"), RESULTS.count("SETUP")))
-    return 1 if RESULTS.count("NG") or RESULTS.count("SETUP") else 0
+    print("%d tests: %d NG (hole open), %d ok (closed), %d SETUP" % (len(RESULTS), RESULTS.count("NG"), RESULTS.count("ok"), RESULTS.count("SETUP"))
+          + (", %d NOT RUN (Windows)" % RESULTS.count("NOT RUN") if "NOT RUN" in RESULTS else ""))
+    return 1 if RESULTS.count("NG") or RESULTS.count("SETUP") else 77 if "NOT RUN" in RESULTS else 0
 
 
 if __name__ == "__main__":

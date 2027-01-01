@@ -244,18 +244,18 @@ alone = os.path.join(W, "alone")
 os.makedirs(alone)
 shutil.copy(os.path.join(HERE, "candidate.py"), alone)
 runs = [subprocess.run([sys.executable, "-I", os.path.join(alone, "candidate.py"), "--check-inputs", "--sdk", s, "--commit", c],
-                       capture_output=True, text=True, timeout=60) for s, c in (("python", "b" * 40), ("python", "b" * 39), ("rust", "b" * 40))]
+                       capture_output=True, text=True, timeout=60, encoding="utf-8") for s, c in (("python", "b" * 40), ("python", "b" * 39), ("rust", "b" * 40))]
 t("the inputs are checked with nothing fetched: candidate.py on its own answers 0, 2, 2",
   [r.returncode for r in runs] == [0, 2, 2] and runs[0].stdout == "inputs: python %s\n" % ("b" * 40) and not runs[0].stderr)
 
 # run_board.py itself, with a stand-in for the SDK: the tape and board candidate.py reads are the ones it writes.
 standin = os.path.join(W, "standin.py")
-with open(standin, "w") as f:
+with open(standin, "w", encoding="utf-8", newline="\n") as f:
     f.write("import json, os, sys\nans = json.load(open(sys.argv[1]))\ng = sys.argv[2]\n"
             "res = [{'id': n[:-5], 'admitted': ans[n[:-5]] == 'admitted'} for n in sorted(os.listdir(g)) if n.endswith('.json')]\n"
             "print(json.dumps({'implementation': 'stand-in', 'results': res, 'called': {'card': 'stand-in'}}))\n")
 ansf = os.path.join(W, "answers.json")
-json.dump(answers_under("go"), open(ansf, "w"))
+json.dump(answers_under("go"), open(ansf, "w", encoding="utf-8", newline="\n"))
 s = C.row_spec(SPEC, "go", P1)
 for r in s["implementations"][0]["runs"]:
     r.pop("setup", None)

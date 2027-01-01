@@ -62,7 +62,7 @@ def record(o):
     commit = next((h.get("commit") for k, h in heads.items() if isinstance(h, dict) and k == cells[0]["row"]), None)
     rec = {"schema": SCHEMA_RECORD, "repository": o.repository, "ref": o.ref, "row": o.row, "commit": commit,
            "passed": passed, "cells": cells, "board_sha256": board.get("board_sha256")}
-    with open(o.out, "w", encoding="utf-8") as f:
+    with open(o.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(rec, f, indent=1, sort_keys=True)
     return 0
 
@@ -126,7 +126,7 @@ def table(o):
                   len(want) - len(not_pass), len(want))]
     report = {"schema": SCHEMA_REPORT, "planned": len(want), "recorded": len(recs), "not_pass": not_pass,
               "records": [recs[k] for k in want if k in recs]}
-    with open(o.out, "w", encoding="utf-8") as f:
+    with open(o.out, "w", encoding="utf-8", newline="\n") as f:
         json.dump(report, f, indent=1, sort_keys=True)
     print("\n".join(lines))
     return 0

@@ -37,11 +37,11 @@ def printed(iid, raw, chunk=40, sha_of=None):
 def run_case(jobs, logs, ids):
     with tempfile.TemporaryDirectory(prefix="tsunagi-gate-") as td:
         jp = os.path.join(td, "jobs.tsv")
-        with open(jp, "w", encoding="utf-8") as f:
+        with open(jp, "w", encoding="utf-8", newline="\n") as f:
             f.write("".join("%s\t%s\t%s\t%s\n" % j for j in jobs))
         os.makedirs(os.path.join(td, "logs"))
         for jid, text in logs.items():
-            with open(os.path.join(td, "logs", "%s.txt" % jid), "w", encoding="utf-8") as f:
+            with open(os.path.join(td, "logs", "%s.txt" % jid), "w", encoding="utf-8", newline="\n") as f:
                 f.write(text)
         ok, refused = tg.gate(ids, tg.read_jobs(jp), os.path.join(td, "logs"), os.path.join(td, "out"))
         kept = {n[:-5]: open(os.path.join(td, "out", n), "rb").read() for n in os.listdir(os.path.join(td, "out")) if not n.startswith("_")}
@@ -120,12 +120,12 @@ t("gate: a short or upper-case sha is not a record line",
   not tg.LINE.match(TS + "TSUNAGI_TAPE a " + "0" * 63) and not tg.LINE.match(TS + "TSUNAGI_TAPE a " + "A" * 64))
 
 with tempfile.TemporaryDirectory(prefix="tsunagi-gate-cli-") as td:
-    with open(os.path.join(td, "ids.json"), "w") as f:
+    with open(os.path.join(td, "ids.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(["a", "b", "c"], f)
-    with open(os.path.join(td, "jobs.tsv"), "w") as f:
+    with open(os.path.join(td, "jobs.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("21\timpl (a)\tcompleted\tsuccess\n")
     os.makedirs(os.path.join(td, "logs"))
-    with open(os.path.join(td, "logs", "21.txt"), "w") as f:
+    with open(os.path.join(td, "logs", "21.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(printed("a", A))
     args = ["--ids", os.path.join(td, "ids.json"), "--jobs", os.path.join(td, "jobs.tsv"), "--logs", os.path.join(td, "logs"),
             "--out", os.path.join(td, "out")]

@@ -11,7 +11,7 @@ GitHub: on your own machine").
       only its setup steps (pip, npm, go, dotnet), in a container of its own. That container is kept as an image, and
       what each setup step answered is kept in DIR. It also fetches the commits the scoring reads files from. DIR then
       holds everything step 2 needs; manifest.json names each piece by commit, sha256 and image id.
-  rederive_local.py run --dir DIR [--jobs N]                         needs no network, and checks that it has none
+  rederive_local.py run --dir DIR [--jobs N] [--cases own|night|none]   needs no network, and checks that it has none
       For each row, a container from its gathered image with --network none runs the row's commands and writes its
       record (run_board.py --record) to its own output; setup steps are answered from what gather kept, so nothing is
       installed again. Then a container in which no row's code is present scores the board from those records
@@ -19,6 +19,11 @@ GitHub: on your own machine").
       DIR/runs/<time>/tsunagi-rederivation.json (hs-tsunagi-rederivation-v1, canonical JSON) and prints
         rederived <night> <core made again> <verdict>
       Run it as many times as you like, with the network cut: everything it reads is in DIR and in the local images.
+      Each run also draws a seed of its own, on your machine, and makes fresh cases from it (fresh_cases.py at the night's
+      repository_commit): cases that did not exist before your run and that nobody else has seen. The rows are handed the
+      cases, not the seed, and the last line says how many answers were right. --cases night hands them the night's own
+      cases again instead, and says whether every row answers as it did; --cases none hands them none. A night from before
+      the board had fresh cases has none to make.
   rederive_local.py save --dir DIR / load --dir DIR                  keep the images as files in DIR, and load them back
 
 Every row runs in a container with no capability (--cap-drop ALL, no-new-privileges), as an unprivileged user, with no
@@ -26,16 +31,17 @@ secret, none of your home directory, limits on memory, processes and time, and t
 The result carries no Sigstore attestation: it is for your own eyes, and the board's "Re-derived by" list never shows it.
 The ledger row, OCTA's row and the differential are not run (they are outside the board core), as in tsunagi-rederive.yml.
 
-Inside a container this file is run with one of inside-gather, inside-run, inside-score (never by hand).
+Inside a container this file is run with one of inside-gather, inside-cases, inside-run, inside-score (never by hand).
 Standard library only.
 """
-import argparse, ast, base64, gzip, hashlib, importlib.util, json, os, re, shutil, socket, subprocess, sys, tempfile, time
+import argparse, ast, base64, gzip, hashlib, importlib.util, json, os, re, secrets, shutil, socket, subprocess, sys, tempfile, time
 from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TOOLS = os.path.abspath(os.path.join(HERE, "..", ".."))
 REPO_URL = "https://github.com/ogasurfproject-jpg/tsunagi.git"
 HEX40 = re.compile(r"[0-9a-f]{40}")
+HEX64 = re.compile(r"[0-9a-f]{64}")
 SAFE_ID = re.compile(r"[A-Za-z0-9._-]{1,120}")
 MANIFEST_SCHEMA = "hs-tsunagi-local-gather-v1"
 SETUP_SCHEMA = "hs-tsunagi-local-setup-v1"
@@ -51,7 +57,9 @@ C_SETUP = "/in/setup.json"             # read only
 C_RUNS = "/in/runs"                    # read only: the rows' logs and jobs.tsv (the scoring container)
 C_NIGHT = "/in/night/board.json"       # read only
 C_TOOLS = "/in/tools"                  # read only: this checkout (rederive.py verdict)
-C_OUT = "/out"                         # the scoring container's only writable mount
+C_CASES = "/in/cases.xz"               # read only: this run's fresh cases, without their answers (the rows' containers)
+C_SEED = "/in/seed"                    # read only: what they are made from (the container that makes them, and the scoring one)
+C_OUT = "/out"                         # the scoring container's only writable mount, and that of the one that makes the cases
 USER = "1000:1000"
 ROW_LIMITS = ["--memory", "6g", "--memory-swap", "6g", "--pids-limit", "4096", "--cpus", "4"]
 ROW_SECONDS = 60 * 60                  # the nightly row job's timeout-minutes
@@ -84,7 +92,8 @@ def canonical(obj):
 def git(*args, cwd=None, timeout=900):
     p = subprocess.run(["git", "-c", "core.hooksPath=/dev/null", "-c", "core.symlinks=false", *args], cwd=cwd,
                        capture_output=True, text=True, timeout=timeout,
-                       env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1"))
+                       env=dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1",
+                                 **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {})), encoding="utf-8")   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     if p.returncode != 0:
         raise Stop("git %s: %s" % (" ".join(args[:3]), (p.stderr or p.stdout).strip()[-300:]))
     return p.stdout.strip()
@@ -159,7 +168,7 @@ def patch_offline(rb, fetch_dir):
         src = commits.get((repo, commit))
         if src is None:
             return False, "gather did not fetch %s at %s" % (repo, (commit or "")[:12])
-        return orig_fetch("file://" + src, dest, commit, timeout)
+        return orig_fetch(("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src), dest, commit, timeout)
     rb.fetch_commit = fetch_commit
     for mod_name, env in (("MHW", "TSUNAGI_MHW_SOURCE"), ("VR", "TSUNAGI_VR_SOURCE")):
         mod = getattr(rb, mod_name, None)
@@ -218,6 +227,18 @@ def inside_gather(a):
     return 0
 
 
+def inside_cases(a):
+    """Make this run's fresh cases from the seed, with the night's own fresh_cases.py; write the cases alone. No row's code is
+    in this container, and no row's container is given the seed."""
+    fresh = load_module(os.path.join(C_MADE, "tools", "tsunagi", "fresh_cases.py"), "fresh_cases")
+    seed = open(C_SEED, encoding="ascii").read().strip()
+    made = {corpus: fresh.make(corpus, seed)[:2] for corpus in fresh.CORPORA}
+    with open(os.path.join(C_OUT, "cases.xz"), "wb") as f:
+        f.write(fresh.batch_bytes({corpus: batch for corpus, (_, batch) in made.items()}))
+    print("TSUNAGI_LOCAL_CASES %d %d" % (sum(len(answers) for answers, _ in made.values()), len(made)), flush=True)
+    return 0
+
+
 def inside_run(a):
     """Run the row's commands with no network, setup steps answered from gather, and print its record (the tape)."""
     if network_reachable():
@@ -261,7 +282,7 @@ def inside_run(a):
     out = tempfile.mkdtemp(prefix="run-")
     sys.argv = ["run_board.py", "--record", os.path.join(out, "tape.json"), "--only", a.id,
                 "--heads", os.path.join(C_PLAN, "heads.json"), "--no-ledger-vlc", "--no-differential", "--no-octa-vlc",
-                "--ext-dir", C_EXT, "--out", os.path.join(out, "board")] + test_spec()
+                "--ext-dir", C_EXT, "--out", os.path.join(out, "board")] + (["--fresh-batches", C_CASES] if a.cases else []) + test_spec()
     try:
         rb.main()
     except SystemExit:
@@ -287,7 +308,8 @@ def inside_score(a):
     patch_offline(rb, C_FETCH)
     out = os.path.join(C_OUT, "board-out")
     sys.argv = ["run_board.py", "--replay", os.path.join(work, "tapes"), "--heads", os.path.join(C_PLAN, "heads.json"),
-                "--no-ledger-vlc", "--no-differential", "--ext-dir", os.path.join(work, "ext"), "--out", out] + test_spec()
+                "--no-ledger-vlc", "--no-differential", "--ext-dir", os.path.join(work, "ext"), "--out", out] \
+        + (["--fresh-seed", open(C_SEED, encoding="ascii").read().strip()] if a.cases else []) + test_spec()
     rb.main()
     sys.stdout.flush()
     p = subprocess.run([sys.executable, "-I", os.path.join(C_TOOLS, "tools", "tsunagi", "rederive.py"), "verdict",
@@ -308,7 +330,7 @@ class Engine:
         argv = [self.name, *args]
         if stdout is not None:
             return subprocess.run(argv, stdout=stdout, stderr=subprocess.STDOUT, timeout=timeout)
-        return subprocess.run(argv, capture_output=capture, text=True, timeout=timeout)
+        return subprocess.run(argv, capture_output=capture, text=True, timeout=timeout, encoding="utf-8")
 
     def ok(self, *args, timeout=None):
         p = self(*args, timeout=timeout)
@@ -351,11 +373,32 @@ def gather_argv(name, image, iid, plan):
             image, "python3", "-I", C_SELF, "inside-gather", "--id", iid]
 
 
-def run_argv(image, iid, plan, fetch, setup):
-    """The run container of one row (no network, setup answered from gather)."""
+def cases_argv(image, seed, out):
+    """The container that makes this run's fresh cases (no network, no row's code): it reads the seed and writes the cases."""
+    return ["run", "--rm", "--network", "none", *safe_args(), "--memory", "2g", "--pids-limit", "256",
+            "-v", "%s:%s:ro" % (seed, C_SEED), "-v", "%s:%s" % (out, C_OUT), image, "python3", "-I", C_SELF, "inside-cases"]
+
+
+def run_argv(image, iid, plan, fetch, setup, cases=None):
+    """The run container of one row (no network, setup answered from gather). cases: the file of this run's fresh cases, which
+    holds neither their answers nor the seed."""
     return ["run", "--rm", "--network", "none", *safe_args(), *ROW_LIMITS, *ROW_ENV,
             "-v", "%s:%s:ro" % (plan, C_PLAN), "-v", "%s:%s:ro" % (fetch, C_FETCH), "-v", "%s:%s:ro" % (setup, C_SETUP),
-            image, "python3", "-I", C_SELF, "inside-run", "--id", iid]
+            *(["-v", "%s:%s:ro" % (cases, C_CASES)] if cases else []),
+            image, "python3", "-I", C_SELF, "inside-run", "--id", iid, *(["--cases"] if cases else [])]
+
+
+def seed_for(which, board, made):
+    """(the seed of this run's fresh cases, or None; why there is none). own: drawn here. night: the one the board names."""
+    tsu = os.path.join(made, "tools", "tsunagi")
+    if which == "none":
+        return None, "not asked for"
+    if not os.path.isfile(os.path.join(tsu, "fresh_cases.py")) or '"--fresh-batches"' not in open(os.path.join(tsu, "run_board.py"), encoding="utf-8").read():
+        return None, "the board did not have them yet that night"
+    if which == "own":
+        return secrets.token_hex(32), None
+    s = ((board.get("differential") or {}).get("fresh") or {}).get("seed")
+    return (s, None) if isinstance(s, str) and HEX64.fullmatch(s) else (None, "the night's board names no seed")
 
 
 def read_gather_line(log_path, iid):
@@ -428,7 +471,7 @@ def cmd_gather(a, eng):
     plan = os.path.join(d, "plan")
     os.makedirs(plan, exist_ok=True)
     for name, obj in (("ids.json", ids), ("heads.json", heads)):
-        with open(os.path.join(plan, name), "w", encoding="utf-8") as f:
+        with open(os.path.join(plan, name), "w", encoding="utf-8", newline="\n") as f:
             json.dump(obj, f, sort_keys=True)
     night12 = a.board_commit[:12]
     say("plan: night %s, %d rows, %d with a commit" % (rederive.night(board), len(ids), sum(1 for x in heads.values() if isinstance(x, str))))
@@ -471,7 +514,7 @@ def cmd_gather(a, eng):
             ls_remote[repo] = git("ls-remote", "--tags", repo, timeout=120)
         except Stop as e:
             say("could not read the tags of %s: %s" % (repo, e))
-    with open(os.path.join(fetch, "index.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(fetch, "index.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"commits": entries, "ls_remote": ls_remote}, f, sort_keys=True, indent=1)
     os.chmod(fetch, 0o755)
 
@@ -507,7 +550,7 @@ def cmd_gather(a, eng):
         eng("rm", "-f", name)
         if not re.fullmatch(r"(sha256:)?[0-9a-f]{64}", new) or eng.image_id(new) != new:
             return iid, "the engine gave no id for the kept container (%r)" % new[:80]
-        with open(os.path.join(images, iid + ".id"), "w", encoding="ascii") as f:
+        with open(os.path.join(images, iid + ".id"), "w", encoding="ascii", newline="\n") as f:
             f.write(new + "\n")
         with open(sp, "wb") as f:
             f.write(raw)
@@ -527,7 +570,7 @@ def cmd_gather(a, eng):
            "made_image": made_id, "made_tag": made_tag, "plan": {"ids": ids, "heads": heads}, "rows": rows,
            "fetch": {"commits": entries, "ls_remote_sha256": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in ls_remote.items()}},
            "gather_seconds": round(time.time() - t0, 1), "engine": eng.name}
-    with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "manifest.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(man, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     say("gathered %d rows in %.0f s; manifest.json sha256 %s" % (len(ids), time.time() - t0, sha256_file(os.path.join(d, "manifest.json"))))
     return 0
@@ -615,6 +658,24 @@ def cmd_run(a, eng):
     if probe.returncode != 1:
         raise Stop("a container with --network none could open a connection outside: this machine's engine does not cut the network")
     say("network from a row's container: none (%s)" % probe.stdout.strip()[:80])
+    board = json.load(open(os.path.join(d, "src", "night", "ops", "tsunagi", "board.json"), encoding="utf-8"))
+    seed, why = seed_for(a.cases, board, os.path.join(d, "src", "made"))
+    cases = seed_file = None
+    if seed:
+        cd = os.path.join(rd, "cases")
+        os.makedirs(os.path.join(cd, "out"))
+        os.chmod(os.path.join(cd, "out"), 0o777)
+        seed_file = os.path.join(cd, "seed")
+        with open(seed_file, "w", encoding="ascii") as f:
+            f.write(seed + "\n")
+        p = eng(*cases_argv(man["made_image"], seed_file, os.path.join(cd, "out")), timeout=1800)
+        m = re.findall(r"^TSUNAGI_LOCAL_CASES (\d+) (\d+)$", p.stdout, re.M)
+        if p.returncode != 0 or len(m) != 1:
+            raise Stop("the fresh cases could not be made: %s (--cases none runs without them)" % (p.stderr or p.stdout).strip()[-400:])
+        cases = os.path.join(cd, "out", "cases.xz")
+        say("fresh cases: %s for %s corpora, from %s" % (*m[0], "a seed drawn here" if a.cases == "own" else "the night's seed"))
+    else:
+        say("no fresh cases in this run: %s" % why)
     seconds = {}
 
     def one(n_iid):
@@ -623,7 +684,7 @@ def cmd_run(a, eng):
         lp = os.path.join(logs, "%d.txt" % n)
         s0 = time.time()
         with open(lp, "wb") as f:
-            p = eng(*run_argv(r["image"], iid, plan, fetch, os.path.join(d, "gather", "setup", iid + ".json")),
+            p = eng(*run_argv(r["image"], iid, plan, fetch, os.path.join(d, "gather", "setup", iid + ".json"), cases),
                     stdout=f, timeout=ROW_SECONDS)
         seconds[iid] = round(time.time() - s0, 1)
         return n, iid, p.returncode
@@ -639,7 +700,7 @@ def cmd_run(a, eng):
             say("ran %s (exit %s, %ss)" % (iid, code, seconds[iid]))
     os.makedirs(os.path.join(rd, "out"))
     os.chmod(os.path.join(rd, "out"), 0o777)
-    with open(os.path.join(rd, "jobs.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(rd, "jobs.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("\n".join(jobs) + "\n")
     shutil.copy2(os.path.join(d, "src", "night", "ops", "tsunagi", "board.json"), os.path.join(rd, "night-board.json"))
     s0 = time.time()
@@ -648,9 +709,9 @@ def cmd_run(a, eng):
                 "-v", "%s:%s:ro" % (plan, C_PLAN), "-v", "%s:%s:ro" % (fetch, C_FETCH),
                 "-v", "%s:/in/runs/logs:ro" % logs, "-v", "%s:/in/runs/jobs.tsv:ro" % os.path.join(rd, "jobs.tsv"),
                 "-v", "%s:/in/night/board.json:ro" % os.path.join(rd, "night-board.json"), "-v", "%s:/in/tools:ro" % TOOLS,
-                "-v", "%s:/out" % os.path.join(rd, "out"),
+                "-v", "%s:/out" % os.path.join(rd, "out"), *(["-v", "%s:%s:ro" % (seed_file, C_SEED)] if seed else []),
                 man["made_image"], "python3", "-I", C_SELF, "inside-score",
-                "--board-commit", man["board_commit"], "--tools-commit", tc, stdout=f, timeout=SCORE_SECONDS)
+                "--board-commit", man["board_commit"], "--tools-commit", tc, *(["--cases"] if seed else []), stdout=f, timeout=SCORE_SECONDS)
     score_text = open(os.path.join(rd, "score.txt"), encoding="utf-8", errors="replace").read()
     m = re.findall(r"^TSUNAGI_REDERIVED (\S+) ([0-9a-f]{64}) ([0-9a-f]{64}) (\S+)$", score_text, re.M)
     if p.returncode != 0 or len(m) != 1:
@@ -661,11 +722,17 @@ def cmd_run(a, eng):
     local = {"schema": LOCAL_SCHEMA, "manifest_sha256": sha256_file(os.path.join(d, "manifest.json")),
              "result_sha256": sha256_file(result), "network": "none", "probe": probe.stdout.strip()[:200],
              "row_seconds": seconds, "score_seconds": round(time.time() - s0, 1), "run_seconds": round(time.time() - t0, 1),
-             "engine": eng.name, "attested": False}
-    with open(os.path.join(rd, "local.json"), "w", encoding="utf-8") as f:
+             "engine": eng.name, "attested": False, "cases": a.cases if seed else None}
+    with open(os.path.join(rd, "local.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(local, indent=1, sort_keys=True) + "\n")
     print("result sha256 %s" % local["result_sha256"])
     print("rederived %s %s %s" % (night, core, verdict), flush=True)
+    if seed:
+        f = json.load(open(result, encoding="utf-8")).get("fresh")
+        if not f or f["seed"] != seed:
+            raise Stop("the result holds no answers to this run's fresh cases (%s)" % os.path.join(rd, "score.txt"))
+        print("%s cases: %d, answers: %d, right: %d%s" % ("your own" if a.cases == "own" else "the night's", f["cases"], f["answers"], f["right"],
+              "" if "as_the_night" not in f else ", as that night" if f["as_the_night"] else ", not as that night"), flush=True)
     return 0
 
 
@@ -693,22 +760,29 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     g = sub.add_parser("gather")
     g.add_argument("--board-commit", required=True)
-    for p in (g, sub.add_parser("run"), sub.add_parser("save"), sub.add_parser("load")):
+    r = sub.add_parser("run")
+    r.add_argument("--cases", choices=["own", "night", "none"], default="own",
+                   help="fresh cases for the rows: from a seed drawn here (own), from the night's seed (night), or none")
+    for p in (g, r, sub.add_parser("save"), sub.add_parser("load")):
         p.add_argument("--dir", required=True)
         p.add_argument("--engine", default=os.environ.get("TSUNAGI_ENGINE", "docker"), choices=["docker", "podman"])
         p.add_argument("--jobs", type=int, default=2)
         p.add_argument("--allow-dirty", action="store_true", help=argparse.SUPPRESS)
         p.add_argument("--repo-url", default=REPO_URL, help=argparse.SUPPRESS)
-    for name in ("inside-gather", "inside-run"):
-        sub.add_parser(name).add_argument("--id", required=True)
+    sub.add_parser("inside-gather").add_argument("--id", required=True)
+    r = sub.add_parser("inside-run")
+    r.add_argument("--id", required=True)
+    r.add_argument("--cases", action="store_true")
+    sub.add_parser("inside-cases")
     s = sub.add_parser("inside-score")
     s.add_argument("--board-commit", required=True)
     s.add_argument("--tools-commit", required=True)
+    s.add_argument("--cases", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd.startswith("inside-"):
         if hasattr(a, "id") and not SAFE_ID.fullmatch(a.id):
             ap.error("not an implementation id")
-        return {"inside-gather": inside_gather, "inside-run": inside_run, "inside-score": inside_score}[a.cmd](a)
+        return {"inside-gather": inside_gather, "inside-cases": inside_cases, "inside-run": inside_run, "inside-score": inside_score}[a.cmd](a)
     eng = Engine(a.engine)
     try:
         return {"gather": cmd_gather, "run": cmd_run, "save": cmd_save, "load": cmd_load}[a.cmd](a, eng)

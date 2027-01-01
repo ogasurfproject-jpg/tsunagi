@@ -63,12 +63,12 @@ def main():
     with tempfile.TemporaryDirectory() as tmp:
         b = made_up()
         p = os.path.join(tmp, "board.json")
-        json.dump(b, open(p, "w", encoding="utf-8"))
+        json.dump(b, open(p, "w", encoding="utf-8", newline="\n"))
         check("a sealed board loads", R.load_board(p)["board_sha256"] == b["board_sha256"])
 
         bad = copy.deepcopy(b)
         bad["runs"][3]["passed"] = True          # a failure turned into a pass after sealing
-        json.dump(bad, open(p, "w", encoding="utf-8"))
+        json.dump(bad, open(p, "w", encoding="utf-8", newline="\n"))
         try:
             R.load_board(p)
             check("a board changed after its sha256 is refused", False)
@@ -76,7 +76,7 @@ def main():
             check("a board changed after its sha256 is refused", "board_sha256" in str(e))
 
         other = seal(dict(b, schema="something-else"))
-        json.dump(other, open(p, "w", encoding="utf-8"))
+        json.dump(other, open(p, "w", encoding="utf-8", newline="\n"))
         try:
             R.load_board(p)
             check("a file that is not a board is refused", False)
@@ -84,7 +84,7 @@ def main():
             check("a file that is not a board is refused", True)
 
         ip = os.path.join(tmp, "implementations.json")
-        json.dump({"implementations": [{"id": "out-a", "written_from": "SPEC.md alone"}, {"id": "ours-ref"}]}, open(ip, "w"))
+        json.dump({"implementations": [{"id": "out-a", "written_from": "SPEC.md alone"}, {"id": "ours-ref"}]}, open(ip, "w", encoding="utf-8", newline="\n"))
         meta, isha = R.load_rows_meta(ip)
         rep = R.build(b, meta, isha)
         check("report_sha256 seals the report", R.verify_report(rep))
