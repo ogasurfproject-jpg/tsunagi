@@ -233,14 +233,14 @@ def cache_restores(root):
                 except (OSError, ValueError):
                     continue
                 if isinstance(pj, dict) and ("packageManager" in pj or "devEngines" in pj):
-                    managed.append(os.path.relpath(p, root))
+                    managed.append(os.path.relpath(p, root).replace(os.sep, "/"))
     found = []
     for p in files:
         try:
             lines = open(p, encoding="utf-8").read().splitlines()
         except (OSError, UnicodeError):
             continue
-        rel = os.path.relpath(p, root)
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
         for i, line in enumerate(lines):
             if "type=gha" in line:
                 found.append((rel, i + 1, "a docker cache in the Actions cache (type=gha)"))

@@ -24,6 +24,7 @@ import hashlib
 import importlib.util
 import json
 import os
+import subprocess
 import sys
 import tempfile
 
@@ -102,8 +103,10 @@ def main(src, dst):
 
 if __name__ == "__main__":
     if os.path.realpath(sys.prefix) != os.path.realpath(VENV):
-        py = os.path.join(VENV, "bin", "python")
+        py = os.path.join(VENV, *(("Scripts", "python.exe") if os.name == "nt" else ("bin", "python")))
         if not os.path.exists(py):
             raise SystemExit("no virtual environment at %s: the row's setup makes it" % VENV)
+        if os.name == "nt":   # Windows: execv returns to the caller at once, before the new process has written anything
+            sys.exit(subprocess.call([py, "-I", "-B", os.path.abspath(__file__)] + sys.argv[1:]))
         os.execv(py, [py, "-I", "-B", os.path.abspath(__file__)] + sys.argv[1:])
     sys.exit(main(sys.argv[1], sys.argv[2]))

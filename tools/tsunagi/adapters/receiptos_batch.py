@@ -97,9 +97,9 @@ def setup(corpus, from_tar=None):
     base = os.path.join(PREP, folder)
     want = [(n, d) for n, d in src["evaluators"].items()]
     for c in corpus["cases"]:
-        want += [(os.path.join("records", c["name"], f), v["sha256"]) for f, v in c["files"].items()]
+        want += [("records/%s/%s" % (c["name"], f), v["sha256"]) for f, v in c["files"].items()]
     for rel, digest in want:
-        p = os.path.join(base, rel)
+        p = os.path.join(base, *rel.split("/"))
         if not os.path.isfile(p) or os.path.islink(p) or sha(p) != digest:
             sys.exit("not checked: %s in the pinned folder is not the file the corpus names" % rel)
     print("pinned folder %s at %s copied and checked (%d files)" % (folder, pin, len(want)))

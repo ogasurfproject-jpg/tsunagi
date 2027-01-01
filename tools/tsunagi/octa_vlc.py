@@ -310,6 +310,8 @@ def pairs_run(python, tool, door, jpath, wpath, out, timeout=LV.CHECK_TIMEOUT):
     except OSError as x:
         return 127, None, str(x)[:300]
     b = open(out, "rb").read() if os.path.isfile(out) else None
+    if os.name == "nt" and b is not None:   # the tool writes its JSON as text: Windows ends the lines with CRLF, every other system with LF
+        b = b.replace(b"\r\n", b"\n")
     return r.returncode, b, (r.stderr or "").strip()[-300:]
 
 
