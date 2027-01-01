@@ -103,6 +103,8 @@ jobs:
             --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
             --certificate-oidc-issuer https://token.actions.githubusercontent.com horizon-shield.outsider-check-result.json
           sha256sum ./*
+          # Both files stand in this log as well, the result above and the bundle here, each with its SHA-256: an artifact expires.
+          echo "BUNDLE $(tr -d '\n' < horizon-shield.outsider-check-result.sigstore.json)"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: outsider-check-result
