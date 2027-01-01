@@ -280,6 +280,19 @@ answer (`result`) beside the expected value (`want`).
   and none of its answers are kept: that night says nothing about the project. A pinned commit or folder that cannot be
   fetched, or whose files are not the ones the corpus names, is `not checked` too. A pass does not show that the answers
   are right; the rows detect changes. They are not an independent assessment, a certification or a ranking.
+- **Refereed by the board, ReceiptOS N3, rule 5, draft 2** (`"parse": "batch_n3_referee"`):
+  `nosai-kvrm-n3-rule5-draft2-5e3d8de1`, the six cases C to H of the packet `nosai-kvrm-receiptos-n3-rule5-draft2` in
+  pipavlo82/erc8373-independent-review at commit 5e3d8de1: six receipts that differ only in the `runtime_config` they carry (pinned in
+  `tools/tsunagi/expected/`, sha256 in `n3_corpus.py`, built by `tools/n3_rule5_draft2/build_corpus.py`). The board writes
+  `[{"name", "files": {file name: its text}}]` with the five files of each case, your command writes
+  `{"<name>": {"exit": 0, "record": "<the text of the record>"}}`, and the board compares the record with the packet's, byte
+  for byte. The cell shows the outcome, its reason code and the two booleans of `configurationBinding`, which say which of
+  the two comparisons failed. A reader that takes the paths of claim, config, evidence, receipt and registry and prints its
+  record runs unchanged through `adapters/record_files_batch.py`. Two rows run it, as proposed in #69: this project's
+  readers in Python and in JavaScript, the same bytes as in the packet. They are two readings by one project, not two
+  parties; a reader by anyone else is welcome as a row. The three v1 cases above and their rows are not changed. All six
+  inputs come from one receipt and get past rules 1, 3 and 4, so the corpus does not show that a reader applies those three;
+  no selector runs, and a pass does not show that a decision, or the draft, is right.
 - **Refereed by the board, a repeated exercise** (`"parse": "batch_avow_referee"`): `nosai-agentavow-2026-12-reveal`.
   The question is again whether the author's program gave, tonight, the answers its author published. The corpus is what
   AgentAvow (AgentAvow/nosai-attestation-fixtures) published at the reveal of its six cases for the NOSAI blind round of

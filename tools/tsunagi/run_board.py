@@ -124,6 +124,10 @@ invoked and what audit.mjs printed (receiptos_corpus.py). Two rows run it: a con
 author's newest program over the same pinned inputs. A row that names a control is read only on a night its control
 passed (control_gate): otherwise that night says nothing about the project.
 
+ReceiptOS N3, rule 5, draft 2 (parse "batch_n3_referee"): nosai-kvrm-n3-rule5-draft2-5e3d8de1, six receipts that differ only in
+the runtime_config they carry, from pipavlo82/erc8373-independent-review at 5e3d8de1 (tools/n3_rule5_draft2). The board hands
+the five files of each case to a reader and compares the record it gives with the packet's, byte for byte (n3_corpus.py).
+
 A repeated exercise (parse "batch_avow_referee"): nosai-agentavow-2026-12-reveal, the results AgentAvow
 (AgentAvow/nosai-attestation-fixtures) published at the reveal of its six cases for the NOSAI blind round (release
 v2.0.0-reveal), pinned in expected/. adapters/avow_batch.py unpacks the release's zip (pinned by its sha256) and runs
@@ -820,6 +824,18 @@ def _receiptos():
 
 
 RECEIPTOS = _receiptos()
+
+
+def _n3():
+    """n3_corpus.py beside this file: ReceiptOS N3, rule 5, draft 2, pinned here and refereed by the board (parse
+    "batch_n3_referee"). Loaded by path like the referee, before any outside code runs."""
+    spec = importlib.util.spec_from_file_location("tsunagi_n3_corpus", os.path.join(HERE, "n3_corpus.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+N3 = _n3()
 
 
 def _avow():
@@ -1688,6 +1704,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                 vr[n] = "the verdict record corpus could not be built: " + str(e)[:200]
     v4lab = {n: V4LAB.load(n) for n in V4LAB.CORPORA}
     receiptos = {n: RECEIPTOS.load(n) for n in RECEIPTOS.CORPORA}
+    n3 = {n: N3.load(n) for n in N3.CORPORA}
     avow = {n: AVOW.load(n) for n in AVOW.CORPORA}
     # every answer set of the corpus, so a run that names one ("answers") is compared with it and any other is refused
     kvrmref = {(n, a): KVRMREF.load(n, a) for n in KVRMREF.CORPORA for a in KVRMREF.answers_of(n)}
@@ -1813,7 +1830,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                                     "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee",
                                     "batch_trace_referee", "batch_cll_referee", "batch_mhw_referee", "batch_receiptos_referee",
                                     "batch_avow_referee", "batch_vr_referee", "batch_kvrm_reference_referee",
-                                    "batch_ai_catalog_referee"):
+                                    "batch_ai_catalog_referee", "batch_n3_referee"):
                     if run["parse"] == "batch_referee":
                         cases, _ = corpora[run["corpus"]]
                         step = "batch|%d|%s" % (ri, run["corpus"])
@@ -1863,6 +1880,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                         elif run["parse"] == "batch_receiptos_referee":
                             cases, batch = receiptos[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: RECEIPTOS.score(name, c, r, t)  # noqa: E731
+                        elif run["parse"] == "batch_n3_referee":
+                            cases, batch = n3[run["corpus"]]
+                            score = lambda c, r, t, name=run["corpus"]: N3.score(name, c, r, t)  # noqa: E731
                         elif run["parse"] == "batch_avow_referee":
                             cases, batch = avow[run["corpus"]]
                             score = lambda c, r, t, name=run["corpus"]: AVOW.score(name, c, r, t)  # noqa: E731
@@ -2068,7 +2088,7 @@ def differential(spec, heads, dirs, vectors, snap=None):
 BOARD_SCORED = ("batch_referee", "batch_approval_referee", "crosswalk_findings", "batch_canonical_referee",
                 "batch_receipt_referee", "batch_lostack_referee", "batch_payment_referee", "batch_v4lab_referee", "batch_trace_referee",
                 "batch_cll_referee", "batch_mhw_referee", "a2a_card_readings", "batch_receiptos_referee", "batch_avow_referee",
-                "batch_vr_referee", "batch_kvrm_reference_referee", "batch_ai_catalog_referee")
+                "batch_vr_referee", "batch_kvrm_reference_referee", "batch_ai_catalog_referee", "batch_n3_referee")
 
 
 def cell_key(r):

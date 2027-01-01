@@ -108,6 +108,9 @@ def corpora(rb):
     for name in rb.RECEIPTOS.CORPORA:
         cases, _ = rb.RECEIPTOS.load(name)
         out[name] = ("batch_receiptos_referee", len(cases))
+    for name in rb.N3.CORPORA:
+        cases, _ = rb.N3.load(name)
+        out[name] = ("batch_n3_referee", len(cases))
     for name in rb.AVOW.CORPORA:
         cases, _ = rb.AVOW.load(name)
         out[name] = ("batch_avow_referee", len(cases))

@@ -3914,6 +3914,61 @@
       ]
     },
     {
+      "id": "hs-n3-rule5-draft2-python",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "Python",
+      "note": "This project's Python reader of ReceiptOS N3, rule 5, draft 2 (tools/n3_rule5_draft2), the same bytes as in pipavlo82/erc8373-independent-review at commit 5e3d8de1, on the packet's six cases C to H. Proposed by the author of ReceiptOS in tsunagi#69. The board compares the record of each case with the packet's byte for byte. Both readers of this corpus are this project's, so they are not counted as independent of each other, and the cases were discussed in public before they were written down. The inputs come from one receipt. A pass does not show that a decision, or the draft, is right.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-n3-rule5-draft2-5e3d8de1",
+          "cwd": "@hs/tools/n3_rule5_draft2",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/record_files_batch.py",
+            "@in",
+            "@out",
+            "--",
+            "python3",
+            "-I",
+            "read_draft2.py"
+          ],
+          "parse": "batch_n3_referee",
+          "total": 6
+        }
+      ]
+    },
+    {
+      "id": "hs-n3-rule5-draft2-js",
+      "ours": true,
+      "author": "ogasurfproject-jpg",
+      "repo": null,
+      "language": "JavaScript",
+      "note": "This project's JavaScript reader of ReceiptOS N3, rule 5, draft 2 (tools/n3_rule5_draft2), the same bytes as in pipavlo82/erc8373-independent-review at commit 5e3d8de1, on the packet's six cases C to H. Proposed by the author of ReceiptOS in tsunagi#69. The board compares the record of each case with the packet's byte for byte. Both readers of this corpus are this project's, so they are not counted as independent of each other, and the cases were discussed in public before they were written down. The inputs come from one receipt. A pass does not show that a decision, or the draft, is right.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-n3-rule5-draft2-5e3d8de1",
+          "cwd": "@hs/tools/n3_rule5_draft2",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/record_files_batch.py",
+            "@in",
+            "@out",
+            "--",
+            "node",
+            "read_draft2.mjs"
+          ],
+          "parse": "batch_n3_referee",
+          "total": 6
+        }
+      ]
+    },
+    {
       "id": "agentavow-nosai-2026-12-control",
       "ours": false,
       "author": "AgentAvow",

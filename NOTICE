@@ -29,6 +29,11 @@ From the same repository at commit 41f58504 (Apache-2.0): no NOTICE file at that
 the same bytes, is kept beside the vectors in tools/tsunagi/expected/cll-41f5850/.
 
 ----
+From pipavlo82/erc8373-independent-review (commit 5e3d8de1, CC0-1.0): the inputs and expected records of
+nosai-kvrm-receiptos-n3-rule5-draft2, in tools/tsunagi/expected/nosai-kvrm-n3-rule5-draft2-5e3d8de1.json, and its two
+readers, unchanged, in tools/n3_rule5_draft2/. The inputs hold KVRM fixture material, Copyright (c) 2026 Robert Price, MIT License, whose text is kept as tools/n3_rule5_draft2/KVRM-MIT.txt.
+
+----
 From Universal-Commerce-Protocol/conformance (commit 902cc3bc, Apache-2.0, "Copyright 2026 UCP Authors"; no NOTICE file at that
 commit): tools/ucp_shop/fixtures/addresses.csv and payment_instruments.csv, unchanged, and the lines of its tests that
 tools/ucp_shop/stricter.patch quotes and changes. Its LICENSE is kept beside them as tools/ucp_shop/LICENSE-APACHE.
