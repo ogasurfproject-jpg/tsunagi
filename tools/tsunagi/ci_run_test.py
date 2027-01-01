@@ -43,6 +43,80 @@ sys.exit(3)
 """ % os.path.join(HERE, "adapters", "rvr_reader_batch.py")
 
 
+# A program that knows the published cases by name, and what it says to a case it has never seen: nothing it knows
+# ("refuse"), words made to break the summary ("words"), or an exit without an answer ("stop").
+BY_HEART = """import json, sys
+known, how = json.load(open("known.json", encoding="utf-8")), sys.argv[3]
+cases = json.load(open(sys.argv[1], encoding="utf-8"))
+new = [c["name"] for c in cases if c["name"] not in known]
+if new and how == "stop":
+    sys.exit(3)
+other = {"rejected": True} if how == "refuse" else {"error": "`" + chr(10) + "## PASS | `"}
+json.dump({c["name"]: known.get(c["name"], other) for c in cases}, open(sys.argv[2], "w", encoding="utf-8"))
+"""
+
+
+def new_questions():
+    """Every run also asks cases made for it. What they say, when they fail a run, and that they come back from their seed."""
+    import re
+    A = ["--corpus", "erc8404-rvr-canonical-json-v0"]
+    with tempfile.TemporaryDirectory() as t:
+        sys.path.insert(0, HERE)
+        import run_board as rb
+        given = os.path.join(t, "given.json")
+        json.dump(rb.load_canonical_corpus("erc8404-rvr-canonical-json-v0")[1], open(given, "w", encoding="utf-8"))
+        subprocess.run([sys.executable, os.path.join(HERE, "adapters", "rvr_reader_batch.py"), given, os.path.join(t, "known.json")], check=True)
+        open(os.path.join(t, "by_heart.py"), "w", encoding="utf-8").write(BY_HEART)
+
+        def heart(how, *more):
+            outputs = os.path.join(t, "outputs.txt")
+            open(outputs, "w").close()
+            code, out, err = ci(A + ["--impl-dir", t, "--command", "python3 by_heart.py {in} {out} " + how] + list(more), env={"GITHUB_OUTPUT": outputs})
+            return code, out, err, dict(line.split("=", 1) for line in open(outputs).read().splitlines())
+        right = A + ["--impl-dir", ROOT, "--command", "python3 -I tools/tsunagi/adapters/rvr_reader_batch.py {in} {out}"]
+        code, out, err = ci(right)
+        n = re.search(r"(\d+) cases that did not exist before this run.+\*\*(\d+) of (\d+) answers right\*\*", out)
+        seed = re.search(r"--fresh-seed ([0-9a-f]{64})`", out)
+        check("new questions: a reader that follows the rules answers them too, without being told of them",
+              code == 0 and n is not None and n[1] == n[2] == n[3] and int(n[1]) > 20 and seed is not None, out + err)
+        code, out2, err = ci(right)
+        check("new questions: they are others on the next run", re.search(r"--fresh-seed ([0-9a-f]{64})`", out2)[1] != seed[1], out2)
+        code, out, err, o = heart("refuse")
+        said = re.search(r"\*\*(\d+) of (\d+) answers right\*\*", out)
+        check("new questions: a program that knows the published answers by heart passes those, and is caught by these",
+              code == 0 and "**pass**: 38 of 38" in out and said is not None and int(said[1]) < int(said[2]) and "Wrong on erc8404-rvr-canonical-json-v0:" in out
+              and "this run does not fail on it" in out and o["passed"] == "true" and (o["fresh_right"], o["fresh_of"]) == (said[1], said[2]) and len(o["fresh_seed"]) == 64, out + err)
+        again = ["--fresh-seed", o["fresh_seed"]]
+        code, out3, err, o3 = heart("refuse", "--fresh", "fail", *again)
+        check("new questions: --fresh fail makes a wrong one a failure, and the seed gives the same ones again",
+              code == 1 and o3["passed"] == "false" and [o3[k] for k in ("reproduced", "fresh_right", "fresh_of", "fresh_seed")] == [o[k] for k in ("reproduced", "fresh_right", "fresh_of", "fresh_seed")]
+              and re.findall(r"(?m)^- `fresh.+$", out3) == re.findall(r"(?m)^- `fresh.+$", out) != [] and "asked to fail on it" in out3, out3 + err)
+        code, out, err, o = heart("stop")
+        check("new questions: a program that stops on them is said not to have read them, and the run does not fail on it",
+              code == 0 and "not read: no readable output (exit 3)" in out and o["passed"] == "true" and o["fresh_right"] == "0", out + err)
+        code, out, err, o = heart("stop", "--fresh", "fail")
+        check("new questions: and with --fresh fail it does", code == 1 and o["passed"] == "false", out + err)
+        code, out, err, o = heart("words")
+        new = out[out.index("### New questions"):]
+        check("new questions: what the program said stays on its line, in its ticks",
+              "## PASS" in new and not re.search(r"(?m)^## PASS", new) and all(x.count("`") % 2 == 0 for x in new.splitlines()), new)
+        code, out, err, o = heart("refuse", "--fresh", "none")
+        check("new questions: none when none are asked for", code == 0 and "New questions" not in out and (o["fresh_right"], o["fresh_of"], o["fresh_seed"]) == ("", "", ""), out + err)
+        for bad in (["--fresh-seed", "xyz"], ["--fresh-seed", "A" * 64], ["--fresh", "none", "--fresh-seed", "a" * 64]):
+            code, out, err = ci(right + bad)
+            check("new questions: a seed that is none is refused, exit 2: %s" % " ".join(bad)[:30], code == 2 and "64 lowercase hex digits" in err, out + err)
+        code, out, err = ci(["--corpus", "a2a-task-evidence-canon-v0/reference", "--impl-dir", ROOT, "--command", "python3 none.py {in} {out}"])
+        check("new questions: a corpus whose cases cannot be made has none", "New questions" not in out, out + err)
+        code, out, err = ci(["--row", "hs-rvr-reader", "--impl-dir", ROOT])
+        check("new questions: a row of the board is asked them as well", "New questions" in out and "--row hs-rvr-reader --fresh-seed" in out
+              and re.search(r"\*\*(\d+) of \1 answers right\*\*", out) is not None, out + err)
+    wf = open(os.path.join(ROOT, ".github", "workflows", "tsunagi-conformance.yml"), encoding="utf-8").read()
+    check("new questions: the reusable workflow asks them, does not fail on them by default, and gives back how they went",
+          re.search(r"      fresh:\n        description: .+\n        type: string\n        default: \"report\"\n", wf) is not None and 'FRESH: ${{ inputs.fresh }}' in wf
+          and '--fresh "$FRESH"' in wf and all("value: ${{ jobs.conformance.outputs.%s }}" % k in wf and "      %s: ${{ steps.run.outputs.%s }}" % (k, k) in wf
+                                               for k in ("fresh_right", "fresh_of", "fresh_seed")))
+
+
 # A card verifier that answers from the cards' own accept_under and reject_under (what this repository's copy states), so
 # a right answer is known without an SDK. ADMIT_ALL admits every card. EXIT is its exit code.
 CARD_READER = """import json, os, sys
@@ -247,7 +321,7 @@ def whole_rows():
         check("whole rows: the board's own run of those rows, without pins, pairs or the differential",
               [r["implementation"] for r in b["runs"]] == ["some-body-reader", "some-body-reader", "some-body-second"]
               and not any(r["pinned"] for r in b["runs"]) and all(r["scored_by"] == "board" for r in b["runs"])
-              and not b["pairs"] and not b["differential"], json.dumps(b["runs"])[:400])
+              and not b["pairs"] and b["differential"]["status"] == "not_run" and set(b["differential"]) == {"status", "reason", "fresh"}, json.dumps(b["runs"])[:400])
         code, out, err = ci(base + ["--row", "other-thing"])
         check("--row runs every cell of the row it names: one wrong cell is not a pass and is told apart",
               code == 1 and "**not a pass**: 1 of 2 cells, 48 of 76 cases" in out and out.count("Cases not reproduced") == 1
@@ -355,6 +429,7 @@ def main():
                                  "a2a-card-sign-v01/s4-dual-name", "vate-nenrin-s3-crosswalk-v0")), out)
     card_and_crosswalk()
     whole_rows()
+    new_questions()
 
     with tempfile.TemporaryDirectory() as t:
         summary, outputs = os.path.join(t, "summary.md"), os.path.join(t, "outputs.txt")
