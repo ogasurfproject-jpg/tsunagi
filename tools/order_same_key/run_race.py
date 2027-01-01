@@ -319,7 +319,8 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.rounds < 1 or a.width < 2:
         ap.error("--rounds is 1 or more and --width 2 or more")
-    store = shlex.split(a.store)
+    store = shlex.split(a.store) if os.name != "nt" else [   # Windows: a path's \ is not an escape there
+        x[1:-1] if len(x) > 1 and x[0] == x[-1] == '"' else x for x in shlex.split(a.store, posix=False)]
     codes = [c for c in a.reuse_codes.split(",") if c]
     busy_codes = [c for c in a.busy_codes.split(",") if c]
     AMOUNTS[0] = a.amounts
@@ -350,7 +351,7 @@ def main(argv=None):
                                               len(rounds), a.width, time.time() - t0, how))
     print("groups not read by the store: %d" % skipped)
     if a.json:
-        with open(a.json, "w", encoding="utf-8") as f:
+        with open(a.json, "w", encoding="utf-8", newline="\n") as f:
             json.dump({"store": a.store, "reuse_codes": codes, "busy_codes": busy_codes, "unreadable_codes": UNREADABLE,
                        "amounts": a.amounts, "width": a.width, "rounds": rounds}, f, indent=1, ensure_ascii=False)
     return 1 if broke else 3 if skipped else 0

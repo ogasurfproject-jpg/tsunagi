@@ -38,7 +38,7 @@ def main():
             out[c["name"]] = {"rejected": True, "why": str(e)[:200]}
         except Exception as e:  # a crash is recorded as this case's answer, never hidden
             out[c["name"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}
-    with open(outp, "w", encoding="utf-8") as f:
+    with open(outp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=True, sort_keys=True)
     print("wrote %d answers (rvr_reader)" % len(out))
     return 0

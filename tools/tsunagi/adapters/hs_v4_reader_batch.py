@@ -40,7 +40,7 @@ def main():
             out[key] = {"reportHex": a["reportHex"], "resultHex": a["resultHex"], "trace": a["trace"]}
         except Exception as e:  # a crash is recorded as this row's answer, never hidden
             out[key] = {"error": "%s: %s" % (type(e).__name__, str(e)[:160])}
-    with open(outp, "w", encoding="utf-8") as f:
+    with open(outp, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, ensure_ascii=True, sort_keys=True)
     print("wrote %d answers (hs_v4_reader)" % len(out))
     return 0

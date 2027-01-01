@@ -33,7 +33,7 @@ RESULT_SHA256_20261227 = "be1e4229972b9db04a399cdf038a7a8176f4835f26ee14cfb424e6
 
 
 def node(*a):
-    r = subprocess.run(["node", os.path.join(HERE, "mine.cjs"), *a], check=True, capture_output=True, text=True)
+    r = subprocess.run(["node", os.path.join(HERE, "mine.cjs"), *a], check=True, capture_output=True, text=True, encoding="utf-8")
     return json.loads(r.stdout)
 
 
@@ -75,7 +75,7 @@ def cross(ns, work):
     """The result, from the names their file defines (verify, digest, cases, base). work: a directory for scratch files."""
     def tmp(name, obj):
         p = os.path.join(work, "_" + name)
-        with open(p, "w", encoding="utf-8") as f:
+        with open(p, "w", encoding="utf-8", newline="\n") as f:
             f.write(obj if isinstance(obj, str) else json.dumps(obj))
         return p
 
@@ -196,7 +196,7 @@ def main(argv=None):
     if have != THEIRS_SHA256:     # checked before anything of theirs runs
         print("not the posted block: sha256 %s, want %s. Nothing was run." % (have, THEIRS_SHA256))
         return 3
-    out = subprocess.run([sys.executable, "-I", args.theirs], check=True, capture_output=True, text=True).stdout.split()
+    out = subprocess.run([sys.executable, "-I", args.theirs], check=True, capture_output=True, text=True, encoding="utf-8").stdout.split()
     if not report_ok(out):
         print("their file did not print the report hash it posted (%s)" % (out[-1] if out else "nothing"))
         return 4
@@ -218,7 +218,7 @@ def report(ns, have, their_report, out_path):
     R["their_report_sha256"] = their_report
     raw = canonical(R)
     if out_path:
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             f.write(raw + "\n")
     print(json.dumps({k: v for k, v in R.items() if not k.endswith(("_through_ours", "_through_theirs"))}, indent=1, ensure_ascii=True))
     for x in R["their_cases_through_ours"]:

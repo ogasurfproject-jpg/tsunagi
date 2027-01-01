@@ -119,7 +119,7 @@ def sha256(path):
 
 def head(repo_dir):
     return subprocess.run(["git", "-C", repo_dir, "rev-parse", "HEAD"], capture_output=True, text=True,
-                          check=True).stdout.strip()
+                          check=True, encoding="utf-8").stdout.strip()
 
 
 def pins(sdk, itk_dir, sdk_dir):
@@ -159,7 +159,7 @@ def mutate(sdk, agent_dir, kind):
         text += MUTANT % ("True" if kind == "true" else "False")
     else:
         text = text.replace(entry, entry + s["answer"] % kind)
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return path
 
@@ -281,7 +281,7 @@ def judge(sdk, runs_dir, itk_dir=None):
         lines.append("- %s, beside the others (does not decide the result): **%s** (%s)" % (name, st, reason))
     if itk_dir:
         changed = subprocess.run(["git", "-C", itk_dir, "status", "--porcelain", "--untracked-files=no"],
-                                 capture_output=True, text=True).stdout.splitlines()
+                                 capture_output=True, text=True, encoding="utf-8").stdout.splitlines()
         result["itk_tracked_files_changed"] = changed
         if changed:
             ok = False
@@ -317,7 +317,7 @@ def main(argv):
         code, lines, result = judge(argv[1], argv[2], itk)
         print("\n".join(lines))
         if out:
-            with open(out, "w", encoding="utf-8") as f:
+            with open(out, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(result, f, indent=2, sort_keys=True)
                 f.write("\n")
         return code
