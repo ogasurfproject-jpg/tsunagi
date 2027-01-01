@@ -241,7 +241,7 @@ def load_approval_corpus(name):
     path, pin = APPROVAL_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     V = json.loads(raw.decode("utf-8"))
     cases = {v["id"]: {"result": v["expect"]["result"], "reason": v["expect"].get("reason")} for v in V["vectors"]}
     batch = [{"name": v["id"], "contract": V["contracts"][v["contract"]], "approval": v.get("approval")} for v in V["vectors"]]
@@ -286,7 +286,7 @@ def load_crosswalk_expected(name):
     path, pin = CROSSWALK_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     E = json.loads(raw.decode("utf-8"))
     rec = E["records"]
     ours = {c: open(os.path.join(ROOT, rec["ours"], c, rec["file"]), "rb").read() for c in E["cases"]}   # before outside code runs
@@ -408,11 +408,11 @@ def load_canonical_corpus(name):
     path, pin = CANONICAL_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     C = json.loads(raw.decode("utf-8"))
     cases = {c["name"]: c["expect"] for c in C["cases"]}
     if len(cases) != len(C["cases"]):
-        raise ValueError("%s names a case twice" % os.path.relpath(path, ROOT))
+        raise ValueError("%s names a case twice" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     return cases, [{"name": c["name"], "input": c["input"]} for c in C["cases"]]
 
 
@@ -648,7 +648,7 @@ def restore_if_changed(snap):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as fh:
                 fh.write(data)
-            changed.append(os.path.relpath(path, ROOT))
+            changed.append(os.path.relpath(path, ROOT).replace(os.sep, "/"))
     return changed
 
 
@@ -1361,14 +1361,127 @@ def _end_group(pgid):
         pass
 
 
+def _windows_job(p):
+    """Windows: a job object that holds p and every process p starts from now on, or None when one cannot be made
+    (the tree is then ended with taskkill /T /F). Windows has no process group to kill: os.killpg does not exist."""
+    try:
+        import ctypes
+        from ctypes import wintypes
+        k32 = ctypes.WinDLL("kernel32", use_last_error=True)
+        k32.CreateJobObjectW.restype = wintypes.HANDLE
+        k32.CreateJobObjectW.argtypes = [ctypes.c_void_p, wintypes.LPCWSTR]
+        k32.AssignProcessToJobObject.restype = wintypes.BOOL
+        k32.AssignProcessToJobObject.argtypes = [wintypes.HANDLE, wintypes.HANDLE]
+        k32.CloseHandle.argtypes = [wintypes.HANDLE]
+        job = k32.CreateJobObjectW(None, None)
+        if not job:
+            return None
+        if not k32.AssignProcessToJobObject(job, int(p._handle)):
+            k32.CloseHandle(job)
+            return None
+        return k32, job
+    except (OSError, AttributeError, ValueError, TypeError):
+        return None
+
+
+def _end_tree_windows(p, job):
+    """Windows: end p and what it started. (ended, what was seen). ended is True only when the job object counts no
+    process left in it, or, without a job, when taskkill /T /F exits 0 and p then has an exit code. A command that had
+    already ended is not found by taskkill (exit 128): that is not called ended, since what it left is not known."""
+    said = "no job object"
+    if job is not None:
+        try:
+            import ctypes
+            from ctypes import wintypes
+
+            class Basic(ctypes.Structure):   # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+                _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
+                            ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
+                            ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
+                            ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
+            k32, h = job
+            k32.TerminateJobObject.restype = wintypes.BOOL
+            k32.TerminateJobObject.argtypes = [wintypes.HANDLE, wintypes.UINT]
+            k32.QueryInformationJobObject.restype = wintypes.BOOL
+            k32.QueryInformationJobObject.argtypes = [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
+                                                      ctypes.c_void_p]
+            k32.TerminateJobObject(h, 1)
+            info, left = Basic(), None
+            for _ in range(100):
+                if not k32.QueryInformationJobObject(h, 1, ctypes.byref(info), ctypes.sizeof(info), None):
+                    left = None
+                    break
+                left = info.ActiveProcesses
+                if left == 0:
+                    break
+                time.sleep(0.1)
+            k32.CloseHandle(h)
+            if left == 0:
+                try:
+                    p.wait(timeout=15)
+                    return True, "job object: no process left"
+                except subprocess.TimeoutExpired:
+                    return False, "job object empty, but the command has no exit code"
+            said = ("job object: %d processes still running after TerminateJobObject" % left if left is not None
+                    else "job object: QueryInformationJobObject failed")
+        except (OSError, AttributeError, ValueError, TypeError) as x:
+            said = "job object: %s" % x
+    try:
+        r = subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                           timeout=60)
+        said, code = "%s; taskkill exit %d: %s" % (said, r.returncode, plain(r.stdout.decode("utf-8", "replace"), 200)), r.returncode
+    except (OSError, subprocess.TimeoutExpired) as x:
+        said, code = "%s; taskkill: %s" % (said, x), None
+    try:
+        p.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        return False, said
+    return code == 0, said
+
+
+def _sh_windows(cmd, cwd, e, timeout, t0):
+    """sh() on Windows. "python3" at the head of a command is this Python (Windows has python.exe, no python3), in UTF-8
+    mode; what it prints is read as UTF-8, as on Linux; git keeps the committed bytes (core.autocrlf=false); the tree
+    is ended through a job object (taskkill /T /F without one), and a timeout whose tree was not seen to end says so in
+    the error it returns."""
+    argv = list(cmd)
+    if argv and argv[0] in ("python3", sys.executable):
+        # -X utf8: a Python command prints and reads UTF-8 as on Linux (Windows would use cp1252), also under -I
+        argv[:1] = [sys.executable, "-X", "utf8"]
+    e.setdefault("PYTHONUTF8", "1")   # the same for Pythons it starts without -I
+    if "GIT_CONFIG_COUNT" not in e:   # Git for Windows has core.autocrlf=true: what is cloned must be the committed bytes
+        e = dict(e, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
+    try:
+        p = subprocess.Popen(argv, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+                             encoding="utf-8", errors="replace",
+                             creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0x200))
+    except FileNotFoundError as x:
+        return 127, "", str(x), 0.0
+    job = _windows_job(p)
+    try:
+        out, err = p.communicate(timeout=timeout)
+    except subprocess.TimeoutExpired:
+        ended, said = _end_tree_windows(p, job)
+        try:
+            out, _ = p.communicate(timeout=30)
+        except subprocess.TimeoutExpired:
+            out = ""
+        why = "timeout after %ss" % timeout if ended else "timeout after %ss; not seen to end: %s" % (timeout, said)
+        return 124, out or "", why, round(time.time() - t0, 1)
+    _end_tree_windows(p, job)   # what the command left running; the command itself has ended
+    return p.returncode, out, err, round(time.time() - t0, 1)
+
+
 def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     """Run one command in a process group of its own, and end that group when the command returns or times out."""
     e = dict(os.environ)
     e.update(env or {})
     t0 = time.time()
+    if os.name == "nt":
+        return _sh_windows(cmd, cwd, e, timeout, t0)
     try:
         p = subprocess.Popen(cmd, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                             errors="replace", start_new_session=True)   # bytes that are not UTF-8 never stop the board
+                             errors="replace", start_new_session=True, encoding="utf-8")   # bytes that are not UTF-8 never stop the board
     except FileNotFoundError as x:
         return 127, "", str(x), 0.0
     try:
@@ -1583,7 +1696,7 @@ def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors):
     """Write a batch, run a batch-capable implementation on it: [exit, output file as base64 or None, seconds, tail]."""
     with tempfile.TemporaryDirectory(prefix="tsunagi-io-") as t:
         io = {"@in": os.path.join(t, "in.json"), "@out": os.path.join(t, "out.json")}
-        with open(io["@in"], "w", encoding="utf-8") as f:
+        with open(io["@in"], "w", encoding="utf-8", newline="\n") as f:
             if isinstance(cases_batch, str):   # a refereed corpus: the fixtures' exact bytes (REFEREE.batch_text)
                 f.write(cases_batch)
             else:
@@ -1769,7 +1882,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     if code != 0:
                         row.update({"status": "not_run", "reason": setup_failed_reason(code, err, out)})
                         if SETUP_LOG:
-                            with open(SETUP_LOG, "a", encoding="utf-8") as f:
+                            with open(SETUP_LOG, "a", encoding="utf-8", newline="\n") as f:
                                 f.write(setup_log_text(impl["id"], code, err, out))
                         tampered = after_outside(impl["id"], skey, snap)
                         if tampered:
@@ -2449,15 +2562,15 @@ def main():
     board["board_sha256"] = hashlib.sha256(canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     os.makedirs(a.out, exist_ok=True)
     hist = update_history(prev, board)
-    with open(os.path.join(a.out, "board.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "board.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
-    with open(os.path.join(a.out, "history.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "history.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(hist, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     os.makedirs(os.path.join(a.out, "badges"), exist_ok=True)
     for iid, b in badges(board).items():
-        with open(os.path.join(a.out, "badges", iid + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(a.out, "badges", iid + ".json"), "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(b, sort_keys=True) + "\n")
-    with open(os.path.join(a.out, "BOARD.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "BOARD.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(to_md(board, hist))
     s = board["summary"]
     print("TSUNAGI: %d/%d runs reproduced every expectation (%d refereed by the board, %d outside this project, authors: %s); %d not run; board %s"

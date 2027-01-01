@@ -433,12 +433,12 @@ def keep(in_dir, out_dir, spec, commit, expect=None, now=None):
     os.makedirs(os.path.join(out_dir, "badges"), exist_ok=True)
     with open(kept_path, "wb") as f:
         f.write(raw)
-    with open(hist_path, "w", encoding="utf-8") as f:
+    with open(hist_path, "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(hist, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     for iid, b in RB.badges(board).items():
-        with open(os.path.join(out_dir, "badges", iid + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(out_dir, "badges", iid + ".json"), "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(b, sort_keys=True) + "\n")
-    with open(os.path.join(out_dir, "BOARD.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(out_dir, "BOARD.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(md)
     return 0, ["kept board %s, measured %s, %d runs" % (board["board_sha256"][:16], board["measured_at"], len(board["runs"]))]
 
@@ -456,7 +456,7 @@ def main(argv=None):
         print("refused: the scoring job reported no board (expected 64 hex, got %r)" % a.expect_board_sha[:80])
         return 1
     spec = json.load(open(a.implementations, encoding="utf-8"))
-    commit = a.commit or subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True).stdout.strip()
+    commit = a.commit or subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True, text=True, encoding="utf-8").stdout.strip()
     code, lines = keep(a.in_dir, a.out, spec, commit, a.expect_board_sha)
     for line in lines:
         print(line)

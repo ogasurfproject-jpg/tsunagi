@@ -146,9 +146,9 @@ t("badges: green when every run passes, red on a failure, grey when nothing ran"
 
 with tempfile.TemporaryDirectory() as tmp:
     gen = os.path.join(tmp, "gen.py")
-    open(gen, "w").write("import json,sys\njson.dump([{'name':'b1','bundle':{}},{'name':'b2','bundle':{}}],open(sys.argv[1],'w'))\n")
+    open(gen, "w", encoding="utf-8", newline="\n").write("import json,sys\njson.dump([{'name':'b1','bundle':{}},{'name':'b2','bundle':{}}],open(sys.argv[1],'w'))\n")
     impl = os.path.join(tmp, "impl.py")
-    open(impl, "w").write("import json,sys\nv=sys.argv[1]\no={c['name']:{'verdict':'accepted' if (c['name']=='b1' or v=='a') else 'refused','refusals':[],'findings':[]} for c in json.load(open(sys.argv[2]))}\njson.dump(o,open(sys.argv[3],'w'))\n")
+    open(impl, "w", encoding="utf-8", newline="\n").write("import json,sys\nv=sys.argv[1]\no={c['name']:{'verdict':'accepted' if (c['name']=='b1' or v=='a') else 'refused','refusals':[],'findings':[]} for c in json.load(open(sys.argv[2]))}\njson.dump(o,open(sys.argv[3],'w'))\n")
     spec = {"differential": {"generator": {"cwd": tmp, "cmd": [sys.executable, gen, "@gen"]},
                              "implementations": [{"id": "A", "cwd": tmp, "cmd": [sys.executable, impl, "a", "@in", "@out"]},
                                                  {"id": "B", "cwd": tmp, "cmd": [sys.executable, impl, "b", "@in", "@out"]}]}}
@@ -159,11 +159,11 @@ with tempfile.TemporaryDirectory() as tmp:
 
 with tempfile.TemporaryDirectory() as tmp:
     gen = os.path.join(tmp, "gen.py")
-    open(gen, "w").write("import json,sys\njson.dump([{'name':'a|b','bundle':{}}],open(sys.argv[1],'w'))\n")
+    open(gen, "w", encoding="utf-8", newline="\n").write("import json,sys\njson.dump([{'name':'a|b','bundle':{}}],open(sys.argv[1],'w'))\n")
     weird = os.path.join(tmp, "weird.py")
-    open(weird, "w").write("import json,sys\njson.dump({'a|b':'accepted'},open(sys.argv[2],'w'))\n")
+    open(weird, "w", encoding="utf-8", newline="\n").write("import json,sys\njson.dump({'a|b':'accepted'},open(sys.argv[2],'w'))\n")
     ok_impl = os.path.join(tmp, "ok.py")
-    open(ok_impl, "w").write("import json,sys\njson.dump({'a|b':{'verdict':'accepted','refusals':[],'findings':[]}},open(sys.argv[2],'w'))\n")
+    open(ok_impl, "w", encoding="utf-8", newline="\n").write("import json,sys\njson.dump({'a|b':{'verdict':'accepted','refusals':[],'findings':[]}},open(sys.argv[2],'w'))\n")
     spec = {"differential": {"generator": {"cwd": tmp, "cmd": [sys.executable, gen, "@gen"]},
                              "implementations": [{"id": "W", "cwd": tmp, "cmd": [sys.executable, weird, "@in", "@out"]},
                                                  {"id": "K", "cwd": tmp, "cmd": [sys.executable, ok_impl, "@in", "@out"]}]}}
@@ -214,7 +214,7 @@ target = os.path.join(rb.HERE, "README.md")
 keep = open(target, "rb").read()
 open(target, "ab").write(b"tampered")
 changed = rb.restore_if_changed(snap)
-t("integrity: a guarded file changed by a run is detected and restored", changed == [os.path.relpath(target, rb.ROOT)] and open(target, "rb").read() == keep)
+t("integrity: a guarded file changed by a run is detected and restored", changed == [os.path.relpath(target, rb.ROOT).replace(os.sep, "/")] and open(target, "rb").read() == keep)
 t("integrity: nothing changed reports nothing", rb.restore_if_changed(snap) == [])
 code, out, err, _ = rb.sh([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ok \\xff\\xfe'); sys.stderr.buffer.write(b'\\x80')"])
 t("sh: output that is not UTF-8 is read with replacement characters, never a crash of the board",
@@ -261,14 +261,14 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-read-") as td:
     t("read_small: a regular file is read, a symlink is never followed, a large file is a marker, a missing one is None",
       rb.read_small(ok_f) == b'{"a": 1}' and rb.read_small(os.path.join(td, "zero.json")) == b"<not a regular file>"
       and rb.read_small(big_f, cap=10) == b"<larger than the board reads>" and rb.read_small(os.path.join(td, "none.json")) is None)
-    impl = os.path.join(td, "say.py"); open(impl, "w").write("print('5/5 verdict signatures reproduced')\n")
+    impl = os.path.join(td, "say.py"); open(impl, "w", encoding="utf-8", newline="\n").write("print('5/5 verdict signatures reproduced')\n")
     spec_x = {"implementations": [{"id": "x", "ours": False, "author": "a", "repo": None, "language": "Python",
                                    "runs": [{"corpus": "nenrin-interop-v0", "cwd": td, "cmd": [sys.executable, impl],
                                              "parse": "no-such-parse", "total": 5}]}], "pairs": []}
     rows_x, _, _, _ = rb.run_board(spec_x, os.path.join(td, "ext"))
     t("a row the board cannot read stops as not run with the error's name, never the board",
       rows_x[0]["status"] == "not_run" and "ValueError" in rows_x[0]["reason"] and "passed" not in rows_x[0])
-    suite = os.path.join(td, "suite.py"); open(suite, "w", encoding="utf-8").write("import sys\nsys.stdout.write(%r)\n" % NOMOS)
+    suite = os.path.join(td, "suite.py"); open(suite, "w", encoding="utf-8", newline="\n").write("import sys\nsys.stdout.write(%r)\n" % NOMOS)
     spec_n = {"implementations": [{"id": "n", "ours": False, "author": "a", "repo": None, "language": "Python",
                                    "runs": [{"corpus": "c", "cwd": td, "cmd": [sys.executable, suite],
                                              "parse": "expectation_lines", "total": 12}]}], "pairs": []}
@@ -284,13 +284,13 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-read-") as td:
 import tempfile, subprocess
 with tempfile.TemporaryDirectory(prefix="tsunagi-pin-test-") as td:
     src = os.path.join(td, "src")
-    g = lambda *a: subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True).stdout.strip()
+    g = lambda *a: subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()
     os.makedirs(src)
     subprocess.run(["git", "init", "-q", src], check=True)
     g("config", "user.email", "t@t"); g("config", "user.name", "t"); g("config", "uploadpack.allowAnySHA1InWant", "true")
-    open(os.path.join(src, "f"), "w").write("one"); g("add", "f"); g("commit", "-q", "-m", "one"); first = g("rev-parse", "HEAD")
-    open(os.path.join(src, "f"), "w").write("two"); g("commit", "-q", "-am", "two"); second = g("rev-parse", "HEAD")
-    url = "file://" + src
+    open(os.path.join(src, "f"), "w", encoding="utf-8", newline="\n").write("one"); g("add", "f"); g("commit", "-q", "-m", "one"); first = g("rev-parse", "HEAD")
+    open(os.path.join(src, "f"), "w", encoding="utf-8", newline="\n").write("two"); g("commit", "-q", "-am", "two"); second = g("rev-parse", "HEAD")
+    url = ("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src)
     ok, err = rb.clone(url, os.path.join(td, "a"))
     t("pin: without a pin the default branch head is cloned", ok and rb.head(os.path.join(td, "a")) == second)
     ok, err = rb.clone(url, os.path.join(td, "b"), first)
@@ -419,7 +419,7 @@ t("canon-key-order-v0: 18 cases, pinned in expected/ and guarded like the corpor
   and _cko["hs-canon-key-order-js"]["runs"][0]["cmd"] == ["node", "writer.mjs", "--batch", "@in", "@out"])
 _cko_cases, _cko_batch = rb.load_canonical_corpus("canon-key-order-v0")
 with tempfile.TemporaryDirectory() as _ckd:
-    json.dump(_cko_batch, open(os.path.join(_ckd, "in.json"), "w", encoding="utf-8"))
+    json.dump(_cko_batch, open(os.path.join(_ckd, "in.json"), "w", encoding="utf-8", newline="\n"))
     for _ckl, _ckc in (("python", [sys.executable, "-I", "writer.py"]), ("js", ["node", "writer.mjs"])):
         _cko_out = os.path.join(_ckd, _ckl + ".json")
         _ckrc = __import__("subprocess").run(_ckc + ["--batch", os.path.join(_ckd, "in.json"), _cko_out],
@@ -542,9 +542,9 @@ t("TRACE anchor: this project's reader, run through its adapter as the board run
 with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, which answers from this project's reader
     mdir = os.path.join(stand, "conformance", "src", "trace_tests", "modules")
     os.makedirs(mdir)
-    open(os.path.join(stand, "conformance", "src", "trace_tests", "__init__.py"), "w").close()
-    open(os.path.join(mdir, "__init__.py"), "w").close()
-    with open(os.path.join(mdir, "tr_anc.py"), "w") as f:
+    open(os.path.join(stand, "conformance", "src", "trace_tests", "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    open(os.path.join(mdir, "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    with open(os.path.join(mdir, "tr_anc.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import importlib.util, types\n"
                 "s = importlib.util.spec_from_file_location('r', %r)\n" % os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_anchor.py")
                 + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
@@ -566,8 +566,8 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' sh
 with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-verify's command line, deciding with this project's reader
     pkg = os.path.join(stand, "src", "trace_verify")
     os.makedirs(pkg)
-    open(os.path.join(pkg, "__init__.py"), "w").close()
-    with open(os.path.join(pkg, "__main__.py"), "w") as f:
+    open(os.path.join(pkg, "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    with open(os.path.join(pkg, "__main__.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import argparse, importlib.util, json, sys\n"
                 "s = importlib.util.spec_from_file_location('r', %r)\n" % os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_anchor.py")
                 + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
@@ -582,7 +582,7 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-verify's 
     r = rb.TRACE.score("trace-anchor-inclusion-v1", tcases, result, 27)
     t("TRACE anchor: the adapter for trace-verify reads its exit code (0 pass, 1 and 2 fail), on a stand-in with its command line",
       code == 0 and r["reproduced"] == 27)
-    with open(os.path.join(pkg, "__main__.py"), "w") as f:
+    with open(os.path.join(pkg, "__main__.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nsys.exit(3)\n")
     code, result, secs, tail = rb.run_batch(tbatch, ["python3", "-I", "-B", "@board/adapters/trace_verify_cli_batch.py", "@impl",
                                                      "@in", "@out"], stand, {}, stand, {})
@@ -662,7 +662,7 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in in the registry adap
     pinned = os.path.join(rb.HERE, "expected", REG, "verifier-v1.json")
 
     def stand_in(body):
-        with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w") as f:
+        with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w", encoding="utf-8", newline="\n") as f:
             f.write("import json, os, sys\nr = json.load(sys.stdin)\n" + body)
 
     def run_reg(op):
@@ -729,11 +729,11 @@ _reader = os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_signature.py"
 with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, deciding with this project's reader
     src = os.path.join(stand, "conformance", "src", "trace_tests")
     os.makedirs(os.path.join(src, "modules"))
-    open(os.path.join(src, "__init__.py"), "w").close()
-    open(os.path.join(src, "modules", "__init__.py"), "w").close()
-    with open(os.path.join(src, "loader.py"), "w") as f:
+    open(os.path.join(src, "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    open(os.path.join(src, "modules", "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    with open(os.path.join(src, "loader.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("def extract_trace(record, fmt):\n    assert fmt == 'trace'\n    return record\n")
-    with open(os.path.join(src, "modules", "tr_sig.py"), "w") as f:
+    with open(os.path.join(src, "modules", "tr_sig.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import importlib.util, types\n"
                 "s = importlib.util.spec_from_file_location('r', %r)\n" % _reader
                 + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
@@ -747,7 +747,7 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' sh
     t("TRACE canonicalization: the adapter for TRACE's check gives each record to tr_sig.check as TRACE's runner does and "
       "reads its TR-SIG-005 finding, on a stand-in with its shape",
       code == 0 and rb.TRACE.score(CAN, ncases, result, 4)["reproduced"] == 4)
-    with open(os.path.join(src, "modules", "tr_sig.py"), "w") as f:
+    with open(os.path.join(src, "modules", "tr_sig.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import types\ndef check(trace, record, fmt, level=0):\n"
                 "    return [types.SimpleNamespace(code='TR-SIG-004', status=types.SimpleNamespace(value='pass'))]\n")
     code, result, secs, tail = rb.run_batch(nbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_sig_batch.py", "@impl",
@@ -762,10 +762,10 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' sh
 with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-verify's verify_claim_signature, from this project's reader
     pkg = os.path.join(stand, "src", "trace_verify")
     os.makedirs(pkg)
-    open(os.path.join(pkg, "__init__.py"), "w").close()
+    open(os.path.join(pkg, "__init__.py"), "w", encoding="utf-8", newline="\n").close()
 
     def stand_sig(body):
-        with open(os.path.join(pkg, "_signature.py"), "w") as f:
+        with open(os.path.join(pkg, "_signature.py"), "w", encoding="utf-8", newline="\n") as f:
             f.write("import importlib.util\n"
                     "s = importlib.util.spec_from_file_location('r', %r)\n" % _reader
                     + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n" + body)
@@ -822,12 +822,12 @@ t("TRACE policy resolution: with the base bundle's bytes changed, the vectors th
 with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' shape, deciding with this project's reader
     src = os.path.join(stand, "conformance", "src", "trace_tests")
     os.makedirs(os.path.join(src, "modules"))
-    open(os.path.join(src, "__init__.py"), "w").close()
-    open(os.path.join(src, "modules", "__init__.py"), "w").close()
-    with open(os.path.join(src, "loader.py"), "w") as f:
+    open(os.path.join(src, "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    open(os.path.join(src, "modules", "__init__.py"), "w", encoding="utf-8", newline="\n").close()
+    with open(os.path.join(src, "loader.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("def extract_trace(record, fmt):\n    assert fmt == 'trace'\n    return record\n")
     _pr = os.path.join(rb.ROOT, "tools", "trace_anchor", "hs_trace_policy.py")
-    with open(os.path.join(src, "modules", "tr_pol.py"), "w") as f:
+    with open(os.path.join(src, "modules", "tr_pol.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import importlib.util, types\n"
                 "s = importlib.util.spec_from_file_location('r', %r)\n" % _pr
                 + "m = importlib.util.module_from_spec(s); s.loader.exec_module(m)\n"
@@ -845,7 +845,7 @@ with tempfile.TemporaryDirectory() as stand:   # a stand-in with trace-tests' sh
     t("TRACE policy resolution: the adapter for TRACE's check resolves through the manifest and the bytes on disk, hands the "
       "expected policy hash, and reads the TR-POL-003 finding, on a stand-in with its shape",
       code == 0 and rb.TRACE.score(POLC, pcases, result, 13)["reproduced"] == 13)
-    with open(os.path.join(src, "modules", "tr_pol.py"), "w") as f:
+    with open(os.path.join(src, "modules", "tr_pol.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import types\ndef check(trace, *, policy_resolver=None, expected_policy_hash=None):\n"
                 "    return [types.SimpleNamespace(code='TR-POL-001', status=types.SimpleNamespace(value='pass'))]\n")
     code, result, secs, tail = rb.run_batch(pbatch, ["python3", "-I", "-B", "@board/adapters/trace_tests_policy_batch.py", "@impl",
@@ -884,7 +884,7 @@ for _op, _n in (("mmr_inclusion", 14), ("mmr_consistency", 12)):
 with tempfile.TemporaryDirectory() as stand:   # the registry adapter's protocol, on a stand-in answering from the pinned cases
     os.makedirs(os.path.join(stand, "tools"))
     pinned = os.path.join(rb.HERE, "expected", NCLLC, "cases.json")
-    with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w") as f:
+    with open(os.path.join(stand, "tools", "conformance_adapter.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, sys\nr = json.load(sys.stdin)\nassert list(r) == ['id', 'operation', 'input']\n"
                 "w = {c['id']: c['expected'] for c in json.load(open(%r))['cases']}\n" % pinned
                 + "print(json.dumps({'id': r['id'], 'accepted': w[r['id']]}))\n")
@@ -1036,7 +1036,7 @@ process.exitCode = main();
 
 def _aer_run(row_id, name, text):
     with tempfile.TemporaryDirectory(prefix="tsunagi-aer1-") as d:
-        with open(os.path.join(d, name), "w", encoding="utf-8") as fh:
+        with open(os.path.join(d, name), "w", encoding="utf-8", newline="\n") as fh:
             fh.write(text)
         cmd = AER[row_id]["runs"][0]["cmd"]
         code, result, secs, tail = rb.run_batch(TEC["codepoint-ascii-integer"][1], cmd, d, {}, d, {})
@@ -1401,10 +1401,10 @@ if _node:
                                      json.loads(c0["S0-001"]["raw"])["served_card"]["description"]))
     with tempfile.TemporaryDirectory(prefix="tsunagi-js-sdk-") as td:
         os.makedirs(os.path.join(td, "dist"))
-        open(os.path.join(td, "package.json"), "w").write('{"type": "module"}\n')
-        open(os.path.join(td, "dist", "index.js"), "w").write(_fake)
+        open(os.path.join(td, "package.json"), "w", encoding="utf-8", newline="\n").write('{"type": "module"}\n')
+        open(os.path.join(td, "dist", "index.js"), "w", encoding="utf-8", newline="\n").write(_fake)
         p = subprocess.run([_node, os.path.join(rb.HERE, "adapters", "a2a_js_card.mjs"), td, os.path.join(rb.A2A_CARD_DIR, "s0-control"),
-                            os.path.join(rb.A2A_CARD_DIR, rb.A2A_CARD_KEY)], capture_output=True, text=True, timeout=120)
+                            os.path.join(rb.A2A_CARD_DIR, rb.A2A_CARD_KEY)], capture_output=True, text=True, timeout=120, encoding="utf-8")
     try:
         rep = json.loads(p.stdout)
     except ValueError:

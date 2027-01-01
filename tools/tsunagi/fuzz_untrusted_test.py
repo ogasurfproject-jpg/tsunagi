@@ -166,7 +166,7 @@ with tempfile.TemporaryDirectory() as d:
     p = os.path.join(d, "log.txt")
     for _ in range(ROUNDS):
         lines = [rng.choice([mutate(rng, line), mutate(rng, part), rand_text(rng), line, part]) for _ in range(rng.randint(0, 12))]
-        with open(p, "w", encoding="utf-8", errors="surrogatepass") as f:
+        with open(p, "w", encoding="utf-8", errors="surrogatepass", newline="\n") as f:
             f.write("\n".join(lines))
         try:
             v = tape_gate.read_log(p, iid)

@@ -95,7 +95,7 @@ def main(argv):
     if os.path.lexists(dest):
         say("%s exists already; it must be a new directory" % dest)
         return 2
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     steps = [("init", ["git", "init", "-q", dest]),
              ("fetch", ["git", "-C", dest, "-c", "core.symlinks=false", "fetch", "-q", "--depth", "1", "--no-tags", repo, commit]),
              ("checkout", ["git", "-C", dest, "-c", "core.symlinks=false", "-c", "core.hooksPath=/dev/null",
@@ -106,7 +106,7 @@ def main(argv):
         if code != 0:
             say("exit %d from git %s" % (code, what))
             return code
-    head = subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], env=env, capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], env=env, capture_output=True, text=True, encoding="utf-8").stdout.strip()
     if head != commit:
         say("HEAD of %s is %r, not %s" % (dest, head, commit))
         return 1
@@ -126,7 +126,7 @@ def main(argv):
             if code != 0:
                 say("exit %d from git %s, putting %s back before the second run" % (code, what, dest))
                 return code
-        now = subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], env=env, capture_output=True, text=True).stdout.strip()
+        now = subprocess.run(["git", "-C", dest, "rev-parse", "HEAD"], env=env, capture_output=True, text=True, encoding="utf-8").stdout.strip()
         if now != commit:
             say("HEAD of %s is %r after putting it back, not %s" % (dest, now, commit))
             return 1

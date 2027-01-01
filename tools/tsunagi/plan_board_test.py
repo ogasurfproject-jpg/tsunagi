@@ -46,17 +46,17 @@ t("ls-remote: only a github.com repository URL is asked", pb.ls_remote("--upload
 
 with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
     gen = os.path.join(td, "gen.py")
-    with open(gen, "w") as f:
+    with open(gen, "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, sys\njson.dump([{'name': 'b1', 'bundle': {}}], open(sys.argv[1], 'w'))\n")
     out = pb.generate({"differential": {"generator": {"cwd": td, "cmd": [sys.executable, gen, "@gen"]}}}, rb)
     t("generate: the generator's bundles, as it wrote them", json.loads(out) == [{"name": "b1", "bundle": {}}])
     bad = os.path.join(td, "bad.py")
-    with open(bad, "w") as f:
+    with open(bad, "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nsys.stderr.write('boom|`x`')\nsys.exit(3)\n")
     out = json.loads(pb.generate({"differential": {"generator": {"cwd": td, "cmd": [sys.executable, bad, "@gen"]}}}, rb))
     t("generate: a generator that fails is an error the board shows, plain", out == {"error": "the generator failed (exit 3): boom??x?"})
     notlist = os.path.join(td, "notlist.py")
-    with open(notlist, "w") as f:
+    with open(notlist, "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, sys\njson.dump({'b1': 1}, open(sys.argv[1], 'w'))\n")
     out = json.loads(pb.generate({"differential": {"generator": {"cwd": td, "cmd": [sys.executable, notlist, "@gen"]}}}, rb))
     t("generate: output that is not a list of named cases is an error, not bundles", "not a list of named cases" in out["error"])
@@ -77,41 +77,41 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
     env = dict(os.environ, PLAN_IDS='["a","b"]', PLAN_HEADS='{"a": "' + "c" * 40 + '"}', PLAN_GEN=gtext, PLAN_GEN_SHA256=gsha,
                LEDGER_ROW=rtext, LEDGER_ROW_SHA256=rsha)
     d = os.path.join(td, "unpacked")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", d], env=env, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", d], env=env, capture_output=True, text=True, encoding="utf-8")
     t("unpack: ids, heads, the fresh bundles and the ledger's row come back as files",
-      p.returncode == 0 and json.load(open(os.path.join(d, "ids.json"))) == ["a", "b"]
-      and json.load(open(os.path.join(d, "heads.json"))) == {"a": "c" * 40}
+      p.returncode == 0 and json.load(open(os.path.join(d, "ids.json"), encoding="utf-8")) == ["a", "b"]
+      and json.load(open(os.path.join(d, "heads.json"), encoding="utf-8")) == {"a": "c" * 40}
       and open(os.path.join(d, "gen.json"), "rb").read() == b'[{"name": "b1", "bundle": {}}]'
       and open(os.path.join(d, "ledger-row.json"), "rb").read() == row)
     orow = b'{"schema": "hs-tsunagi-octa-vlc-v1", "status": "ran"}\n'
     otext, osha = pb.pack(orow)
     do = os.path.join(td, "unpacked_octa")
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", do], env=dict(env, OCTA_ROW=otext, OCTA_ROW_SHA256=osha),
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     t("unpack: the OCTA row comes back as octa-row.json beside the ledger's", p.returncode == 0
       and open(os.path.join(do, "octa-row.json"), "rb").read() == orow and open(os.path.join(do, "ledger-row.json"), "rb").read() == row)
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", os.path.join(td, "unpacked_octa2")],
-                       env=dict(env, OCTA_ROW=otext, OCTA_ROW_SHA256="0" * 64), capture_output=True, text=True)
+                       env=dict(env, OCTA_ROW=otext, OCTA_ROW_SHA256="0" * 64), capture_output=True, text=True, encoding="utf-8")
     t("unpack: an OCTA row that does not match its sha256 is not written, and is not an error of its own",
       p.returncode == 0 and not os.path.exists(os.path.join(td, "unpacked_octa2", "octa-row.json")) and "no OCTA row" in p.stdout)
     d2 = os.path.join(td, "unpacked2")
     env2 = dict(env, PLAN_GEN_SHA256="0" * 64, LEDGER_ROW="", LEDGER_ROW_SHA256="")
-    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", d2], env=env2, capture_output=True, text=True)
+    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", d2], env=env2, capture_output=True, text=True, encoding="utf-8")
     t("unpack: bundles that do not match their sha256 end the step red, and are not written",
       p.returncode == 1 and not os.path.exists(os.path.join(d2, "gen.json")))
     t("unpack: no ledger row (the ledger's job failed) is written as none, and is not an error of its own",
       not os.path.exists(os.path.join(d2, "ledger-row.json")) and "no ledger row" in p.stdout)
     env3 = dict(env, PLAN_IDS='["../x"]')
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack", os.path.join(td, "u3")], env=env3,
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     t("unpack: ids that are not implementation ids are refused", p.returncode == 1)
     rowfile = os.path.join(td, "row.json")
     with open(rowfile, "wb") as f:
         f.write(row)
-    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--pack", "row", rowfile], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--pack", "row", rowfile], capture_output=True, text=True, encoding="utf-8")
     t("pack: --pack prints the output lines a later job unpacks", p.stdout == "row=%s\nrow_sha256=%s\n" % (rtext, rsha))
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--pack", "row", os.path.join(td, "none.json")],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     t("pack: a file that is not there packs as empty outputs", p.stdout == "row=\nrow_sha256=\n")
 
     # The board, from the score job to the keep job, in parts: one environment variable holds at most 128 KiB on Linux.
@@ -137,32 +137,32 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
     with open(bigfile, "wb") as f:
         f.write(big)
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--pack", "board_json", bigfile, "--parts", "4"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     outs = dict(line.split("=", 1) for line in p.stdout.splitlines())
     t("pack --parts: prints NAME_1 ... NAME_K and NAME_sha256, one line each",
       p.returncode == 0 and sorted(outs) == ["board_json_1", "board_json_2", "board_json_3", "board_json_4", "board_json_sha256"]
       and [outs["board_json_%d" % i] for i in range(1, 5)] == values and outs["board_json_sha256"] == bsha)
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--pack", "board_json", bigfile, "--parts", "1"],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     t("pack --parts: bytes too large for the parts print every part empty, and say so on stderr",
       p.returncode == 0 and p.stdout == "board_json_1=\nboard_json_sha256=\n" and "not in the outputs" in p.stderr)
     kenv = dict(os.environ, **{"BOARD_JSON_%d" % (i + 1): v for i, v in enumerate(values)}, BOARD_JSON_SHA256=bsha)
     back = os.path.join(td, "back.json")
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack-parts", "board_json", back, "--parts", "4"],
-                       env=kenv, capture_output=True, text=True)
+                       env=kenv, capture_output=True, text=True, encoding="utf-8")
     t("unpack-parts: the keep job rebuilds the board's bytes from the parts in its environment",
       p.returncode == 0 and open(back, "rb").read() == big)
     back2 = os.path.join(td, "back2.json")
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack-parts", "board_json", back2, "--parts", "4"],
-                       env=dict(kenv, BOARD_JSON_SHA256="0" * 64), capture_output=True, text=True)
+                       env=dict(kenv, BOARD_JSON_SHA256="0" * 64), capture_output=True, text=True, encoding="utf-8")
     t("unpack-parts: parts that do not match their sha256 end with 1 and write nothing",
       p.returncode == 1 and not os.path.exists(back2))
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack-parts", "board_json", back2, "--parts", "4"],
-                       env=dict(os.environ, BOARD_JSON_SHA256=""), capture_output=True, text=True)
+                       env=dict(os.environ, BOARD_JSON_SHA256=""), capture_output=True, text=True, encoding="utf-8")
     t("unpack-parts: no parts (the board was too large for them) end with 3, so the keep job reads the artifact",
       p.returncode == 3 and not os.path.exists(back2))
     p = subprocess.run([sys.executable, os.path.join(HERE, "plan_board.py"), "--unpack-parts", "board_json", back2],
-                       env=kenv, capture_output=True, text=True)
+                       env=kenv, capture_output=True, text=True, encoding="utf-8")
     t("unpack-parts: without --parts it is refused", p.returncode == 2 and not os.path.exists(back2))
 
 print()

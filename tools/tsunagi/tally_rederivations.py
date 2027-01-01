@@ -146,4 +146,4 @@ def tally(inp):
 
 
 if __name__ == "__main__":
-    print(json.dumps(tally(json.load(open(sys.argv[1]))), indent=1, sort_keys=True))
+    print(json.dumps(tally(json.load(open(sys.argv[1], encoding="utf-8"))), indent=1, sort_keys=True))

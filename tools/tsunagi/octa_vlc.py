@@ -286,7 +286,7 @@ def check(python, checker, adapter, log, prefix, mutation=None, timeout=LV.CHECK
         argv += ["--mutate", mutation]
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": d, "TMPDIR": d, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
     try:
-        r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=timeout, encoding="utf-8")
     except subprocess.TimeoutExpired:
         return 124, None, "timeout after %ds" % timeout
     except OSError as x:
@@ -304,7 +304,7 @@ def pairs_run(python, tool, door, jpath, wpath, out, timeout=LV.CHECK_TIMEOUT):
     argv = [python, "-I", tool, "--kind", door, "--journal", jpath, "--witness", wpath, "--out", out]
     env = {"PATH": os.environ.get("PATH", "/usr/bin:/bin"), "HOME": d, "TMPDIR": d, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8"}
     try:
-        r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=timeout)
+        r = subprocess.run(argv, cwd=d, env=env, capture_output=True, text=True, timeout=timeout, encoding="utf-8")
     except subprocess.TimeoutExpired:
         return 124, None, "timeout after %ds" % timeout
     except OSError as x:
@@ -1055,7 +1055,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     row = run(day=a.day, out_dir=a.out)
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "octa_vlc.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "octa_vlc.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(row, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
     print(summary(row))
     return 0 if row["ok"] else (1 if row["status"] == "ran" else 3)

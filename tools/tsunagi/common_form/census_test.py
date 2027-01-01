@@ -129,7 +129,7 @@ def main():
                                           "sha256": sha or hashlib.sha256(pages["/lists/one.txt"]).hexdigest(),
                                           "their_counts": {"from": "their table", "row": "2026-12-21", "counts": {"a2a_cards": 4, "a2a_signed": 2}}}
     lists = os.path.join(tempfile.mkdtemp(prefix="census-lists-"), "fixed_lists.json")
-    with open(lists, "w") as f:
+    with open(lists, "w", encoding="utf-8", newline="\n") as f:
         json.dump({"lists": [entry("one", "/lists/one.txt"), entry("changed", "/lists/one.txt", "0" * 64), entry("away", "/lists/away.txt")]}, f)
 
     folder = os.path.join(tempfile.mkdtemp(prefix="census-test-"), "out")
@@ -137,11 +137,11 @@ def main():
     foreseen = {}
 
     def stand_in(version, cards, show=3000):
-        names = json.load(open(os.path.join(os.path.dirname(cards), "foreseen.json")))
+        names = json.load(open(os.path.join(os.path.dirname(cards), "foreseen.json"), encoding="utf-8"))
         foreseen.update(names)
         results = []
         for n in sorted(names):
-            card = json.load(open(os.path.join(cards, n + ".json")))["served_card"]
+            card = json.load(open(os.path.join(cards, n + ".json"), encoding="utf-8"))["served_card"]
             r = {"id": n, "admitted": names[n][version]}
             if card["name"].endswith("wrong-type") and version == "python":
                 r = {"id": n, "error": "ParseDict: Secret name"}
@@ -156,13 +156,13 @@ def main():
         codes = [census.main(["ask", folder, s]) for s in census.SDKS]
         code = census.main(["report", folder, "--out", os.path.join(folder, "counts.json")])
     text = said.getvalue()
-    doc = json.load(open(os.path.join(folder, "counts.json")))
+    doc = json.load(open(os.path.join(folder, "counts.json"), encoding="utf-8"))
     a, b, s = doc["version_1_0"], doc["version_1_0_signed"], doc["signatures_as_served"]
     t("the steps end well", codes == [0, 0, 0, 0] and code == 0)
     t("every address once", doc["listed"] == len(urls))
     t("each address asked once, though it is on the registry and on the list (the registry's /moved leads to plain-unsigned too)",
       all(hits[u[len(base):]] == (2 if u.endswith("plain-unsigned") else 1) for u in fixed) and hits["/lists/one.txt"] == 2)
-    t("the fetch was noted with the addresses of all the parts together", json.load(open(os.path.join(folder, census.FETCHED)))["addresses"] == len(urls) + 2)
+    t("the fetch was noted with the addresses of all the parts together", json.load(open(os.path.join(folder, census.FETCHED), encoding="utf-8"))["addresses"] == len(urls) + 2)
     one = doc["lists"]["one"]
     t("the fixed list is counted on its own", (one["listed"], one["fetched"], one["not_fetched"], one["kinds"].get("1.0")) == (5, 4, {"http 404": 1}, 4))
     t("the fixed list: what it is, and no address", {k: one[k] for k in ("date", "addresses")} == {"date": "2026-12-21", "addresses": 5}
@@ -191,7 +191,7 @@ def main():
     t("nothing that names a card leaves", not any(x in text + json.dumps(doc) for x in ("Secret", "127.0.0.1:%d/cards" % server.server_port, "example.com")))
     t("few cards share these members, so none is named", doc["undefined_members_at_the_top_of_10_cards_or_more"] == {})
     t("the copies carry the test key's signature and nothing else of the card's own", all(
-        json.load(open(os.path.join(folder, "cards", n + ".json")))["served_card"]["signatures"][0]["protected"] == mk.signer()(b"")["protected"] for n in foreseen))
+        json.load(open(os.path.join(folder, "cards", n + ".json"), encoding="utf-8"))["served_card"]["signatures"][0]["protected"] == mk.signer()(b"")["protected"] for n in foreseen))
     t("a report without --previous has no line on the week before", doc["changed_since"] is None)
 
     # the week before: one line on what moved
@@ -207,12 +207,12 @@ def main():
     census.save(prev, old)
     with contextlib.redirect_stdout(said):
         code = census.main(["report", folder, "--out", os.path.join(folder, "counts2.json"), "--previous", prev])
-    line = json.load(open(os.path.join(folder, "counts2.json")))["changed_since"]
+    line = json.load(open(os.path.join(folder, "counts2.json"), encoding="utf-8"))["changed_since"]
     t("the week's line names the counts that moved, the frame and the commit", code == 0 and line == (
         "since 2026-12-21: 2 counts changed: version_1_0.cards 14->16; version_1_0_signed.reasons.empty 3->1; "
         "another frame (SDK commits moved: go dddddddd->cccccccc)"))
     t("the week's line is in the summary", "**" + line + "**" in said.getvalue())
-    line2 = json.load(open(os.path.join(folder, "counts2.json")))["lists"]["one"]["changed_since"]
+    line2 = json.load(open(os.path.join(folder, "counts2.json"), encoding="utf-8"))["lists"]["one"]["changed_since"]
     t("each fixed list has its own line, and the registry's counts are not in it", line2 == (
         "since 2026-12-21: 1 counts changed: version_1_0.cards 3->4; the same frame (SDK commits moved: go dddddddd->cccccccc)"))
     odd = json.loads(json.dumps(old))
@@ -231,7 +231,7 @@ def main():
     census.save(prev, {"what": "not a report"})
     t("the week's line when the week before is not a report", census.since(prev, doc) == "no previous week to compare with")
     t("still nothing that names a card leaves", not any(x in said.getvalue() + line for x in ("Secret", "/cards/", "example.com")))
-    t("the fetch was noted, with no address", json.load(open(os.path.join(folder, census.FETCHED))).keys() == {"at", "addresses"})
+    t("the fetch was noted, with no address", json.load(open(os.path.join(folder, census.FETCHED), encoding="utf-8")).keys() == {"at", "addresses"})
 
     # a week when the registry cannot be read: not counted, and not a failure
     pages["/bad?limit=100&offset=0"] = b"<html>maintenance</html>"
@@ -254,7 +254,7 @@ def main():
         codes = [census.main(["fetch", f3, "--registry", base + "/no-registry", "--lists", lists]), census.main(["make", f3])]
         codes += [census.main(["ask", f3, v]) for v in census.SDKS]
         codes.append(census.main(["report", f3, "--out", os.path.join(f3, "counts.json"), "--previous", os.path.join(folder, "counts.json")]))
-    d3 = json.load(open(os.path.join(f3, "counts.json")))
+    d3 = json.load(open(os.path.join(f3, "counts.json"), encoding="utf-8"))
     t("registry unread, list read: every step ends well, the list is counted and the registry is not", codes == [0] * 7
       and d3["registry_not_counted"] == "http 404" and "listed" not in d3 and d3["lists"]["one"]["fetched"] == 4 and d3["changed_since"] is None)
     t("registry unread, list read: the list is compared with the week before", d3["lists"]["one"]["changed_since"].endswith("no count changed; the same frame"))
@@ -301,7 +301,7 @@ def main():
     t("six days and a minute: fetch", week(api((7, "main", "2026-12-22T22:40:00Z", False)), none)[1] == "yes")
     t("expired artifacts are left out", week(api((7, "main", "2026-12-27T00:00:00Z", True)), none)[1] == "yes")
     broken = os.path.join(os.path.dirname(folder), "broken.json")
-    open(broken, "w").write("{")
+    open(broken, "w", encoding="utf-8", newline="\n").write("{")
     t("an answer that cannot be read: no fetch, and not a failure", week(broken, none)[:2] == (0, "no"))
     server.shutdown()
     print("%s (%d failed)" % ("FAILED" if FAILED else "ALL PASS", len(FAILED)))
