@@ -106,6 +106,54 @@ def _int(v, lo=0, hi=None):
     return isinstance(v, int) and not isinstance(v, bool) and v >= lo and (hi is None or v <= hi)
 
 
+def _fresh(f, spec, why):
+    """Tonight's fresh cases: made again here from the seed the board names, so the corpora, the number of cases, their
+    sha256, what each listed case is and the answer it was made from are this checkout's own, never the board's word. The rows are the registry's rows
+    on each corpus, each read or skipped with a plain reason, and the counts add up."""
+    FR = RB.FRESH
+    if not (isinstance(f, dict) and set(f) == {"schema", "seed", "corpora"} and f["schema"] == FR.SCHEMA
+            and isinstance(f["seed"], str) and FR.SEED.fullmatch(f["seed"]) and isinstance(f["corpora"], list)):
+        why.append("fresh cases: not a record of %s with a seed of 64 hex digits" % FR.SCHEMA); return
+    want = {}
+    for corpus, (parse, _, _) in FR.CORPORA.items():
+        ids = [i["id"] for i in spec["implementations"] for r in i["runs"] if r["corpus"] == corpus and r["parse"] == parse]
+        if ids:
+            want[corpus] = ids
+    if [c.get("corpus") if isinstance(c, dict) else None for c in f["corpora"]] != list(want):
+        why.append("fresh cases: not the corpora this checkout makes cases for, in its order"); return
+    ours = {i["id"]: i["ours"] for i in spec["implementations"]}
+    for c in f["corpora"]:
+        tag = "fresh cases on " + c["corpus"]
+        if set(c) != {"corpus", "cases", "cases_sha256", "rows", "all_right", "skipped"}:
+            why.append(tag + ": other members than a record of them has"); continue
+        answers, batch, notes = FR.make(c["corpus"], f["seed"])
+        n = len(answers)
+        want_of = {k: RB._fresh_word(e["want"]) for k, e in RB.FRESH_SCORE[FR.CORPORA[c["corpus"]][0]](c["corpus"], answers, {}, n)["per_vector"].items()}
+        if c["cases"] != n or c["cases_sha256"] != FR.digest(answers, batch):
+            why.append(tag + ": not the cases the seed gives"); continue
+        rows, sk = c["rows"], c["skipped"]
+        if not (isinstance(rows, list) and all(isinstance(r, dict) for r in rows) and isinstance(sk, dict)
+                and all(is_plain(v) for v in sk.values())
+                and sorted([r.get("implementation") for r in rows if isinstance(r.get("implementation"), str)] + list(sk)) == sorted(want[c["corpus"]])):
+            why.append(tag + ": not the registry's rows, each read once or skipped with a plain reason"); continue
+        for r in rows:
+            w = r.get("wrong")
+            if not (set(r) - {"extra"} == {"implementation", "ours", "right", "of", "wrong"} and r["ours"] is ours[r["implementation"]]
+                    and r["of"] == n and _int(r["right"], 0, n) and _int(r.get("extra", 1), 1, MAX_COUNT) and isinstance(w, list)
+                    and len(w) == min(n - r["right"], RB.FRESH_WRONG_KEPT)):
+                why.append(tag + ": %s: the counts do not add up" % RB.plain(r["implementation"], 120)); break
+            if not all(isinstance(x, dict) and set(x) == {"case", "what", "want", "got"} and isinstance(x["case"], str) and x["case"] in notes
+                       and x["what"] == notes[x["case"]] and x["want"] == want_of[x["case"]] and is_plain(x["want"], 200)
+                       and is_plain(x["got"], 200) for x in w) \
+                    or len({x["case"] for x in w}) != len(w):
+                why.append(tag + ": %s: a wrong answer is not one of these cases, in plain words" % RB.plain(r["implementation"], 120)); break
+        else:
+            least = n - sum(n - r["right"] for r in rows)
+            most = min([r["right"] for r in rows], default=None)
+            if (c["all_right"] is None) != (not rows) or (rows and not _int(c["all_right"], max(0, least), most)):
+                why.append(tag + ": all_right is not a count of cases every row answered right")
+
+
 def _ledger(lv, why):
     """The ledger's VLC-1 row: the pinned checker and adapter, the ledger's own export URL, finite numbers in range,
     and no link or invisible character in any text the checker wrote."""
@@ -379,6 +427,9 @@ def check(board, spec, commit, kept=None, now=None):
                             and set(x["by"]) == set(ids) and all(is_plain(v, 200) for v in x["by"].values())):
                         why.append("differential: a disagreement is not plain answers by the implementations it names")
                         break
+
+        if isinstance(d, dict) and d.get("fresh") is not None:
+            _fresh(d["fresh"], spec, why)
 
     if "ledger_vlc" in board:
         _ledger(board["ledger_vlc"], why)

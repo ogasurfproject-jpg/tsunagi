@@ -123,6 +123,10 @@ From a private repository the attestation is not in the public Rekor log, and th
 | `runs[]` | `stdout_sha256` | the raw text a run printed; it may hold a clock, and the answers read from it stay in |
 | `runs[]` | `report_sha256` | the raw report file a run wrote; it may hold a clock, and the answers read from it stay in |
 
+`differential` also holds the night's fresh cases (`differential.fresh`, from the boards of January 2027 on). They can be
+given again, from the seed the board names (README.md, "The same fresh cases again"). They stay outside the core so that a
+re-derivation with earlier tools still gives the same core.
+
 The rest is written as canonical JSON (keys sorted, no spaces, UTF-8) inside `{"schema": "hs-tsunagi-board-core-v2",
 "board": ...}`, and its sha256 is `board_core_sha256`. Boards from 2026-12-21 on carry it as a field, inside
 `board_sha256`; the keep job refuses a new board whose `board_core_sha256` does not recompute. Older boards do not carry
