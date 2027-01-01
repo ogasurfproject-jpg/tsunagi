@@ -3,7 +3,7 @@
 Sencor AI, S.L. signed four [verdict records](https://datatracker.ietf.org/doc/draft-wright-verdict-record/) on 26 November 2026
 and asked us to check them with our own software. They are in
 [`scitt-composition`](https://github.com/diggertydog/verdict-record-test-vectors/tree/61c4828c7bb01fb58f8dbf0e609ee8732ffc96df/scitt-composition)
-of their test vectors. This folder is the checker. It is published first, and the result after it, whatever it is.
+of their test vectors. This folder is the checker, published first, and [its result](#the-result).
 
 | file | what it is |
 |---|---|
@@ -11,6 +11,21 @@ of their test vectors. This folder is the checker. It is published first, and th
 | `selftest.py` | checks on signatures, certificates, a log and records made here, each breaking one point, offline |
 | `fetch_items.py` | gets the two evidence items that the folder names but does not hold, and checks their SHA-256 |
 | `make_result.py` | writes the result file from the checker's report, and decides nothing |
+| `horizon-shield.outsider-check-result.json`, `….sigstore.json` | the result, and the signature over it |
+
+## The result
+
+From [the run](https://github.com/ogasurfproject-jpg/tsunagi/actions/runs/53170774023) at commit `e73434f2`, 1 January 2027, 17:08 UTC,
+with the network off:
+
+| | verdict | steps 1, 2, 3 | why |
+|---|---|---|---|
+| `current/v1`, `late-correction/v1`, `late-correction/v2`, `unrecognized/v1` | accept | PASS, PASS, PASS | |
+| `altered-1`, one word of the record changed | held | PASS, PASS, FAIL | the rule run again gives another result, and the container does not carry these bytes |
+| `altered-2`, one item of the evidence taken away | held | PASS, NOT RUN, NOT RUN | the record cites an item that is not held |
+| `altered-3`, one bit of the container's signature changed | held | PASS, PASS, PASS | the signature does not hold, so nothing shows that the record is its writer's |
+
+The file also lists the places where the text left a choice, and what was chosen.
 
 ## Run it
 

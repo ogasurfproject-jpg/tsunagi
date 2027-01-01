@@ -7,8 +7,8 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 - A checker of verdict records that are carried as SCITT Signed Statements (`tools/vr_scitt`), written from the public text of
   draft-wright-verdict-record-03 and of the rule Sencor AI, S.L. published for four records it signed. It reads CBOR, COSE_Sign1 and
-  a Sigstore bundle, runs the rule again and opens no connection. Its result on the four records comes after it, signed in a run of
-  `verdict-record-scitt.yml`.
+  a Sigstore bundle, runs the rule again and opens no connection. Its result came after it, signed in a run of
+  `verdict-record-scitt.yml`: the four records are accepted, and three altered copies are held.
 - New corpus `nosai-kvrm-n3-rule5-draft2-5e3d8de1` (6 cases, parse `batch_n3_referee`): the cases C to H of ReceiptOS N3, rule 5,
   draft 2, from pipavlo82/erc8373-independent-review at 5e3d8de1, with one row for this project's Python reader and one for
   its JavaScript reader, as Pavlo Tvardovskyi proposed in #69. The board compares each record byte for byte and shows the two

@@ -438,8 +438,17 @@ def cbor_reader():
         ok("a time from seconds: %d" % t, V.utc(t), want or datetime.datetime.fromtimestamp(t, UTC).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
 
+def published():
+    """The result file in this folder is the one its bundle signs, and is about the records this checker names."""
+    at = os.path.join(os.path.dirname(os.path.abspath(__file__)), "horizon-shield.outsider-check-result")
+    raw = open(at + ".json", "rb").read()
+    signed = json.load(open(at + ".sigstore.json", encoding="utf-8"))["messageSignature"]["messageDigest"]
+    ok("the published result is the file that was signed", (signed["algorithm"], base64.b64decode(signed["digest"]).hex()), ("SHA2_256", sha(raw)))
+    ok("it gives one answer for each of the seven records", [r["verdict"] for r in json.loads(raw)["records"]], ["accept"] * 4 + ["held"] * 3)
+
+
 def main():
-    for f in (statements, bundles, other_types, rules, containers, cbor_reader):
+    for f in (statements, bundles, other_types, rules, containers, cbor_reader, published):
         f()
     print("%d checks, %d failed" % (count[0], len(bad)))
     return 1 if bad or count[0] < 160 else 0

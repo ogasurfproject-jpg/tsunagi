@@ -1,0 +1,108 @@
+{
+ "format": "outsider-check-result/1",
+ "pack_sha256": "8043b0f744b5f2cd9342edc09094f85aeebfea443e9c26bf20801ceaf597444f",
+ "records": [
+  {
+   "file": "verdicts/current/v1.record.json",
+   "verdict": "accept",
+   "steps": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "verdicts/late-correction/v1.record.json",
+   "verdict": "accept",
+   "steps": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "verdicts/late-correction/v2.record.json",
+   "verdict": "accept",
+   "steps": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "verdicts/unrecognized/v1.record.json",
+   "verdict": "accept",
+   "steps": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "altered-1",
+   "verdict": "held",
+   "steps": [
+    "PASS",
+    "PASS",
+    "FAIL"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "altered-2",
+   "verdict": "held",
+   "steps": [
+    "PASS",
+    "NOT RUN",
+    "NOT RUN"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  },
+  {
+   "file": "altered-3",
+   "verdict": "held",
+   "steps": [
+    "PASS",
+    "PASS",
+    "PASS"
+   ],
+   "rule": "urn:sencor:verdict-record:rule:figure-reliance:1"
+  }
+ ],
+ "software": {
+  "name": "vr_scitt_03",
+  "written_by": "Toshikatsu Oga",
+  "source": "https://github.com/ogasurfproject-jpg/tsunagi/blob/e73434f22110570299277c54de8072bdf8551da4/tools/vr_scitt/vr_scitt_03.py"
+ },
+ "builder": {
+  "name": "Toshikatsu Oga",
+  "officer": false,
+  "box_access_during_build": false
+ },
+ "offline": true,
+ "readings": [
+  "An item of evidence whose bytes do not parse by its format makes step 2 NOT RUN, as -03 says for an item that does not verify. (-05 makes it a FAIL. No record here has such an item.)",
+  "CBOR is taken as RFC 8949 writes it, in any length form, but an indefinite length, a map key that comes twice and bytes after the item are refused.",
+  "The algorithm is read from the protected header only (RFC 9052 allows it in either).",
+  "In the Sigstore bundle, \"the log entry names the bundle's certificate and signature\" is read as: the two strings of the entry (spec.signature.content and spec.signature.publicKey.content) are the bundle's base64Signature and cert, decoded.",
+  "\"The canonical JSON of body, integratedTime, logID and logIndex\" is read as the JCS form of an object with exactly these four members.",
+  "\"integratedTime lies inside the certificate's validity\" includes both ends.",
+  "A subject alternative name of any anchored signer is enough, whatever kind of name it is (URI, mail address, DNS name). The rule does not ask that the signer's origin is the origin of the list, and this checker reports when it is not.",
+  "\"The bundle's certificate\" is one: a cert member with more than one PEM block is refused.",
+  "A payload item and a digest list are verified with any Signed Statement or bundle among all the evidence held, cited by the record or not.",
+  "The upper time bound of a Signed Statement and of its payload is none, because these statements state none that this checker reads (a receipt was not checked). An item without a bound does not make step 2 NOT RUN.",
+  "A key in the anchors file that is not written as lowercase hex of the right length matches no key.",
+  "Base64 is the standard alphabet with its padding and nothing else, so a line feed in it is refused. (The .b64 files of the evidence folder are read with their line feeds taken out.)",
+  "The host part of the list's key runs from after https:// to the first /, ? or #, so a port is a part of the origin.",
+  "A member of digests that is not an array is as if it were not there, and test_vectors is then looked at.",
+  "Where a figure's array holds the relied-on digest twice and it is also the last element, the state is current and the position is still the first equal element.",
+  "An entry of relied may have members beside iss, sub and digest. They are not read and not copied into the result.",
+  "A record that Sections 2.1 to 2.3 refuse is reported refused when its container carries its bytes in its writer's name, and held when it does not."
+ ],
+ "signer_identity": "github.com/ogasurfproject-jpg",
+ "checked_at": "2027-01-01T17:08:09Z"
+}
