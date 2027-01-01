@@ -19,9 +19,11 @@ loosely (the input) and once in the corpus's canonical form (the answer); a tree
 record is signed. A case that must be refused is such a case changed in one place, and the notes say which place. No
 reader, of this project or of anyone else, is asked for an answer, and this file imports none of them.
 
-What the cases are. Only the kinds of case the public corpus already holds, with new values, sizes, positions and keys:
-each maker below names the kinds. A case's name is a number and says nothing about its answer. The notes, which say what
-each case is, are not in the batch.
+What the cases are. Only kinds of case that the public corpus holds or the corpus's own written rule names, with new
+values, sizes, positions and keys: each maker below names the kinds. A case's name is a number and says nothing about its
+answer. The notes, which say what each case is, are not in the batch. Two corpora hold one real purchase signed by keys
+this project does not have, so their fresh cases are the recorded files and copies of them changed at drawn places
+(the payments also have made ones, with no verdict).
 
 What a right answer on every fresh case shows: that the program, at that commit, gave the answer on cases that did not
 exist before the night. It does not show that it was given honestly on purpose: the makers are public, and a program
@@ -29,7 +31,8 @@ that ran this file could copy the answers, in its own public source. What a wron
 this file read the corpus's rule differently on that case. Which of the two is wrong is for people to say, and this file
 can be the one.
 
-Standard library only. Makers never look at a clock, the network, the environment or a random source.
+Standard library only. Makers never look at a clock, the network, the environment or a random source; two read a pinned file
+of this repository (RECORDED).
 """
 import argparse
 import base64
@@ -973,6 +976,285 @@ def make_checkpoint_signature(d):
     return registry("checkpoint_signature", made, d)
 
 
+# ---- a pinned approver's signature (musubi-approval-v2) ----------------------------------------------------------------
+
+def utf8_sorted(v):
+    """Members by code point, no space, UTF-8: the contract's and the approval's canonical form."""
+    return canonical(v, lambda s: s, False).encode("utf-8")
+
+
+def make_approvals(d):
+    made = []
+    nobody = {"result": "approval_self_asserted", "reason": None}
+
+    def no(why):
+        return {"result": "approval_unverified", "reason": why}
+
+    def case():
+        acts = ["act_" + label(d) for _ in range(3)]
+        keys = [Key(d) for _ in range(d.between(1, 3))]
+        pins = [{"name": "approver-%s" % label(d), "public_key_ed25519_b64": base64.b64encode(k.public).decode("ascii"),
+                 "actions": d.shuffled(acts)[:d.between(1, 2)]} for k in keys]
+        c = {"schema": "a2a-contract-v0", "contract_id": d.hex(16), "agreed_at": "2026-%02d-%02dT00:00:00Z" % (d.between(1, 12), d.between(1, 28)),
+             "terms": text(d, 3, 20), "bond": d.pick((None, {"amount": d.below(10 ** 6), "unit": label(d, 3, 3)})),
+             "grant": {"authorized_actions": acts, "expiry_height": d.between(900000, 990000), "max_hops": d.below(4),
+                       "approval_policy": {"allow_unscoped": False, "approvers": pins}},
+             "signatures": {"principal": d.hex(8), "contractor": d.hex(8)}}
+        n = d.below(len(keys))
+        e = {"action": d.pick(pins[n]["actions"]), "by": "approver", "approver": pins[n]["name"],
+             "valid_until_height": d.between(900000, 990000), "nonce": d.hex(16), "single_use": d.chance(1, 2)}
+        return c, e, keys[n], n
+
+    def sign(c, e, key, named):
+        body = hashlib.sha256(b"a2a-contract-v0\n" + utf8_sorted({k: v for k, v in c.items() if k != "signatures"})).hexdigest()
+        msg = b"a2a-approval-v2\n" + utf8_sorted({"contract_sha256": body, "action": e["action"], "approver_key": named, "nonce": e["nonce"],
+                                                  "valid_until_height": e["valid_until_height"], "single_use": e["single_use"]})
+        return dict(e, sig_b64=base64.b64encode(key.sign(msg)).decode("ascii"))
+
+    def pinned(c, n):
+        return c["grant"]["approval_policy"]["approvers"][n]["public_key_ed25519_b64"]
+    for _ in range(10):
+        c, e, k, n = case()
+        made.append(({"result": "approved", "reason": None}, (c, sign(c, e, k, pinned(c, n))), "signed by the pinned approver, for an action it may approve"))
+    for _ in range(2):
+        c, e, k, n = case()
+        made.append((no("bad_signature"), (c, sign(c, e, Key(d), pinned(c, n))), "signed by a key the contract does not pin"))
+    for _ in range(2):
+        c, e, k, n = case()
+        made.append((no("bad_signature"), (dict(c, terms=c["terms"] + d.pick(LETTERS)), sign(c, e, k, pinned(c, n))), "an approval signed for other terms"))
+    for where in ("valid_until_height", "nonce", "single_use"):
+        c, e, k, n = case()
+        a = sign(c, e, k, pinned(c, n))
+        a[where] = flip(d, a[where]) if where == "nonce" else not a[where] if where == "single_use" else a[where] + 1
+        made.append((no("bad_signature"), (c, a), "%s changed after it was signed" % where))
+    for _ in range(2):
+        c, e, k, n = case()
+        e["action"] = "act_" + label(d) + "x"
+        made.append((no("action_not_permitted_for_approver"), (c, sign(c, e, k, pinned(c, n))), "an action this approver may not approve"))
+    for _ in range(2):
+        c, e, k, n = case()
+        e["approver"] = "approver-" + label(d) + "x"
+        made.append((no("approver_not_pinned"), (c, sign(c, e, k, pinned(c, n))), "an approver the contract does not name"))
+    c, e, k, n = case()
+    made.append((no("not_an_approver_approval"), (c, e["action"]), "the action's name alone, where an approval is a signed entry"))
+    c, e, k, n = case()
+    e["nonce"] = d.pick((d.hex(15), d.hex(17), d.hex(16).upper() + "g", "g" * 32))
+    made.append((no("malformed"), (c, sign(c, e, k, pinned(c, n))), "a nonce that is not 32 lowercase hex digits"))
+    for _ in range(2):
+        c, e, k, n = case()
+        del c["grant"]["approval_policy"]["approvers"]
+        made.append((nobody, (c, None), "a contract that pins no approver, and no approval"))
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "contract": c, "approval": a} for i, (_, (c, a), _) in zip(ids, made)],
+            {i: w for i, (_, _, w) in zip(ids, made)})
+
+
+# ---- what a ledger's intake does with a TRACE record (nenrin-trace-intake-v0) --------------------------------------------
+
+def make_intake(d):
+    made = []
+
+    def signed(key=None):
+        k = Key(d)
+        r = trace_record(d, k)
+        r["signature"] = b64u((key or k).sign(jcs(r)))
+        return r
+
+    def put(why, r, what, now=None):
+        """r is the record as Python values, or already a loose value."""
+        v = r if isinstance(r, Obj) else to_loose(r)
+        if d.chance(1, 2):   # the wrapped form TRACE's own vectors use
+            v = Obj([("name", label(d)), ("record", v)] if d.chance(1, 2) else [("record", v), ("description", text(d))])
+        bundle = Obj([("now", Num(str(now), "")), ("vector", v)])
+        made.append(({"expect": {"verdict": "refused" if why else "pinnable", "refusals": [why] if why else [], "findings": []}}, loose(d, bundle), what))
+
+    def later(r):
+        return r["iat"] + d.below(10 ** 7)
+
+    def with_member(x):
+        """A signed record with one member changed for a value no canonical form holds, at a drawn place."""
+        r = to_loose(dict(signed(), iat=1700000000 + d.below(10 ** 8)))
+        at = _spot(d, r, (Obj,))
+        at.pairs.insert(d.below(len(at.pairs) + 1), ("x" + d.hex(3), x))
+        return r
+    for _ in range(14):
+        r = signed()
+        put(None, r, "a signed record", later(r))
+    for n in ("9007199254740992", "-9007199254740993", "1e20", str(SAFE + 2 + d.below(10 ** 12))):
+        put("unsafe_integer", with_member(Num(n, "")), "a whole number past 2^53 - 1", 1900000000)
+    for n in (d.between(0xD800, 0xDBFF), d.between(0xDC00, 0xDFFF)):
+        put("lone_surrogate", with_member(Raw("\"%s\\u%04x\"" % (d.pick(LETTERS), n))), "half of a surrogate pair in a string", 1900000000)
+    for n in ("1e400", "-1e%d" % d.between(309, 999)):
+        put("non_finite_number", with_member(Num(n, "")), "a number past what a double holds", 1900000000)
+    for _ in range(3):
+        r = signed()
+        gone = d.pick(("iat", "subject", "model", "runtime", "policy", "data_class", "build_provenance", "appraisal", "cnf"))
+        now = later(r)
+        del r[gone]
+        put("missing_required", r, "no %s member" % gone, now)
+    for _ in range(2):
+        r = signed()
+        r["eat_profile"] = "tag:%s.example,2026:trace-v0.%d" % (label(d), d.below(9))
+        put("unsupported_profile", r, "another profile than TRACE v0.2", later(r))
+    for _ in range(3):
+        r = signed()
+        del r["signature"]
+        put("no_embedded_signature", r, "no embedded signature", later(r))
+    for _ in range(2):
+        r = signed()
+        put("enveloped_form", {"cmcp_version": "1.0", "trace": r, "signature": d.hex(32)}, "a record inside a gateway's envelope", later(r))
+    for _ in range(4):
+        r = signed()
+        where = d.pick(("data_class", "subject", "transparency"))
+        r[where] += d.pick(LETTERS)
+        put("signature_invalid", r, "the record's %s changed after it was signed" % where, later(r))
+    r = signed(Key(d))
+    put("signature_invalid", r, "signed by another key than the record carries", later(r))
+    r = signed()
+    put("iat_in_future", r, "issued more than 300 seconds after now", r["iat"] - 301 - d.below(10 ** 6))
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)},
+            "[" + ",".join('{"name":"%s","bundle":%s}' % (i, t) for i, (_, t, _) in zip(ids, made)) + "]", {i: w for i, (_, _, w) in zip(ids, made)})
+
+
+# ---- x402: payments read from a chain's answers, and one delivered resource ----------------------------------------------
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+AUTHORIZATION_USED = "0x98de503528ee59b575ef0c0a2576a82497bfc029a5685b209e9ec333479b10a5"   # AuthorizationUsed(address,bytes32)
+TRANSFER = "0xddf252ad1be2c89b69c2b068fc378daa952ba7f163c4a11628f55a4df523b3ef"             # Transfer(address,address,uint256)
+APPROVAL = "0x8c5be1e5ebec7d5bd14f71427d1e84f3dd0314c0f7b2291e5b200ac8c7c3b925"             # Approval(address,address,uint256)
+RECORDED = {"check-payment-v1.json": "ff9519b6f3a44e46e7b3e2c8e043dbab6d76217763fb8fc0cc8f58e39a0334d4",
+            "x402-delivered-resource-v1.json": "414743034dd68bc152f41c696859189cb4573b5dfb5c37876d05fc53bfb671b4"}
+
+
+def recorded(name):
+    """A corpus file with the recorded purchase, pinned here as the board pins it."""
+    raw = open(os.path.join(HERE, "expected", name), "rb").read()
+    if hashlib.sha256(raw).hexdigest() != RECORDED[name]:
+        raise ValueError("expected/%s is not the file these cases are made from" % name)
+    return json.loads(raw.decode("utf-8"))
+
+
+def another(d, t):
+    """t with one of its letters or digits changed for another of its kind."""
+    at = d.pick([i for i, c in enumerate(t) if c.isascii() and c.isalnum()])
+    kind = next(k for k in ("0123456789", LETTERS[:26], LETTERS[26:]) if t[at] in k)
+    return t[:at] + d.pick([c for c in kind if c != t[at]]) + t[at + 1:]
+
+
+def event_changed(d, e):
+    """A signed event with one digit changed: in its id, its signature, its key, or a digest inside its content."""
+    where = d.pick(("id", "sig", "pubkey", "content", "content"))
+    e = dict(e)
+    if where == "content":
+        m = d.pick(list(re.finditer(r"[0-9a-f]{64}", e["content"])))
+        e["content"] = e["content"][:m.start()] + flip(d, m.group(0)) + e["content"][m.end():]
+    else:
+        e[where] = flip(d, e[where])
+    return e, "one digit of the event's %s changed" % ("content" if where == "content" else where)
+
+
+def make_payments(d):
+    made = []
+
+    def word(a):
+        return "0x" + "0" * 24 + a
+
+    def chain(logs=None, status="0x1", leave_out=None):
+        token, payer, payee, amount = d.hex(20), d.hex(20), d.hex(20), d.between(1, 10 ** 12)
+        tx, block, at = "0x" + d.hex(32), hex(d.between(10 ** 6, 10 ** 8)), {"blockHash": "0x" + d.hex(32)}
+        auth = {"address": "0x" + token, "topics": [AUTHORIZATION_USED, word(payer), "0x" + d.hex(32)], "data": "0x"}
+        moved = {"address": "0x" + token, "topics": [TRANSFER, word(payer), word(payee)], "data": "0x%064x" % amount}
+        kept = [auth, moved] if logs is None else logs(auth, moved, word)
+        for _ in range(d.below(4)):   # what else a transaction's logs hold: other tokens, other payers, approvals
+            kept.append(d.pick(({"address": "0x" + d.hex(20), "topics": [TRANSFER, word(payer), word(d.hex(20))], "data": "0x%064x" % d.between(1, 999)},
+                                {"address": "0x" + token, "topics": [TRANSFER, word(d.hex(20)), word(payee)], "data": "0x%064x" % d.between(1, 999)},
+                                {"address": "0x" + token, "topics": [APPROVAL, word(payer), word(d.hex(20))], "data": "0x%064x" % d.between(1, 999)})))
+        kept = [dict(x, logIndex=hex(i), transactionHash=tx, blockNumber=block, **at) for i, x in enumerate(d.shuffled(kept))]
+        rpc = {"eth_chainId []": "0x2105",
+               'eth_getTransactionReceipt ["%s"]' % tx: dict({"transactionHash": tx, "status": status, "blockNumber": block, "logs": kept,
+                                                             "from": "0x" + d.hex(20), "to": "0x" + token}, **at),
+               'eth_getBlockByNumber ["%s",false]' % block: {"hash": at["blockHash"], "number": block, "timestamp": hex(d.between(1700000000, 1900000000))}}
+        if leave_out:
+            rpc = {k: v for k, v in rpc.items() if not k.startswith(leave_out)}
+        return {"tx.txt": tx + "\n", "rpc.json": json.dumps(rpc, indent=1, sort_keys=True) + "\n"}
+    for _ in range(8):
+        made.append((("VERIFIED", "NOT REVIEWED"), chain(), "a made payment that settled, with no verdict"))
+    other = {"address": "0x" + d.hex(20)}
+    for logs, what in ((lambda a, m, w: [a, m, dict(a, topics=a["topics"][:2] + ["0x" + d.hex(32)])], "two authorizations used in one transaction"),
+                       (lambda a, m, w: [a, m, dict(m, topics=m["topics"][:2] + [w(d.hex(20))])], "two transfers from the payer on the token"),
+                       (lambda a, m, w: [m], "no authorization used"), (lambda a, m, w: [a], "no transfer from the payer"),
+                       (lambda a, m, w: [a, dict(m, **other)], "the transfer is on another token"),
+                       (lambda a, m, w: [a, dict(m, topics=[m["topics"][0], w(d.hex(20)), m["topics"][2]])], "the transfer is from another payer")):
+        made.append((("INVALID", None), chain(logs), what))
+    made.append((("INVALID", None), chain(status="0x0"), "the transaction failed"))
+    for k in ("eth_getTransactionReceipt", "eth_getBlockByNumber", "eth_chainId"):
+        made.append((("UNVERIFIABLE", None), chain(leave_out=k), "the recorded answers hold no " + k))
+    real = {c["name"]: c["files"] for c in recorded("check-payment-v1.json")["cases"]}
+    whole_, scoped = real["accept-onesource-reviewed-with-args"], ("VERIFIED", "VERIFIED")
+    made.append((scoped, dict(whole_), "the recorded payment, its verdict and its bound args"))
+    made.append((("VERIFIED", "UNSCOPED"), {k: v for k, v in whole_.items() if k != "args.json"}, "the recorded payment and its verdict, without the bound args"))
+    made.append((("VERIFIED", "NOT REVIEWED"), {k: v for k, v in whole_.items() if k in ("tx.txt", "rpc.json")}, "the recorded payment, without its verdict"))
+    for _ in range(6):
+        f, what = dict(whole_), None
+        v = json.loads(f["verdict.json"])
+        k = next((k for k in ("proof_event", "event") if isinstance(v.get(k), dict)), None)
+        if k:
+            v[k], what = event_changed(d, v[k])
+        else:
+            v, what = event_changed(d, v)
+        f["verdict.json"] = json.dumps(v, indent=1, ensure_ascii=False) + "\n"
+        made.append((("VERIFIED", "INVALID"), f, "the recorded payment; its verdict has " + what))
+    for _ in range(4):
+        a = json.loads(whole_["args.json"])
+        k = d.pick(sorted(k for k, v in a.items() if isinstance(v, str)))
+        a[k] = another(d, a[k])
+        made.append((("VERIFIED", "INVALID"), dict(whole_, **{"args.json": json.dumps(a, indent=1, ensure_ascii=False) + "\n"}),
+                     "the recorded payment; one character of its bound %s changed" % k))
+    f = dict(whole_, **chain())
+    made.append((("VERIFIED", "INVALID"), f, "a made payment with the recorded payment's verdict and bound args"))
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "files": f} for i, (_, f, _) in zip(ids, made)], {i: w for i, (_, _, w) in zip(ids, made)})
+
+
+def make_delivered(d):
+    base = dict(recorded("x402-delivered-resource-v1.json")["files"])
+
+    def dump(v):
+        return json.dumps(v, indent=1, ensure_ascii=False) + "\n"
+    made = [(True, {}, "the recorded files")]
+    for _ in range(3):
+        made.append((False, {"delivered_body.json": another(d, base["delivered_body.json"])}, "one character of the delivered body changed"))
+    for _ in range(3):
+        t = json.loads(base["terms.json"])
+        k = d.pick(sorted(k for k, v in t["accepted"].items() if isinstance(v, str)))
+        t["accepted"][k] = another(d, t["accepted"][k])
+        made.append((False, {"terms.json": dump(t)}, "one character of the offer's %s changed" % k))
+    for _ in range(4):
+        v = json.loads(base["verdict.json"])
+        v["proof_event"], what = event_changed(d, v["proof_event"])
+        made.append((False, {"verdict.json": dump(v)}, "the verdict: " + what))
+    for _ in range(4):
+        v = json.loads(base["receipt.json"])
+        v["response"]["event"], what = event_changed(d, v["response"]["event"])
+        made.append((False, {"receipt.json": dump(v)}, "the receipt: " + what))
+    for _ in range(3):
+        v = json.loads(base["verdict.json"])
+        a = v["action_binding"]["args"]
+        k = d.pick(sorted(k for k, x in a.items() if isinstance(x, str)))
+        a[k] = another(d, a[k])
+        made.append((False, {"verdict.json": dump(v)}, "one character of the bound %s changed" % k))
+    for where in ("nonce", "signature", "signature"):
+        t = json.loads(base["trace.json"])
+        step = next(x for x in t if x["step"] == "authorization_signed")
+        at = step if where == "signature" else step["authorization"]
+        at[where] = "0x" + flip(d, at[where][2:])
+        made.append((False, {"trace.json": dump(t)}, "one digit of the payer's %s changed" % where))
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "files": dict(base, **f)} for i, (_, f, _) in zip(ids, made)],
+            {i: w for i, (_, _, w) in zip(ids, made)})
+
+
 # ---- the corpora that get fresh cases ---------------------------------------------------------------------------------
 # corpus name: (the parse its rows are registered with, its maker, the members the corpus's own batch carries beside the cases)
 
@@ -991,6 +1273,10 @@ CORPORA = {
     REGISTRY + "mmr_inclusion": ("batch_trace_referee", make_mmr_inclusion, "tsunagi-trace-registry-batch-v1"),
     REGISTRY + "mmr_consistency": ("batch_trace_referee", make_mmr_consistency, "tsunagi-trace-registry-batch-v1"),
     REGISTRY + "checkpoint_signature": ("batch_trace_referee", make_checkpoint_signature, "tsunagi-trace-registry-batch-v1"),
+    "nenrin-trace-intake-v0": ("batch_referee", make_intake, None),
+    "musubi-approval-v2": ("batch_approval_referee", make_approvals, None),
+    "check-payment-v1": ("batch_payment_referee", make_payments, None),
+    "x402-delivered-resource-v1": ("batch_receipt_referee", make_delivered, None),
 }
 
 
@@ -1048,7 +1334,7 @@ def main(argv=None):
             for p, x in ((a.batch, batch), (a.answers, answers), (a.notes, notes)):
                 if p:
                     with open(p, "w", encoding="utf-8") as f:
-                        json.dump(x, f, ensure_ascii=False, indent=1)
+                        f.write(x if isinstance(x, str) else json.dumps(x, ensure_ascii=False, indent=1))
                         f.write("\n")
     return 0
 

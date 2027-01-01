@@ -15,13 +15,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - {id: action-state-group-capsule-emit-task-evidence, n: 60}
-          - {id: zambodotdev-aer-1-python, n: 60}
-          - {id: zambodotdev-aer-1-js, n: 60}
-          - {id: pipavlo82-rvr-v0-python, n: 60}
-          - {id: pipavlo82-rvr-v0-typescript, n: 60}
-          - {id: agentrust-trace-tests, n: 60}
-          - {id: agentrust-trace-verify, n: 15}
+          - {id: luiksksk-nenrin-trace-intake-cleanroom, n: 60}
+          - {id: babyblueviper1-approval-v2, n: 60}
+          - {id: babyblueviper1-invinoveritas-check-payment, n: 40}
+          - {id: babyblueviper1-invinoveritas-receipt-check, n: 40}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

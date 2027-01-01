@@ -2115,7 +2115,11 @@ def differential(spec, heads, dirs, vectors, snap=None):
 
 # How a fresh case's answer is compared: with the corpus's own scorer, so an answer's form is the corpus's.
 FRESH_SCORE = {"batch_canonical_referee": lambda corpus, cases, result, total: score_canonical(cases, result, total),
-               "batch_trace_referee": lambda corpus, cases, result, total: TRACE.score(corpus, cases, result, total)}
+               "batch_trace_referee": lambda corpus, cases, result, total: TRACE.score(corpus, cases, result, total),
+               "batch_referee": lambda corpus, cases, result, total: refereed(corpus, 0, result, total, cases),
+               "batch_approval_referee": lambda corpus, cases, result, total: score_approval(cases, result, total),
+               "batch_payment_referee": lambda corpus, cases, result, total: PAYMENT.score(corpus, cases, result, total),
+               "batch_receipt_referee": lambda corpus, cases, result, total: RECEIPT.score(corpus, cases, result, total)}
 FRESH_WRONG_KEPT = 12   # the wrong answers of one row that the board lists; the rest are counted
 
 
@@ -2166,8 +2170,7 @@ def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
                 continue
             res = FRESH_SCORE[parse](corpus, answers, result, total)
             per = res["per_vector"]
-            wrong = [{"case": k, "what": notes[k], "want": _fresh_word(per[k]["want"]),
-                      "got": _fresh_word(per[k]["result"] if per[k]["result"] is not None else per[k].get("problem") or "no answer")}
+            wrong = [{"case": k, "what": notes[k], "want": _fresh_word(per[k]["want"]), "got": _fresh_word(_fresh_got(per[k]))}
                      for k in answers if not per[k]["ok"]]
             row = {"implementation": iid, "ours": impl["ours"], "right": res["reproduced"], "of": total, "wrong": wrong[:FRESH_WRONG_KEPT]}
             if res.get("extra_cases"):
@@ -2180,8 +2183,17 @@ def fresh_cases(spec, heads, dirs, vectors, rows, snap=None):
     return {"schema": FRESH.SCHEMA, "seed": FRESH_SEED, "corpora": corpora}
 
 
+def _fresh_got(e):
+    """What a scorer says was answered: the answer, with its reason where the corpus has one, or what is wrong with it."""
+    if e.get("result") is None:
+        return e.get("problem") or e.get("error") or "no answer"
+    return {"result": e["result"], "reason": e["reason"]} if isinstance(e["want"], dict) else e["result"]
+
+
 def _fresh_word(v):
-    """An answer as plain words: true and false for the two, otherwise the scorer's own word."""
+    """An answer as plain words: true and false for the two, a result and its reason, otherwise the scorer's own word."""
+    if isinstance(v, dict):
+        v = "%s (%s)" % (v["result"], v["reason"]) if v.get("reason") else v["result"]
     return {True: "true", False: "false"}[v] if isinstance(v, bool) else plain_head(v, 200)
 
 
