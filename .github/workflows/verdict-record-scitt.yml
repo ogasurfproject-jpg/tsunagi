@@ -1,0 +1,110 @@
+# tools/vr_scitt: our checker of four verdict records that Sencor signed, on their public files at a fixed commit.
+#
+# A pull request runs the self-test and nothing else. By hand, on main, the job checks the records with the network off, writes the
+# result file and signs it in this run's name (a Sigstore certificate for this workflow, no key and no secret). The two files come
+# out as an artifact. Nothing is written back to the repository, and nothing is sent to anybody.
+#
+# The files of the other repository are data here. None of its programs is fetched or run.
+name: verdict-record-scitt
+
+on:
+  pull_request:
+    paths:
+      - "tools/vr_scitt/**"
+      - "tools/vr05/vr_read_05.py"
+      - ".github/workflows/verdict-record-scitt.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verdict-record-scitt-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: What the checker needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: The checker on signatures, certificates, a log and records made in the test, offline
+        run: python -I -B tools/vr_scitt/selftest.py
+
+  check:
+    needs: selftest
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The records, their containers, the evidence and the rule, and no other file of that repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: diggertydog/verdict-record-test-vectors
+          ref: 61c4828c7bb01fb58f8dbf0e609ee8732ffc96df
+          path: vectors
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scitt-composition/RULE.md
+            /scitt-composition/policy.json
+            /scitt-composition/anchors.json
+            /scitt-composition/FETCH.json
+            /scitt-composition/verdicts/
+            /scitt-composition/evidence/
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: What the checker needs (pinned)
+        run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: The two evidence items that are not in the folder, by their SHA-256
+        run: |
+          find vectors/scitt-composition -type f | sort
+          python -I -B tools/vr_scitt/fetch_items.py vectors/scitt-composition "$RUNNER_TEMP/items"
+      - name: The check, in a network namespace with no interface
+        run: |
+          set -o pipefail
+          cat > "$RUNNER_TEMP/off.sh" <<'SH'
+          set -e
+          rc=0; "$1" -I -c 'import socket; socket.create_connection(("1.1.1.1", 443), 5)' 2>/dev/null || rc=$?
+          if [ "$rc" = 0 ]; then echo "the network is not off"; exit 1; fi
+          echo "the network is off"
+          "$1" -I -B tools/vr_scitt/vr_scitt_03.py vectors/scitt-composition "$2/items" --report "$2/report.json"
+          SH
+          sudo unshare -n -- sudo -u "$USER" bash "$RUNNER_TEMP/off.sh" "$(command -v python)" "$RUNNER_TEMP" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: The result file
+        run: |
+          mkdir -p "$RUNNER_TEMP/out"
+          python -I -B tools/vr_scitt/make_result.py "$RUNNER_TEMP/report.json" \
+            "https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_SHA/tools/vr_scitt/vr_scitt_03.py" "github.com/$GITHUB_REPOSITORY_OWNER" \
+            "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$RUNNER_TEMP/out/horizon-shield.outsider-check-result.json"
+          cat "$RUNNER_TEMP/out/horizon-shield.outsider-check-result.json"
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: "v3.1.7"
+      - name: Signed in this run's name, and the signature read back
+        run: |
+          cd "$RUNNER_TEMP/out"
+          cosign sign-blob --yes --bundle horizon-shield.outsider-check-result.sigstore.json horizon-shield.outsider-check-result.json
+          cosign verify-blob --bundle horizon-shield.outsider-check-result.sigstore.json \
+            --certificate-identity "https://github.com/$GITHUB_WORKFLOW_REF" \
+            --certificate-oidc-issuer https://token.actions.githubusercontent.com horizon-shield.outsider-check-result.json
+          sha256sum ./*
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: outsider-check-result
+          path: ${{ runner.temp }}/out/
+          if-no-files-found: error
