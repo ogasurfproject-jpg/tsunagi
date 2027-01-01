@@ -13,6 +13,10 @@ sys.path.insert(0, HERE)
 import answers_in as ai   # noqa: E402
 import measure            # noqa: E402
 
+if os.name == "nt":   # said, counted as not run (exit 77), never as ok
+    print("NOT RUN (Windows)  answers_in_test.py: answers_in.py takes a file only as the SDKs' own Linux user wrote it "
+          "(st_uid, O_NOFOLLOW, dir_fd); Windows has none of these")
+    sys.exit(77)
 NAMES = ["N00000-0", "N00000-1", "N00003-0"]
 UID = os.getuid()
 
@@ -29,7 +33,7 @@ class T(unittest.TestCase):
         self.src = os.path.join(self.t, "ask")
         os.mkdir(self.src)
         self.foreseen = os.path.join(self.t, "foreseen.json")
-        with open(self.foreseen, "w") as f:
+        with open(self.foreseen, "w", encoding="utf-8", newline="\n") as f:
             json.dump({n: {"python": True} for n in NAMES}, f)
         self.out = os.path.join(self.t, "census", "answers_python.json")
         os.mkdir(os.path.dirname(self.out))
@@ -58,7 +62,7 @@ class T(unittest.TestCase):
         self.put(good())
         doc = self.take()
         self.assertEqual(doc, good())
-        with open(self.out) as f:
+        with open(self.out, encoding="utf-8") as f:
             self.assertEqual(json.load(f), good())
 
     def test_a_week_the_sdk_could_not_be_set_up_is_kept(self):
@@ -76,7 +80,7 @@ class T(unittest.TestCase):
     # what the file is
     def test_a_link_to_another_file_is_not_followed(self):
         target = os.path.join(self.t, "github_output")
-        with open(target, "w") as f:
+        with open(target, "w", encoding="utf-8", newline="\n") as f:
             json.dump(good(), f)
         os.symlink(target, os.path.join(self.src, "answers_python.json"))
         self.refused("without following a link")
@@ -84,7 +88,7 @@ class T(unittest.TestCase):
     def test_a_link_in_place_of_the_folder_is_not_followed(self):
         real = os.path.join(self.t, "real")
         os.mkdir(real)
-        with open(os.path.join(real, "answers_python.json"), "w") as f:
+        with open(os.path.join(real, "answers_python.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(good(), f)
         link = os.path.join(self.t, "linked")
         os.symlink(real, link)
@@ -201,11 +205,11 @@ class T(unittest.TestCase):
 
     def test_out_already_there_is_not_overwritten(self):
         self.put(good())
-        with open(self.out, "w") as f:
+        with open(self.out, "w", encoding="utf-8", newline="\n") as f:
             f.write("before")
         with self.assertRaises(FileExistsError):
             self.take()
-        with open(self.out) as f:
+        with open(self.out, encoding="utf-8") as f:
             self.assertEqual(f.read(), "before")
 
     def test_main_prints_no_byte_of_a_refused_file(self):
@@ -235,7 +239,7 @@ class Result(unittest.TextTestResult):
 
 if __name__ == "__main__":
     suite = unittest.defaultTestLoader.loadTestsFromTestCase(T)
-    r = unittest.TextTestRunner(resultclass=Result, verbosity=0, stream=open(os.devnull, "w")).run(suite)
+    r = unittest.TextTestRunner(resultclass=Result, verbosity=0, stream=open(os.devnull, "w", encoding="utf-8", newline="\n")).run(suite)
     bad = len(r.failures) + len(r.errors)
     for t, tb in r.failures + r.errors:
         print("---", t._testMethodName, "\n" + tb)

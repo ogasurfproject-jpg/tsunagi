@@ -36,7 +36,7 @@ def reader():
 
 
 def fetch(into):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     for cmd in (["git", "init", "-q", into], ["git", "-C", into, "fetch", "-q", "--depth", "1", REPO, COMMIT],
                 ["git", "-C", into, "-c", "advice.detachedHead=false", "checkout", "-q", "FETCH_HEAD"]):
         subprocess.run(cmd, check=True, timeout=300, env=env)

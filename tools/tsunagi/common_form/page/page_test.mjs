@@ -25,7 +25,7 @@ const same = (name, a, b) => t(name, JSON.stringify(a) === JSON.stringify(b), `$
 
 // ---- the file itself
 const program = readFileSync(join(HERE, '..', 'common_form.mjs'), 'utf8');
-t('index.html is what this checkout builds', spawnSync(process.env.PYTHON ?? 'python3', ['-I', join(HERE, 'build.py'), '--check']).status === 0);
+t('index.html is what this checkout builds', spawnSync(process.env.PYTHON ?? (process.platform === 'win32' ? 'python' : 'python3'), ['-I', join(HERE, 'build.py'), '--check']).status === 0);
 t('the program is in the page byte for byte', page.includes(`<script type="module">${program}\n// The page around`));
 t('the page names the sha256 of the program', page.includes(`<code>${sha(program)}</code>`));
 t('one script, one style, no element that loads', (page.match(/<script/g) ?? []).length === 1 && (page.match(/<style/g) ?? []).length === 1
@@ -34,7 +34,10 @@ for (const href of page.match(/href="[^"]*"/g)) t(`link ${href}`, /^href="https:
 
 // ---- the browser, through its own debugging protocol
 const chrome = [process.env.CHROME, '/usr/bin/google-chrome', '/usr/bin/google-chrome-stable', '/usr/bin/chromium',
-  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'].find((p) => p && existsSync(p));
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
+  ...(process.platform === 'win32' ? [`${process.env.PROGRAMFILES}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${process.env['PROGRAMFILES(X86)']}\\Google\\Chrome\\Application\\chrome.exe`,
+    `${process.env.LOCALAPPDATA}\\Google\\Chrome\\Application\\chrome.exe`] : [])].find((p) => p && existsSync(p));
 if (!chrome) throw new Error('no Chrome or Chromium: set CHROME');
 const home = mkdtempSync(join(tmpdir(), 'page-test-'));
 let browser;

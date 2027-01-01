@@ -90,19 +90,19 @@ def run_keep(board, kept_board=older, kept_hist=None, commit=commit, expect=None
     try:
         with open(os.path.join(tin, "board.json"), "wb") as f:
             f.write(raw if raw is not None else (json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8"))
-        with open(os.path.join(tin, "BOARD.md"), "w") as f:
+        with open(os.path.join(tin, "BOARD.md"), "w", encoding="utf-8", newline="\n") as f:
             f.write("[click here](https://example.invalid)\n")   # never read
         os.makedirs(os.path.join(tin, "badges"))
-        with open(os.path.join(tin, "badges", "zzz-not-registered.json"), "w") as f:
+        with open(os.path.join(tin, "badges", "zzz-not-registered.json"), "w", encoding="utf-8", newline="\n") as f:
             f.write('{"message": "owned"}\n')                       # never read
         if kept_board is not None:
-            with open(os.path.join(tout, "board.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tout, "board.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(kept_board, f)
         if kept_hist is not None:
-            with open(os.path.join(tout, "history.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(tout, "history.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(kept_hist, f)
         code, lines = kb.keep(tin, tout, spec, commit, expect, now)
-        files = sorted(os.path.relpath(os.path.join(dp, f), tout) for dp, _, fs in os.walk(tout) for f in fs)
+        files = sorted(os.path.relpath(os.path.join(dp, f), tout).replace(os.sep, "/") for dp, _, fs in os.walk(tout) for f in fs)
         out = {f: open(os.path.join(tout, f), "rb").read() for f in files}
         return code, lines, out
     finally:
@@ -124,7 +124,7 @@ code, lines, out = run_keep(board0, expect="0" * 64)
 t("keep: any other board handed over, even an honest one, is refused and nothing is written",
   code == 1 and "not the board the scoring job made" in lines[0] and set(out) == {"board.json"} and json.loads(out["board.json"]) == older)
 p = subprocess.run([sys.executable, os.path.join(kb.HERE, "keep_board.py"), "--in", "/nonexistent", "--out", "/nonexistent",
-                    "--expect-board-sha", ""], capture_output=True, text=True)
+                    "--expect-board-sha", ""], capture_output=True, text=True, encoding="utf-8")
 t("keep: a scoring job that reported no board (empty output) is refused before anything is read",
   p.returncode == 1 and "reported no board" in p.stdout)
 
@@ -285,13 +285,81 @@ if os.name == "posix":
     try:
         os.kill(pid, 0)
         # a zombie of an ended process is not running; read its state when /proc is there
-        st = open("/proc/%d/stat" % pid).read().split()[2] if os.path.exists("/proc/%d/stat" % pid) else "R"
+        st = open("/proc/%d/stat" % pid, encoding="utf-8").read().split()[2] if os.path.exists("/proc/%d/stat" % pid) else "R"
         alive = st not in ("Z", "X")
     except ProcessLookupError:
         alive = False
     t("sh: a background process the command left running is ended with it", code == 0 and pid > 0 and not alive and secs < 20)
     code, out, err, secs = RB.sh(["sh", "-c", "sleep 30"], timeout=1)
     t("sh: a command past its time is ended, and says so", code == 124 and "timeout" in err and secs < 20)
+elif os.name == "nt":   # the same two, without sh: the job object must end what the command left
+    left = ("import subprocess, sys; p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(60)'], "
+            "stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); print(p.pid)")
+    code, out, err, secs = RB.sh([sys.executable, "-c", left], timeout=30)
+    pid = int(out.strip() or 0)
+    time.sleep(0.3)
+    seen = subprocess.run(["tasklist", "/FI", "PID eq %d" % pid, "/NH", "/FO", "CSV"], capture_output=True, text=True,
+                          encoding="utf-8", errors="replace")
+    alive = seen.returncode != 0 or ('"%d"' % pid) in seen.stdout   # tasklist that cannot answer is not "ended"
+    t("sh (Windows): a background process the command left running is ended with it", code == 0 and pid > 0 and not alive and secs < 20)
+    code, out, err, secs = RB.sh([sys.executable, "-c", "import time; time.sleep(30)"], timeout=1)
+    t("sh (Windows): a command past its time is ended, and says so", code == 124 and "timeout" in err
+      and "not seen to end" not in err and secs < 20)
+
+    # A command is in its job before it runs an instruction. cmd.exe starts "start /b" at once, far sooner than a Python
+    # would; and while the step that puts it into the job takes a second, it has written nothing.
+    def gone(mark):   # no process whose command line holds the mark
+        r = subprocess.run(["powershell", "-NoProfile", "-Command", "@(Get-CimInstance Win32_Process -Filter \"Name='ping.exe'\" | "
+                            "Where-Object { $_.CommandLine -like '*%s*' }).Count" % mark], capture_output=True, text=True,
+                           encoding="utf-8", errors="replace")
+        return r.returncode == 0 and r.stdout.strip() == "0"
+    there = subprocess.Popen(["ping", "-n", "47", "127.0.0.1"], stdout=subprocess.DEVNULL)
+    seen = gone("-n 47")
+    there.kill()
+    there.wait(timeout=15)
+    t("the question below sees such a process while it runs", seen is False)
+    code, out, err, secs = RB.sh(["cmd", "/c", "start", "/b", "ping", "-n", "47", "127.0.0.1"], timeout=5)
+    time.sleep(0.3)
+    t("sh (Windows): what cmd.exe starts at once is ended with it", code in (0, 124) and "not seen to end" not in err
+      and gone("-n 47") and secs < 20)
+    with tempfile.TemporaryDirectory() as td:
+        real, wrote, asked = RB._job_windows, os.path.join(td, "wrote"), []
+
+        class K32:   # kernel32 as it is, but for the one call named
+            def __init__(self, k32, **instead):
+                self.__dict__.update(instead, k32=k32)
+
+            def __getattr__(self, name):
+                return getattr(self.k32, name)
+
+        def slow():
+            k32, nt, job = real()
+
+            def assign(j, h):
+                time.sleep(1)
+                asked.append(os.path.exists(wrote))
+                return k32.AssignProcessToJobObject(j, h)
+            return K32(k32, AssignProcessToJobObject=assign), nt, job
+        RB._job_windows = slow
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        t("sh (Windows): a command runs nothing before it is in its job", code == 0 and asked == [False] and os.path.exists(wrote))
+        os.remove(wrote)
+
+        def never():
+            k32, nt, job = real()
+            return K32(k32, AssignProcessToJobObject=lambda j, h: 0), nt, job
+        RB._job_windows = never
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        time.sleep(0.5)
+        t("sh (Windows): a command that no job takes is not run, exit 126, and says so", code == 126
+          and err.startswith("not started: AssignProcessToJobObject failed") and not os.path.exists(wrote))
+        RB._job_windows = real
+
+        ending, RB._end_tree_windows = RB._end_tree_windows, lambda p, job: (ending(p, job)[0] and False, "1 left")
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo answer"], cwd=td)
+        RB._end_tree_windows = ending
+        t("sh (Windows): an answer beside something that did not end is not read", (code, out) == (125, "")
+          and err == "ended; not seen to end: 1 left")
 
 print("")
 if fail:

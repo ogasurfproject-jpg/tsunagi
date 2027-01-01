@@ -89,21 +89,21 @@ def main(argv):
     adapters = os.path.join(HERE, "adapters")
     with tempfile.TemporaryDirectory(prefix="v4lab-test-") as t:
         model = os.path.join(t, "model.py")
-        with open(model, "w", encoding="utf-8") as fh:  # a stand-in model: answers from a file, in input order
+        with open(model, "w", encoding="utf-8", newline="\n") as fh:  # a stand-in model: answers from a file, in input order
             fh.write("import json, sys\nans = json.load(open(sys.argv[1]))\n"
                      "print(json.dumps([ans[r['id']] for r in json.load(sys.stdin)]))\n")
         answers = os.path.join(t, "answers.json")
-        json.dump(every, open(answers, "w", encoding="utf-8"))
+        json.dump(every, open(answers, "w", encoding="utf-8", newline="\n"))
         path_in, path_out = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        open(path_in, "w", encoding="utf-8").write(batch)
+        open(path_in, "w", encoding="utf-8", newline="\n").write(batch)
         p = subprocess.run([sys.executable, "-I", "-B", os.path.join(adapters, "stdin_rows_batch.py"), "--cwd", t, path_in,
-                            path_out, "--", sys.executable, "-I", "model.py", answers], capture_output=True, text=True)
+                            path_out, "--", sys.executable, "-I", "model.py", answers], capture_output=True, text=True, encoding="utf-8")
         out = json.load(open(path_out, encoding="utf-8"))
         check("stdin_rows_batch: a model's array becomes the answer file keyed by row id, and it reproduces",
               p.returncode == 0 and v.score(NAME, cases, out, 109)["reproduced"] == 109, p.stderr)
         p = subprocess.run([sys.executable, "-I", "-B", os.path.join(adapters, "stdin_rows_batch.py"), path_in, path_out,
                             "--", sys.executable, "-I", "-c", "import sys; sys.stderr.write('boom'); print('[]')"],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8")
         out = json.load(open(path_out, encoding="utf-8"))
         check("stdin_rows_batch: standard error or a wrong count is an error for every row, and a failing exit",
               p.returncode == 1 and set(out) == set(cases) and all("error" in a for a in out.values()))
@@ -114,20 +114,20 @@ def main(argv):
             zf.writestr("sub/x.json", "{}")
         pin = hashlib.sha256(open(z, "rb").read()).hexdigest()
         unpack = [sys.executable, "-I", "-B", os.path.join(adapters, "zip_unpack.py")]
-        p = subprocess.run(unpack + [z, "0" * 64, "dest"], cwd=t, capture_output=True, text=True)
+        p = subprocess.run(unpack + [z, "0" * 64, "dest"], cwd=t, capture_output=True, text=True, encoding="utf-8")
         check("zip_unpack: another sha256 unpacks nothing", p.returncode != 0 and not os.path.exists(os.path.join(t, "dest")))
-        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True)
+        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True, encoding="utf-8")
         check("zip_unpack: the pinned zip unpacks", p.returncode == 0 and os.path.isfile(os.path.join(t, "dest", "sub", "x.json")), p.stderr)
-        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True)
+        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True, encoding="utf-8")
         check("zip_unpack: unpacking again into the same bytes is fine", p.returncode == 0, p.stderr)
-        open(os.path.join(t, "dest", "model.py"), "w").write("print(2)\n")
-        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True)
+        open(os.path.join(t, "dest", "model.py"), "w", encoding="utf-8", newline="\n").write("print(2)\n")
+        p = subprocess.run(unpack + [z, pin, "dest"], cwd=t, capture_output=True, text=True, encoding="utf-8")
         check("zip_unpack: a changed file in the target stops the setup", p.returncode != 0)
         evil = os.path.join(t, "evil.zip")
         with zipfile.ZipFile(evil, "w") as zf:
             zf.writestr("../escape.txt", "x")
         epin = hashlib.sha256(open(evil, "rb").read()).hexdigest()
-        p = subprocess.run(unpack + [evil, epin, "dest2"], cwd=t, capture_output=True, text=True)
+        p = subprocess.run(unpack + [evil, epin, "dest2"], cwd=t, capture_output=True, text=True, encoding="utf-8")
         check("zip_unpack: a member that leaves the target stops the setup",
               p.returncode != 0 and not os.path.exists(os.path.join(t, "escape.txt")))
 
@@ -135,10 +135,10 @@ def main(argv):
     with tempfile.TemporaryDirectory() as t:
         inp, outp = os.path.join(t, "in.json"), os.path.join(t, "out.json")
         cases, batch = v.load(NAME)
-        with open(inp, "w", encoding="utf-8") as f:
+        with open(inp, "w", encoding="utf-8", newline="\n") as f:
             f.write(batch)
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "adapters", "hs_v4_reader_batch.py"), inp, outp],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8")
         got = json.load(open(outp, encoding="utf-8")) if p.returncode == 0 and os.path.exists(outp) else None
         res = v.score(NAME, cases, got, 109)
         check("hs_v4_reader, through its adapter, reproduces the lab's 109 rows: report, result and trace",
@@ -146,10 +146,10 @@ def main(argv):
                   [k for k, e in res["per_vector"].items() if not e["ok"]][:5]))
         broken = json.loads(batch)
         del broken[0]["receipt"]
-        with open(inp, "w", encoding="utf-8") as f:
+        with open(inp, "w", encoding="utf-8", newline="\n") as f:
             json.dump(broken[:2] + ["not a row"], f)
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "adapters", "hs_v4_reader_batch.py"), inp, outp],
-                           capture_output=True, text=True)
+                           capture_output=True, text=True, encoding="utf-8")
         got = json.load(open(outp, encoding="utf-8")) if p.returncode == 0 else {}
         check("hs_v4_reader's adapter: a row it cannot read is answered or recorded as an error under its own key, the rest still answered",
               len(got) == 3 and set(got[broken[1]["id"]]) == {"reportHex", "resultHex", "trace"} and "row-2" in got and "error" in got["row-2"],

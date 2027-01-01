@@ -88,6 +88,8 @@ def load(path):
 
 def capture(fn, *args):
     """Run fn(*args) in a child process (it replaces sys.argv and loads run_board fresh) and return (exit, stdout)."""
+    if not hasattr(os, "fork"):
+        return capture_here(fn, *args)
     r, w = os.pipe()
     pid = os.fork()
     if pid == 0:
@@ -115,6 +117,40 @@ def capture(fn, *args):
     return os.waitstatus_to_exitcode(status), out.decode("utf-8", "replace")
 
 
+def capture_here(fn, *args):
+    """capture() where there is no os.fork (Windows): fn runs in this process with file descriptor 1 on a file, and what
+    a child would have taken with it is put back afterwards: sys.argv, the modules it loaded, the environment and the
+    working directory."""
+    import io
+    argv, mods, env, cwd = sys.argv[:], dict(sys.modules), dict(os.environ), os.getcwd()
+    sys.stdout.flush()
+    saved = os.dup(1)
+    with tempfile.TemporaryFile() as f:
+        os.dup2(f.fileno(), 1)
+        code = 1
+        try:
+            code = fn(*args) or 0
+        except SystemExit as e:
+            code = e.code if isinstance(e.code, int) else 1
+        except BaseException as e:   # noqa: BLE001
+            print("EXCEPTION %s: %s" % (type(e).__name__, e), flush=True)
+            code = 99
+        finally:
+            sys.stdout.flush()
+            os.dup2(saved, 1)
+            os.close(saved)
+            sys.argv[:] = argv
+            for k in set(sys.modules) - set(mods):
+                del sys.modules[k]
+            sys.modules.update(mods)
+            os.environ.clear()
+            os.environ.update(env)
+            os.chdir(cwd)
+        f.seek(0)
+        out = f.read().decode("utf-8", "replace")
+    return code, out.replace("\r\n", "\n")
+
+
 class A:
     def __init__(self, **kw):
         self.__dict__.update(kw)
@@ -131,7 +167,7 @@ class FakeEngine:
 
 
 def g(src, *a):
-    return subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True).stdout.strip()
+    return subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()
 
 
 def main():
@@ -149,37 +185,37 @@ def run_tests(rl, td):
     os.makedirs(src)
     subprocess.run(["git", "init", "-q", src], check=True)
     g(src, "config", "user.email", "t@t"); g(src, "config", "user.name", "t"); g(src, "config", "uploadpack.allowAnySHA1InWant", "true")
-    with open(os.path.join(src, "setup.py"), "w") as f:
+    with open(os.path.join(src, "setup.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('setup ' + sys.argv[2] + '\\n')\nopen('made-by-setup', 'w').write('5')\n"
                 "print('installed')\n")
-    with open(os.path.join(src, "count.py"), "w") as f:
+    with open(os.path.join(src, "count.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('cmd ' + sys.argv[2] + '\\n')\n"
                 "n = open('made-by-setup').read().strip()\nprint('%s/5 verdict signatures reproduced' % n)\n")
-    with open(os.path.join(src, "plain.py"), "w") as f:
+    with open(os.path.join(src, "plain.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('cmd plain\\n')\nprint('5/5 verdict signatures reproduced')\n")
     g(src, "add", "."); g(src, "commit", "-q", "-m", "rows"); row_head = g(src, "rev-parse", "HEAD")
     py = sys.executable
     spec = {"implementations": [
-        {"id": "with-setup", "ours": False, "author": "someone", "repo": "file://" + src, "language": "Python",
+        {"id": "with-setup", "ours": False, "author": "someone", "repo": ("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src), "language": "Python",
          "runs": [{"corpus": "nenrin-interop-v0", "cwd": "@impl", "setup": [py, "setup.py", log, "with-setup"],
                    "cmd": [py, "count.py", log, "with-setup"], "parse": "count_line", "total": 5}]},
-        {"id": "plain", "ours": False, "author": "someone", "repo": "file://" + src, "language": "Python",
+        {"id": "plain", "ours": False, "author": "someone", "repo": ("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src), "language": "Python",
          "runs": [{"corpus": "nenrin-interop-v0", "cwd": "@impl", "cmd": [py, "plain.py", log], "parse": "count_line", "total": 5}]}],
         "pairs": []}
     sp = os.path.join(td, "spec.json")
-    json.dump(spec, open(sp, "w"))
+    json.dump(spec, open(sp, "w", encoding="utf-8", newline="\n"))
     os.environ["TSUNAGI_LOCAL_TEST_SPEC"] = sp
     plan = os.path.join(td, "plan")
     os.makedirs(plan)
     ids = ["with-setup", "plain"]
     heads = {"with-setup": row_head, "plain": row_head}
-    json.dump(ids, open(os.path.join(plan, "ids.json"), "w"))
-    json.dump(heads, open(os.path.join(plan, "heads.json"), "w"))
+    json.dump(ids, open(os.path.join(plan, "ids.json"), "w", encoding="utf-8", newline="\n"))
+    json.dump(heads, open(os.path.join(plan, "heads.json"), "w", encoding="utf-8", newline="\n"))
     fetch = os.path.join(td, "fetch")
     os.makedirs(fetch)
-    json.dump({"commits": [], "ls_remote": {}}, open(os.path.join(fetch, "index.json"), "w"))
+    json.dump({"commits": [], "ls_remote": {}}, open(os.path.join(fetch, "index.json"), "w", encoding="utf-8", newline="\n"))
     rl.C_MADE, rl.C_PLAN, rl.C_FETCH = TOOLS, plan, fetch
-    ran = lambda: open(log).read().splitlines() if os.path.exists(log) else []  # noqa: E731
+    ran = lambda: open(log, encoding="utf-8").read().splitlines() if os.path.exists(log) else []  # noqa: E731
 
     # the night, as the nightly jobs make it: each row recorded in place, the board scored from the tapes
     night_logs = os.path.join(td, "night-logs")
@@ -190,10 +226,10 @@ def run_tests(rl, td):
         p = subprocess.run([py, os.path.join(TOOLS, "tools", "tsunagi", "run_board.py"), "--implementations", sp,
                             "--record", os.path.join(td, "night-%s.json" % iid), "--only", iid, "--heads", os.path.join(plan, "heads.json"),
                             "--no-ledger-vlc", "--no-differential", "--ext-dir", ext, "--out", os.path.join(td, "night-rec")],
-                           capture_output=True, text=True, timeout=900)
-        open(os.path.join(night_logs, "%d.txt" % n), "w").write(p.stdout)
+                           capture_output=True, text=True, timeout=900, encoding="utf-8")
+        open(os.path.join(night_logs, "%d.txt" % n), "w", encoding="utf-8", newline="\n").write(p.stdout)
         jobs.append("%d\timpl (%s)\tcompleted\tsuccess" % (n, iid))
-    open(os.path.join(td, "night-jobs.tsv"), "w").write("\n".join(jobs) + "\n")
+    open(os.path.join(td, "night-jobs.tsv"), "w", encoding="utf-8", newline="\n").write("\n".join(jobs) + "\n")
     subprocess.run([py, os.path.join(TOOLS, "tools", "tsunagi", "tape_gate.py"), "--ids", os.path.join(plan, "ids.json"),
                     "--jobs", os.path.join(td, "night-jobs.tsv"), "--logs", night_logs, "--out", os.path.join(td, "night-tapes")],
                    check=True, capture_output=True)
@@ -201,9 +237,9 @@ def run_tests(rl, td):
                     os.path.join(td, "night-tapes"), "--heads", os.path.join(plan, "heads.json"), "--no-ledger-vlc", "--no-differential",
                     "--ext-dir", os.path.join(td, "night-ext2"), "--out", os.path.join(td, "night-board")], check=True, capture_output=True)
     night_board = os.path.join(td, "night-board", "board.json")
-    nb = json.load(open(night_board))
+    nb = json.load(open(night_board, encoding="utf-8"))
     t("the night made here: both rows pass", nb["summary"]["passed"] == 2)
-    open(log, "w").close()
+    open(log, "w", encoding="utf-8", newline="\n").close()
 
     # gather: setup steps only, in each row's own container (here: in place, with its own clone directory)
     setups = {}
@@ -211,7 +247,7 @@ def run_tests(rl, td):
         rl.C_EXT = os.path.join(td, "ext-" + iid)
         code, out = capture(rl.inside_gather, A(id=iid))
         lp = os.path.join(td, "gather-%s.txt" % iid)
-        open(lp, "w").write(out)
+        open(lp, "w", encoding="utf-8", newline="\n").write(out)
         try:
             setups[iid] = json.loads(rl.read_gather_line(lp, iid))
         except rl.Stop as e:
@@ -223,8 +259,8 @@ def run_tests(rl, td):
       and setups["with-setup"]["steps"]["setup|0|nenrin-interop-v0"][0] == 0
       and setups["with-setup"]["head"]["commit"] == row_head and setups["plain"] is not None and setups["plain"]["steps"] == {})
     for iid in ids:
-        open(os.path.join(td, "setup-%s.json" % iid), "w").write(json.dumps(setups[iid] or {}))
-    open(log, "w").close()
+        open(os.path.join(td, "setup-%s.json" % iid), "w", encoding="utf-8", newline="\n").write(json.dumps(setups[iid] or {}))
+    open(log, "w", encoding="utf-8", newline="\n").close()
 
     # run: commands with no network, setup steps answered from gather
     rl.network_reachable = lambda: False
@@ -236,7 +272,7 @@ def run_tests(rl, td):
         rl.C_SETUP = setup_path or os.path.join(td, "setup-%s.json" % iid)
         code, out = capture(rl.inside_run, A(id=iid))
         if n is not None:
-            open(os.path.join(logs, "%d.txt" % n), "w").write(out)
+            open(os.path.join(logs, "%d.txt" % n), "w", encoding="utf-8", newline="\n").write(out)
         return code, out
     codes = [run_row(iid, n=n)[0] for n, iid in enumerate(ids, 1)]
     t("run: both rows ran; the setup step did not run again, the commands did",
@@ -251,7 +287,7 @@ def run_tests(rl, td):
         rec_ok = (tape.get("steps", {}).get("setup|0|nenrin-interop-v0") == setups["with-setup"]["steps"]["setup|0|nenrin-interop-v0"]
                   and "cmd|0|nenrin-interop-v0" in tape.get("steps", {}))
     t("run: the row's record holds the gathered setup answer and the command's own answer", rec_ok)
-    open(os.path.join(td, "run-jobs.tsv"), "w").write("".join("%d\timpl (%s)\tcompleted\tsuccess\n" % (n, i) for n, i in enumerate(ids, 1)))
+    open(os.path.join(td, "run-jobs.tsv"), "w", encoding="utf-8", newline="\n").write("".join("%d\timpl (%s)\tcompleted\tsuccess\n" % (n, i) for n, i in enumerate(ids, 1)))
 
     def score(logs, jobs_tsv, name):
         out = os.path.join(td, name)
@@ -262,7 +298,7 @@ def run_tests(rl, td):
         shutil.copy2(jobs_tsv, os.path.join(runs, "jobs.tsv"))
         rl.C_RUNS, rl.C_NIGHT, rl.C_TOOLS, rl.C_OUT = runs, night_board, TOOLS, out
         code, text = capture(rl.inside_score, A(board_commit="a" * 40, tools_commit="b" * 40))
-        res = json.load(open(os.path.join(out, "tsunagi-rederivation.json"))) if os.path.isfile(os.path.join(out, "tsunagi-rederivation.json")) else {}
+        res = json.load(open(os.path.join(out, "tsunagi-rederivation.json"), encoding="utf-8")) if os.path.isfile(os.path.join(out, "tsunagi-rederivation.json")) else {}
         return code, text, res
     code, text, res = score(run_logs, os.path.join(td, "run-jobs.tsv"), "score1")
     t("score: the board made again here is the night's: same", code == 0 and res.get("verdict") == "same"
@@ -280,7 +316,7 @@ def run_tests(rl, td):
     raw2 = (json.dumps(tape, ensure_ascii=False, indent=1, sort_keys=True) + "\n").encode()
     b64 = base64.b64encode(gzip.compress(raw2, 9, mtime=0)).decode()
     parts = [b64[i:i + 1000] for i in range(0, len(b64), 1000)]
-    open(os.path.join(bad_logs, "2.txt"), "w").write("".join("TSUNAGI_TAPE_PART plain %d/%d %s\n" % (i, len(parts), c) for i, c in enumerate(parts, 1))
+    open(os.path.join(bad_logs, "2.txt"), "w", encoding="utf-8", newline="\n").write("".join("TSUNAGI_TAPE_PART plain %d/%d %s\n" % (i, len(parts), c) for i, c in enumerate(parts, 1))
                                                      + "TSUNAGI_TAPE plain %s\n" % hashlib.sha256(raw2).hexdigest())
     code, text, res = score(bad_logs, os.path.join(td, "run-jobs.tsv"), "score2")
     cells = [m.get("cell", "") + " " + m.get("path", "") for m in res.get("mismatches", [])]
@@ -297,8 +333,8 @@ def run_tests(rl, td):
     code, out = run_row("with-setup", setup_path=os.path.join(td, "setup-plain.json"))
     t("run: another row's setup record is refused (exit 3)", code == 3)
     empty = dict(setups["with-setup"], steps={})
-    open(os.path.join(td, "setup-empty.json"), "w").write(json.dumps(empty))
-    open(log, "w").close()
+    open(os.path.join(td, "setup-empty.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(empty))
+    open(log, "w", encoding="utf-8", newline="\n").close()
     code, out = run_row("with-setup", setup_path=os.path.join(td, "setup-empty.json"))
     t("run: a setup answer that was not gathered stops the row and names the step (exit 4), and nothing runs",
       code == 4 and "TSUNAGI_LOCAL_MISSING with-setup setup|0|nenrin-interop-v0" in out and ran() == [])
@@ -324,9 +360,9 @@ def run_tests(rl, td):
     f2 = os.path.join(td, "fetch2")
     os.makedirs(os.path.join(f2, "x"))
     json.dump({"commits": [{"url": "https://example.invalid/a.git", "commit": "d" * 40, "dir": "x"}],
-               "ls_remote": {"https://example.invalid/vr.git": "abc\trefs/tags/v1"}}, open(os.path.join(f2, "index.json"), "w"))
+               "ls_remote": {"https://example.invalid/vr.git": "abc\trefs/tags/v1"}}, open(os.path.join(f2, "index.json"), "w", encoding="utf-8", newline="\n"))
     rl.patch_offline(rb, f2)
-    ok1 = rb.fetch_commit("https://example.invalid/a.git", "/nowhere", "d" * 40) == (True, "") and calls == ["file://" + os.path.join(f2, "x")]
+    ok1 = rb.fetch_commit("https://example.invalid/a.git", "/nowhere", "d" * 40) == (True, "") and calls == [("file:///" + os.path.join(f2, "x").replace("\\", "/") if os.name == "nt" else "file://" + os.path.join(f2, "x"))]
     ok2 = rb.fetch_commit("https://example.invalid/b.git", "/nowhere", "e" * 40)[0] is False and len(calls) == 1
     t("scoring: a gathered commit is fetched from gather's copy, one that was not gathered is not fetched at all", ok1 and ok2)
     t("scoring: the verdict record's tags are the ones gather read", rb.VR.tag_note("vr") == {"seen": "abc\trefs/tags/v1"})
@@ -356,7 +392,7 @@ def run_tests(rl, td):
     lp = os.path.join(td, "gl.txt")
     raw = b'{"x": 1}\n'
     b64 = base64.b64encode(gzip.compress(raw)).decode()
-    open(lp, "w").write("%s r1 %s %s\n" % (rl.GATHER_MARK, "0" * 64, b64))
+    open(lp, "w", encoding="utf-8", newline="\n").write("%s r1 %s %s\n" % (rl.GATHER_MARK, "0" * 64, b64))
     try:
         rl.read_gather_line(lp, "r1"); bad = False
     except rl.Stop:
@@ -364,13 +400,13 @@ def run_tests(rl, td):
     t("gather line: a record that does not match its sha256 stops", bad)
     good = "%s r1 %s %s\n" % (rl.GATHER_MARK, hashlib.sha256(raw).hexdigest(), b64)
     other = base64.b64encode(gzip.compress(b'{"x": 2}\n')).decode()
-    open(lp, "w").write(good + "%s r1 %s %s\n" % (rl.GATHER_MARK, hashlib.sha256(b'{"x": 2}\n').hexdigest(), other))
+    open(lp, "w", encoding="utf-8", newline="\n").write(good + "%s r1 %s %s\n" % (rl.GATHER_MARK, hashlib.sha256(b'{"x": 2}\n').hexdigest(), other))
     try:
         rl.read_gather_line(lp, "r1"); bad = False
     except rl.Stop:
         bad = True
     t("gather line: two different records stop", bad)
-    open(lp, "w").write(good + "%s r2 %s %s\n" % (rl.GATHER_MARK, "1" * 64, b64))
+    open(lp, "w", encoding="utf-8", newline="\n").write(good + "%s r2 %s %s\n" % (rl.GATHER_MARK, "1" * 64, b64))
     t("gather line: a line about another row is not read", rl.read_gather_line(lp, "r1") == raw)
 
     print("%d failed" % len(FAILS))
@@ -389,26 +425,26 @@ def test_checks(rl, td):
     os.makedirs(os.path.join(made, "tools", "tsunagi"))
     spec = {"implementations": [{"id": "r1", "ours": False, "author": "x", "repo": "https://example.invalid/r1.git", "runs": []},
                                 {"id": "r2", "ours": True, "author": "x", "repo": None, "runs": []}]}
-    json.dump(spec, open(os.path.join(made, "tools", "tsunagi", "implementations.json"), "w"))
+    json.dump(spec, open(os.path.join(made, "tools", "tsunagi", "implementations.json"), "w", encoding="utf-8", newline="\n"))
     g(made, "add", "."); g(made, "commit", "-q", "-m", "made"); rc = g(made, "rev-parse", "HEAD")
     c1 = "1" * 40
     board = {"schema": "hs-tsunagi-board-v1", "repository_commit": rc, "measured_at": "2026-12-24T18:00:00Z",
              "implementations": {"r1": {"commit": c1, "clone_error": None}, "r2": {"commit": rc, "clone_error": None}}, "runs": []}
     os.makedirs(os.path.join(night, "ops", "tsunagi"))
-    json.dump(board, open(os.path.join(night, "ops", "tsunagi", "board.json"), "w"))
+    json.dump(board, open(os.path.join(night, "ops", "tsunagi", "board.json"), "w", encoding="utf-8", newline="\n"))
     g(night, "add", "."); g(night, "commit", "-q", "-m", "night"); bc = g(night, "rev-parse", "HEAD")
     rederive = rl.load_module(os.path.join(TOOLS, "tools", "tsunagi", "rederive.py"), "tsunagi_rederive_t")
     ids, heads = rederive.plan(board, spec)
     os.makedirs(os.path.join(d, "plan"))
-    json.dump(ids, open(os.path.join(d, "plan", "ids.json"), "w"))
-    json.dump(heads, open(os.path.join(d, "plan", "heads.json"), "w"))
+    json.dump(ids, open(os.path.join(d, "plan", "ids.json"), "w", encoding="utf-8", newline="\n"))
+    json.dump(heads, open(os.path.join(d, "plan", "heads.json"), "w", encoding="utf-8", newline="\n"))
     os.makedirs(os.path.join(d, "gather", "setup"))
     rows, images = {}, {"sha256:made"}
     for iid in ids:
         rec = {"schema": rl.SETUP_SCHEMA, "implementation": iid, "repository_commit": rc,
                "head": {"commit": c1 if iid == "r1" else rc, "clone_error": None}, "steps": {}}
         p = os.path.join(d, "gather", "setup", iid + ".json")
-        json.dump(rec, open(p, "w"))
+        json.dump(rec, open(p, "w", encoding="utf-8", newline="\n"))
         tag = rl.row_tag(bc[:12], iid)
         images.add("sha256:" + iid)
         rows[iid] = {"image": "sha256:" + iid, "tag": tag, "setup_sha256": rl.sha256_file(p), "commit": rec["head"]["commit"]}
@@ -419,14 +455,14 @@ def test_checks(rl, td):
     fc = g(fsrc, "rev-parse", "HEAD")
     entries = [{"url": "https://example.invalid/f.git", "commit": fc, "dir": "f1"}]
     tags = {"https://example.invalid/vr.git": "x\trefs/tags/v1"}
-    json.dump({"commits": entries, "ls_remote": tags}, open(os.path.join(d, "fetch", "index.json"), "w"))
+    json.dump({"commits": entries, "ls_remote": tags}, open(os.path.join(d, "fetch", "index.json"), "w", encoding="utf-8", newline="\n"))
     nbp = os.path.join(night, "ops", "tsunagi", "board.json")
     man = {"schema": rl.MANIFEST_SCHEMA, "board_commit": bc, "repository_commit": rc, "tools_commit": "t" * 40,
            "night_board_file_sha256": rl.sha256_file(nbp), "made_image": "sha256:made", "made_tag": "tsunagi-local:x-made",
            "plan": {"ids": ids, "heads": heads}, "rows": rows,
            "fetch": {"commits": entries, "ls_remote_sha256": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in tags.items()}}}
     mp = os.path.join(d, "manifest.json")
-    json.dump(man, open(mp, "w"))
+    json.dump(man, open(mp, "w", encoding="utf-8", newline="\n"))
     eng = FakeEngine(images)
     rl.TOOLS_SAVED = rl.TOOLS
 
@@ -450,27 +486,27 @@ def test_checks(rl, td):
     t("check: a missing setup record stops and names the row",
       "missing: the setup record of r1" in with_changed(sp1, lambda: os.remove(sp1)))
     t("check: a changed setup record stops",
-      "setup record of r1 is not" in with_changed(sp1, lambda: open(sp1, "a").write(" ")))
+      "setup record of r1 is not" in with_changed(sp1, lambda: open(sp1, "a", encoding="utf-8", newline="\n").write(" ")))
 
     def regather_r1_at(commit):
-        rec = json.load(open(sp1))
+        rec = json.load(open(sp1, encoding="utf-8"))
         rec["head"]["commit"] = commit
-        json.dump(rec, open(sp1, "w"))
-        m = json.load(open(mp))
+        json.dump(rec, open(sp1, "w", encoding="utf-8", newline="\n"))
+        m = json.load(open(mp, encoding="utf-8"))
         m["rows"]["r1"]["setup_sha256"] = rl.sha256_file(sp1)
         m["rows"]["r1"]["commit"] = commit
-        json.dump(m, open(mp, "w"))
+        json.dump(m, open(mp, "w", encoding="utf-8", newline="\n"))
     mbefore = open(mp, "rb").read()
     r = with_changed(sp1, lambda: regather_r1_at("2" * 40))
     open(mp, "wb").write(mbefore)
     t("check: a row gathered at another commit than the night's stops and names both", "r1 was gathered at 222222222222" in r)
 
     def plan_changed():
-        m = json.load(open(mp))
+        m = json.load(open(mp, encoding="utf-8"))
         m["plan"]["heads"]["r1"] = "3" * 40
-        json.dump(m, open(mp, "w"))
+        json.dump(m, open(mp, "w", encoding="utf-8", newline="\n"))
     t("check: a plan that is not the night's stops", "the plan made again" in with_changed(mp, plan_changed))
-    t("check: a changed night board stops", "not the night's board" in with_changed(nbp, lambda: open(nbp, "a").write(" ")))
+    t("check: a changed night board stops", "not the night's board" in with_changed(nbp, lambda: open(nbp, "a", encoding="utf-8", newline="\n").write(" ")))
     imgs = set(images) - {"sha256:r2"}
     t("check: a missing row image stops and names the row", "missing: the image of r2" in (check(FakeEngine(imgs)) or ""))
     imgs = set(images) - {"sha256:made"}
@@ -481,9 +517,9 @@ def test_checks(rl, td):
     shutil.move(os.path.join(d, "moved.git"), os.path.join(fsrc, ".git"))
 
     def tags_changed():
-        x = json.load(open(fidx))
+        x = json.load(open(fidx, encoding="utf-8"))
         x["ls_remote"]["https://example.invalid/vr.git"] += "\nnew\trefs/tags/v2"
-        json.dump(x, open(fidx, "w"))
+        json.dump(x, open(fidx, "w", encoding="utf-8", newline="\n"))
     t("check: changed tags stop", "tags kept" in with_changed(fidx, tags_changed))
     t("check: a missing manifest.json stops", "missing: manifest.json" in with_changed(mp, lambda: os.remove(mp)))
 
@@ -499,9 +535,9 @@ def mutants():
         with tempfile.TemporaryDirectory(prefix="tsunagi-mutant-") as d:
             p = os.path.join(HERE, ".rederive_local_mutant_%d.py" % os.getpid())
             try:
-                open(p, "w", encoding="utf-8").write(text.replace(old, new))
+                open(p, "w", encoding="utf-8", newline="\n").write(text.replace(old, new))
                 r = subprocess.run([sys.executable, os.path.abspath(__file__)], env=dict(os.environ, TSUNAGI_LOCAL_UNDER_TEST=p),
-                                   capture_output=True, text=True, timeout=1800, cwd=d)
+                                   capture_output=True, text=True, timeout=1800, cwd=d, encoding="utf-8")
             finally:
                 if os.path.exists(p):
                     os.remove(p)

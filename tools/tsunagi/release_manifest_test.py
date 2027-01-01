@@ -60,16 +60,16 @@ with tempfile.TemporaryDirectory() as d:
     new["corpora"][name]["cases_sha256"] = "0" * 64
     new["corpora"]["zz-added-v0"] = {"referee": "batch_referee", "cases": 1, "cases_sha256": "1" * 64}
     q = os.path.join(d, "n.json")
-    with open(q, "w", encoding="utf-8") as f:
+    with open(q, "w", encoding="utf-8", newline="\n") as f:
         f.write(rm.dump(new))
     added, removed, changed = rm.compare(old, new)
     ok(added == ["zz-added-v0"] and removed == [] and changed == [name], "compare misreads the change")
     ok(rm.main(["compare", p, q]) == 1, "compare passes a corpus whose cases changed under the same name")
     del new["corpora"][name]
-    with open(q, "w", encoding="utf-8") as f:
+    with open(q, "w", encoding="utf-8", newline="\n") as f:
         f.write(rm.dump(new))
     ok(rm.main(["compare", p, q]) == 0, "compare fails on a release that only adds and removes corpora")
-    with open(p, "a", encoding="utf-8") as f:
+    with open(p, "a", encoding="utf-8", newline="\n") as f:
         f.write(" ")
     ok(rm.main(["check", p]) == 1, "check passes a manifest whose bytes changed")
 

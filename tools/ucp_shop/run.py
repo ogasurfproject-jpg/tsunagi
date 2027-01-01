@@ -51,27 +51,27 @@ def outcomes(text):
 def run(a, slot, setting, wrong, name):
     release, options = SETTINGS[setting]
     port, hook, agent = 8183 + 10 * slot, 8284 + 10 * slot, 8285 + 10 * slot
-    given = json.loads((HERE / "fixtures/conformance_input.json").read_text())
+    given = json.loads((HERE / "fixtures/conformance_input.json").read_text(encoding="utf-8"))
     given["ucp_version"] = release
     if setting == "gated":
         given["identity_linking"] = {"request": {"path": "/catalog/search", "body": {"query": "a"}}}
     mine = a.out / f"input_{slot}.json"
-    mine.write_text(json.dumps(given))
-    shop = subprocess.Popen([sys.executable, str(HERE / "shop.py"), "--port", str(port), "--version", release, "--cert", a.cert, "--key", a.key, *options, *(["--break", wrong] if wrong else [])], stdout=subprocess.DEVNULL, stderr=open(a.out / f"shop_{name}.log", "w"))
+    mine.write_text(json.dumps(given), encoding="utf-8", newline="\n")
+    shop = subprocess.Popen([sys.executable, str(HERE / "shop.py"), "--port", str(port), "--version", release, "--cert", a.cert, "--key", a.key, *options, *(["--break", wrong] if wrong else [])], stdout=subprocess.DEVNULL, stderr=open(a.out / f"shop_{name}.log", "w", encoding="utf-8", newline="\n"))
     try:
         time.sleep(1.5)
-        r = subprocess.run([str(a.suite / ".venv/bin/ucp-conformance"), f"--server_url=https://localhost:{port}", "--simulation_secret=super-secret-sim-key", f"--conformance_input={mine}", f"--fixture_config={HERE / 'fixtures/test_fixtures.json'}", f"--test_data_dir={HERE / 'fixtures'}", f"--mock_webhook_port={hook}", f"--mock_agent_port={agent}", f"--suite={a.tests}", "-v"], cwd=a.suite, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600)
+        r = subprocess.run([str(a.suite / ".venv/bin/ucp-conformance"), f"--server_url=https://localhost:{port}", "--simulation_secret=super-secret-sim-key", f"--conformance_input={mine}", f"--fixture_config={HERE / 'fixtures/test_fixtures.json'}", f"--test_data_dir={HERE / 'fixtures'}", f"--mock_webhook_port={hook}", f"--mock_agent_port={agent}", f"--suite={a.tests}", "-v"], cwd=a.suite, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=600, encoding="utf-8")
     finally:
         shop.kill()
         shop.wait()
-    (a.out / f"suite_{name}.txt").write_text(r.stdout)
+    (a.out / f"suite_{name}.txt").write_text(r.stdout, encoding="utf-8", newline="\n")
     return outcomes(r.stdout)
 
 
 def read_wrong(out):
     got = {}
     for f in sorted(out.rglob("wrong_*.json")):
-        got.update(json.loads(f.read_text()))
+        got.update(json.loads(f.read_text(encoding="utf-8")))
     return got
 
 
@@ -85,16 +85,16 @@ def summary(base):
 
 
 def check(out, strict):
-    want, bad = json.loads((HERE / "RESULT.json").read_text()), []
+    want, bad = json.loads((HERE / "RESULT.json").read_text(encoding="utf-8")), []
     bases = list(out.rglob("base.json"))
     bad += [] if bases else ["no base.json"]
     for f in bases:
-        count, never = summary(json.loads(f.read_text()))
+        count, never = summary(json.loads(f.read_text(encoding="utf-8")))
         print(json.dumps(count), never)
         bad += [f"{f}: {k}" for k, x in (("base_with_stricter_patch" if strict else "base", count), ("in_no_setting", never)) if want[k] != x]
     got = read_wrong(out)
     through = sorted(n for n in got if not got[n]["failed"])
-    names = want["let_through"] if strict else json.loads((HERE / "breaks.json").read_text())["breaks"]
+    names = want["let_through"] if strict else json.loads((HERE / "breaks.json").read_text(encoding="utf-8"))["breaks"]
     if set(got) != set(names) or through != want["let_through_with_stricter_patch" if strict else "let_through"]:
         bad.append(f"let through: {through}, not run: {sorted(set(names) - set(got))}")
     print("\n".join(bad) or f"as in RESULT.json: {len(got)} wrong shops, {len(through)} let through")
@@ -102,7 +102,7 @@ def check(out, strict):
 
 
 def table(out):
-    breaks = json.loads((HERE / "breaks.json").read_text())["breaks"]
+    breaks = json.loads((HERE / "breaks.json").read_text(encoding="utf-8"))["breaks"]
     got = read_wrong(out)
     through = [n for n in breaks if n in got and not got[n]["failed"]]
     print(f"{len(got)} of {len(breaks)} wrong shops were run, {len(through)} were let through.\n")
@@ -145,7 +145,7 @@ def main():
     with concurrent.futures.ThreadPoolExecutor(a.jobs) as pool:
         if a.what == "base":
             got = dict(zip(SETTINGS, pool.map(one, SETTINGS)))
-            (a.out / "base.json").write_text(json.dumps(got, indent=1, sort_keys=True))
+            (a.out / "base.json").write_text(json.dumps(got, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
             for s, o in got.items():
                 n = [x[0] for x in o.values()]
                 print(f"{s}: {len(n)} tests, {n.count('ok')} ok, {n.count('skipped')} skipped, {len(n) - n.count('ok') - n.count('skipped')} other")
@@ -159,7 +159,7 @@ def main():
                     if o.get(t, ["ok"])[0] not in ("ok", "skipped") and s in ("plain", "draft"):
                         print("  failed:", s, t)
             return
-        breaks = json.loads((HERE / "breaks.json").read_text())["breaks"]
+        breaks = json.loads((HERE / "breaks.json").read_text(encoding="utf-8"))["breaks"]
         names = [n for n in breaks if not a.only or n in a.only]
         k, n = map(int, a.part.split("/"))
         names = sorted(names, key=lambda x: (breaks[x].get("setting", "plain"), x))[k - 1::n]
@@ -172,7 +172,7 @@ def main():
             quiet = sorted(t for t, x in o.items() if x[0] == "skipped" and b.get(t, [""])[0] == "ok")
             out[name] = {"rules": breaks[name]["rules"], "tests": len(o), "failed": failed, "now_skipped": quiet}
             print(f"{'caught     ' if failed else 'LET THROUGH'} {name} {' '.join(breaks[name]['rules'])} | {', '.join(t.split('.')[-1] for t in failed[:4])}{' and more' if len(failed) > 4 else ''}{' | now skipped: ' + ', '.join(t.split('.')[-1] for t in quiet[:3]) if quiet else ''}", flush=True)
-        (a.out / f"wrong_{k}.json").write_text(json.dumps(out, indent=1, sort_keys=True))
+        (a.out / f"wrong_{k}.json").write_text(json.dumps(out, indent=1, sort_keys=True), encoding="utf-8", newline="\n")
 
 
 if __name__ == "__main__":
