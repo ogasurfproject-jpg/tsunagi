@@ -1547,12 +1547,16 @@ def _open_windows(cmd, cwd, e):
     return p, end
 
 
+# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told.
+RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE")
+
+
 def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     """Run one command in a process group of its own (a job object on Windows), and end that group when the command
     returns, times out or prints more than SAID_MAX. A command that is not there is exit 127; one that is there and
     cannot be started (a file without the right to run, or that is no program) is exit 126: a row's own failure, never
     the end of the board."""
-    e = dict(os.environ)
+    e = {k: v for k, v in os.environ.items() if k not in RUNNER_FILES}
     e.update(env or {})
     t0 = time.time()
     try:

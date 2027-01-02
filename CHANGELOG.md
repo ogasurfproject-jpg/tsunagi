@@ -17,9 +17,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   re-derivation still gives the core it gave.
 - An author's own CI is asked new questions too. Every run of `tsunagi-conformance.yml` or `ci_run.py`, on a row of the board or on one
   corpus and a command, now also draws a seed, makes cases from it that did not exist before, where the corpus allows, and has the
-  program answer them. The summary says how many were right, what each wrong one was, and the seed that gives them again. They change
-  no result and fail no job unless it asks for that (`fresh: fail`). A program that knows the published answers by heart passes the
-  corpus and is caught here.
+  program answer them. The summary says how many were right, what each wrong one was, and the command that asks them again. They change
+  no result and fail no job unless it asks for that (`fresh: fail`). A program that holds the published answers and nothing more passes
+  the corpus and is caught here. One that looks for the seed, which is in the same job, is not: that is what the nightly board is for.
+- No program the board runs is told where GitHub Actions reads a step's outputs, summary, environment and path from.
 - A re-derivation asks questions of its own. Whoever makes a night's board again, with `tsunagi-rederive.yml` in their own repository or
   `rederive_local.py` on their own machine, now also draws a seed there and has every row answer the fresh cases it gives: cases that
   nobody had seen, this project included. The result names the seed, counts the right answers row by row and lists each wrong one, inside

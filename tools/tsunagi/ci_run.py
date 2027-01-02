@@ -57,15 +57,20 @@ from it that did not exist before, and asks your program those too, with the com
 
     --fresh report   (the default) the summary says how many were right and what each wrong one was; the result above and the
                      exit code are what they would be without them
-    --fresh fail     a wrong answer, or new cases your program did not read, is not a pass (exit 1)
+    --fresh fail     a wrong answer, an answer to a case that was not asked, or new cases your program did not read: exit 1.
+                     The output passed stays what the corpora say; the new cases have their own, fresh_passed
     --fresh none     none are made
     --fresh-seed HEX the same cases again, from the seed a summary names
+
+They catch a program that holds the published answers and nothing more. They do not catch one that looks around: the seed is
+on the command line of run_board.py, which starts your program, and the maker of the cases and this project's readers lie
+beside it. So they tell you something about your program, and are no proof to somebody else.
 
 What a pass establishes and what it does not are the same as for a cell of the board: this code, at this commit,
 reproduced these cases on this run. Not that the cases cover the specification, nor that the code is correct elsewhere.
 Nothing is sent anywhere; the result stays in your CI unless you publish it.
 """
-import argparse, json, os, re, secrets, shlex, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, secrets, shlex, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROW_ID = "under-test"
@@ -368,7 +373,7 @@ def print_setup_log(path):
     sys.stdout.flush()
 
 
-def _outputs(passed, reproduced, of, board, lines, new=(0, 0, "")):
+def _outputs(passed, reproduced, of, board, lines, new=(0, 0, "", True)):
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
@@ -376,7 +381,8 @@ def _outputs(passed, reproduced, of, board, lines, new=(0, 0, "")):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8", newline="\n") as f:
             f.write("passed=%s\nreproduced=%s\nof=%s\nboard_sha256=%s\n"
                     % ("true" if passed else "false", reproduced, of, board.get("board_sha256")))
-            f.write("fresh_right=%s\nfresh_of=%s\nfresh_seed=%s\n" % (new if new[2] else ("", "", "")))
+            f.write("fresh_right=%s\nfresh_of=%s\nfresh_seed=%s\nfresh_passed=%s\n"
+                    % (new[:3] + ("true" if new[3] else "false",) if new[2] else ("", "", "", "")))
 
 
 def _in_ticks(s):
@@ -384,12 +390,32 @@ def _in_ticks(s):
     return " ".join(str(s).replace("`", "'").split())
 
 
+def _shell_word(s):
+    """One argument as a shell reads it back, on one line: a control character is written out, as bash's $'...' has it."""
+    if s.isprintable():
+        return shlex.quote(s)
+    return "$'%s'" % "".join("\\" + c if c in "\\'" else c if c.isprintable() else ("\\x%02x" if ord(c) < 128 else "\\U%08x") % ord(c) for c in s)
+
+
+def _again(o, ids, seed):
+    """The lines that make this run's new cases again and ask them: every argument that says what runs, and which maker of
+    cases it was. The command is one line in a block of its own, so nothing in it ends the block."""
+    words = ["python3", "tools/tsunagi/ci_run.py", "--impl-dir", "<your checkout>"]
+    for k, v in ((("row", ",".join(ids)), ("implementations", o.implementations)) if ids else
+                 [(k, getattr(o, k)) for k in ("corpus", "command", "setup", "cwd", "readings", "upstream", "mode", "records")]):
+        if v and (k, v) != ("cwd", "."):
+            words += ["--" + k, _shell_word(v)]
+    cmd = " ".join(words + ["--fresh-seed", seed])
+    with open(os.path.join(HERE, "fresh_cases.py"), "rb") as f:
+        sha = hashlib.sha256(f.read()).hexdigest()
+    return ["", "The same cases again, with the same maker of cases (`tools/tsunagi/fresh_cases.py`, sha256 `%s`):" % sha, "", "```", cmd, "```"]
+
+
 def new_questions(board, ids, seed, how, again):
     """(the summary's lines, answers right, answers asked for, seed or "", all well): what the rows under test answered on the cases
     made from this run's seed. No lines when none of their corpora has such cases."""
-    asked = [(c, next((r for r in c["rows"] if r["implementation"] == i), None), i) for i in ids
-             for c in (((board.get("differential") or {}).get("fresh")) or {"corpora": []})["corpora"]
-             if i in c["skipped"] or any(r["implementation"] == i for r in c["rows"])]
+    asked = [(c, r, i) for i in ids for c in (((board.get("differential") or {}).get("fresh")) or {"corpora": []})["corpora"]
+             for r in [r for r in c["rows"] if r["implementation"] == i] + ([None] if i in c["skipped"] else [])]
     if not asked:
         return [], 0, 0, "", True
     right, of = sum(r["right"] for _, r, _ in asked if r), sum(c["cases"] for c, _, _ in asked)
@@ -410,7 +436,7 @@ def new_questions(board, ids, seed, how, again):
             more = r["of"] - r["right"] - len(r["wrong"])
             if more:
                 lines.append("- and %d more" % more)
-    lines += ["", "The same cases again: `%s --fresh-seed %s`" % (_in_ticks(again), seed)]
+    lines += again
     well = right == of and not any(r.get("extra") for _, r, _ in asked if r)
     if not well:
         lines += ["", "A wrong answer means that your program and this project's maker of the case read a rule differently there. "
@@ -499,12 +525,12 @@ def main_rows(o):
         print("the board wrote %d cells for these rows, expected %d" % (len(cells), want), file=sys.stderr)
         return 2
     lines = _rows_summary_lines(ids, board, {i: known[i].get("pin") for i in ids + controls}, [i for i in left if i not in controls], controls)
-    more, right, of, seed, well = new_questions(board, ids, o.seed, o.fresh, "python3 tools/tsunagi/ci_run.py --impl-dir <your checkout> --row %s" % ",".join(ids))
+    more, right, of, seed, well = new_questions(board, ids, o.seed, o.fresh, _again(o, ids, o.seed))
     lines += more
     print("\n".join(lines))
-    passed = all(r.get("passed") for r in cells) and (well or o.fresh != "fail")
-    _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines, (right, of, seed))
-    return 0 if passed else 1
+    passed = all(r.get("passed") for r in cells)
+    _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines, (right, of, seed, well))
+    return 0 if passed and (well or o.fresh != "fail") else 1
 
 
 def main(argv=None):
@@ -602,13 +628,12 @@ def main(argv=None):
         return 2
     r = runs[0]
     impl_head = (board.get("implementations") or {}).get(ROW_ID) or {}
-    more, right, of, seed, well = new_questions(board, [ROW_ID], o.seed, o.fresh, "python3 tools/tsunagi/ci_run.py --impl-dir <your checkout> --corpus %s --command %s"
-                                                % (o.corpus, shlex.quote(o.command)))
+    more, right, of, seed, well = new_questions(board, [ROW_ID], o.seed, o.fresh, _again(o, [], o.seed))
     lines = _summary_lines(o.corpus, r, impl_head, board) + more
     print("\n".join(lines))
-    passed = bool(r.get("passed")) and (well or o.fresh != "fail")
-    _outputs(passed, r.get("reproduced", 0), r.get("expected_total"), board, lines, (right, of, seed))
-    return 0 if passed else 1
+    passed = bool(r.get("passed"))
+    _outputs(passed, r.get("reproduced", 0), r.get("expected_total"), board, lines, (right, of, seed, well))
+    return 0 if passed and (well or o.fresh != "fail") else 1
 
 
 if __name__ == "__main__":
