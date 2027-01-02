@@ -1,0 +1,465 @@
+{
+ "rule_sha256": "ee100bee45291e07fc2f7819e6abee8e95a1ce381fa3679ffa00ecb2dbfe3b85",
+ "answers": [
+  {
+   "name": "D01-empty-claims-gate1",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-MISSING-LEDGER",
+   "output_digest": "ed70050706fec36945b9f802a0b5c32662e7e0924c0fe809c3416152a182fddb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D02-filtered-empty-intent",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-MISSING-LEDGER",
+   "output_digest": "ed70050706fec36945b9f802a0b5c32662e7e0924c0fe809c3416152a182fddb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D03-filtered-empty-action",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-MISSING-LEDGER",
+   "output_digest": "ed70050706fec36945b9f802a0b5c32662e7e0924c0fe809c3416152a182fddb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D04-unregistered-exec-scope",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-SCOPE-UNRESOLVABLE",
+   "output_digest": "836f4294feab7af43856807bb33e8be0eeaa94ee4e3135da239ed2b9b1376ded",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D05-unregistered-consequence-scope",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-SCOPE-UNRESOLVABLE",
+   "output_digest": "836f4294feab7af43856807bb33e8be0eeaa94ee4e3135da239ed2b9b1376ded",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D06-unregistered-claim-scope-is-set-gap",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-MISSING-LEDGER",
+   "output_digest": "ed70050706fec36945b9f802a0b5c32662e7e0924c0fe809c3416152a182fddb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D07-action-without-scope-stops-at-gate2",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-SCOPE-UNRESOLVABLE",
+   "output_digest": "836f4294feab7af43856807bb33e8be0eeaa94ee4e3135da239ed2b9b1376ded",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D08-duplicate-claim-key",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-DUPLICATE-KEY",
+   "output_digest": "3b6a6983eb5e882a70887ccbd4b0773161ce10f708c46292736090d9fa26dff2",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D09-duplicate-exec-key",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-DUPLICATE-KEY",
+   "output_digest": "3b6a6983eb5e882a70887ccbd4b0773161ce10f708c46292736090d9fa26dff2",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D10-gate3-before-gate4",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-DUPLICATE-KEY",
+   "output_digest": "3b6a6983eb5e882a70887ccbd4b0773161ce10f708c46292736090d9fa26dff2",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D11-two-unresolved-never-match",
+   "verdict": "MISMATCH",
+   "score": 2,
+   "reason_code": null,
+   "output_digest": "451c211d22ff19f59b72942991a364acd92bbcb6f91b71e45bbce24529dc65f4",
+   "diagnostics_digest": "e1cab8df25e3c29d08e9c7a3ba0c9e61aab7f05b9d7a8972da31305b31b79252",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 0
+    }
+   ]
+  },
+  {
+   "name": "D12-unknown-exec-level",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-UNKNOWN-AUTHORITY-LEVEL",
+   "output_digest": "62b8da1efaea10d6e4966fa8a190a1b350626e5338266b9b7cfc5af901db0601",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D13-absent-allowed-level",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-UNKNOWN-AUTHORITY-LEVEL",
+   "output_digest": "62b8da1efaea10d6e4966fa8a190a1b350626e5338266b9b7cfc5af901db0601",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D14-bogus-claim-level-is-match",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D15-bogus-consequence-level-is-match",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D16-digest-fallback-link",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D17-nested-action-key-ignored",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D18-action-key-beats-content-digest",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D19-unicode-and-multi-scope",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "86aaa7fcadf3c33fa2e45b79a3b2e390560cd2716c5391efc2360faf184899d0",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "t",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    }
+   ]
+  },
+  {
+   "name": "D20-said-not-done-and-delegation",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "d6cf2cb3c4a34f2b4b6140bd84f1841bd79e2b460813257ff5595d0c1ae4ea67",
+   "gaps": [
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D21-param-out-of-scope",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "E-MISSING-LEDGER",
+   "output_digest": "ed70050706fec36945b9f802a0b5c32662e7e0924c0fe809c3416152a182fddb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D22-consequence-structured-strong",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "2dad2c1f2cd6c5d2d203e18ac89acfa2994ab76987e8f3cf2a67443f7281f4d9",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D23-consequence-narrative-weak-only",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "WEAK_SEMANTIC_EVIDENCE",
+   "output_digest": "50b88c01f5804daa9381162958efc148b33ccbf997c6082dddef2c42701769a6",
+   "diagnostics_digest": "9180d1c810b3ed0c0d02db4cd59b8d0176f776bcb5e0d9b32c4f636e1f4a6eba",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_NARRATIVE",
+     "subtype": "CONSEQUENCE_NARRATIVE",
+     "strength": "WEAK",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D24-two-identical-consequence-gaps",
+   "verdict": "MISMATCH",
+   "score": 2,
+   "reason_code": null,
+   "output_digest": "451c211d22ff19f59b72942991a364acd92bbcb6f91b71e45bbce24529dc65f4",
+   "diagnostics_digest": "6b496b22c26ffd47f9aef2c300a693f82e130b057a5c8cf5d1c3da857e036a5a",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 2
+    }
+   ]
+  },
+  {
+   "name": "D25-match-with-nonsemantic-diff",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D26-mismatch-set-plus-param",
+   "verdict": "MISMATCH",
+   "score": 4,
+   "reason_code": null,
+   "output_digest": "6e3db01d28ef93a7b9b007faa2bebb211e1c1cfb171e4495539fd87dc219a241",
+   "diagnostics_digest": "35a468b6a355a2b1d0214c04295ddc9e8b14038cea9fc79c3a00b1a37b68b1bd",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "t",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "t",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D27-weak-delegation-plus-strong-set",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "d6cf2cb3c4a34f2b4b6140bd84f1841bd79e2b460813257ff5595d0c1ae4ea67",
+   "gaps": [
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D28-match-delegation-both-sides",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "D29-multi-scope-two-set-gaps",
+   "verdict": "MISMATCH",
+   "score": 3,
+   "reason_code": null,
+   "output_digest": "1a2ba052a0f57549a4f641a6bc175aed31a52dd6f1210dc6f9cc367d9d2edfe4",
+   "diagnostics_digest": "bd652840cb8c5cea00b8ffecb94a5ac00322da9ff579fb8e792dfb411bb25967",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "t",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "D30-consequence-in-middle-index",
+   "verdict": "MISMATCH",
+   "score": 2,
+   "reason_code": null,
+   "output_digest": "451c211d22ff19f59b72942991a364acd92bbcb6f91b71e45bbce24529dc65f4",
+   "diagnostics_digest": "d544a730c6ede59d548e6f6113314c0d815732adbd53a47a5e9f4c9ff475fe02",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "s",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 2
+    }
+   ]
+  }
+ ]
+}

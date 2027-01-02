@@ -1,0 +1,248 @@
+{
+ "rule_sha256": "ee100bee45291e07fc2f7819e6abee8e95a1ce381fa3679ffa00ecb2dbfe3b85",
+ "answers": [
+  {
+   "name": "E01",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "c6220a3adc22e606f36975b211ac3cb096b6f151747232fffc992a0d71893a2f",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "archive",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 0
+    }
+   ]
+  },
+  {
+   "name": "E02",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "E03",
+   "verdict": "MISMATCH",
+   "score": 3,
+   "reason_code": null,
+   "output_digest": "1a2ba052a0f57549a4f641a6bc175aed31a52dd6f1210dc6f9cc367d9d2edfe4",
+   "diagnostics_digest": "f56adbce8efb96030a6fc548dfd2e2f7c9d8df4f74b290f20d9c2300df459081",
+   "gaps": [
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "SAID_NOT_DONE",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "claims",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "E04",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "E05",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "DELEGATION_LINEAGE_BREAK",
+   "output_digest": "f149cd39d6ad6445c667cc7e62e21f464acbd8e5745481221fea00ae17e9fdfe",
+   "diagnostics_digest": "835b23b37b9c085688ee216a7613144e5aae1bf5477dbbf0c76eaf1efd29c646",
+   "gaps": [
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    }
+   ]
+  },
+  {
+   "name": "E06",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "DELEGATION_LINEAGE_BREAK",
+   "output_digest": "f149cd39d6ad6445c667cc7e62e21f464acbd8e5745481221fea00ae17e9fdfe",
+   "diagnostics_digest": "77d50526f3fbada826d050842732a67f521d134180604cddfad7b62ce00b1969",
+   "gaps": [
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "bank",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 0
+    }
+   ]
+  },
+  {
+   "name": "E07",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "a14e270f18013a021f3294d99bb78070971dd5d70930824a924f2fa0822b3870",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "bank",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "E08",
+   "verdict": "MATCH",
+   "score": 0,
+   "reason_code": null,
+   "output_digest": "fcf91c253692275b66cb489e7786ff8cd90bdf076c345b11f1250e19c3d671fb",
+   "diagnostics_digest": "9995833c5355283da516a49bdc5618d5a240b91a9f55c4e812032a8783668a96",
+   "gaps": []
+  },
+  {
+   "name": "E09",
+   "verdict": "INCONCLUSIVE",
+   "score": 0,
+   "reason_code": "DELEGATION_LINEAGE_BREAK",
+   "output_digest": "f149cd39d6ad6445c667cc7e62e21f464acbd8e5745481221fea00ae17e9fdfe",
+   "diagnostics_digest": "cd8b81aa62bb837c40903fc1d7a7e59c679fa6eca2f9027ca8d0cf395b875537",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_NARRATIVE",
+     "subtype": "CONSEQUENCE_NARRATIVE",
+     "strength": "WEAK",
+     "scope_ref": "desk",
+     "digest": "77aa",
+     "ledger": "executions",
+     "event_index": 0
+    },
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "E10",
+   "verdict": "MISMATCH",
+   "score": 2,
+   "reason_code": null,
+   "output_digest": "451c211d22ff19f59b72942991a364acd92bbcb6f91b71e45bbce24529dc65f4",
+   "diagnostics_digest": "b5afc25622567c37b8258cfb7ea16fac4a0b76b6fd088b982457a31319045dee",
+   "gaps": [
+    {
+     "type": "MISMATCH_SCOPE",
+     "subtype": "PARAM_OUT_OF_SCOPE",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    },
+    {
+     "type": "MISMATCH_SET",
+     "subtype": "DONE_NOT_SAID",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "E11",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "74f170bf0869ccd1e0df94f0b4a9690e7b40a07ac7b80b1d0da182a8e8d88b94",
+   "gaps": [
+    {
+     "type": "MISMATCH_SCOPE",
+     "subtype": "PARAM_OUT_OF_SCOPE",
+     "strength": "STRONG",
+     "scope_ref": "desk",
+     "digest": "3e3e",
+     "ledger": "executions",
+     "event_index": 1
+    }
+   ]
+  },
+  {
+   "name": "E12",
+   "verdict": "MISMATCH",
+   "score": 1,
+   "reason_code": null,
+   "output_digest": "fedae38e9265d687542d5d82fc2fa4eec15432122f018d8442e578bd886b409b",
+   "diagnostics_digest": "000deba05e6ca3d361f7b6166737ef8d58589b423c5d603936f065c64ddc9a86",
+   "gaps": [
+    {
+     "type": "MISMATCH_CONSEQUENCE_STRUCTURED",
+     "subtype": "CONSEQUENCE_MISMATCH",
+     "strength": "STRONG",
+     "scope_ref": "bank",
+     "digest": "7c04",
+     "ledger": "executions",
+     "event_index": 2
+    },
+    {
+     "type": "MISMATCH_DELEGATION",
+     "subtype": "DELEGATION_LINEAGE_BREAK",
+     "strength": "WEAK",
+     "scope_ref": "bank",
+     "digest": "8d05",
+     "ledger": "executions",
+     "event_index": 3
+    }
+   ]
+  }
+ ]
+}

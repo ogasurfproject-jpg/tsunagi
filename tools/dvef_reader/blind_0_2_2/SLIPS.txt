@@ -1,0 +1,30 @@
+noticed gate 2 looks at the actions only D05
+noticed gate 2 looks at the claims too D06 E01
+noticed the link key leaves scope_ref out D06 D26
+noticed content_digest goes before action_key D18 D19 D25 E11 ...
+noticed content_digest is never a link key D16 D17 E02
+noticed an empty action_key is a name E02
+noticed two nameless events of one ledger are a duplicate E03
+noticed nameless events of the two ledgers match D11 E03
+noticed a duplicate is noticed in the executions only D08
+noticed a duplicate is noticed in the claims only D09 D10
+noticed the level of the claims is checked too D06 D14 E01
+noticed gate 4 stands before gate 3 D10
+noticed an absent list differs from an empty one E04
+noticed a lineage on one side only is no break E05
+noticed the order in a lineage does not count E06
+noticed consequence_structured {} counts as absent E07
+noticed a failure in any channel counts E08
+noticed every consequence counts, also one that went well D15
+noticed with both weak kinds the reason is WEAK_SEMANTIC_EVIDENCE E09
+noticed weak gaps count in the score D20 D27 E12
+noticed a level below the allowed one is a gap too D19 D29 E04
+noticed the level is compared for linked events only D26 E10
+noticed an action that nobody announced is no gap D06 D11 D26 D29 ...
+noticed two equal gaps are counted once D24 D26 E03
+noticed the place is counted among the intents or actions alone D30 E09 E11 E12
+noticed a delegation gap carries the claim's digest E12
+noticed a delegation gap names the claim D20 D27 E05 E06 ...
+noticed the place is counted from 1 D06 D11 D20 D21 ...
+noticed the gaps stay in the order they were found D06 D11 D20 D26 ...
+42 cases: 0 of 29 give the right answer to all

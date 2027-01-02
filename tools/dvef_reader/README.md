@@ -6,7 +6,7 @@
 
 **How it was written.** From the specification (v0.3), the guide for independent implementations and the two vector files, at commit `dc7a01d`. The authors' verifiers were not opened before it was finished and had run. After that, `real_event_recompute/verify_bundle_stdlib.py` was read once, to see whether it holds the rule of the three units, which was not published then. It does not. Nothing was changed here afterwards, until the authors published the rule on 2026-12-29 (commit `2c4549a`), after our report. `reconcile.go` is written from that text. By then we knew the three units and what they say, so for them this is no blind test. The authors' judge itself was published at 04:06 UTC that day, three minutes after this reader was merged (#96), and `Reconcile` has not been changed since. We have no tie to the authors. We maintain another record format and this board, so we are neighbours, not strangers to the subject.
 
-**The next version of the rule, 0.2.0, is read blind** in [`blind_0_2_0/`](blind_0_2_0/), from its text alone. All 38 answers are the same as the authors'.
+**The next version of the rule, 0.2.0, is read blind** in [`blind_0_2_0/`](blind_0_2_0/), from its text alone. All 38 answers are the same as the authors'. The round for 0.2.2 had another blind reader, Kuang Mi (kuangmi-bit). Our sealed answers to it, which are not blind, are opened in [`blind_0_2_2/`](blind_0_2_2/).
 
 **Result** (`RESULT.txt`, made again by `.github/workflows/dvef-reader.yml`):
 
