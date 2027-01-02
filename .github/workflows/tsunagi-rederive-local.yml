@@ -114,11 +114,14 @@ jobs:
             start=$(date +%s)
             python3 tools/tsunagi/rederive_local.py run --dir "$RUNNER_TEMP/g" --jobs 4 2>&1 | tee "$RUNNER_TEMP/run$i.txt"
             echo "run $i: $(( $(date +%s) - start )) s" | tee -a "$GITHUB_STEP_SUMMARY"
-            grep -E '^(rederived|result sha256) ' "$RUNNER_TEMP/run$i.txt" | tee -a "$GITHUB_STEP_SUMMARY"
+            grep -E '^(rederived|result sha256|your own cases:) ' "$RUNNER_TEMP/run$i.txt" | tee -a "$GITHUB_STEP_SUMMARY"
           done
           r=$(ls -d "$RUNNER_TEMP"/g/runs/*/ | head -1)
           cat "$r/out/summary.md" >> "$GITHUB_STEP_SUMMARY" || true
           for i in 1 2; do
             grep -Eq "^rederived [0-9-]+ [0-9a-f]{64} same$" "$RUNNER_TEMP/run$i.txt" || { echo "run $i: the verdict is not same"; exit 1; }
+            # the run's own cases: answers to some, unless the night is from before the board had them. How many are right is no reason to be red
+            grep -Eq "^your own cases: [1-9][0-9]*, answers: [1-9][0-9]*, right: [0-9]+$|no fresh cases in this run: the board did not have them yet that night" "$RUNNER_TEMP/run$i.txt" \
+              || { echo "run $i: no answers to cases of its own"; exit 1; }
           done
           echo "both runs: same" | tee -a "$GITHUB_STEP_SUMMARY"
