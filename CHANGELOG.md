@@ -41,6 +41,8 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.
+- A last job of the nightly run, `ahead`, runs every offline test of the plan job again, on main with the board just kept. A board
+  that would stop the next night's plan is red the same night, not a day later with a board lost.
 - A checker of verdict records that are carried as SCITT Signed Statements (`tools/vr_scitt`), written from the public text of
   draft-wright-verdict-record-03 and of the rule Sencor AI, S.L. published for four records it signed. It reads CBOR, COSE_Sign1 and
   a Sigstore bundle, runs the rule again and opens no connection. Its result came after it, signed in a run of
