@@ -212,7 +212,7 @@ implementation's answers. A tape that is missing, made at another commit, or tha
 makes its rows not run, with the reason. Without --record or --replay, every call runs in place, as before (local runs,
 ci_run.py, the pull request preview).
 """
-import argparse, base64, copy, gzip, hashlib, importlib.util, json, os, re, select, shutil, signal, stat, subprocess, sys, tempfile, threading, time, zlib
+import argparse, base64, copy, errno, gzip, hashlib, importlib.util, json, os, re, select, shutil, signal, stat, subprocess, sys, tempfile, threading, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -247,7 +247,7 @@ def load_approval_corpus(name):
     path, pin = APPROVAL_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     V = json.loads(raw.decode("utf-8"))
     cases = {v["id"]: {"result": v["expect"]["result"], "reason": v["expect"].get("reason")} for v in V["vectors"]}
     batch = [{"name": v["id"], "contract": V["contracts"][v["contract"]], "approval": v.get("approval")} for v in V["vectors"]]
@@ -292,7 +292,7 @@ def load_crosswalk_expected(name):
     path, pin = CROSSWALK_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     E = json.loads(raw.decode("utf-8"))
     rec = E["records"]
     ours = {c: open(os.path.join(ROOT, rec["ours"], c, rec["file"]), "rb").read() for c in E["cases"]}   # before outside code runs
@@ -414,11 +414,11 @@ def load_canonical_corpus(name):
     path, pin = CANONICAL_CORPORA[name]
     raw = open(path, "rb").read()
     if hashlib.sha256(raw).hexdigest() != pin:
-        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT))
+        raise ValueError("%s does not match its pinned sha256" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     C = json.loads(raw.decode("utf-8"))
     cases = {c["name"]: c["expect"] for c in C["cases"]}
     if len(cases) != len(C["cases"]):
-        raise ValueError("%s names a case twice" % os.path.relpath(path, ROOT))
+        raise ValueError("%s names a case twice" % os.path.relpath(path, ROOT).replace(os.sep, "/"))
     return cases, [{"name": c["name"], "input": c["input"]} for c in C["cases"]]
 
 
@@ -654,7 +654,7 @@ def restore_if_changed(snap):
             os.makedirs(os.path.dirname(path), exist_ok=True)
             with open(path, "wb") as fh:
                 fh.write(data)
-            changed.append(os.path.relpath(path, ROOT))
+            changed.append(os.path.relpath(path, ROOT).replace(os.sep, "/"))
     return changed
 
 
@@ -1406,33 +1406,18 @@ def _to_read(pipe, over):
     return ask
 
 
-# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told. The runner gets
-# new files of this kind (GITHUB_ARTIFACTS is one), so any GITHUB_ name that holds the path of a file is kept back too.
-RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS")
-
-
-def _told(name, value):
-    return name not in RUNNER_FILES and not (name.upper().startswith("GITHUB_") and os.path.isfile(value))
-
-
-def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
-    """Run one command in a process group of its own, and end that group when the command returns or times out. What it
-    prints is read while it runs, up to SAID_MAX: a command that never stops printing would otherwise take this process's
-    memory, and with it every answer the row gave before."""
-    e = {k: v for k, v in os.environ.items() if _told(k, v)}
-    e.update(env or {})
-    t0 = time.time()
-    try:
-        p = subprocess.Popen(cmd, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
-    except FileNotFoundError as x:
-        return 127, "", str(x), 0.0
+def _said(p, timeout, stop, t0):
+    """What p prints, read while it runs, up to SAID_MAX on each output: a command that never stops printing would
+    otherwise take this process's memory, and with it every answer the row gave before. stop() ends p and what it started;
+    where the system can tell, it returns (seen to end, what was seen). (exit, stdout, stderr, seconds)."""
     said, over, back = (bytearray(), bytearray()), threading.Event(), threading.Event()
     once, ended = threading.Lock(), []
 
     def end():                 # once, and never after this call has come back: the number could be another group's by then
         with once:
             if not ended and not back.is_set():
-                ended.append(_end_group(p.pid))
+                ended.append(stop())
+            return ended[0] if ended else None
 
     def take(pipe, buf):
         with pipe:             # closed at the end, and when this call comes back: whatever still holds the other side cannot go on writing
@@ -1452,11 +1437,11 @@ def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
 
     def done(seconds):
         """Both pipes read to their end and the command gone, within the seconds: what communicate() waits for."""
-        end = time.monotonic() + seconds
+        last = time.monotonic() + seconds
         for r in readers:
-            r.join(max(0, end - time.monotonic()))
+            r.join(max(0, last - time.monotonic()))
         try:
-            p.wait(max(0, end - time.monotonic()) if not any(r.is_alive() for r in readers) else 0)
+            p.wait(max(0, last - time.monotonic()) if not any(r.is_alive() for r in readers) else 0)
         except subprocess.TimeoutExpired:
             return False
         return not any(r.is_alive() for r in readers)
@@ -1465,18 +1450,162 @@ def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
         return bytes(buf).decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
     try:
         finished = done(timeout)
-        end()
+        seen = end()
+        more = "" if seen is None or seen[0] else "; not seen to end: %s" % seen[1]
         if over.is_set():
             done(AFTER_END)
-            return 125, "", "ended: it printed more than %d MB" % (SAID_MAX >> 20), round(time.time() - t0, 1)
+            return 125, "", "ended: it printed more than %d MB%s" % (SAID_MAX >> 20, more), round(time.time() - t0, 1)
         if not finished:
             out = words(said[0]) if done(AFTER_END) else ""
-            return 124, out, "timeout after %ss" % timeout, round(time.time() - t0, 1)
+            return 124, out, "timeout after %ss%s" % (timeout, more), round(time.time() - t0, 1)
+        if more:               # it answered, and something it started could not be ended: no answer is read beside that
+            return 125, "", "ended%s" % more, round(time.time() - t0, 1)
         return p.returncode, words(said[0]), words(said[1]), round(time.time() - t0, 1)
     finally:
         back.set()
         for r in readers:
             r.join(2)
+
+
+class NotHeld(Exception):
+    """Windows: a command that could not be put into a job object. It was ended before it ran a single instruction."""
+
+
+def _job_windows():
+    """Windows: kernel32 and ntdll with the calls used below, and a new, empty job object."""
+    import ctypes
+    from ctypes import wintypes
+    k32, nt = ctypes.WinDLL("kernel32", use_last_error=True), ctypes.WinDLL("ntdll")
+    for f, back, takes in ((k32.CreateJobObjectW, wintypes.HANDLE, [ctypes.c_void_p, wintypes.LPCWSTR]),
+                           (k32.AssignProcessToJobObject, wintypes.BOOL, [wintypes.HANDLE, wintypes.HANDLE]),
+                           (k32.TerminateJobObject, wintypes.BOOL, [wintypes.HANDLE, wintypes.UINT]),
+                           (k32.QueryInformationJobObject, wintypes.BOOL,
+                            [wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD, ctypes.c_void_p]),
+                           (k32.CloseHandle, wintypes.BOOL, [wintypes.HANDLE]),
+                           (nt.NtResumeProcess, ctypes.c_long, [wintypes.HANDLE])):
+        f.restype, f.argtypes = back, takes
+    job = k32.CreateJobObjectW(None, None)
+    if not job:
+        raise NotHeld("CreateJobObject failed (error %d)" % ctypes.get_last_error())
+    return k32, nt, job
+
+
+def _start_windows(argv, **kw):
+    """Windows: start a command inside a job object of its own: (the command, its job). Windows has no process group to
+    end (os.killpg does not exist), and a process put into a job after it has started could have started others before.
+    So it is created suspended, put into the job, and only then let go: whatever it starts is in the job too. When one of
+    these steps fails it is ended while it has run nothing, and NotHeld says why: what could not be ended is not started."""
+    import ctypes
+    k32, nt, job = _job_windows()
+    try:
+        p = subprocess.Popen(argv, creationflags=0x4 | 0x200, **kw)   # CREATE_SUSPENDED, CREATE_NEW_PROCESS_GROUP
+    except BaseException:
+        k32.CloseHandle(job)
+        raise
+    why = ""
+    if not k32.AssignProcessToJobObject(job, int(p._handle)):
+        why = "AssignProcessToJobObject failed (error %d)" % ctypes.get_last_error()
+    else:
+        status = nt.NtResumeProcess(int(p._handle))
+        if status != 0:
+            why = "NtResumeProcess failed (0x%08x)" % (status & 0xffffffff)
+    if why:
+        p.kill()
+        for pipe in (p.stdin, p.stdout, p.stderr):
+            if pipe:
+                pipe.close()
+        try:
+            p.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            why += "; it was ended, and not seen to end"
+        k32.CloseHandle(job)
+        raise NotHeld(why)
+    return p, (k32, job)
+
+
+def _end_tree_windows(p, job):
+    """Windows: end p and everything it started: (ended, what was seen). ended is True only when the job object counts no
+    process left in it and p has an exit code."""
+    import ctypes
+    from ctypes import wintypes
+
+    class Basic(ctypes.Structure):   # JOBOBJECT_BASIC_ACCOUNTING_INFORMATION
+        _fields_ = [("TotalUserTime", ctypes.c_int64), ("TotalKernelTime", ctypes.c_int64),
+                    ("ThisPeriodTotalUserTime", ctypes.c_int64), ("ThisPeriodTotalKernelTime", ctypes.c_int64),
+                    ("TotalPageFaultCount", wintypes.DWORD), ("TotalProcesses", wintypes.DWORD),
+                    ("ActiveProcesses", wintypes.DWORD), ("TotalTerminatedProcesses", wintypes.DWORD)]
+    k32, h = job
+    k32.TerminateJobObject(h, 1)
+    info, left = Basic(), None
+    for _ in range(100):
+        if not k32.QueryInformationJobObject(h, 1, ctypes.byref(info), ctypes.sizeof(info), None):
+            left = None
+            break
+        left = info.ActiveProcesses
+        if left == 0:
+            break
+        time.sleep(0.1)
+    k32.CloseHandle(h)
+    if left is None:
+        return False, "the job object could not be asked"
+    if left:
+        return False, "still running in its job object 10 seconds after it was ended: %d" % left
+    try:
+        p.wait(timeout=15)
+    except subprocess.TimeoutExpired:
+        return False, "its job object is empty, but the command has no exit code"
+    return True, "its job object is empty"
+
+
+def _open_windows(cmd, cwd, e):
+    """sh()'s start of a command on Windows: (the command, what ends it). "python3" at the head of a command is this
+    Python (Windows has python.exe, no python3), in UTF-8 mode; what it prints is read as UTF-8, as on Linux; git keeps
+    the committed bytes (core.autocrlf=false); the command is in a job object of its own from its first instruction on
+    (_start_windows), or is not run at all."""
+    argv = list(cmd)
+    if argv and argv[0] in ("python3", sys.executable):
+        # -X utf8: a Python command prints and reads UTF-8 as on Linux (Windows would use cp1252), also under -I
+        argv[:1] = [sys.executable, "-X", "utf8"]
+    e.setdefault("PYTHONUTF8", "1")   # the same for Pythons it starts without -I
+    if "GIT_CONFIG_COUNT" not in e:   # Git for Windows has core.autocrlf=true: what is cloned must be the committed bytes
+        e = dict(e, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
+    p, job = _start_windows(argv, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    return p, lambda: _end_tree_windows(p, job)   # once (_said): the job object is closed at the end of it
+
+
+# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told. The runner gets
+# new files of this kind (GITHUB_ARTIFACTS is one), so any GITHUB_ name that holds the path of a file is kept back too.
+RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS")
+
+
+def _told(name, value):
+    return name not in RUNNER_FILES and not (name.upper().startswith("GITHUB_") and os.path.isfile(value))
+
+
+def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
+    """Run one command in a process group of its own (a job object on Windows), and end that group when the command
+    returns, times out or prints more than SAID_MAX. A command that is not there is exit 127; one that is there and
+    cannot be started (a file without the right to run, or that is no program, a directory that is none, a link that leads
+    back to itself, a name or a command line too long) is exit 126: a row's own failure. Any other reason why nothing starts
+    (no memory, no file numbers left) is this machine's, and no row's: it is raised, and the row is written as not run."""
+    e = {k: v for k, v in os.environ.items() if _told(k, v)}
+    e.update(env or {})
+    t0 = time.time()
+    try:
+        if os.name == "nt":
+            p, end = _open_windows(cmd, cwd, e)
+        else:
+            p = subprocess.Popen(cmd, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
+            end = lambda: _end_group(p.pid)
+    except FileNotFoundError as x:
+        return 127, "", str(x), 0.0
+    except NotHeld as x:
+        return 126, "", "not started: %s" % x, 0.0
+    except OSError as x:
+        if x.errno in (errno.EACCES, errno.ENOEXEC, errno.ENOTDIR, errno.ELOOP, errno.ENAMETOOLONG, errno.E2BIG) or getattr(x, "winerror", None) == 216:   # 216: another machine's program
+            return 126, "", str(x), 0.0
+        raise
+    return _said(p, timeout, end, t0)
 
 
 def clone(repo, dest, pin=None, what="pinned commit"):
@@ -1678,7 +1807,7 @@ def run_batch_raw(cases_batch, cmd, cwd, env, impl_dir, vectors, timeout=TIMEOUT
     """Write a batch, run a batch-capable implementation on it: [exit, output file as base64 or None, seconds, tail]."""
     with tempfile.TemporaryDirectory(prefix="tsunagi-io-") as t:
         io = {"@in": os.path.join(t, "in.json"), "@out": os.path.join(t, "out.json")}
-        with open(io["@in"], "w", encoding="utf-8") as f:
+        with open(io["@in"], "w", encoding="utf-8", newline="\n") as f:
             if isinstance(cases_batch, str):   # a refereed corpus: the fixtures' exact bytes (REFEREE.batch_text)
                 f.write(cases_batch)
             else:
@@ -1864,7 +1993,7 @@ def run_board(spec, ext_dir, local=None, providers=None):
                     if code != 0:
                         row.update({"status": "not_run", "reason": setup_failed_reason(code, err, out)})
                         if SETUP_LOG:
-                            with open(SETUP_LOG, "a", encoding="utf-8") as f:
+                            with open(SETUP_LOG, "a", encoding="utf-8", newline="\n") as f:
                                 f.write(setup_log_text(impl["id"], code, err, out))
                         tampered = after_outside(impl["id"], skey, snap)
                         if tampered:
@@ -2037,7 +2166,9 @@ def run_board(spec, ext_dir, local=None, providers=None):
                                             "expected_total", "mode_declared") if k in row}
                 row.clear()
                 row.update(keep)
-                row.update({"status": "not_run", "reason": "the board could not read this run's answer (%s)" % type(x).__name__})
+                what = "could not start this run or read its answer" if isinstance(x, OSError) else "could not read this run's answer"
+                row.update({"status": "not_run", "reason": "the board %s (%s%s)" % (
+                    what, type(x).__name__, " " + errno.errorcode[x.errno] if getattr(x, "errno", None) in errno.errorcode else "")})
                 if rows and rows[-1] is row:
                     continue
                 rows.append(row)
@@ -2724,15 +2855,15 @@ def main():
     board["board_sha256"] = hashlib.sha256(canonical({k: v for k, v in board.items() if k != "board_sha256"}).encode()).hexdigest()
     os.makedirs(a.out, exist_ok=True)
     hist = update_history(prev, board)
-    with open(os.path.join(a.out, "board.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "board.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(board, ensure_ascii=False, indent=2, sort_keys=True) + "\n")
-    with open(os.path.join(a.out, "history.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "history.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(hist, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     os.makedirs(os.path.join(a.out, "badges"), exist_ok=True)
     for iid, b in badges(board).items():
-        with open(os.path.join(a.out, "badges", iid + ".json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(a.out, "badges", iid + ".json"), "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(b, sort_keys=True) + "\n")
-    with open(os.path.join(a.out, "BOARD.md"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "BOARD.md"), "w", encoding="utf-8", newline="\n") as f:
         f.write(to_md(board, hist))
     s = board["summary"]
     print("TSUNAGI: %d/%d runs reproduced every expectation (%d refereed by the board, %d outside this project, authors: %s); %d not run; board %s"

@@ -240,7 +240,7 @@ def summary(res):
 
 def git(args, cwd=None, timeout=600):
     r = subprocess.run(["git", "-c", "core.symlinks=false", "-c", "core.hooksPath=/dev/null"] + args, cwd=cwd,
-                       env=dict(os.environ, **GIT_ENV), capture_output=True, text=True, timeout=timeout)
+                       env=dict(os.environ, **GIT_ENV), capture_output=True, text=True, timeout=timeout, encoding="utf-8")
     if r.returncode != 0:
         raise RuntimeError("git %s: %s" % (args[0], (r.stderr or r.stdout).strip()[-300:]))
     return r.stdout
@@ -278,7 +278,7 @@ def run_board(spec, work, name, extra=()):
     d = os.path.join(work, name)
     os.makedirs(d, exist_ok=True)
     reg, tape, out = os.path.join(d, "implementations.json"), os.path.join(d, "tape.json"), os.path.join(d, "out")
-    with open(reg, "w", encoding="utf-8") as f:
+    with open(reg, "w", encoding="utf-8", newline="\n") as f:
         json.dump(spec, f, indent=1)
     iid = spec["implementations"][0]["id"]
     with open(os.path.join(d, "run_board.log"), "wb") as log:
@@ -345,7 +345,7 @@ def main(argv=None):
         ap.error("--out is needed")
     code, res = measure(a.sdk, a.commit, a.out)
     os.makedirs(a.out, exist_ok=True)
-    with open(os.path.join(a.out, "candidate.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(a.out, "candidate.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write(json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     sys.stdout.write(summary(res))
     return code

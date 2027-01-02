@@ -17,12 +17,24 @@ def check(name, cond, detail=""):
     print(("ok   " if cond else "FAIL ") + name + ("" if cond else "  " + detail[-1500:]))
 
 
+NOT_RUN = []
+
+
+def not_run(name):
+    """Windows only: checks that need a shell of the Linux runner are said, counted, and never counted as passed (exit 77)."""
+    if os.name == "nt":
+        NOT_RUN.append(name)
+        print("NOT RUN (Windows) %s: it is a command for bash" % name)
+    else:
+        check(name + ": bash is there", False)
+
+
 def ci(args, env=None):
     e = dict(os.environ)
     for k in ("GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT"):
         e.pop(k, None)
     e.update(env or {})
-    p = subprocess.run([sys.executable, CI] + args, capture_output=True, text=True, cwd=ROOT, env=e, timeout=600)
+    p = subprocess.run([sys.executable, CI] + args, capture_output=True, text=True, cwd=ROOT, env=e, timeout=600, encoding="utf-8")
     return p.returncode, p.stdout, p.stderr
 
 
@@ -161,7 +173,7 @@ def same_again():
         check("new questions: and it says which maker of cases made them", "sha256 `%s`" % sha in out, out)
         bash = shutil.which("bash")
         if not (block and bash and os.name != "nt"):
-            print("skip    new questions: that command in a shell (no bash here)")
+            not_run("new questions: that command in a shell")
             return
         os.remove(os.path.join(sub, "ready"))
         e = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
@@ -202,7 +214,7 @@ def the_workflows_own_steps(wf):
     import re
     bash = shutil.which("bash")
     if not bash or os.name == "nt":
-        print("skip    the workflow's own steps in a shell (no bash here)")
+        not_run("the workflow's own steps")
         return
     def step(name):
         at = wf.index("      - name: " + name + "\n")
@@ -310,7 +322,7 @@ def card_and_crosswalk():
     with tempfile.TemporaryDirectory() as t:
         impl = os.path.join(t, "cards")
         os.makedirs(impl)
-        open(os.path.join(impl, "verify_cards.py"), "w").write(CARD_READER)
+        open(os.path.join(impl, "verify_cards.py"), "w", encoding="utf-8", newline="\n").write(CARD_READER)
         cmd = "python3 -I verify_cards.py {vectors} {key}"
         code, out, err = ci(["--corpus", "a2a-card-sign-v01/s0-control", "--impl-dir", impl, "--command", cmd, "--out", os.path.join(t, "s0")])
         check("A2A s0-control: a verifier that admits what the copy admits passes 5 of 5", code == 0 and "**pass**: 5 of 5" in out, out + err)
@@ -375,9 +387,9 @@ def card_and_crosswalk():
         cw = os.path.join(t, "crosswalk")
         report, E = crosswalk_report("saved")
         shutil.copytree(os.path.join(ROOT, E["records"]["ours"]), os.path.join(cw, "records"))
-        json.dump(report, open(os.path.join(cw, "good.json"), "w"))
-        json.dump(crosswalk_report("saved", flip=True)[0], open(os.path.join(cw, "flip.json"), "w"))
-        open(os.path.join(cw, "cw.py"), "w").write("import shutil, sys\nshutil.copyfile(sys.argv[1], sys.argv[2])\nsys.exit(1)\n")
+        json.dump(report, open(os.path.join(cw, "good.json"), "w", encoding="utf-8", newline="\n"))
+        json.dump(crosswalk_report("saved", flip=True)[0], open(os.path.join(cw, "flip.json"), "w", encoding="utf-8", newline="\n"))
+        open(os.path.join(cw, "cw.py"), "w", encoding="utf-8", newline="\n").write("import shutil, sys\nshutil.copyfile(sys.argv[1], sys.argv[2])\nsys.exit(1)\n")
         base = ["--corpus", "vate-nenrin-s3-crosswalk-v0", "--impl-dir", cw, "--records", "records"]
         code, out, err = ci(base + ["--mode", "saved", "--command", "python3 cw.py good.json {out}", "--out", os.path.join(t, "cw")])
         check("crosswalk: the report the expectations call for, over this repository's records, passes 3 of 3 (its exit 1 recorded)",
@@ -391,14 +403,14 @@ def card_and_crosswalk():
             f.write(b" ")
         code, out, err = ci(base + ["--mode", "saved", "--command", "python3 cw.py good.json {out}", "--out", os.path.join(t, "cw-rec")])
         check("crosswalk: records one byte off are not a pass", code == 1 and "**not a pass**: 2 of 3" in out, out + err)
-        open(os.path.join(cw, "mark.py"), "w").write("import os, sys\nopen('setup-saw', 'w').write(str(os.path.isfile(sys.argv[1])))\n")
+        open(os.path.join(cw, "mark.py"), "w", encoding="utf-8", newline="\n").write("import os, sys\nopen('setup-saw', 'w').write(str(os.path.isfile(sys.argv[1])))\n")
         code, out, err = ci(base + ["--mode", "saved", "--setup", "python3 mark.py {board}/ci_run.py",
                                     "--command", "python3 cw.py good.json {out}", "--out", os.path.join(t, "cw-setup")])
         check("--setup gets {board} too (the crosswalk's rerun setup is one of the board's adapters)",
-              code == 1 and open(os.path.join(cw, "setup-saw")).read() == "True", out + err)
+              code == 1 and open(os.path.join(cw, "setup-saw"), encoding="utf-8").read() == "True", out + err)
         # A failed setup: all it printed in the job's log, its first error line in the summary (2026-12-23: the summary
         # kept the last 300 characters, "0 Warning(s) 14 Error(s)", and not the error).
-        open(os.path.join(cw, "bad_setup.py"), "w").write(
+        open(os.path.join(cw, "bad_setup.py"), "w", encoding="utf-8", newline="\n").write(
             "import sys\nprint('progress to stderr', file=sys.stderr)\nprint('X.csproj : error NU1301: Unable to load the service index')\n"
             "for i in range(40):\n    print('  restore progress line %02d of the setup' % i)\nprint('::warning::from the setup')\n"
             "print('Build FAILED.')\nprint('    0 Warning(s)')\nprint('    14 Error(s)')\nsys.exit(1)\n")
@@ -408,7 +420,7 @@ def card_and_crosswalk():
         lines = out.splitlines()
         tok = [x[len("::stop-commands::"):] for x in lines if x.startswith("::stop-commands::")]
         inside = lines[lines.index("::stop-commands::" + tok[0]) + 1:lines.index("::%s::" % tok[0])] if len(tok) == 1 and "::%s::" % tok[0] in lines else []
-        md = open(summary).read() if os.path.exists(summary) else ""
+        md = open(summary, encoding="utf-8").read() if os.path.exists(summary) else ""
         check("a failed setup: not a pass, all it printed in the job's log between stop-commands markers, both streams",
               code == 1 and "**not a pass**" in out and "progress to stderr" in inside and "::warning::from the setup" in inside
               and "restore progress line 00 of the setup" in inside and "restore progress line 39 of the setup" in inside
@@ -448,9 +460,9 @@ def whole_rows():
         "differential": {"generator": {"cwd": "@impl", "cmd": ["false"]}, "implementations": [{"id": "other-thing"}]}}
     with tempfile.TemporaryDirectory() as t:
         reg, impl = os.path.join(t, "registry.json"), os.path.join(t, "checkout")
-        json.dump(spec, open(reg, "w"))
+        json.dump(spec, open(reg, "w", encoding="utf-8", newline="\n"))
         os.makedirs(impl)
-        open(os.path.join(impl, "reader.py"), "w").write(WRONG_READER)
+        open(os.path.join(impl, "reader.py"), "w", encoding="utf-8", newline="\n").write(WRONG_READER)
         base = ["--implementations", reg, "--impl-dir", impl]
         summary, outputs = os.path.join(t, "summary.md"), os.path.join(t, "outputs.txt")
         code, out, err = ci(base + ["--repo", "https://github.com/some-body/reader", "--out", os.path.join(t, "mine")],
@@ -460,10 +472,10 @@ def whole_rows():
         check("a pinned row is left to the board and named", "Left to the nightly board, which runs them at the commit pinned in the row: some-body-pinned." in out, out)
         check("what runs is said before it runs", out.index("run: python3 -I @board/adapters/rvr_reader_batch.py @in @out") < out.index("### TSUNAGI"), out)
         check("each row has its own copy, and nothing is written into the checkout", sorted(os.listdir(impl)) == ["reader.py"], str(os.listdir(impl)))
-        o = dict(line.split("=", 1) for line in open(outputs).read().split())
+        o = dict(line.split("=", 1) for line in open(outputs, encoding="utf-8").read().split())
         check("whole rows: the step outputs and the summary are written", o.get("passed") == "true" and o.get("reproduced") == "114"
-              and o.get("of") == "114" and len(o.get("board_sha256", "")) == 64 and "### TSUNAGI: every cell of" in open(summary).read(), json.dumps(o))
-        b = json.load(open(os.path.join(t, "mine", "board.json")))
+              and o.get("of") == "114" and len(o.get("board_sha256", "")) == 64 and "### TSUNAGI: every cell of" in open(summary, encoding="utf-8").read(), json.dumps(o))
+        b = json.load(open(os.path.join(t, "mine", "board.json"), encoding="utf-8"))
         check("whole rows: the board's own run of those rows, without pins, pairs or the differential",
               [r["implementation"] for r in b["runs"]] == ["some-body-reader", "some-body-reader", "some-body-second"]
               and not any(r["pinned"] for r in b["runs"]) and all(r["scored_by"] == "board" for r in b["runs"])
@@ -495,16 +507,16 @@ def whole_rows():
         # a row that names a control: the board reads it only when the control passed, so the control runs beside it, on a clone at its pin
         origin = os.path.join(t, "origin")
         os.makedirs(origin)
-        open(os.path.join(origin, "reader.py"), "w").write(WRONG_READER)
+        open(os.path.join(origin, "reader.py"), "w", encoding="utf-8", newline="\n").write(WRONG_READER)
         git = lambda *c: subprocess.run(["git", "-C", origin, "-c", "user.name=a", "-c", "user.email=a@example.invalid"] + list(c),  # noqa: E731
-                                        check=True, capture_output=True, text=True).stdout.strip()
+                                        check=True, capture_output=True, text=True, encoding="utf-8").stdout.strip()
         git("init", "-q"); git("add", "-A"); git("commit", "-q", "-m", "one")
-        pin, url = git("rev-parse", "HEAD"), "file://" + origin
+        pin, url = git("rev-parse", "HEAD"), ("file:///" + origin.replace("\\", "/") if os.name == "nt" else "file://" + origin)
         spec["implementations"] += [row("ctl-right", url, [good], pin=pin), row("now-right", url, [good], control="ctl-right"),
                                     row("ctl-wrong", url, [wrong], pin=pin), row("now-wrong", url, [good], control="ctl-wrong")]
-        json.dump(spec, open(reg, "w"))
+        json.dump(spec, open(reg, "w", encoding="utf-8", newline="\n"))
         code, out, err = ci(base + ["--row", "now-right", "--out", os.path.join(t, "ctl")])
-        b = json.load(open(os.path.join(t, "ctl", "board.json")))
+        b = json.load(open(os.path.join(t, "ctl", "board.json"), encoding="utf-8"))
         check("a row with a control: the control runs at its pin, is not counted, and the row passes on the checkout",
               code == 0 and "**pass**: 1 of 1 cells, 38 of 38 cases" in out and "Control row ctl-right" in out and "`%s` pinned for it, ran beside yours: pass." % pin in out
               and [(r["implementation"], bool(r["pinned"]), r["passed"]) for r in b["runs"]] == [("now-right", False, True), ("ctl-right", True, True)], out + err)
@@ -586,30 +598,30 @@ def main():
                              "--out", os.path.join(t, "pass")],
                             env={"GITHUB_STEP_SUMMARY": summary, "GITHUB_OUTPUT": outputs})
         check("this repository's ERC-8404 reader passes, exit 0", code == 0 and "**pass**: 38 of 38" in out, out + err)
-        o = dict(line.split("=", 1) for line in open(outputs).read().split())
+        o = dict(line.split("=", 1) for line in open(outputs, encoding="utf-8").read().split())
         check("step outputs are written", o.get("passed") == "true" and o.get("reproduced") == "38" and o.get("of") == "38"
               and len(o.get("board_sha256", "")) == 64, json.dumps(o))
-        check("the job summary is written", "### TSUNAGI: erc8404-rvr-canonical-json-v0" in open(summary).read())
-        b = json.load(open(os.path.join(t, "pass", "board.json")))
+        check("the job summary is written", "### TSUNAGI: erc8404-rvr-canonical-json-v0" in open(summary, encoding="utf-8").read())
+        b = json.load(open(os.path.join(t, "pass", "board.json"), encoding="utf-8"))
         check("the run is the board's own: one row, scored by the board",
               len(b["runs"]) == 1 and b["runs"][0]["scored_by"] == "board" and b["runs"][0]["implementation"] == "under-test", json.dumps(b["runs"])[:400])
 
         wrong = os.path.join(t, "wrong")
         os.makedirs(wrong)
-        open(os.path.join(wrong, "reader.py"), "w").write(WRONG_READER)
+        open(os.path.join(wrong, "reader.py"), "w", encoding="utf-8", newline="\n").write(WRONG_READER)
         code, out, err = ci(["--corpus", "erc8404-rvr-canonical-json-v0", "--impl-dir", wrong,
                              "--command", "python3 reader.py {in} {out}", "--out", os.path.join(t, "w")])
         check("a reader that refuses everything is not a pass, exit 1", code == 1 and "**not a pass**" in out, out + err)
         check("the cases it missed are listed", "Cases not reproduced" in out and "want sha256:" in out, out)
 
-        open(os.path.join(wrong, "right_exit3.py"), "w").write(RIGHT_BUT_EXIT_3)
+        open(os.path.join(wrong, "right_exit3.py"), "w", encoding="utf-8", newline="\n").write(RIGHT_BUT_EXIT_3)
         code, out, err = ci(["--corpus", "erc8404-rvr-canonical-json-v0", "--impl-dir", wrong,
                              "--command", "python3 right_exit3.py {in} {out}", "--out", os.path.join(t, "x")])
         check("right answers from a command that exits 3 are not a pass", code == 1 and "38 of 38" in out and "exited | 3" in out, out + err)
 
         sub = os.path.join(t, "nested", "pkg")
         os.makedirs(sub)
-        open(os.path.join(sub, "reader.py"), "w").write(WRONG_READER)
+        open(os.path.join(sub, "reader.py"), "w", encoding="utf-8", newline="\n").write(WRONG_READER)
         code, out, err = ci(["--corpus", "erc8404-rvr-canonical-json-v0", "--impl-dir", os.path.join(t, "nested"), "--cwd", "pkg",
                              "--command", "python3 reader.py {in} {out}", "--out", os.path.join(t, "n")])
         check("--cwd runs the command inside the checkout", code == 1 and "0 of 38" in out, out + err)
@@ -630,12 +642,12 @@ def main():
               code == 0 and "**pass**: 12 of 12" in out, out + err)
         yes = os.path.join(t, "yes")
         os.makedirs(yes)
-        open(os.path.join(yes, "check.py"), "w").write("print('ALL PASS')\n")
+        open(os.path.join(yes, "check.py"), "w", encoding="utf-8", newline="\n").write("print('ALL PASS')\n")
         code, out, err = ci(["--corpus", "x402-delivered-resource-v0", "--impl-dir", yes,
                              "--command", "python3 -I {board}/adapters/receipt_dir_batch.py {in} {out}", "--out", os.path.join(t, "yes-out")])
         check("a receipt checker that accepts everything is not a pass: only the recorded case reproduces",
               code == 1 and "1 of 12" in out and "want refused, got accepted" in out, out + err)
-        open(os.path.join(yes, "check.py"), "w").write("import json\njson.load(open('verdict.json'))['no such key']\n")
+        open(os.path.join(yes, "check.py"), "w", encoding="utf-8", newline="\n").write("import json\njson.load(open('verdict.json'))['no such key']\n")
         code, out, err = ci(["--corpus", "x402-delivered-resource-v0", "--impl-dir", yes,
                              "--command", "python3 -I {board}/adapters/receipt_dir_batch.py {in} {out}", "--out", os.path.join(t, "crash-out")])
         check("a receipt checker that stops on an exception refuses nothing: every case is an error",
@@ -654,7 +666,7 @@ def main():
                                                ("cll-checkpoint-conformance-pre03-v1/outcome", 537))), out + err)
         cll = os.path.join(t, "cll")
         os.makedirs(cll)
-        open(os.path.join(cll, "all_verified.py"), "w").write(
+        open(os.path.join(cll, "all_verified.py"), "w", encoding="utf-8", newline="\n").write(
             "import json, sys\nb = json.load(open(sys.argv[1], encoding='utf-8'))\n"
             "json.dump({c['id']: {'value': 'verified'} for c in b['cases']}, open(sys.argv[2], 'w', encoding='utf-8'))\n")
         code, out, err = ci(["--corpus", "cll-checkpoint-conformance-06-v1/encoding", "--impl-dir", cll,
@@ -707,7 +719,7 @@ def main():
         code = ("import sys; sys.path.insert(0, %r); import ci_run; rb = ci_run.board_module(); names = ci_run.corpora(rb); "
                 "rows, pairs, heads, diff = rb.run_board({'implementations': [], 'pairs': []}, %r); print(len(names))"
                 % (os.path.join(t, "tools", "tsunagi"), os.path.join(t, "ext")))
-        p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600)
+        p = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600, encoding="utf-8")
         check("the board loads every corpus a single row can be scored on from the reusable workflow's sparse checkout alone",
               p.returncode == 0 and re.fullmatch(r"\d+\s*", p.stdout or "") is not None and int(p.stdout) > 0,
               (p.stdout + p.stderr)[-800:])
@@ -716,12 +728,12 @@ def main():
         vec = "workers/a2a-card-sign/interop-matrix/vectors/a2a-card-sign-v01/"
         check("the reusable workflow's checkout and conformance set hold the A2A groups", vec in pats, str(pats))
         shutil.rmtree(os.path.join(t, vec), ignore_errors=True)
-        q = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600)
+        q = subprocess.run([sys.executable, "-I", "-c", code], capture_output=True, text=True, timeout=600, encoding="utf-8")
         check("negative control: without the A2A groups the sparse checkout cannot list the corpora",
               q.returncode != 0 and "a2a-card-sign" in q.stderr, (q.stdout + q.stderr)[-400:])
 
-    print("%d failed" % len(FAILS) if FAILS else "all passed")
-    return 1 if FAILS else 0
+    print(("%d failed" % len(FAILS) if FAILS else "all passed") + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILS else 77 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

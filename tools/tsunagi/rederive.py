@@ -369,7 +369,7 @@ def run(a, ap):
         ids, heads = plan(board, read_json(a.implementations))
         os.makedirs(a.out, exist_ok=True)
         for name, obj in (("ids.json", ids), ("heads.json", heads)):
-            with open(os.path.join(a.out, name), "w", encoding="utf-8") as f:
+            with open(os.path.join(a.out, name), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(obj, f, sort_keys=True)
         print("rederive plan: night %s, %d rows, %d with a commit" % (night(board), len(ids), sum(1 for x in heads.values() if isinstance(x, str))))
         return 0
@@ -381,15 +381,15 @@ def run(a, ap):
         with open(a.result, "wb") as f:
             f.write(result_bytes(res))
     if a.out:
-        with open(a.out, "w", encoding="utf-8") as f:
+        with open(a.out, "w", encoding="utf-8", newline="\n") as f:
             f.write(json.dumps(res, ensure_ascii=False, indent=1, sort_keys=True) + "\n")
     if a.github_output:
-        with open(a.github_output, "a", encoding="utf-8") as f:
+        with open(a.github_output, "a", encoding="utf-8", newline="\n") as f:
             f.write("board_core=%s\ncore=%s\nverdict=%s\nnight=%s\n" % (res["board_core_sha256"], res["core"], res["verdict"], res["night"]))
             if "fresh" in res:
                 f.write("own_cases=%d right of %d answers to %d cases\n" % (res["fresh"]["right"], res["fresh"]["answers"], res["fresh"]["cases"]))
     if a.summary:
-        with open(a.summary, "a", encoding="utf-8") as f:
+        with open(a.summary, "a", encoding="utf-8", newline="\n") as f:
             f.write(md(res))
     print("TSUNAGI_REDERIVED %s %s %s %s" % (res["night"], res["board_core_sha256"], res["core"], res["verdict"]))
     if "fresh" in res:

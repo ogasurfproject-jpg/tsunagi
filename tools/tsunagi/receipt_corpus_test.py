@@ -44,7 +44,7 @@ def main():
     check("the recorded case is the source as pinned, byte for byte",
           [b for b in batch if b["name"] == "recorded"][0]["files"] == {n: open(os.path.join(X402, "source", n), encoding="utf-8").read() for n in reader.FILES})
 
-    p = subprocess.run([sys.executable, "-I", os.path.join(X402, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", os.path.join(X402, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("the pinned corpus is what tools/x402_receipt/build_corpus.py builds from source/", p.returncode == 0, p.stdout + p.stderr)
 
     agree = []
@@ -101,9 +101,9 @@ def main():
     before = sorted(os.listdir(X402))
     with tempfile.TemporaryDirectory() as t:
         inp, out = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        json.dump(batch, open(inp, "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump(batch, open(inp, "w", encoding="utf-8", newline="\n"), ensure_ascii=False)
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "adapters", "receipt_dir_batch.py"), "--checker", "reader.py", inp, out],
-                           cwd=X402, capture_output=True, text=True, timeout=600)
+                           cwd=X402, capture_output=True, text=True, timeout=600, encoding="utf-8")
         got = json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None
         res = rc.score(NAME, cases, got, 12)
         check("the adapter runs the reader in a copy of its directory per case: 12 of 12", p.returncode == 0 and res["reproduced"] == 12, p.stderr)
@@ -137,9 +137,9 @@ def main():
           and not res["per_vector"]["authorization-signature-not-the-payer"]["ok"])
     with tempfile.TemporaryDirectory() as t:
         inp, out = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        json.dump(batch1, open(inp, "w", encoding="utf-8"), ensure_ascii=False)
+        json.dump(batch1, open(inp, "w", encoding="utf-8", newline="\n"), ensure_ascii=False)
         p = subprocess.run([sys.executable, "-I", os.path.join(HERE, "adapters", "receipt_dir_batch.py"), "--checker", "reader.py", inp, out],
-                           cwd=X402, capture_output=True, text=True, timeout=600)
+                           cwd=X402, capture_output=True, text=True, timeout=600, encoding="utf-8")
         got = json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None
         res = rc.score(V1, cases1, got, 14)
         check("v1: the adapter runs the reader on every case: 14 of 14", p.returncode == 0 and res["reproduced"] == 14, p.stderr)

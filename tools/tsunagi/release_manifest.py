@@ -133,7 +133,7 @@ def main(argv=None):
     if len(a) == 2 and a[0] == "write":
         text = dump(build())
         os.makedirs(os.path.dirname(os.path.abspath(a[1])), exist_ok=True)
-        with open(a[1], "w", encoding="utf-8") as f:
+        with open(a[1], "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         print("wrote %s (%d corpora, sha256 %s)" % (a[1], json.loads(text)["corpus_count"],
                                                      hashlib.sha256(text.encode("utf-8")).hexdigest()))

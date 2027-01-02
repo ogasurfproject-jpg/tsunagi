@@ -137,13 +137,13 @@ INPUTS = {"receipt.json": None, "registry_match.json": b'{"actions": ["issue_ref
 def tree(root, fixed=False, brk=None, runner_brk=None, inputs=True):
     """A checkout laid out as the repository is: code, runner and (unless inputs=False) the fixture's inputs."""
     os.makedirs(os.path.join(root, "kvrm-core", "src", "kvrm_core"), exist_ok=True)
-    open(os.path.join(root, "kvrm-core", "src", "kvrm_core", "__init__.py"), "w").write("import fakedep\n")
+    open(os.path.join(root, "kvrm-core", "src", "kvrm_core", "__init__.py"), "w", encoding="utf-8", newline="\n").write("import fakedep\n")
     os.makedirs(os.path.join(root, "kvrm-ai", "src", "kvrm_ai"), exist_ok=True)
-    open(os.path.join(root, "kvrm-ai", "src", "kvrm_ai", "__init__.py"), "w").write("")
-    open(os.path.join(root, "kvrm-ai", "src", "kvrm_ai", "receipt.py"), "w").write(RECEIPT_PY % (fixed, brk))
+    open(os.path.join(root, "kvrm-ai", "src", "kvrm_ai", "__init__.py"), "w", encoding="utf-8", newline="\n").write("")
+    open(os.path.join(root, "kvrm-ai", "src", "kvrm_ai", "receipt.py"), "w", encoding="utf-8", newline="\n").write(RECEIPT_PY % (fixed, brk))
     here = os.path.join(root, FOLDER)
     os.makedirs(here, exist_ok=True)
-    open(os.path.join(here, "run_kvrm_reference.py"), "w").write(RUNNER % (runner_brk,))
+    open(os.path.join(here, "run_kvrm_reference.py"), "w", encoding="utf-8", newline="\n").write(RUNNER % (runner_brk,))
     if inputs:
         m = hashlib.sha256(INPUTS["registry_match.json"]).hexdigest()
         for n, b in INPUTS.items():
@@ -157,13 +157,13 @@ def adapter(cwd, corpus_path, t, tag, tar, site):
     """setup (from the tar of the pinned folder and a made-up site) then run, as the board runs a row: (setup exit, setup
     output, answers or None, run stderr)."""
     s = subprocess.run([sys.executable, "-I", "-B", ADAPTER, "setup", corpus_path, "--from-tar", tar, "--site-from", site],
-                       cwd=cwd, capture_output=True, text=True, timeout=600)
+                       cwd=cwd, capture_output=True, text=True, timeout=600, encoding="utf-8")
     if s.returncode != 0:
         return s.returncode, s.stdout + s.stderr, None, ""
     inp, out = os.path.join(t, tag + "-in.json"), os.path.join(t, tag + "-out.json")
-    json.dump([{"name": n} for n in ("01", "02", "03")], open(inp, "w", encoding="utf-8"))
+    json.dump([{"name": n} for n in ("01", "02", "03")], open(inp, "w", encoding="utf-8", newline="\n"))
     r = subprocess.run([sys.executable, "-I", "-B", ADAPTER, "run", corpus_path, inp, out], cwd=cwd, capture_output=True,
-                       text=True, timeout=600)
+                       text=True, timeout=600, encoding="utf-8")
     got = json.load(open(out, encoding="utf-8")) if r.returncode == 0 and os.path.exists(out) else None
     return 0, s.stdout, got, r.stderr
 
@@ -323,7 +323,7 @@ def main():
             tf.add(os.path.join(pinned, FOLDER), arcname=FOLDER)
         site = os.path.join(t, "site")
         os.makedirs(site)
-        open(os.path.join(site, "fakedep.py"), "w").write("")
+        open(os.path.join(site, "fakedep.py"), "w", encoding="utf-8", newline="\n").write("")
         doc = copy.deepcopy(C)
         doc["corpus"] = "test-made-up"
         here = os.path.join(pinned, FOLDER)
@@ -339,7 +339,7 @@ def main():
             for c in doc["answers"][sname]["cases"]:
                 c.update(receipt_sha256=rsha, registry_recomputed_digest=dd if c["name"] == "03" else dm)
         cpath = os.path.join(t, "corpus.json")
-        json.dump(doc, open(cpath, "w"))
+        json.dump(doc, open(cpath, "w", encoding="utf-8", newline="\n"))
         tpub, _ = kc.from_doc(doc, None, 3)
         taft, _ = kc.from_doc(doc, "after-d66aa464", 3)
 
@@ -364,7 +364,7 @@ def main():
 
         cur = checkout("current", fixed=True)
         for n in ("receipt.json", "registry_drifted.json"):   # the newest commit changed inputs: the pinned ones are read
-            open(os.path.join(cur, FOLDER, n), "w").write('{"changed": "after the pin"}')
+            open(os.path.join(cur, FOLDER, n), "w", encoding="utf-8", newline="\n").write('{"changed": "after the pin"}')
         code, said, got, err = adapter(cur, cpath, t, "current", tar, site)
         res = kc.score(doc["corpus"], taft, got, 3)
         check("current row: the newest code (with the fix) over the pinned inputs, even where the newest commit changed them: 3 of 3 after the fix",
@@ -412,7 +412,7 @@ def main():
         pre["source"]["inputs"].append("expected_kvrm_results.json")
         pre["source"]["files"]["expected_kvrm_results.json"] = doc["source"]["files"]["README.md"]
         ppath = os.path.join(t, "pre.json")
-        json.dump(pre, open(ppath, "w"))
+        json.dump(pre, open(ppath, "w", encoding="utf-8", newline="\n"))
         prew = checkout("cur-pre", fixed=True)
         shutil.copyfile(os.path.join(prew, FOLDER, "README.md"), os.path.join(pinned, FOLDER, "expected_kvrm_results.json"))
         with tarfile.open(os.path.join(t, "pre.tar"), "w") as tf:
@@ -437,12 +437,12 @@ def main():
         bad = copy.deepcopy(doc)
         bad["source"]["files"]["runtime.py"]["sha256"] = "1" * 64
         bpath = os.path.join(t, "bad.json")
-        json.dump(bad, open(bpath, "w"))
+        json.dump(bad, open(bpath, "w", encoding="utf-8", newline="\n"))
         code, said, got, _ = adapter(checkout("refused"), bpath, t, "refused", tar, site)
         check("setup refuses a pinned folder whose files are not the ones the corpus names: that night is not checked",
               code != 0 and got is None and "not checked" in said and "runtime.py" in said, said)
         bad["source"]["files"]["runtime.py"] = dict(doc["source"]["files"]["runtime.py"], bytes=doc["source"]["files"]["runtime.py"]["bytes"] + 1)
-        json.dump(bad, open(bpath, "w"))
+        json.dump(bad, open(bpath, "w", encoding="utf-8", newline="\n"))
         code, said, got, _ = adapter(checkout("refused2"), bpath, t, "refused2", tar, site)
         check("and one whose length is not the corpus's", code != 0 and "runtime.py" in said, said)
         for what, member in (("a path that climbs out", "../outside.txt"), ("a path outside the folder", "docs/other.txt"),
@@ -466,28 +466,37 @@ def main():
         code, said, got, _ = adapter(checkout("link"), cpath, t, "link", evil, site)
         check("setup refuses a link in the pinned tree", code != 0 and "not a plain file" in said, said)
         out = os.path.join(t, "nosetup-out.json")
-        json.dump([{"name": "01"}], open(os.path.join(t, "nosetup-in.json"), "w"))
+        json.dump([{"name": "01"}], open(os.path.join(t, "nosetup-in.json"), "w", encoding="utf-8", newline="\n"))
         subprocess.run([sys.executable, "-I", "-B", ADAPTER, "run", cpath, os.path.join(t, "nosetup-in.json"), out],
-                       cwd=checkout("nosetup"), capture_output=True, text=True, timeout=120)
+                       cwd=checkout("nosetup"), capture_output=True, text=True, timeout=120, encoding="utf-8")
         check("run without setup writes an error for every run and runs nothing",
-              json.load(open(out)) == {"01": {"error": "not checked: the pinned fixture was not prepared (setup did not run)"}})
+              json.load(open(out, encoding="utf-8")) == {"01": {"error": "not checked: the pinned fixture was not prepared (setup did not run)"}})
 
         # pip that cannot reach PyPI: the setup is not checked, with pip's words, and the board calls it a failed fetch
         fake = os.path.join(t, "fakepy")
-        open(fake, "w").write("#!/bin/sh\necho 'WARNING: Retrying ... ReadTimeoutError' >&2\n"
+        open(fake, "w", encoding="utf-8", newline="\n").write("#!/bin/sh\necho 'WARNING: Retrying ... ReadTimeoutError' >&2\n"
                               "echo 'ERROR: Could not fetch URL https://pypi.org/simple/numpy/' >&2\nexit 1\n")
         os.chmod(fake, 0o755)
-        p = subprocess.run([sys.executable, "-I", "-B", "-c",
-                            "import importlib.util,sys;s=importlib.util.spec_from_file_location('a',%r);m=importlib.util.module_from_spec(s);"
-                            "s.loader.exec_module(m);m.install(%r,python=%r)" % (ADAPTER, os.path.join(t, "pipsite"), fake)],
-                           capture_output=True, text=True, timeout=60)
-        check("pip failing: setup exits, not checked, with pip's own words",
+        if os.name != "nt":
+            p = subprocess.run([sys.executable, "-I", "-B", "-c",
+                                "import importlib.util,sys;s=importlib.util.spec_from_file_location('a',%r);m=importlib.util.module_from_spec(s);"
+                                "s.loader.exec_module(m);m.install(%r,python=%r)" % (ADAPTER, os.path.join(t, "pipsite"), fake)],
+                               capture_output=True, text=True, timeout=60, encoding="utf-8")
+        else:   # Windows starts no #! script: the same pip, failing with the same words, stands in for subprocess.run itself
+            p = subprocess.run([sys.executable, "-I", "-B", "-c",
+                                "import importlib.util,subprocess,sys;s=importlib.util.spec_from_file_location('a',%r);m=importlib.util.module_from_spec(s);"
+                                "s.loader.exec_module(m);m.subprocess.run=lambda a,**k:subprocess.CompletedProcess(a,1,'',"
+                                "'WARNING: Retrying ... ReadTimeoutError\\nERROR: Could not fetch URL https://pypi.org/simple/numpy/\\n');"
+                                "m.install(%r,python=%r)" % (ADAPTER, os.path.join(t, "pipsite"), fake)],
+                               capture_output=True, text=True, timeout=60, encoding="utf-8")
+        check("pip failing: setup exits, not checked, with pip's own words" + ("" if os.name != "nt" else
+              " (Windows: pip's answer is made up, no process was started for it)"),
               p.returncode != 0 and "not checked: the pinned packages" in p.stderr and "Could not fetch URL" in p.stderr, p.stderr)
         check("pip failing on the network: the board's reason says a fetch over the network failed",
               rb.FETCH_REASON.match(rb.setup_failed_reason(p.returncode, p.stderr, p.stdout)) is not None,
               rb.setup_failed_reason(p.returncode, p.stderr, p.stdout))
         check("the adapter installs with hashes required, wheels only, no dependency resolution, into the row's own directory",
-              all(x in open(ADAPTER).read() for x in ('"--require-hashes"', '"--only-binary=:all:"', '"--no-deps"', '"--target"')))
+              all(x in open(ADAPTER, encoding="utf-8").read() for x in ('"--require-hashes"', '"--only-binary=:all:"', '"--no-deps"', '"--target"')))
 
         # the whole board, run_board() itself, on the two rows: the made-up corpus pinned in place of the real one
         os.makedirs(os.path.join(t, "board", "expected"))

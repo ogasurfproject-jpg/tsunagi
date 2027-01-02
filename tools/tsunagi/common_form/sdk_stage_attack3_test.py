@@ -50,7 +50,7 @@ def test(fn):
 
 
 def write_exe(path, text):
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     os.chmod(path, stat.S_IRWXU)
 
@@ -61,7 +61,7 @@ def stand_ins(unit_body, find_out=""):
     d = tempfile.mkdtemp(prefix="n4-stage-")
     b = os.path.join(d, "bin")
     os.makedirs(b)
-    with open(os.path.join(d, "find.out"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "find.out"), "w", encoding="utf-8", newline="\n") as f:
         f.write(find_out)
     write_exe(os.path.join(b, "sudo"), '#!/bin/bash\n'
               'if [ "$1" = systemd-run ]; then shift; exec "%s/systemd-run" "$@"; fi\n'
@@ -72,7 +72,7 @@ def stand_ins(unit_body, find_out=""):
     write_exe(os.path.join(b, "pkill"), "#!/bin/bash\nexit 1\n")
     census = os.path.join(d, "census")
     os.makedirs(os.path.join(census, "cards"))
-    with open(os.path.join(census, "foreseen.json"), "w") as f:
+    with open(os.path.join(census, "foreseen.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"N00001-0": {}}, f)
     return d, b, census
 
@@ -145,7 +145,7 @@ def run_step(text, codes):
     script = text.replace("bash tools/tsunagi/common_form/sdk_stage.sh", "bash " + shlex.quote(fake))
     need(script != text, "the step does not call sdk_stage.sh as expected")
     p = subprocess.run(["bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", script], env=dict(os.environ, RUNNER_TEMP=d), capture_output=True, timeout=60)
-    got = open(calls).read().split("\n")[:-1] if os.path.exists(calls) else []
+    got = open(calls, encoding="utf-8").read().split("\n")[:-1] if os.path.exists(calls) else []
     return p.returncode, got
 
 
@@ -185,6 +185,9 @@ def test_the_ask_loop_asks_every_sdk_and_is_red_when_one_failed():
 
 
 def main():
+    if os.name == "nt":   # said, counted as not run (exit 77), never as ok
+        print("NOT RUN (Windows) sdk_stage_attack3_test.py: sdk_stage.sh is a bash script for the Linux runner (sudo, systemd-run); there is no bash of its own on Windows (bash.exe is WSL's)")
+        return 77
     print("bash -n sdk_stage.sh: exit %d" % subprocess.run(["bash", "-n", STAGE], capture_output=True).returncode)
     for fn in (test_what_end_shows_holds_no_name_the_sdk_chose,
                test_how_long_the_sdk_takes_in_ask_is_not_in_the_log,

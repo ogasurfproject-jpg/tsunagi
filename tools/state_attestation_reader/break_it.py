@@ -49,7 +49,7 @@ BREAKS = [   # rule of the specification, what is broken, old, new
  ("ML-DSA", "the length of z is not checked", 'max(abs(v) for p in z for v in p) >= GAMMA1 - BETA', 'False'),
  ("ML-DSA", "an encoding of the hints that is not the only one", 'return None if any(y[index:OMEGA]) else h', 'return h'),
 ]
-src = {n: open(os.path.join(here, n)).read() for n in ("state_reader.py", "mldsa65.py", "p256.py", "run_vectors.py", "more_cases.py", "mldsa65_nist.py")}
+src = {n: open(os.path.join(here, n), encoding="utf-8").read() for n in ("state_reader.py", "mldsa65.py", "p256.py", "run_vectors.py", "more_cases.py", "mldsa65_nist.py")}
 RUNS = [("the thirty", ["run_vectors.py", folder, "--now", "2026-12-31T00:00:00Z"]), ("more cases", ["more_cases.py", folder])]
 RUNS += [("NIST", ["mldsa65_nist.py", nist])] if nist else []
 
@@ -57,10 +57,10 @@ RUNS += [("NIST", ["mldsa65_nist.py", nist])] if nist else []
 def notice(files):
     d, out = tempfile.mkdtemp(prefix="insr-"), {}
     for k, text in files.items():
-        open(os.path.join(d, k), "w").write(text)
+        open(os.path.join(d, k), "w", encoding="utf-8", newline="\n").write(text)
     for who, argv in RUNS:
         r = subprocess.run([sys.executable, "-I", "-B", "-c", "import sys; sys.path.insert(0, %r); sys.argv = sys.argv[1:]; import runpy; runpy.run_path(%r + '/' + sys.argv[0], run_name='__main__')" % (d, d)] + argv,
-                           cwd=d, capture_output=True, text=True)
+                           cwd=d, capture_output=True, text=True, encoding="utf-8")
         out[who] = r.returncode and ([x.split()[1].split("-")[0] for x in r.stdout.splitlines() if x.startswith("DIFF")] or ["yes"])
     shutil.rmtree(d)
     return out

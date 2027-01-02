@@ -25,7 +25,7 @@ SAME = {"read_draft2.py": "80f0060ba1d58d019726a182df1fa56c928e4e0242eb0e88894db
 MADE = {"C": "NOT_DECIDED/DRAFT_SCOPE_ENDED/true/true", "D": "REFUTED/CONFIG_BINDING_MISMATCH/false/true",
         "E": "REFUTED/CONFIG_BINDING_MISMATCH/false/false", "F": "REFUTED/CONFIG_BINDING_MISMATCH/true/false",
         "G": "REFUTED/CONFIG_BINDING_MISMATCH/false/false", "H": "REFUTED/CONFIG_BINDING_MISMATCH/false/true"}
-COUNT, FAILS = [0], []
+COUNT, FAILS, NOT_RUN = [0], [], []
 
 
 def module(name, path):
@@ -33,6 +33,12 @@ def module(name, path):
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def not_run(what, why):
+    """Windows only: a case that cannot run there is said, counted, and never counted as passed (exit 77)."""
+    print("NOT RUN (Windows) %s: %s" % (what, why), flush=True)
+    NOT_RUN.append(what)
 
 
 def check(what, ok, detail=None):
@@ -156,6 +162,9 @@ def main():
             ("too much output", [sys.executable, "-c", "print('x' * 70000)"], (), "over 64 KiB of output"),
             ("output that is not UTF-8", [sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'\\xff')"], (), "the output is not UTF-8"),
             ("a reader that is killed", [sys.executable, "-c", "import os; os.kill(os.getpid(), 9)"], (), "the reader was stopped by signal 9")):
+        if os.name == "nt" and what == "a reader that is killed":
+            not_run("the adapter says it: " + what, "Windows has no signals: a process that is ended gives an exit code like any other")
+            continue
         got = answers(command, one, extra)
         check("the adapter says it: " + what, got is not None and got["C"].get("error", "").startswith(want), got)
     got = answers([sys.executable, "-c", "import sys,time\nwhile True: sys.stderr.write('x' * 1000000)"], one, ("--timeout", "60"))
@@ -196,8 +205,8 @@ def main():
           and all(r["parse"] == "batch_n3_referee" and r["total"] == 6 for _, r in rows))
     v1 = [r["corpus"] for i in spec["implementations"] if i["id"].startswith("pipavlo82-receiptos-v1-") for r in i["runs"]]
     check("the two rows of the v1 cases are still there", v1 == ["nosai-kvrm-receiptos-v1-1691f0d0"] * 2)
-    print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
-    return 1 if FAILS else 0
+    print("%d checks, %d failed%s" % (COUNT[0], len(FAILS), ", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILS else 77 if NOT_RUN else 0
 
 
 def tool(what, path):

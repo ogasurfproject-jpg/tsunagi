@@ -502,7 +502,7 @@ check("N is the records before END less the root record, for every log (root kin
       all(L["n_checked"] == L["records_before_end"] - 1 and L["root_kind"] == "canonical_first_record" for L in r["logs"].values()))
 with tempfile.TemporaryDirectory() as td:
     ck, adp, lg = (os.path.join(td, x) for x in ("conformance.py", "a.json", "journal.jsonl"))
-    open(ck, "w").write(STANDIN); open(adp, "wb").write(ADAPTER["journal"]); open(lg, "wb").write(W0["live/%s/journal.jsonl" % DAY])
+    open(ck, "w", encoding="utf-8", newline="\n").write(STANDIN); open(adp, "wb").write(ADAPTER["journal"]); open(lg, "wb").write(W0["live/%s/journal.jsonl" % DAY])
     recs = [json.loads(x) for x in W0["live/%s/journal.jsonl" % DAY].decode().splitlines()]
     head, rbe = recs[-1]["head"], len(recs) - 1
     _, wrong, _ = ov.check(sys.executable, ck, adp, lg, "%s@%d" % (head, rbe))

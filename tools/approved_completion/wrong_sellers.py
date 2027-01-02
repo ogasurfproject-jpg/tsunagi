@@ -106,12 +106,12 @@ def main():
         source = f.read()
     through = 0
     with tempfile.TemporaryDirectory() as d:
-        with open(os.path.join(HERE, "run_cases.py"), encoding="utf-8") as f, open(os.path.join(d, "run_cases.py"), "w", encoding="utf-8") as g:
+        with open(os.path.join(HERE, "run_cases.py"), encoding="utf-8") as f, open(os.path.join(d, "run_cases.py"), "w", encoding="utf-8", newline="\n") as g:
             g.write(f.read())
-        with open(os.path.join(d, "seller.py"), "w", encoding="utf-8") as g:
+        with open(os.path.join(d, "seller.py"), "w", encoding="utf-8", newline="\n") as g:
             g.write(source)
         for path in files:                 # a case that the seller itself fails would "catch" everybody
-            r = subprocess.run([sys.executable, "-B", "run_cases.py", path], cwd=d, capture_output=True, text=True)
+            r = subprocess.run([sys.executable, "-B", "run_cases.py", path], cwd=d, capture_output=True, text=True, encoding="utf-8")
             if r.returncode:
                 sys.exit("seller.py itself does not follow %s:\n%s" % (os.path.basename(path), "\n".join(
                     x for x in r.stdout.splitlines() if x.startswith("NO")) or r.stderr))
@@ -122,11 +122,11 @@ def main():
             if "self._c" in new:
                 line = '        result = body.get("authentication_result")\n'
                 text = text.replace(line, line + "        self._c = credential\n")
-            with open(os.path.join(d, "seller.py"), "w", encoding="utf-8") as g:
+            with open(os.path.join(d, "seller.py"), "w", encoding="utf-8", newline="\n") as g:
                 g.write(text)
             caught = []
             for path in files:
-                r = subprocess.run([sys.executable, "-B", "run_cases.py", path], cwd=d, capture_output=True, text=True)
+                r = subprocess.run([sys.executable, "-B", "run_cases.py", path], cwd=d, capture_output=True, text=True, encoding="utf-8")
                 caught += re.findall(r"^NO +(\S+)", r.stdout, re.M)
                 if not re.search(r"^\d+ of \d+$", r.stdout, re.M):
                     sys.exit(name + "\n" + r.stderr)

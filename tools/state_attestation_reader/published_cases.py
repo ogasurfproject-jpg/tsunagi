@@ -13,7 +13,7 @@ import state_reader as r
 folder = sys.argv[1]
 ours = {c["name"]: c for c in more_cases.CASES}
 names = []
-for line in open(os.path.join(folder, "SHA256SUMS")):
+for line in open(os.path.join(folder, "SHA256SUMS"), encoding="utf-8"):
     want, name = line.split()
     if name.startswith("cases/m"):
         raw = open(os.path.join(folder, name), "rb").read()

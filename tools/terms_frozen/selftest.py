@@ -88,7 +88,7 @@ def main():
     with open(path, "rb") as f:
         src = f.read()
     t("terms-frozen-4.cjs is the reader compared on 2026-12-27 (sha256 cbb281a5...)", hashlib.sha256(src).hexdigest() == READER_SHA256)
-    r = subprocess.run(["node", path], capture_output=True, text=True)
+    r = subprocess.run(["node", path], capture_output=True, text=True, encoding="utf-8")
     t("terms-frozen-4.cjs passes its own 33 cases", r.returncode == 0 and r.stdout.strip() == "33/33 passed")
 
     dump = cross.node("terms-frozen-4.cjs", "dump")
@@ -176,7 +176,7 @@ def main():
     with tempfile.TemporaryDirectory() as work:
         mark = os.path.join(work, "ran")
         other = os.path.join(work, "other.py")
-        with open(other, "w") as f:
+        with open(other, "w", encoding="utf-8", newline="\n") as f:
             f.write("open(%r, 'w').write('ran')\n" % mark)
         t("cross.py stops when there is no file", cross.main(["--theirs", os.path.join(work, "missing.py")]) == 2)
         t("cross.py stops on a file that is not the posted block, and runs nothing of it",

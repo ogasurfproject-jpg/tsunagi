@@ -44,7 +44,7 @@ def main(src, dst):
                 out[case["name"]] = {"fails": sorted({x.split("@", 1)[0] for x in fails})}
             except Exception as e:
                 out[case["name"]] = {"error": type(e).__name__ + ": " + str(e)[:160]}
-    with open(dst, "w", encoding="utf-8") as f:
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, sort_keys=True)
     return 0
 

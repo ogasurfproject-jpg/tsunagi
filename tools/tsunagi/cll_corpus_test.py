@@ -159,7 +159,7 @@ try:
         ok = "pinned sha256" in str(e)
     check("a receipt vector changed after it was pinned is refused", ok)
     open(p, "wb").write(raw)
-    open(os.path.join(cc.DIR, "extra.json"), "w").write("{}")
+    open(os.path.join(cc.DIR, "extra.json"), "w", encoding="utf-8", newline="\n").write("{}")
     try:
         cc.load(SIG); ok = False
     except ValueError as e:

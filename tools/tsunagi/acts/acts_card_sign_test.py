@@ -43,15 +43,15 @@ def report(binding, results, version="1.0", messages=None):
 def write_run(root, name, results, version="1.0", code=0, bindings=None, messages=None, console="", extra=None):
     d = os.path.join(root, name)
     os.makedirs(d, exist_ok=True)
-    with open(os.path.join(d, "exit_code"), "w") as f:
+    with open(os.path.join(d, "exit_code"), "w", encoding="utf-8", newline="\n") as f:
         f.write("%d\n" % code)
-    with open(os.path.join(d, "console.txt"), "w") as f:
+    with open(os.path.join(d, "console.txt"), "w", encoding="utf-8", newline="\n") as f:
         f.write(console)
     for b in (A.BINDINGS if bindings is None else bindings):
         rep = report(b, results, version, messages)
         if extra:
             extra(rep)
-        with open(os.path.join(d, "acts-report-a2a-python-%s-20261224T000000Z.json" % b), "w") as f:
+        with open(os.path.join(d, "acts-report-a2a-python-%s-20261224T000000Z.json" % b), "w", encoding="utf-8", newline="\n") as f:
             json.dump(rep, f)
 
 
@@ -145,7 +145,7 @@ cases = [
     ("a test that is not one of the seven", lambda r: write_run(r, "patched-1.0", ["pass"] * 7,
                                                                 extra=lambda rep: rep["suites"][0]["tests"].append({"id": "CORE-SEND-001", "result": "pass"}))),
     ("a run directory is missing", lambda r: shutil.rmtree(os.path.join(r, "always-false-1.0"))),
-    ("a report is not JSON", lambda r: open(os.path.join(r, "patched-1.0", "acts-report-a2a-python-rest-x.json"), "w").write("{")),
+    ("a report is not JSON", lambda r: open(os.path.join(r, "patched-1.0", "acts-report-a2a-python-rest-x.json"), "w", encoding="utf-8", newline="\n").write("{")),
 ]
 for what, change in cases:
     code, lines, res = broken(change)
@@ -168,7 +168,7 @@ def added_file(sdk):
 def agent_dir(root, name, sdk, text):
     path = os.path.join(root, name, *A.SDKS[sdk]["file"].split("/"))
     os.makedirs(os.path.dirname(path))
-    with open(path, "w", encoding="utf-8") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     return os.path.join(root, name), path
 

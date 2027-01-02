@@ -155,7 +155,7 @@ def test_a_key_beside_that_never_held_and_was_never_named_is_not_yes():
     the address served, ignores the kid and the holds the look wrote)."""
     log = os.path.join(tmp("ak-beside-"), "log")
     base.week(log, "2027-01-04", {CARD: GENUINE}, {JWKS: {"keys": [pub(A, "k1"), pub(B, "k2")]}})
-    row = json.load(open(os.path.join(log, "2027-01-04.json")))["cards"][0]
+    row = json.load(open(os.path.join(log, "2027-01-04.json"), encoding="utf-8"))["cards"][0]
     need({k["thumbprint"]: bool(k["holds"]) for k in row["keys"]} == {ck.thumbprint(ck.public_part(A[1])): True, ck.thumbprint(ck.public_part(B[1])): False}, "the look should say k1 holds and k2 does not")
     other = kept_card(base.signed(B, "k2"))
     code, said, _ = check(other, CARD, "2027-01-05T00:00:00Z", log)
@@ -269,7 +269,7 @@ def _week_with(bad_cards, bad_sets):
         code, said, err = base.week(log, "2027-01-04", cards, sets)
     except Exception as e:
         code, said, err = "exception", "", "%s: %s" % (type(e).__name__, e)
-    rows = json.load(open(os.path.join(log, "2027-01-04.json")))["cards"] if os.path.exists(os.path.join(log, "2027-01-04.json")) else []
+    rows = json.load(open(os.path.join(log, "2027-01-04.json"), encoding="utf-8"))["cards"] if os.path.exists(os.path.join(log, "2027-01-04.json")) else []
     ok = any(r["card"] == ck.name_of(CARD) for r in rows)
     return ok, "look %s %s; the good card %s" % (code, (said + err).strip()[:80], "on file" if ok else "not on file, nor any other")
 

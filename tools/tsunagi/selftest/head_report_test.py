@@ -34,8 +34,17 @@ def check(name, ok, detail=""):
             print("     " + str(detail)[:1500])
 
 
+NOT_RUN = []
+
+
+def not_run(name, why):
+    """Windows only: checks that cannot run there are said, counted, and never counted as passed (exit 77)."""
+    print("NOT RUN (Windows) %s: %s" % (name, why))
+    NOT_RUN.append(name)
+
+
 def tool(*a):
-    p = subprocess.run([sys.executable, "-I", TOOL] + list(a), capture_output=True, text=True, timeout=60)
+    p = subprocess.run([sys.executable, "-I", TOOL] + list(a), capture_output=True, text=True, timeout=60, encoding="utf-8")
     return p.returncode, p.stdout, p.stderr
 
 
@@ -77,12 +86,16 @@ def step_world():
     check("the step still runs ci_run.py with the same arguments",
           'python3 board/tools/tsunagi/ci_run.py --row "$ROW" --corpus "$CORPUS" --command "$COMMAND" --setup "$SETUP"' in script
           and '--readings "$READINGS" --upstream "$UPSTREAM" --mode "$MODE" --records "$RECORDS"' in script, script)
+    if os.name == "nt":
+        not_run("the step of tsunagi-conformance.yml under bash -e, 10 cases of ci_run.py's exit and report-only",
+                "the step is a bash script for the Linux runner; there is no bash of its own on Windows (bash.exe is WSL's)")
+        return
     with tempfile.TemporaryDirectory(prefix="head-step-") as t:
         fake = os.path.join(t, "fake_ci_run.py")
-        open(fake, "w").write(FAKE)
+        open(fake, "w", encoding="utf-8", newline="\n").write(FAKE)
         s = script.replace("python3 board/tools/tsunagi/ci_run.py", "%s %s" % (sys.executable, fake))
         sp = os.path.join(t, "step.sh")
-        open(sp, "w").write(s)
+        open(sp, "w", encoding="utf-8", newline="\n").write(s)
         want = {  # (how, report-only): exit code of the step
             ("pass", "false"): 0, ("fail", "false"): 1, ("could-not-run", "false"): 2, ("uncaught", "false"): 1,
             ("pass", "true"): 0, ("fail", "true"): 0, ("could-not-run", "true"): 2, ("uncaught", "true"): 1,
@@ -90,10 +103,10 @@ def step_world():
         }
         for (how, ro), code in sorted(want.items()):
             out, summ = os.path.join(t, "out-%s-%s" % (how, ro)), os.path.join(t, "sum-%s-%s" % (how, ro))
-            open(out, "w").close()
+            open(out, "w", encoding="utf-8", newline="\n").close()
             env = dict(os.environ, FAKE_HOW=how, REPORT_ONLY=ro, GITHUB_OUTPUT=out, GITHUB_STEP_SUMMARY=summ)
-            p = subprocess.run(["bash", "-e", sp], capture_output=True, text=True, env=env, timeout=60)   # as Actions runs it
-            said = os.path.exists(summ) and "Report only" in open(summ).read()
+            p = subprocess.run(["bash", "-e", sp], capture_output=True, text=True, env=env, timeout=60, encoding="utf-8")   # as Actions runs it
+            said = os.path.exists(summ) and "Report only" in open(summ, encoding="utf-8").read()
             check("ci_run.py %s, report-only %s: the step exits %d%s" % (how, ro, code, ", and says report only" if code == 0 and how == "fail" else ""),
                   p.returncode == code and said == (how == "fail" and ro == "true"), (p.returncode, p.stderr[-400:]))
 
@@ -113,7 +126,7 @@ def records_world():
     with tempfile.TemporaryDirectory(prefix="head-report-") as t:
         def put(name, b):
             p = os.path.join(t, name)
-            json.dump(b, open(p, "w"))
+            json.dump(b, open(p, "w", encoding="utf-8", newline="\n"))
             return p
         rec = os.path.join(t, "rec")
         os.makedirs(rec)
@@ -124,13 +137,13 @@ def records_world():
         ctl_board = put("ctl.json", board([("d-current", "k", True, "pass", 3, 3), ("d-control", "k", False, "fail", 1, 3)],
                                          pinned=("d-control",)))
         code, _, err = tool("record", "--board", ok_board, "--repository", "a/reader", "--passed", "true", "--out", os.path.join(rec, "a.json"))
-        check("record writes a repository whose cells all passed", code == 0 and json.load(open(os.path.join(rec, "a.json")))["passed"] is True, err)
+        check("record writes a repository whose cells all passed", code == 0 and json.load(open(os.path.join(rec, "a.json"), encoding="utf-8"))["passed"] is True, err)
         code, _, err = tool("record", "--board", bad_board, "--repository", "b/reader", "--passed", "false", "--out", os.path.join(rec, "b.json"))
-        r = json.load(open(os.path.join(rec, "b.json"))) if code == 0 else {}
+        r = json.load(open(os.path.join(rec, "b.json"), encoding="utf-8")) if code == 0 else {}
         check("record writes a repository with a cell that is not a pass, cell by cell",
               code == 0 and r.get("passed") is False and [c["passed"] for c in r["cells"]] == [True, False], err)
         code, _, err = tool("record", "--board", nr_board, "--repository", "c/kv", "--passed", "false", "--out", os.path.join(rec, "c.json"))
-        r = json.load(open(os.path.join(rec, "c.json"))) if code == 0 else {}
+        r = json.load(open(os.path.join(rec, "c.json"), encoding="utf-8")) if code == 0 else {}
         check("a control row's own cells are not counted; the row it gates is, as not run",
               code == 0 and [c["row"] for c in r["cells"]] == ["c-current"] and r["cells"][0]["status"] == "not_run", err)
         code, _, err = tool("record", "--board", ctl_board, "--repository", "d/kv", "--passed", "true", "--out", os.path.join(t, "d.json"))
@@ -151,7 +164,7 @@ def records_world():
                            {"repository": "c/kv", "row": ""}, {"repository": "e/gone", "row": ""}])
         out = os.path.join(t, "head-report.json")
         code, md, err = tool("table", "--dir", rec, "--rows", rows, "--out", out)
-        rep = json.load(open(out)) if code == 0 else {}
+        rep = json.load(open(out, encoding="utf-8")) if code == 0 else {}
         check("table: one line for each cell that is not a pass, and none for a repository that passed",
               code == 0 and "| b/reader |" in md and "| c/kv |" in md and "a/reader" not in md
               and "b-reader, c2 | **not a pass** | 90 of 91" in md and "c-current, k | **not run**" in md and "b-reader, c1" not in md, md + err)
@@ -168,7 +181,7 @@ def records_world():
         shutil.copy(os.path.join(rec, "a.json"), rec2)
         code, md, err = tool("table", "--dir", os.path.join(t, "rec2"), "--rows", json.dumps([{"repository": "a/reader", "row": ""}]), "--out", out)
         check("table: a world where every repository passes says so, in subdirectories as download-artifact makes them",
-              code == 0 and "Every repository passed at its default branch." in md and json.load(open(out))["not_pass"] == [], md + err)
+              code == 0 and "Every repository passed at its default branch." in md and json.load(open(out, encoding="utf-8"))["not_pass"] == [], md + err)
 
         # what table refuses
         dup = os.path.join(t, "dup")
@@ -177,7 +190,7 @@ def records_world():
         shutil.copy(os.path.join(rec, "a.json"), os.path.join(dup, "2.json"))
         notrec = os.path.join(t, "notrec")
         os.makedirs(notrec)
-        json.dump({"schema": "other", "repository": "a/reader", "row": "", "passed": True, "cells": []}, open(os.path.join(notrec, "x.json"), "w"))
+        json.dump({"schema": "other", "repository": "a/reader", "row": "", "passed": True, "cells": []}, open(os.path.join(notrec, "x.json"), "w", encoding="utf-8", newline="\n"))
         empty = os.path.join(t, "empty")
         os.makedirs(empty)
         for name, d, rws in (("two records for one job", dup, json.dumps([{"repository": "a/reader"}])),
@@ -192,7 +205,7 @@ def records_world():
 
 def _junk(t):
     p = os.path.join(t, "junk.json")
-    open(p, "w").write("{not json")
+    open(p, "w", encoding="utf-8", newline="\n").write("{not json")
     return p
 
 
@@ -224,8 +237,8 @@ def main():
     step_world()
     records_world()
     wiring()
-    print("%d failed" % len(FAILED) if FAILED else "all passed")
-    return 1 if FAILED else 0
+    print(("%d failed" % len(FAILED) if FAILED else "all passed") + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILED else 77 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

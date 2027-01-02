@@ -99,11 +99,11 @@ def main():
         json.dump({"guard": guard == "true", "result": result, "cards": cards}, f, ensure_ascii=False, indent=1)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
-        with open(summary, "a", encoding="utf-8") as f:
+        with open(summary, "a", encoding="utf-8", newline="\n") as f:
             f.write("## A2A common form\n\n%s\n\n| card | result | place | reason |\n|---|---|---|---|\n%s\n\n" % (line, "\n".join(rows)))
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
-        with open(output, "a", encoding="utf-8") as f:
+        with open(output, "a", encoding="utf-8", newline="\n") as f:
             f.write("result=%s\nreport=%s\n" % (result, report.replace("\r", "").replace("\n", "")))
     return 0 if result == "common-form" else 1
 
