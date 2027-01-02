@@ -174,8 +174,7 @@ def main():
     def named_by(bundle):
         """What the grant, the receipt and the intent of a bundle name as the action: one of the five things that are none, "{}",
         "an action", or "-" where there is no intent."""
-        receipt = bundle.get("receipt") or bundle["receipts"][0]
-        said = [bundle["grant"].get("action", F.ABSENT), receipt.get("executed_action", F.ABSENT)]
+        said = [bundle["grant"].get("action", F.ABSENT), bundle["receipt"].get("executed_action", F.ABSENT)]
         said += [bundle["intent"].get("proposed_action", F.ABSENT)] if "intent" in bundle else []
         return tuple([next((w for w, v in F.NO_ACTION if v is x or type(v) is type(x) and v == x), "{}" if x == {} else "an action") for x in said] + ["-"])[:3]
     R1, R3, OK = ("refused", ("execution_invalid",)), ("refused", ("preflight_invalid",)), ("accepted", ())
@@ -192,6 +191,8 @@ def main():
             (n, says[k]) for k, n in names.items() if "{}" in n) == [(("{}", "an action", "-"), R1), (("{}", "{}", "-"), OK), (("{}",) * 3, OK)])
         check("and a reader that refuses every bundle, or none, or compares only, is wrong somewhere", {R1, R3, OK} <= set(says.values()) and any(
             n[0] == n[1] in none for n in names.values()))
+    check("the bundles give their records the way the frozen corpus gives them: one receipt, under `receipt`, and signatures asked", all(
+        {"task_id", "grant", "receipt"} <= set(x["bundle"]) <= {"task_id", "grant", "receipt", "intent", "observations"} for s in (A, B) for x in made[acts, s][1]))
     check("every shape the frozen corpus holds is asked every night", all(
         {named_by(x["bundle"]) for x in items(loaded(acts)[1])} <= {named_by(x["bundle"]) for x in made[acts, s][1]} for s in (A, B)))
 
@@ -540,7 +541,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "52d42a7b7e20a65ffaf7338f53ed1362ecddda9d0c2dccdc8f6a7fcf45328656"
+FIXED = "67d3b6c468a2c8f8ee38747e35398ea8dcf3b7331454bbd8a33b233963cb7cae"
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -1574,7 +1574,8 @@ def make_bundles(d):
 def make_actions(d):
     """What nenrin-interop-v0.2-action-presence freezes, in new bundles that have nothing else wrong: two records that name the same
     thing that is no action do not agree by that, and {} is an action like any other. Each of the five things that are no action
-    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each."""
+    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each. Every bundle of that corpus
+    gives its one receipt under `receipt`, and a program that reads it may take no other form: so do these."""
     cases = [("a bundle with nothing wrong in it", (), None), ("a bundle with nothing wrong in it, an intent declared first", ("intent",), None),
              ("the receipt says another action was run than the grant allows", ("other action",), None),
              ("an intent for another action than the grant allows", ("intent action",), None)]
@@ -1594,7 +1595,7 @@ def make_actions(d):
     made = []
     for what, faults, acts in cases:
         b, a = make_bundle(d, faults, acts)
-        made.append(({"expect": a}, b, what))
+        made.append(({"expect": a}, {"receipt" if k == "receipts" else k: v[0] if k == "receipts" else v for k, v in b.items()}, what))
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
             {i: w for i, (_, _, w) in zip(ids, made)})
