@@ -113,6 +113,7 @@ jobs:
       cases_2: ${{ steps.f.outputs.fresh_cases_2 }}
       cases_3: ${{ steps.f.outputs.fresh_cases_3 }}
       cases_4: ${{ steps.f.outputs.fresh_cases_4 }}
+      cases_5: ${{ steps.f.outputs.fresh_cases_5 }}
       cases_sha256: ${{ steps.f.outputs.fresh_cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -133,7 +134,7 @@ jobs:
             exit 0
           fi
           python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
-          python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 4 >> "$GITHUB_OUTPUT"
+          python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 5 >> "$GITHUB_OUTPUT"
 
   plan:
     needs: [decide, fresh]
@@ -151,6 +152,7 @@ jobs:
       fresh_cases_2: ${{ needs.fresh.outputs.cases_2 }}
       fresh_cases_3: ${{ needs.fresh.outputs.cases_3 }}
       fresh_cases_4: ${{ needs.fresh.outputs.cases_4 }}
+      fresh_cases_5: ${{ needs.fresh.outputs.cases_5 }}
       fresh_cases_sha256: ${{ needs.fresh.outputs.cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -246,10 +248,11 @@ jobs:
           FRESH_CASES_2: ${{ needs.plan.outputs.fresh_cases_2 }}
           FRESH_CASES_3: ${{ needs.plan.outputs.fresh_cases_3 }}
           FRESH_CASES_4: ${{ needs.plan.outputs.fresh_cases_4 }}
+          FRESH_CASES_5: ${{ needs.plan.outputs.fresh_cases_5 }}
           FRESH_CASES_SHA256: ${{ needs.plan.outputs.fresh_cases_sha256 }}
         run: |
           # Without them (none were made, or they did not arrive whole) this row's own runs go on, and its fresh cases are not read.
-          python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 4 \
+          python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 5 \
             || echo "no fresh cases in this job" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run this implementation, and record what its code answered (the tape goes into this job's own log)
         env:

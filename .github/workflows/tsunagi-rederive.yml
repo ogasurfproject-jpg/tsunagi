@@ -148,6 +148,7 @@ jobs:
       cases_2: ${{ steps.f.outputs.fresh_cases_2 }}
       cases_3: ${{ steps.f.outputs.fresh_cases_3 }}
       cases_4: ${{ steps.f.outputs.fresh_cases_4 }}
+      cases_5: ${{ steps.f.outputs.fresh_cases_5 }}
       cases_sha256: ${{ steps.f.outputs.fresh_cases_sha256 }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -169,7 +170,7 @@ jobs:
             echo "no cases of its own in this run: step debug logging is on, and it would write their seed into a log that a row's job can read" | tee -a "$GITHUB_STEP_SUMMARY"
           elif [ -f tools/tsunagi/fresh_cases.py ] && grep -q -e '"--fresh"' tools/tsunagi/plan_board.py; then
             python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
-            python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 4 >> "$GITHUB_OUTPUT"
+            python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 5 >> "$GITHUB_OUTPUT"
           else
             echo "no cases of its own in this run: the board did not have fresh cases yet that night" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
@@ -185,6 +186,7 @@ jobs:
       cases_2: ${{ needs.own.outputs.cases_2 }}
       cases_3: ${{ needs.own.outputs.cases_3 }}
       cases_4: ${{ needs.own.outputs.cases_4 }}
+      cases_5: ${{ needs.own.outputs.cases_5 }}
       cases_sha256: ${{ needs.own.outputs.cases_sha256 }}
     steps:
       - name: This run's own cases, handed on without the seed they came from
@@ -236,12 +238,13 @@ jobs:
           FRESH_CASES_2: ${{ needs.cases.outputs.cases_2 }}
           FRESH_CASES_3: ${{ needs.cases.outputs.cases_3 }}
           FRESH_CASES_4: ${{ needs.cases.outputs.cases_4 }}
+          FRESH_CASES_5: ${{ needs.cases.outputs.cases_5 }}
           FRESH_CASES_SHA256: ${{ needs.cases.outputs.cases_sha256 }}
         run: |
           mkdir -p "$RUNNER_TEMP/plan"
           # Without them (none were made, or they did not arrive whole) the row's own runs go on, and no cases of this run are read.
           if [ -n "$FRESH_CASES_SHA256" ]; then
-            python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 4 \
+            python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 5 \
               || echo "no cases of its own in this job" | tee -a "$GITHUB_STEP_SUMMARY"
           fi
       - name: Run this row at the night's commit, and record what its code answered (the record goes into this job's own log)
