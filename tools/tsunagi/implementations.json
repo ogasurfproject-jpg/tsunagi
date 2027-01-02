@@ -3969,6 +3969,37 @@
       ]
     },
     {
+      "id": "pipavlo82-receiptos-n3-rule5-draft2",
+      "ours": false,
+      "author": "pipavlo82",
+      "repo": "https://github.com/pipavlo82/erc8373-independent-review.git",
+      "pin": "d4fb5d6f29b17187c8f8cc180b63f3b31f050e7c",
+      "language": "Python",
+      "license": "CC0-1.0",
+      "note": "Pavlo Tvardovskyi's separate five-path reader for ReceiptOS N3 Rule 5 draft 2, adapted from his post-disclosure checks of the packet. The ReceiptOS author knew the six cases and expected records. The board compares the exact output bytes and requires exit 0. All six inputs reach rule 5 and derive from one synthetic receipt. A pass covers those records only.",
+      "runs": [
+        {
+          "corpus": "nosai-kvrm-n3-rule5-draft2-5e3d8de1",
+          "cwd": "@impl/receiptos-n3-rule5-reader",
+          "cmd": [
+            "python3",
+            "-I",
+            "-B",
+            "@board/adapters/record_files_batch.py",
+            "@in",
+            "@out",
+            "--",
+            "python3",
+            "-I",
+            "-B",
+            "read_n3.py"
+          ],
+          "parse": "batch_n3_referee",
+          "total": 6
+        }
+      ]
+    },
+    {
       "id": "agentavow-nosai-2026-12-control",
       "ours": false,
       "author": "AgentAvow",
