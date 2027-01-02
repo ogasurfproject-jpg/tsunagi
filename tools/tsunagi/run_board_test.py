@@ -230,6 +230,13 @@ try:
     got = [py("b = b'x' * 65536\nwhile True: sys.%s.buffer.write(b)" % w, timeout=60) for w in ("stdout", "stderr")]
     t("sh: a command that never stops printing is ended long before its time, on either output, and its text is not kept",
       all((c, o, e) == (125, "", "ended: it printed more than 1 MB") and s < 30 for c, o, e, s in got))
+    # its group is ended by the one that saw it, and not again: by then the number could be another's
+    how, times = "_end_tree_windows" if os.name == "nt" else "_end_group", []
+    was_end = getattr(rb, how)
+    setattr(rb, how, lambda *a: (times.append(1), was_end(*a))[1])
+    code, out, err, secs = py("b = b'x' * 65536\nwhile True: sys.stdout.buffer.write(b)", timeout=60)
+    setattr(rb, how, was_end)
+    t("sh: and its group is ended once", code == 125 and times == [1])
     # a child that left the group and keeps printing: the pipe is closed on it, so it ends by itself
     code, out, err, secs = py("p = subprocess.Popen([sys.executable, '-c', 'import sys\\nwhile True: sys.stdout.write(chr(120) * 65536)'], start_new_session=True)\nprint(p.pid, file=sys.stderr)", timeout=60)
     t("sh: so is one whose child left the group and goes on printing", code == 125 and secs < 30)

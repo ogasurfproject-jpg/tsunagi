@@ -31,7 +31,7 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 - A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
   it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
   had already given.
-- The board's tools and tests run on Windows too. Of the 72 test files 60 pass whole there; the other 12 leave out the cases that need
+- The board's tools and tests run on Windows too. Of the 72 test files 59 pass whole there; the other 13 leave out the cases that need
   a Linux runner, name each one, and end with 77, never with 0. A command is put into a job object before its first instruction, or is
   not run. In a trial on GitHub's Windows and Linux runners this project's rows gave the same board core on both, and the official Go
   SDK's row passed on both.

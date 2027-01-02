@@ -17,6 +17,18 @@ def check(name, cond, detail=""):
     print(("ok   " if cond else "FAIL ") + name + ("" if cond else "  " + detail[-1500:]))
 
 
+NOT_RUN = []
+
+
+def not_run(name):
+    """Windows only: checks that need a shell of the Linux runner are said, counted, and never counted as passed (exit 77)."""
+    if os.name == "nt":
+        NOT_RUN.append(name)
+        print("NOT RUN (Windows) %s: it is a command for bash" % name)
+    else:
+        check(name + ": bash is there", False)
+
+
 def ci(args, env=None):
     e = dict(os.environ)
     for k in ("GITHUB_STEP_SUMMARY", "GITHUB_OUTPUT"):
@@ -161,7 +173,7 @@ def same_again():
         check("new questions: and it says which maker of cases made them", "sha256 `%s`" % sha in out, out)
         bash = shutil.which("bash")
         if not (block and bash and os.name != "nt"):
-            print("skip    new questions: that command in a shell (no bash here)")
+            not_run("new questions: that command in a shell")
             return
         os.remove(os.path.join(sub, "ready"))
         e = {k: v for k, v in os.environ.items() if not k.startswith("GITHUB_")}
@@ -173,6 +185,7 @@ def same_again():
 
 def a_row_asked_to_fail():
     """A whole row whose program holds the published answers and nothing more: its cells pass, and --fresh fail fails the run."""
+    import shlex
     with tempfile.TemporaryDirectory() as t:
         import run_board as rb
         given, outputs = os.path.join(t, "given.json"), os.path.join(t, "outputs.txt")
@@ -192,7 +205,7 @@ def a_row_asked_to_fail():
             code, out, err = ci(["--implementations", reg, "--impl-dir", impl, "--row", "by-heart", "--fresh", how], env={"GITHUB_OUTPUT": outputs})
             o = dict(x.split("=", 1) for x in open(outputs, encoding="utf-8").read().splitlines())
             check("new questions: a whole row, --fresh %s: exit %d, and its cells pass" % (how, want),
-                  code == want and (o.get("passed"), o.get("fresh_passed")) == ("true", "false") and "--implementations " + reg in out, out + err)
+                  code == want and (o.get("passed"), o.get("fresh_passed")) == ("true", "false") and "--implementations " + shlex.quote(reg) in out, out + err)
 
 
 def the_workflows_own_steps(wf):
@@ -201,7 +214,7 @@ def the_workflows_own_steps(wf):
     import re
     bash = shutil.which("bash")
     if not bash or os.name == "nt":
-        print("skip    the workflow's own steps in a shell (no bash here)")
+        not_run("the workflow's own steps")
         return
     def step(name):
         at = wf.index("      - name: " + name + "\n")
@@ -719,8 +732,8 @@ def main():
         check("negative control: without the A2A groups the sparse checkout cannot list the corpora",
               q.returncode != 0 and "a2a-card-sign" in q.stderr, (q.stdout + q.stderr)[-400:])
 
-    print("%d failed" % len(FAILS) if FAILS else "all passed")
-    return 1 if FAILS else 0
+    print(("%d failed" % len(FAILS) if FAILS else "all passed") + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILS else 77 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

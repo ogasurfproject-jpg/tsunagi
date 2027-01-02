@@ -187,10 +187,42 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-plan-") as td:
 with open(os.path.join(HERE, "..", "..", ".github", "workflows", "tsunagi-board.yml"), encoding="utf-8") as f:
     wf = f.read()
 jobs = dict(re.findall(r"^  ([a-z]+):\n((?:(?!  [a-z]).*\n)+)", wf[wf.index("\njobs:\n") + 7:] + "\n", re.M))
-plan = re.findall(r"run: python3 (?:-I )?tools/tsunagi/([a-z_]+)\.py$", jobs["plan"], re.M)
-ahead = re.search(r"^ +for f in ((?:.+\\\n)*.+); do$", jobs["ahead"], re.M)[1].replace("\\\n", " ").split()
-t("every offline test of the plan job is run again the same night, with the board just kept",
-  plan[0] == "fetch_hs" and plan[1:] == ahead and len(ahead) > 5)
+
+
+def same_tests(plan, ahead):
+    """(the plan job's offline tests, in order; or the first step that is none of the forms known here, which no list could
+    be checked against). The other steps are the files and tools both jobs need, and the plan itself, which is the last."""
+    steps, need, tests = re.split(r"(?m)^      - ", plan[plan.index("\n    steps:\n") + 12:])[1:], [], []
+    for n, s in enumerate(steps):
+        s = "\n".join(x.split("  # ")[0].rstrip() for x in s.split("\n") if not x.lstrip().startswith("#")).strip()
+        one = re.fullmatch(r"name: .+\n        run: python3 -I tools/tsunagi/([a-z0-9_]+)\.py", s)
+        if one and "test" in one[1]:
+            tests.append(one[1])
+        elif n == len(steps) - 1 and "python3 tools/tsunagi/plan_board.py" in s and "test" not in s:
+            pass
+        elif "test" not in re.sub(r"(?m)^name: .+$", "", s) and not tests:
+            need.append(s)
+        else:
+            return None, s
+    again = re.search(r"^ +for f in ((?:.+\\\n)*.+); do$", ahead, re.M)[1].replace("\\\n", " ").split()
+    there = "\n".join(x.split("  # ")[0].rstrip() for x in ahead.split("\n"))
+    return tests == again and 'python3 -I "tools/tsunagi/$f.py"' in ahead and all(s in there for s in need[1:]), tests
+
+
+got = same_tests(jobs["plan"], jobs["ahead"])
+t("every offline test of the plan job is run again the same night, the same way, with the board just kept", got[0] is True and len(got[1]) > 5)
+line = "        run: python3 -I tools/tsunagi/tape_gate_test.py\n"
+more = "      - name: one more\n"
+t("and a test that the plan job runs and the last job does not is seen, however its step is written", jobs["plan"].count(line) == 1 and not any(
+  same_tests(jobs["plan"].replace(line, x), jobs["ahead"])[0] for x in (
+      line + more + "        run: python3 -I tools/tsunagi/new_test.py\n", line + more + "        run: python3 -I tools/tsunagi/new_test.py --offline\n",
+      line + more + "        run: python tools/tsunagi/new_test.py\n", line + more + "        run: python3 -X utf8 tools/tsunagi/new_test.py\n",
+      line + more + "        run: |\n          python3 -I tools/tsunagi/new_test.py\n", line + more + "        run: python3 -I tools/ci/new_test.py\n",
+      line + more + "        run: python3 -I tools/tsunagi/n3_corpus_test.py\n", line + more + "        run: node tools/tsunagi/new.test.mjs\n",
+      "        env:\n          A: b\n" + line, "        if: false\n" + line, line.replace(" -I", ""), "        run: python3 -I tools/tsunagi/other.py\n", "")))
+t("or if the last job runs them another way, or with other tools", not any(same_tests(jobs["plan"], x)[0] for x in (
+  jobs["ahead"].replace("python3 -I \"tools", "python3 \"tools"), jobs["ahead"].replace('python-version: "3.11"', 'python-version: "3.12"'),
+  jobs["ahead"].replace("requirements/checker.txt", "requirements/other.txt"), jobs["ahead"].replace(" tape_gate_test", ""))))
 t("that job can write nothing and reads main as it is then", "contents: read" in jobs["ahead"] and "write" not in re.sub(r"#.*", "", jobs["ahead"])
   and "ref: main" in jobs["ahead"] and "persist-credentials: false" in jobs["ahead"] and "needs.keep.outputs.kept == '1'" in jobs["ahead"])
 
