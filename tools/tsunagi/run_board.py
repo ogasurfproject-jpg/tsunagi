@@ -1386,9 +1386,18 @@ def _end_group(pgid):
         pass
 
 
+# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told. The runner gets
+# new files of this kind (GITHUB_ARTIFACTS is one), so any GITHUB_ name that holds the path of a file is kept back too.
+RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS")
+
+
+def _told(name, value):
+    return name not in RUNNER_FILES and not (name.upper().startswith("GITHUB_") and os.path.isfile(value))
+
+
 def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     """Run one command in a process group of its own, and end that group when the command returns or times out."""
-    e = dict(os.environ)
+    e = {k: v for k, v in os.environ.items() if _told(k, v)}
     e.update(env or {})
     t0 = time.time()
     try:

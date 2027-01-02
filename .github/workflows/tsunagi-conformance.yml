@@ -39,6 +39,11 @@
 # exits 0 (for whole rows: unless every cell passes, as the board says it); with report-only: true it fails only when the
 # run could not be made. Nothing is sent anywhere, no secret is read, and the token is read only.
 #
+# The corpora are public, answers included. So where cases can be made, each run also makes new ones from a seed drawn in it
+# and asks your command those: the summary says how many were right and what each wrong one was, and the seed that gives
+# them again. They do not fail the job, unless you say fresh: fail. fresh: none asks none. They catch a program that holds
+# the published answers and nothing more, not one that looks for the seed, which is in the same job.
+#
 # What a pass establishes and does not: tools/tsunagi/README.md. The rows of the board and the corpora a single run can
 # be scored on: python3 tools/tsunagi/ci_run.py rows, and python3 tools/tsunagi/ci_run.py list.
 name: tsunagi-conformance
@@ -113,13 +118,17 @@ on:
         description: "the crosswalk: the NENRIN records your checkout compared, relative to your repository's root"
         type: string
         default: ""
+      fresh:
+        description: "new cases made for this run, for the corpora that allow it: report (say how many were right), fail (one that was not answered right fails the job, unless report-only) or none"
+        type: string
+        default: "report"
       report-only:
-        description: "true: a cell or case that is not a pass does not fail the job; the summary and the outputs still say what ran (passed is false). A run that could not be made still fails"
+        description: "true: a cell or case that is not a pass does not fail the job, nor does a new case under fresh: fail; the summary and the outputs still say what ran (passed or fresh-passed is false). A run that could not be made still fails"
         type: boolean
         default: false
     outputs:
       passed:
-        description: "true when every case reproduced and the command exited 0"
+        description: "true when every case reproduced and the command exited 0; the new cases are not in it, they have fresh-passed"
         value: ${{ jobs.conformance.outputs.passed }}
       reproduced:
         value: ${{ jobs.conformance.outputs.reproduced }}
@@ -128,6 +137,18 @@ on:
       board-sha256:
         description: "the sha256 of the board.json this run wrote"
         value: ${{ jobs.conformance.outputs.board_sha256 }}
+      fresh-right:
+        description: "how many answers to the cases made for this run were right (empty: none were made)"
+        value: ${{ jobs.conformance.outputs.fresh_right }}
+      fresh-of:
+        description: "how many answers to the cases made for this run were asked for"
+        value: ${{ jobs.conformance.outputs.fresh_of }}
+      fresh-passed:
+        description: "true when all of those were right and no case was answered that was not asked. It is for you: your program runs in the job that holds the seed"
+        value: ${{ jobs.conformance.outputs.fresh_passed }}
+      fresh-seed:
+        description: "the seed they were made from: ci_run.py --fresh-seed gives the same ones again"
+        value: ${{ jobs.conformance.outputs.fresh_seed }}
 
 permissions:
   contents: read
@@ -143,6 +164,10 @@ jobs:
       reproduced: ${{ steps.run.outputs.reproduced }}
       of: ${{ steps.run.outputs.of }}
       board_sha256: ${{ steps.run.outputs.board_sha256 }}
+      fresh_right: ${{ steps.run.outputs.fresh_right }}
+      fresh_of: ${{ steps.run.outputs.fresh_of }}
+      fresh_seed: ${{ steps.run.outputs.fresh_seed }}
+      fresh_passed: ${{ steps.run.outputs.fresh_passed }}
     steps:
       - name: Which commit of the board this run uses
         env:
@@ -221,18 +246,23 @@ jobs:
           MODE: ${{ inputs.mode }}
           RECORDS: ${{ inputs.records }}
           REPORT_ONLY: ${{ inputs.report-only }}
+          FRESH: ${{ inputs.fresh || 'report' }}
         run: |
-          # ci_run.py exits 0 when every case reproduced, 1 when one did not and 2 when the run could not be made; Python
-          # itself exits 1 on an error it did not catch, which then writes no outputs. Report only lets through exit 1 with
-          # passed=false written, and nothing else.
+          # ci_run.py exits 0 when every case reproduced, 1 when one did not (or, with --fresh fail, a new one) and 2 when the
+          # run could not be made; Python itself exits 1 on an error it did not catch, which then writes no outputs. Report
+          # only lets through exit 1 with passed=false or fresh_passed=false written, and nothing else.
           set +e
           python3 board/tools/tsunagi/ci_run.py --row "$ROW" --corpus "$CORPUS" --command "$COMMAND" --setup "$SETUP" \
             --impl-dir impl --cwd "$WORKDIR" --repo "$REPO_URL" --author "$AUTHOR" --out "$RUNNER_TEMP/tsunagi" \
-            --readings "$READINGS" --upstream "$UPSTREAM" --mode "$MODE" --records "$RECORDS"
+            --readings "$READINGS" --upstream "$UPSTREAM" --mode "$MODE" --records "$RECORDS" --fresh "$FRESH"
           rc=$?
           set -e
           if [ "$rc" = 1 ] && [ "$REPORT_ONLY" = "true" ] && grep -qx "passed=false" "$GITHUB_OUTPUT"; then
             echo "Report only: not every cell passed, and this job does not fail on that." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          if [ "$rc" = 1 ] && [ "$REPORT_ONLY" = "true" ] && [ "$FRESH" = "fail" ] && grep -qx "fresh_passed=false" "$GITHUB_OUTPUT"; then
+            echo "Report only: every cell passed, a new question was not answered right, and this job does not fail on that." | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
           exit "$rc"
