@@ -96,6 +96,30 @@ jobs:
         run: |
           { python3 gaps.py "$RUNNER_TEMP/blind/real_event_recompute/blind_0.2.0/cases.json" ../blind_0_2_0/more_cases_inputs.json
             python3 gaps.py two_events.json; } | diff RESULT.txt -
+      - name: The blind round for 0.2.2 (the seals of 30 December, our answers made again, the authors' beside them, and the 29 slips)
+        working-directory: tools/dvef_reader/blind_0_2_2
+        env:
+          FIRST: 2f6ba031be4dd53adde3a8ce28ad50f650936fe6
+          REVEALED: 42da1e60072711ab2d5ea75238734eefd8de3559
+        run: |
+          here="$PWD"; mkdir "$RUNNER_TEMP/round" && cd "$RUNNER_TEMP/round"
+          get() { curl -sSfL --retry 5 --retry-all-errors -o "$1" "https://raw.githubusercontent.com/deanhan2026-lang/anima-dvef-open-recompute/$2/real_event_recompute/$3"; }
+          get cases_30.json "$FIRST" blind_0.2.2/cases.json
+          get cases_42.json "$REVEALED" blind_0.2.2/cases.json
+          get authors_42.json "$REVEALED" blind_0.2.2/answers.json
+          get rule.md "$REVEALED" RULE_R-BLACKBOX-RECONCILE_v0.2.2.md
+          sha256sum -c "$here/inputs.sha256"
+          for s in 16d1d7fa7b5654359a8286da02c246fdb176b5524758162e86fff1020b433b5d:answers_42.json \
+                   bb5b0be17222102207e3a7593281de346dc0d49651a26509093364c5e7585aaf:answers_30.json \
+                   15d6375a733feff0165bf83f0527de18a2fe975fef2330a46d52e7196bf9a8dd:answers_12.json; do
+            echo "${s%%:*}  $here/${s##*:}" | sha256sum -c
+          done
+          python3 "$here/reader.py" compare "$here/answers_42.json" cases_42.json
+          python3 "$here/reader.py" compare authors_42.json cases_42.json
+          python3 "$here/reader.py" compare "$here/answers_30.json" cases_30.json
+          python3 "$here/reader.py" compare "$here/answers_12.json" "$here/further_cases_inputs.json"
+          python3 "$here/reader.py" slips cases_42.json | diff "$here/SLIPS.txt" -
+          python3 "$here/reader.py" slips cases_30.json | grep "30 cases: 11 of 29 give the right answer to all"
 
   judge:
     runs-on: ubuntu-24.04
