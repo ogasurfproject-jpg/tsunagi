@@ -413,8 +413,9 @@ What a fresh case does not show:
   board, with what the case was, and changes no cell.
 
 Corpora without fresh cases yet: those whose cases need a key or a log that only their author has (`mhw-0`), the verdict
-record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. The NENRIN bundles
-have tonight's fresh bundles instead.
+record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. Of the NENRIN
+corpora `nenrin-interop-v0.2-edge` has them (67 kinds of fault or edge in signed bundles, each at least once a night), and every row that
+reads NENRIN bundles has tonight's fresh bundles as well.
 
 ## The same fresh cases again
 

@@ -38,7 +38,8 @@ HEX64 = re.compile(r"[0-9a-f]{64}")
 REPO = re.compile(r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+(?:\.git)?")
 # One output part, read back as one environment variable (Linux holds at most 131072 bytes in one). GitHub allows a job
 # at most 1 MB of outputs, its size approximated in UTF-16, so each base64 character counts two bytes: six parts of
-# 80,000 characters are 960,000 bytes, with room for the job's other outputs.
+# 80,000 characters are 960,000 bytes, with room for the job's other outputs. The plan job hands on five parts of fresh
+# cases beside the differential's bundles (22,000 characters), 860,000 bytes at the most.
 PART_CHARS = 80000
 MAX_PARTS = 16
 

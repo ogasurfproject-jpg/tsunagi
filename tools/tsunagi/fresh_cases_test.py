@@ -131,6 +131,41 @@ def main():
     check("the edge of the 300 seconds is asked on both sides", all(
         {"issued 301 seconds after now", "a signed record, issued 300 seconds after now"} <= set(made["nenrin-trace-intake-v0", s][2].values()) for s in (A, B)))
 
+    import calendar
+    d = F.Draw(A, "moments")
+    at = [d.below(4102444800) * 1000 + d.below(1000) for _ in range(2000)] + [951782400000, 951868800000, 1709164800000, 4107542400000 - 1000]
+    check("a moment is written as the calendar has it", all(calendar.timegm(time.strptime(F.moment(x)[:19], "%Y-%m-%dT%H:%M:%S")) * 1000
+                                                            + int((F.moment(x)[19:-1] or ".000")[1:]) == x for x in at))
+    edge = "nenrin-interop-v0.2-edge"
+    every = [w for g in F.GROUPS for w in g.values()]
+    alone = {k: F.says(F.make_bundle(F.Draw(A, "alone " + k), (k,))[1]) for g in F.GROUPS for k in g}
+    named = {w: k for g in F.GROUPS for k, w in g.items()}
+
+    def asked(s):
+        """The kinds a night asks so that a reader which misses them is wrong somewhere: alone, or where the answer names them."""
+        out = set()
+        for i, w in made[edge, s][2].items():
+            kinds = [named[x] for x in w.split("; and ") if x in named]
+            told = F.says(made[edge, s][0][i]["expect"])
+            out |= {k for k in kinds if len(kinds) == 1 or alone[k] and alone[k] <= told and not any(alone[k] <= alone[o] for o in kinds if o != k)}
+        return out
+    check("and every kind shows every night: alone in a bundle, or beside one that neither hides it nor says the same",
+          all(asked(s) == set(alone) for s in (A, B)))
+    together = {p: F.says(F.make_bundle(F.Draw(A, "together %s %s" % p), p)[1]) for p in F.TOGETHER}
+    new = [together[p] - alone[p[0]] - alone[p[1]] for p in F.TOGETHER]
+    check("and so are four pairs that give a name neither of their two faults gives alone, each pair another name",
+          [len(x) for x in new] == [1] * 4 and len(set().union(*new)) == 4 and all(
+              any({named.get(x) for x in w.split("; and ")} == set(p) for w in made[edge, s][2].values()) for s in (A, B) for p in F.TOGETHER))
+    check("the bundles ask every kind every night, alone or beside one of another group, and some bundles have nothing wrong", all(
+        {x for w in made[edge, s][2].values() for x in w.split("; and ")} == set(every) | {"a bundle with nothing wrong in it"}
+        and list(made[edge, s][2].values()).count("a bundle with nothing wrong in it") == 3 for s in (A, B)) and len(every) == len(set(every)))
+    check("and over eight nights the answers name every refusal and finding of the rule's steps 0 to 5",
+          {x for k in range(8) for v in F.make(edge, "%02x" % k * 32)[0].values() for x in v["expect"]["refusals"] + v["expect"]["findings"]} == {
+              "task_id_missing", "task_id_mismatch", "delegation_observation_invalid", "delegation_chain_broken", "execution_incomplete_pair", "execution_invalid",
+              "execution_signature_invalid", "execution_unreconciled", "execution_equivocation", "preflight_without_grant", "preflight_invalid", "preflight_signature_invalid",
+              "evidence_invalid", "linkage_receipt_mismatch", "no_delegation_observations", "witness_disagreement", "no_execution_records", "open_grant", "self_authorized",
+              "declared_executed_divergence", "no_evidence_bound", "evidence_bound_unchecked", "no_digest_link"})
+
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
     on = lambda c: [i["id"] for i in ours["implementations"] for r in i["runs"] if r["corpus"] == c and r["parse"] == F.CORPORA[c][0]]  # noqa: E731
@@ -358,10 +393,10 @@ def main():
     job, needs = jobs_of("tsunagi-board.yml")
     check("the jobs of the workflow are read", {"decide", "fresh", "plan", "impl", "ledger", "octa", "score", "seal", "keep"} <= set(job))
     check("only the job that draws the seed and the job that scores name it", {n for n, b in job.items() if re.search(r"fresh_seed|outputs\.seed|FRESH_SEED|fresh-seed", b)} == {"fresh", "score"})
-    check("the plan hands on the cases and nothing else of that job", set(re.findall(r"needs\.fresh\.[a-z_.0-9]+", job["plan"])) == {"needs.fresh.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")})
+    check("the plan hands on the cases and nothing else of that job", set(re.findall(r"needs\.fresh\.[a-z_.0-9]+", job["plan"])) == {"needs.fresh.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "5", "sha256")})
     check("no job that runs someone else's program needs the job that draws it", "fresh" in needs["plan"] and needs["impl"] == {"plan"} and {n for n in job if "fresh" in needs[n]} == {"plan", "score"})
     check("the seed is first written in a log when every such job has ended", "impl" in needs["score"])
-    check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 4 \\\n            || echo "no fresh cases in this job"' in job["impl"])
+    check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 5 \\\n            || echo "no fresh cases in this job"' in job["impl"])
     # the steps that run here are bash scripts for the Linux runner; there is no bash of its own on Windows (bash.exe is WSL's)
     not_run = 0
     if os.name == "nt":   # said, counted, and never counted as passed (exit 77)
@@ -378,7 +413,7 @@ def main():
     check("re-derivation: only the job that draws the seed and the job that scores name it",
           {n for n, b in job.items() if re.search(r"fresh_seed|outputs\.seed|FRESH_SEED|fresh-seed|needs\.own\.outputs *}}|toJSON", b)} == {"own", "score"})
     check("re-derivation: the cases are handed on without it, and no row's job needs the job that draws it",
-          set(re.findall(r"needs\.own\.[a-z_.0-9]+", job["cases"])) == {"needs.own.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")}
+          set(re.findall(r"needs\.own\.[a-z_.0-9]+", job["cases"])) == {"needs.own.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "5", "sha256")}
           and {n for n in job if "own" in needs[n]} == {"cases", "score"} and needs["impl"] == {"resolve", "cases"} and "impl" in needs["score"])
     check("re-derivation: without its own cases the board is still made again", all("!cancelled() && needs.resolve.result == 'success'" in job[n] for n in ("cases", "impl", "score"))
           and 'if [ -n "$FRESH_CASES_SHA256" ]; then' in job["impl"] and '|| echo "no cases of its own in this job"' in job["impl"])
@@ -476,7 +511,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "1358c4a6c0aa6b8e94cbb4018f43d1cd8170d29869f40de75dbe5b310af128a3"
+FIXED = "ad1921c7e613e57e56e4d088977335277356d1c899513e8658e44f2d37b446cb"
 
 if __name__ == "__main__":
     sys.exit(main())
