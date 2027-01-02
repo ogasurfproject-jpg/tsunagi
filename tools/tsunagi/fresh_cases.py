@@ -1245,8 +1245,20 @@ GROUPS = (DELEGATION, EXECUTION, PREFLIGHT, EVIDENCE, LINKAGE, IDENTITY, SIGNATU
 SIGNED_BADLY = ("witness signature", "edge signature", "caller signature", "provider signature", "signature form", "second by nobody", "intent signature")
 
 
-def make_bundle(d, faults):
-    """(a bundle with these faults, the answer: verdict, refusals, findings)."""
+# An action that is none of the ones below is compared as it stands, {} included; these are not an action at all, and equal to
+# nothing, each other and themselves included (VERIFIER.md, section 5, missing fields inside a record).
+ABSENT = object()
+NO_ACTION = (("missing", ABSENT), ("null", None), ("0", 0), ("an empty string", ""), ("false", False))
+
+
+def differ(a, b):
+    """Whether the rule takes two actions for different ones."""
+    return any(x == y for x in (a, b) for _, y in NO_ACTION) or a != b
+
+
+def make_bundle(d, faults, acts=None):
+    """(a bundle with these faults, the answer: verdict, refusals, findings). acts: the actions the grant, the receipt and the
+    intent name, where they are not the drawn one (make_actions)."""
     f = set(faults)
     ref, find = set(), set()
     a_, b_, c_, x_ = keys = [Key(d) for _ in range(4)]
@@ -1259,6 +1271,9 @@ def make_bundle(d, faults):
     action = {"tool": "a2a." + label(d), "target": "/" + label(d), "args_sha256": d.hex(32)}
     if d.chance(1, 2):
         action["args"] = {"n": d.below(10 ** 6), label(d): text(d), "deep": [d.below(9), {"on": d.chance(1, 2), "no": None}]}
+
+    action, ran, asks = acts(action) if acts else (action,) * 3     # what the grant allows, what the receipt says was run, what the intent says will be
+    told = lambda k, v: {} if v is ABSENT else {k: mixed(v) if isinstance(v, dict) else v}   # noqa: E731
 
     def other(v, but=()):
         """The same action with one of its words changed, and not one of `but`."""
@@ -1294,7 +1309,7 @@ def make_bundle(d, faults):
     self_ = d.chance(1, 8) and "open grant" not in f
 
     # the grant
-    grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, "action": action,
+    grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, **({} if action is ABSENT else {"action": action}),
              "caller_id": (b_ if self_ else a_).id, "provider_id": b_.id, "nonce": d.hex(8), "not_before": moment(nb, d), "not_after": moment(na, d)}
     if "open grant" in f:
         if d.chance(1, 2):
@@ -1334,13 +1349,13 @@ def make_bundle(d, faults):
     outcome = {"status": "completed", "result_sha256": d.hex(32)}
     if "no evidence" not in f:
         outcome["evidence"] = d.pick((None, False, 0, "")) if "evidence false" in f else evidence()
-    done = other(action) if "other action" in f else action
+    done = other(action) if "other action" in f else ran
     runs = c_ if "other provider" in f else b_
     when = moment(at, d)
     if "no instant" in f:
         when = not_an_instant(when)
     receipt = {"schema": "task-execution-bind-v0/receipt", "task_id": it if other_task == "receipt" else task, "grant_ref": d.hex(32) if "unbound" in f else gref,
-               "executed_action": mixed(done), "outcome": outcome, "provider_id": runs.id, "executed_at": when}
+               **told("executed_action", done), "outcome": outcome, "provider_id": runs.id, "executed_at": when}
 
     def finished(r, key=None):
         sig = signed(key or runs, r)
@@ -1376,7 +1391,7 @@ def make_bundle(d, faults):
     elif not has_grant:
         find.add("no_execution_records")
     else:
-        if not pair or "other action" in f:
+        if not pair or differ(action, done):
             ref.add("execution_invalid")
         if pair:
             find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
@@ -1396,15 +1411,15 @@ def make_bundle(d, faults):
         ref.add("preflight_invalid")
     elif plan:
         by = c_ if plan == "intent provider" else b_
-        wants = other(action, (done,)) if plan == "intent action" else action
-        i = {"schema": "task-execution-bind-v0/intent", "task_id": task, "grant_ref": d.hex(32) if plan == "intent unbound" else gref, "proposed_action": mixed(wants),
+        wants = other(action, (done,)) if plan == "intent action" else asks
+        i = {"schema": "task-execution-bind-v0/intent", "task_id": task, "grant_ref": d.hex(32) if plan == "intent unbound" else gref, **told("proposed_action", wants),
              "provider_id": by.id, "declared_at": moment({"intent early": nb - d.between(1, 10 ** 6), "intent late": na + d.between(1, 10 ** 6)}.get(plan, nb + d.between(0, 599000)), d)}
         if plan == "intent instant":
             i["declared_at"] = not_an_instant(i["declared_at"])
         intent = dict(i, intent_id=digest(i), intent_sig=signed(x_ if plan == "intent signature" else by, i))
         if plan == "intent id":
             intent["intent_id"] = flip(d, intent["intent_id"])
-        if plan == "intent digest" or plan == "intent" and d.chance(1, 2):
+        if plan == "intent digest" or plan == "intent" and d.chance(1, 2) and not differ(wants, wants):
             intent["action_binding"] = beside(wants, "own digest" if plan == "intent" else d.pick(("other digest", "digest form")))
         if plan == "intent changed":
             intent["declared_at"] = moment(nb + d.between(600000, 700000), d)
@@ -1414,13 +1429,13 @@ def make_bundle(d, faults):
             provider_ok = plan != "intent provider" or "open grant" in f
             good = not f & {"grant changed", "grant id", "window form"} and provider_ok and plan not in (
                 "intent changed", "intent unbound", "intent early", "intent late", "intent instant", "intent id", "intent digest")
-            if not good or plan == "intent action":
+            if not good or differ(action, wants):
                 ref.add("preflight_invalid")
             if good:
                 find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
             if asked and plan in ("intent signature", "intent changed"):
                 ref.add("preflight_signature_invalid")
-            if reconciled and wants != done:
+            if reconciled and differ(wants, done):
                 find.add("declared_executed_divergence")
 
     # step 4
@@ -1551,6 +1566,35 @@ def make_bundles(d):
         alone = [one(y) for y in (x, *(beside[1:] if beside else ()))]
         both = one(x, beside[1]) if beside else None
         made += [both] if both and each_shows(both[0]["expect"], *(a["expect"] for a, _, _ in alone)) else alone
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
+            {i: w for i, (_, _, w) in zip(ids, made)})
+
+
+def make_actions(d):
+    """What nenrin-interop-v0.2-action-presence freezes, in new bundles that have nothing else wrong: two records that name the same
+    thing that is no action do not agree by that, and {} is an action like any other. Each of the five things that are no action
+    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each."""
+    cases = [("a bundle with nothing wrong in it", (), None), ("a bundle with nothing wrong in it, an intent declared first", ("intent",), None),
+             ("the receipt says another action was run than the grant allows", ("other action",), None),
+             ("an intent for another action than the grant allows", ("intent action",), None)]
+    for word, v in NO_ACTION:
+        cases.append(("the action of the grant and of the receipt is %s" % word, (), lambda a, v=v: (v, v, a)))
+        cases.append(("the action of the intent and of the receipt is %s, the grant's is an action" % word, ("intent",), lambda a, v=v: (a, v, v)))
+        cases.append(("the action of the grant and of the intent is %s, the receipt's is an action" % word, ("intent",), lambda a, v=v: (v, a, v)))
+    for who, at in (("grant", 0), ("receipt", 1), ("intent", 2)):
+        word, v = d.pick(NO_ACTION)
+        cases.append(("only the action of the %s is %s" % (who, word), ("intent",) if at == 2 or d.chance(1, 2) else (),
+                      lambda a, v=v, at=at: tuple(v if i == at else a for i in range(3))))
+    (w1, v1), (w2, v2) = d.shuffled(NO_ACTION)[:2]
+    cases.append(("the action of the grant is %s, the receipt's is %s" % (w1, w2), (), lambda a: (v1, v2, a)))
+    cases.append(("the action of the grant and of the receipt is an empty object", (), lambda a: ({}, {}, a)))
+    cases.append(("the action of the grant, of the receipt and of the intent is an empty object", ("intent",), lambda a: ({},) * 3))
+    cases.append(("the action of the grant is an empty object, the receipt's is not", (), lambda a: ({}, a, a)))
+    made = []
+    for what, faults, acts in cases:
+        b, a = make_bundle(d, faults, acts)
+        made.append(({"expect": a}, b, what))
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
             {i: w for i, (_, _, w) in zip(ids, made)})
@@ -1740,6 +1784,7 @@ CORPORA = {
     REGISTRY + "checkpoint_signature": ("batch_trace_referee", make_checkpoint_signature, "tsunagi-trace-registry-batch-v1"),
     "nenrin-trace-intake-v0": ("batch_referee", make_intake, None),
     "nenrin-interop-v0.2-edge": ("batch_referee", make_bundles, None),
+    "nenrin-interop-v0.2-action-presence": ("batch_referee", make_actions, None),
     "musubi-approval-v2": ("batch_approval_referee", make_approvals, None),
     "check-payment-v1": ("batch_payment_referee", make_payments, None),
     "x402-delivered-resource-v1": ("batch_receipt_referee", make_delivered, None),

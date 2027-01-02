@@ -166,6 +166,35 @@ def main():
               "evidence_invalid", "linkage_receipt_mismatch", "no_delegation_observations", "witness_disagreement", "no_execution_records", "open_grant", "self_authorized",
               "declared_executed_divergence", "no_evidence_bound", "evidence_bound_unchecked", "no_digest_link"})
 
+    acts = "nenrin-interop-v0.2-action-presence"
+    none = [w for w, _ in F.NO_ACTION]
+    check("the five things that are no action are the rule's: missing, null, false, 0 and the empty string",
+          none == ["missing", "null", "0", "an empty string", "false"] and [repr(v) for _, v in F.NO_ACTION[1:]] == ["None", "0", "''", "False"])
+
+    def named_by(bundle):
+        """What the grant, the receipt and the intent of a bundle name as the action: one of the five things that are none, "{}",
+        "an action", or "-" where there is no intent."""
+        receipt = bundle.get("receipt") or bundle["receipts"][0]
+        said = [bundle["grant"].get("action", F.ABSENT), receipt.get("executed_action", F.ABSENT)]
+        said += [bundle["intent"].get("proposed_action", F.ABSENT)] if "intent" in bundle else []
+        return tuple([next((w for w, v in F.NO_ACTION if v is x or type(v) is type(x) and v == x), "{}" if x == {} else "an action") for x in said] + ["-"])[:3]
+    R1, R3, OK = ("refused", ("execution_invalid",)), ("refused", ("preflight_invalid",)), ("accepted", ())
+    for s in (A, B):
+        ans, b, notes = made[acts, s]
+        names = {x["name"]: named_by(x["bundle"]) for x in b}
+        says = {k: (a["expect"]["verdict"], tuple(a["expect"]["refusals"])) for k, a in ans.items()}
+        check("each of the five things that are no action stands on both sides of each of the rule's three comparisons", all(
+            {(w, w, "-"), ("an action", w, w), (w, "an action", w)} <= set(names.values()) for w in none))
+        check("whoever names none, the grant, the receipt or the intent, the comparison it stands in refuses", all(
+            (set(n[:2]) & set(none) != set()) == ("execution_invalid" in says[k][1]) and ({n[0], n[2]} & set(none) != set() and n[2] != "-") == ("preflight_invalid" in says[k][1])
+            for k, n in names.items() if set(n) & set(none)))
+        check("{} on both sides is an action like any other, and {} against another action is not the same", sorted(
+            (n, says[k]) for k, n in names.items() if "{}" in n) == [(("{}", "an action", "-"), R1), (("{}", "{}", "-"), OK), (("{}",) * 3, OK)])
+        check("and a reader that refuses every bundle, or none, or compares only, is wrong somewhere", {R1, R3, OK} <= set(says.values()) and any(
+            n[0] == n[1] in none for n in names.values()))
+    check("every shape the frozen corpus holds is asked every night", all(
+        {named_by(x["bundle"]) for x in items(loaded(acts)[1])} <= {named_by(x["bundle"]) for x in made[acts, s][1]} for s in (A, B)))
+
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
     on = lambda c: [i["id"] for i in ours["implementations"] for r in i["runs"] if r["corpus"] == c and r["parse"] == F.CORPORA[c][0]]  # noqa: E731
@@ -511,7 +540,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "ad1921c7e613e57e56e4d088977335277356d1c899513e8658e44f2d37b446cb"
+FIXED = "52d42a7b7e20a65ffaf7338f53ed1362ecddda9d0c2dccdc8f6a7fcf45328656"
 
 if __name__ == "__main__":
     sys.exit(main())

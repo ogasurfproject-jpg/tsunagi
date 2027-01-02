@@ -6,7 +6,7 @@ TSUNAGI (繋, "to connect") is a nightly conformance board for verifiers of agen
 records, receipts, ledger proofs and the canonical bytes they are built on. Every night it fetches each registered
 implementation from its author's own repository, at the default branch head or at a pinned commit, runs it against the
 same corpora, scores the answers itself case by case, and writes down where implementations agree and where they do
-not. A disagreement is kept on the board, never removed. The published cases have published answers, so for 16 corpora it
+not. A disagreement is kept on the board, never removed. The published cases have published answers, so for 17 corpora it
 also makes cases every night that nobody has seen before, and names their seed once the answers are in.
 
 Implementations come from different people and organizations: the official A2A SDKs for Python, JavaScript, Go and
