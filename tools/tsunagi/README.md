@@ -430,6 +430,9 @@ Use the checkout of the commit the board names (`repository_commit`): a later co
 Before the keep job writes a board to `main` it makes the night's cases again and refuses a board whose cases, sha256 or
 notes differ.
 
+Whoever makes a whole night's board again draws a seed of their own at the same time, and the rows answer cases that nobody had
+seen before that run: [REDERIVE.md](REDERIVE.md#cases-of-your-own).
+
 ## A scored case does not change under its name
 
 Results outside this repository were scored against the exact bytes of each corpus: authors' own CI through the

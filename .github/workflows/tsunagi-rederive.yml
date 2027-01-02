@@ -4,11 +4,16 @@
 # nightly keep job's commit), and tools_commit, the commit of this workflow (the same sha as after @ in uses:).
 #   resolve   reads the night's board.json and names what the night ran: this repository at its repository_commit, and
 #             each row at the commit the board names (tools/tsunagi/rederive.py plan). Today's branch heads are never used;
+#   own       draws a seed in this run and makes fresh cases from it (fresh_cases.py at the night's repository_commit): cases
+#             that did not exist before this run. cases hands them on without the seed. A night from before the board had
+#             fresh cases has none, and a failure here costs the run its own cases, never the board;
 #   impl      one job per row, read-only token, no secret: clones that row at the night's commit, runs it, and prints
-#             the record of every call into its own log (run_board.py --record), the same as the nightly row jobs;
+#             the record of every call into its own log (run_board.py --record), the same as the nightly row jobs. It is
+#             handed the cases, never the seed: GitHub gives a job the outputs of the jobs it names in needs, and no others;
 #   score     runs no row's code: rebuilds each record from that row's own job log (tape_gate.py), scores the board
 #             with the night's referee and corpora (run_board.py --replay), and compares its board core with the
-#             night's (tools/tsunagi/rederive.py verdict, tools/tsunagi/board_core.py);
+#             night's (tools/tsunagi/rederive.py verdict, tools/tsunagi/board_core.py). The answers to this run's own cases
+#             go into the same result, beside the verdict (fresh), and change no verdict;
 #   rederived named "rederived <night> <core made again> <verdict>": attests the result (actions/attest, Sigstore; no
 #             key, no secret). The certificate names the calling repository, this workflow's file and commit, and the run.
 # The ledger row and the differential are not run (both are outside the board core). A verdict other than same is a
@@ -21,7 +26,8 @@
 #       uses: ogasurfproject-jpg/tsunagi/.github/workflows/tsunagi-rederive.yml@<40 hex commit>
 #       with: {board_commit: <40 hex>, tools_commit: <the same 40 hex as after @>}
 # The calling workflow gets back night, core, verdict and result_sha256 (needs.rederive.outputs.*): result_sha256 is the
-# subject_sha256 of the row to add to ops/tsunagi/rederivations.json.
+# subject_sha256 of the row to add to ops/tsunagi/rederivations.json. own_cases says how many answers to the run's own cases
+# were right, and is empty when there were none.
 name: tsunagi-rederive
 
 on:
@@ -48,6 +54,9 @@ on:
       result_sha256:
         description: "The sha256 of the attested result, the subject_sha256 of a row of ops/tsunagi/rederivations.json"
         value: ${{ jobs.score.outputs.result_sha256 }}
+      own_cases:
+        description: "How many answers to the fresh cases this run drew itself were right, in words (empty: none were drawn)"
+        value: ${{ jobs.score.outputs.own_cases }}
   workflow_dispatch:
     inputs:
       board_commit:
@@ -126,8 +135,66 @@ jobs:
           echo "ids=$(cat "$RUNNER_TEMP/plan/ids.json")" >> "$GITHUB_OUTPUT"
           echo "heads=$(cat "$RUNNER_TEMP/plan/heads.json")" >> "$GITHUB_OUTPUT"
 
-  impl:
+  own:
     needs: resolve
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    outputs:
+      attempt: ${{ github.run_attempt }}
+      seed: ${{ steps.f.outputs.fresh_seed }}   # read by score alone (tools/tsunagi/fresh_cases_test.py checks this file)
+      cases_1: ${{ steps.f.outputs.fresh_cases_1 }}
+      cases_2: ${{ steps.f.outputs.fresh_cases_2 }}
+      cases_3: ${{ steps.f.outputs.fresh_cases_3 }}
+      cases_4: ${{ steps.f.outputs.fresh_cases_4 }}
+      cases_sha256: ${{ steps.f.outputs.fresh_cases_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ogasurfproject-jpg/tsunagi
+          ref: ${{ needs.resolve.outputs.repository_commit }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - name: The HORIZON SHIELD implementations and corpora some rows use, at the night's hs_pin.json
+        run: python3 -I tools/tsunagi/fetch_hs.py
+      - name: This run's own seed, and the cases it gives (the seed is not printed)
+        id: f
+        run: |
+          # With step debug logging (the variable or secret ACTIONS_STEP_DEBUG) the runner writes each output of a step into the
+          # log of its job, and a row's job, which starts later, can read that log: no seed is drawn in such a run.
+          if [ "${RUNNER_DEBUG:-}" = "1" ]; then
+            echo "no cases of its own in this run: step debug logging is on, and it would write their seed into a log that a row's job can read" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ -f tools/tsunagi/fresh_cases.py ] && grep -q -e '"--fresh"' tools/tsunagi/plan_board.py; then
+            python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
+            python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 4 >> "$GITHUB_OUTPUT"
+          else
+            echo "no cases of its own in this run: the board did not have fresh cases yet that night" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+  cases:
+    needs: [resolve, own]
+    if: ${{ !cancelled() && needs.resolve.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions: {}
+    outputs:
+      cases_1: ${{ needs.own.outputs.cases_1 }}
+      cases_2: ${{ needs.own.outputs.cases_2 }}
+      cases_3: ${{ needs.own.outputs.cases_3 }}
+      cases_4: ${{ needs.own.outputs.cases_4 }}
+      cases_sha256: ${{ needs.own.outputs.cases_sha256 }}
+    steps:
+      - name: This run's own cases, handed on without the seed they came from
+        env:
+          SHA: ${{ needs.own.outputs.cases_sha256 }}
+        run: echo "cases sha256 ${SHA:-none}"
+
+  impl:
+    needs: [resolve, cases]
+    if: ${{ !cancelled() && needs.resolve.result == 'success' }}
     name: impl (${{ matrix.id }})
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -163,6 +230,20 @@ jobs:
           cache: false
       - name: What the implementations need (pinned, as the night had it)
         run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/board.txt
+      - name: This run's own cases, without their answers or the seed they came from
+        env:
+          FRESH_CASES_1: ${{ needs.cases.outputs.cases_1 }}
+          FRESH_CASES_2: ${{ needs.cases.outputs.cases_2 }}
+          FRESH_CASES_3: ${{ needs.cases.outputs.cases_3 }}
+          FRESH_CASES_4: ${{ needs.cases.outputs.cases_4 }}
+          FRESH_CASES_SHA256: ${{ needs.cases.outputs.cases_sha256 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/plan"
+          # Without them (none were made, or they did not arrive whole) the row's own runs go on, and no cases of this run are read.
+          if [ -n "$FRESH_CASES_SHA256" ]; then
+            python3 -I tools/tsunagi/plan_board.py --unpack-parts fresh_cases "$RUNNER_TEMP/plan/fresh-cases.xz" --parts 4 \
+              || echo "no cases of its own in this job" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
       - name: Run this row at the night's commit, and record what its code answered (the record goes into this job's own log)
         env:
           ID: ${{ matrix.id }}
@@ -171,13 +252,14 @@ jobs:
           set -o pipefail
           mkdir -p "$RUNNER_TEMP/plan" "$RUNNER_TEMP/tape"
           python3 -I -c 'import json, os, sys; h = json.loads(os.environ["PLAN_HEADS"]); assert isinstance(h, dict); json.dump(h, open(sys.argv[1], "w"))' "$RUNNER_TEMP/plan/heads.json"
+          fresh=(); [ -f "$RUNNER_TEMP/plan/fresh-cases.xz" ] && fresh=(--fresh-batches "$RUNNER_TEMP/plan/fresh-cases.xz")
           python3 tools/tsunagi/run_board.py --record "$RUNNER_TEMP/tape/$ID.json" --only "$ID" \
-            --heads "$RUNNER_TEMP/plan/heads.json" --no-ledger-vlc --no-differential \
+            --heads "$RUNNER_TEMP/plan/heads.json" "${fresh[@]}" --no-ledger-vlc --no-differential \
             --out "$RUNNER_TEMP/board-out" | tee "$RUNNER_TEMP/record.out"
           grep -v '^TSUNAGI_TAPE_PART ' "$RUNNER_TEMP/record.out" >> "$GITHUB_STEP_SUMMARY" || true
 
   score:
-    needs: [resolve, impl]
+    needs: [resolve, own, impl]
     if: ${{ !cancelled() && needs.resolve.result == 'success' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
@@ -188,8 +270,12 @@ jobs:
       night: ${{ steps.v.outputs.night }}
       core: ${{ steps.v.outputs.core }}
       verdict: ${{ steps.v.outputs.verdict }}
-      result: ${{ steps.v.outputs.result }}
+      result_1: ${{ steps.v.outputs.result_1 }}
+      result_2: ${{ steps.v.outputs.result_2 }}
+      result_3: ${{ steps.v.outputs.result_3 }}
+      result_4: ${{ steps.v.outputs.result_4 }}
       result_sha256: ${{ steps.v.outputs.result_sha256 }}
+      own_cases: ${{ steps.v.outputs.own_cases }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -249,9 +335,18 @@ jobs:
             --logs "$RUNNER_TEMP/logs" --out "$RUNNER_TEMP/tapes" --min-share 0.5 | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Score the board again from the row jobs' records (no row's code runs here)
         working-directory: made
+        env:
+          FRESH_SEED: ${{ needs.own.outputs.seed }}
+          FRESH_ATTEMPT: ${{ needs.own.outputs.attempt }}
         run: |
           set -o pipefail
-          python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" \
+          # The seed is public once an attempt of this job has named it in its log, and a row's job that ran again could have read
+          # it there. So this run's own cases count only in the attempt that drew them.
+          if [ "$FRESH_ATTEMPT" != "$GITHUB_RUN_ATTEMPT" ] && [ -n "$FRESH_SEED" ]; then
+            FRESH_SEED=""; echo "no cases of its own in this result: they were drawn in attempt $FRESH_ATTEMPT, this is attempt $GITHUB_RUN_ATTEMPT" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+          fresh=(); [ -n "$FRESH_SEED" ] && fresh=(--fresh-seed "$FRESH_SEED")
+          python3 tools/tsunagi/run_board.py --replay "$RUNNER_TEMP/tapes" --heads "$RUNNER_TEMP/plan/heads.json" "${fresh[@]}" \
             --no-ledger-vlc --no-differential --ext-dir "$RUNNER_TEMP/ext" --out "$RUNNER_TEMP/board-out" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Compare the board core with the night's
         id: v
@@ -264,7 +359,7 @@ jobs:
           python3 -I tools/tools/tsunagi/rederive.py verdict --board night/ops/tsunagi/board.json --rederived "$RUNNER_TEMP/board-out/board.json" \
             --board-commit "$BC" --tools-commit "$TC" --result "$RUNNER_TEMP/result/tsunagi-rederivation.json" \
             --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
-          python3 -I tools/tools/tsunagi/plan_board.py --pack result "$RUNNER_TEMP/result/tsunagi-rederivation.json" >> "$GITHUB_OUTPUT"
+          python3 -I tools/tools/tsunagi/plan_board.py --pack result "$RUNNER_TEMP/result/tsunagi-rederivation.json" --parts 4 >> "$GITHUB_OUTPUT"
 
   rederived:
     needs: score
@@ -280,12 +375,19 @@ jobs:
     steps:
       - name: The result, as the score job reported it (checked by its sha256)
         env:
-          RESULT: ${{ needs.score.outputs.result }}
+          RESULT_1: ${{ needs.score.outputs.result_1 }}
+          RESULT_2: ${{ needs.score.outputs.result_2 }}
+          RESULT_3: ${{ needs.score.outputs.result_3 }}
+          RESULT_4: ${{ needs.score.outputs.result_4 }}
           RESULT_SHA256: ${{ needs.score.outputs.result_sha256 }}
         run: |
+          if [ -z "$RESULT_SHA256" ]; then
+            echo "The result did not fit in the outputs of the score job, so it is not attested." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/result"
           python3 -I -c 'import base64, gzip, hashlib, os, sys
-          raw = gzip.decompress(base64.b64decode(os.environ["RESULT"], validate=True))
+          raw = gzip.decompress(base64.b64decode("".join(os.environ["RESULT_%d" % i] for i in (1, 2, 3, 4)), validate=True))
           assert hashlib.sha256(raw).hexdigest() == os.environ["RESULT_SHA256"]
           open(sys.argv[1], "wb").write(raw)' "$RUNNER_TEMP/result/tsunagi-rederivation.json"
           echo "result sha256 $RESULT_SHA256" | tee -a "$GITHUB_STEP_SUMMARY"
