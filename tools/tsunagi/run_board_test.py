@@ -219,6 +219,47 @@ t("integrity: nothing changed reports nothing", rb.restore_if_changed(snap) == [
 code, out, err, _ = rb.sh([sys.executable, "-c", "import sys; sys.stdout.buffer.write(b'ok \\xff\\xfe'); sys.stderr.buffer.write(b'\\x80')"])
 t("sh: output that is not UTF-8 is read with replacement characters, never a crash of the board",
   code == 0 and out == "ok \ufffd\ufffd" and err == "\ufffd")
+py = lambda code, **k: rb.sh([sys.executable, "-c", "import sys, os, time, subprocess\n" + code], **k)  # noqa: E731
+code, out, err, _ = py("w = sys.stdout.buffer.write\nw(b'a\\r\\nb\\rc\\n' + '\u00e9'.encode() * 100000)\nsys.exit(3)")
+t("sh: line ends are read as \\n, a character cut between two reads stays whole, and the exit code is the command's",
+  code == 3 and out == "a\nb\nc\n" + "\u00e9" * 100000 and err == "")
+was_max, rb.SAID_MAX = rb.SAID_MAX, 1 << 20
+try:
+    code, out, err, secs = py("b = b'x' * 65536\nfor _ in range(16): sys.stdout.buffer.write(b)")
+    t("sh: a command that prints exactly the limit is read whole", code == 0 and out == "x" * (1 << 20))
+    got = [py("b = b'x' * 65536\nwhile True: sys.%s.buffer.write(b)" % w, timeout=60) for w in ("stdout", "stderr")]
+    t("sh: a command that never stops printing is ended long before its time, on either output, and its text is not kept",
+      all((c, o, e) == (125, "", "ended: it printed more than 1 MB") and s < 30 for c, o, e, s in got))
+    # its group is ended by the one that saw it, and not again: by then the number could be another's
+    how, times = "_end_tree_windows" if os.name == "nt" else "_end_group", []
+    was_end = getattr(rb, how)
+    setattr(rb, how, lambda *a: (times.append(1), was_end(*a))[1])
+    code, out, err, secs = py("b = b'x' * 65536\nwhile True: sys.stdout.buffer.write(b)", timeout=60)
+    setattr(rb, how, was_end)
+    t("sh: and its group is ended once", code == 125 and times == [1])
+    # a child that left the group and keeps printing: the pipe is closed on it, so it ends by itself
+    code, out, err, secs = py("p = subprocess.Popen([sys.executable, '-c', 'import sys\\nwhile True: sys.stdout.write(chr(120) * 65536)'], start_new_session=True)\nprint(p.pid, file=sys.stderr)", timeout=60)
+    t("sh: so is one whose child left the group and goes on printing", code == 125 and secs < 30)
+finally:
+    rb.SAID_MAX = was_max
+import threading, time
+# a child that left the group and prints a little now and then: once the call is back nobody reads it, and its next word ends it
+with tempfile.TemporaryDirectory() as td:
+    beat = os.path.join(td, "beat")
+    child = ("import sys, time" + chr(10) + "while True:" + chr(10) + "    sys.stdout.write('x' * 100); sys.stdout.flush()" + chr(10)
+             + "    open(%r, 'a').write('x')" % beat + chr(10) + "    time.sleep(0.05)")
+    here, was_after, rb.AFTER_END = threading.active_count(), rb.AFTER_END, 1
+    code, out, err, secs = py("subprocess.Popen([sys.executable, '-c', %r], start_new_session=True)" % child, timeout=2)
+    left, rb.AFTER_END = threading.active_count() - here, was_after
+    time.sleep(1)
+    size = os.path.getsize(beat)
+    time.sleep(1)
+    t("sh: a child that left the group and prints slowly is ended by its next word once the call is back, and no reader stays",
+      (code, out) == (124, "") and size > 20 and os.path.getsize(beat) == size and left == 0)
+code, out, err, secs = py("print('so far', flush=True)\ntime.sleep(60)", timeout=2)
+t("sh: a command out of time is ended, and what it printed so far is kept", (code, out, err) == (124, "so far\n", "timeout after 2s") and secs < 20)
+code, out, err, secs = py("os.close(1); os.close(2); time.sleep(60)", timeout=2)
+t("sh: and so is one that closed both outputs and goes on", code == 124 and secs < 20)
 cl = rb.clean({"a\ud800": ["x\udfff", float("nan"), float("inf"), 1.5, {"k": "\ud83d"}], "ok": "fine"})
 t("clean: halves of surrogate pairs become U+FFFD and numbers that are not finite become null, in keys and values",
   cl == {"a\ufffd": ["x\ufffd", None, None, 1.5, {"k": "\ufffd"}], "ok": "fine"} and json.dumps(cl, ensure_ascii=False).encode())
