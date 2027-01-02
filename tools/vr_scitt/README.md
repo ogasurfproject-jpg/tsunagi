@@ -25,7 +25,9 @@ with the network off:
 | `altered-2`, one item of the evidence taken away | held | PASS, NOT RUN, NOT RUN | the record cites an item that is not held |
 | `altered-3`, one bit of the container's signature changed | held | PASS, PASS, PASS | the signature does not hold, so nothing shows that the record is its writer's |
 
-The file also lists the places where the text left a choice, and what was chosen.
+The file also lists the places where the text left a choice, and what was chosen. Two of these choices were written down only
+after the result was signed, so its list does not have them: a container without CBOR tag 18 is read, and where more than one bundle
+signs the same list the earliest log time counts. Neither comes up in the four records.
 
 ## Run it
 
