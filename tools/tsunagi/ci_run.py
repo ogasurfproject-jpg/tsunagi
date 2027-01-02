@@ -51,11 +51,26 @@ for your rows: when every cell passes, as the board says it); 1 when it does not
 board itself could not run. In GitHub Actions it also writes the result to the job summary and to the step outputs
 passed, reproduced, of and board_sha256. The reusable workflow .github/workflows/tsunagi-conformance.yml runs it for you.
 
+New questions. The corpora are public, answers included, so a program can be right on them because it knows them. For the
+corpora whose cases can be made and not only looked up (fresh_cases.py), every run here also draws a seed, makes cases
+from it that did not exist before, and asks your program those too, with the command it has for the corpus:
+
+    --fresh report   (the default) the summary says how many were right and what each wrong one was; the result above and the
+                     exit code are what they would be without them
+    --fresh fail     a wrong answer, an answer to a case that was not asked, or new cases your program did not read: exit 1.
+                     The output passed stays what the corpora say; the new cases have their own, fresh_passed
+    --fresh none     none are made
+    --fresh-seed HEX the same cases again, from the seed a summary names
+
+They catch a program that holds the published answers and nothing more. They do not catch one that looks around: the seed is
+on the command line of run_board.py, which starts your program, and the maker of the cases and this project's readers lie
+beside it. So they tell you something about your program, and are no proof to somebody else.
+
 What a pass establishes and what it does not are the same as for a cell of the board: this code, at this commit,
 reproduced these cases on this run. Not that the cases cover the specification, nor that the code is correct elsewhere.
 Nothing is sent anywhere; the result stays in your CI unless you publish it.
 """
-import argparse, json, os, re, secrets, shlex, shutil, subprocess, sys, tempfile
+import argparse, hashlib, json, os, re, secrets, shlex, shutil, subprocess, sys, tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROW_ID = "under-test"
@@ -358,7 +373,7 @@ def print_setup_log(path):
     sys.stdout.flush()
 
 
-def _outputs(passed, reproduced, of, board, lines):
+def _outputs(passed, reproduced, of, board, lines, new=(0, 0, "", True)):
     if os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
@@ -366,9 +381,71 @@ def _outputs(passed, reproduced, of, board, lines):
         with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as f:
             f.write("passed=%s\nreproduced=%s\nof=%s\nboard_sha256=%s\n"
                     % ("true" if passed else "false", reproduced, of, board.get("board_sha256")))
+            f.write("fresh_right=%s\nfresh_of=%s\nfresh_seed=%s\nfresh_passed=%s\n"
+                    % (new[:3] + ("true" if new[3] else "false",) if new[2] else ("", "", "", "")))
 
 
-def run_rows(spec, dirs, out, controls=()):
+def _in_ticks(s):
+    """Text between backticks in the summary: on one line, and with no backtick of its own."""
+    return " ".join(str(s).replace("`", "'").split())
+
+
+def _shell_word(s):
+    """One argument as a shell reads it back, on one line: a control character is written out, as bash's $'...' has it."""
+    if s.isprintable():
+        return shlex.quote(s)
+    return "$'%s'" % "".join("\\" + c if c in "\\'" else c if c.isprintable() else ("\\x%02x" if ord(c) < 128 else "\\U%08x") % ord(c) for c in s)
+
+
+def _again(o, ids, seed):
+    """The lines that make this run's new cases again and ask them: every argument that says what runs, and which maker of
+    cases it was. The command is one line in a block of its own, so nothing in it ends the block."""
+    words = ["python3", "tools/tsunagi/ci_run.py", "--impl-dir", "<your checkout>"]
+    for k, v in ((("row", ",".join(ids)), ("implementations", o.implementations)) if ids else
+                 [(k, getattr(o, k)) for k in ("corpus", "command", "setup", "cwd", "readings", "upstream", "mode", "records")]):
+        if v and (k, v) != ("cwd", "."):
+            words += ["--" + k, _shell_word(v)]
+    cmd = " ".join(words + ["--fresh-seed", seed])
+    with open(os.path.join(HERE, "fresh_cases.py"), "rb") as f:
+        sha = hashlib.sha256(f.read()).hexdigest()
+    return ["", "The same cases again, with the same maker of cases (`tools/tsunagi/fresh_cases.py`, sha256 `%s`):" % sha, "", "```", cmd, "```"]
+
+
+def new_questions(board, ids, seed, how, again):
+    """(the summary's lines, answers right, answers asked for, seed or "", all well): what the rows under test answered on the cases
+    made from this run's seed. No lines when none of their corpora has such cases."""
+    asked = [(c, r, i) for i in ids for c in (((board.get("differential") or {}).get("fresh")) or {"corpora": []})["corpora"]
+             for r in [r for r in c["rows"] if r["implementation"] == i] + ([None] if i in c["skipped"] else [])]
+    if not asked:
+        return [], 0, 0, "", True
+    right, of = sum(r["right"] for _, r, _ in asked if r), sum(c["cases"] for c, _, _ in asked)
+    lines = ["", "### New questions", "",
+             "%d cases that did not exist before this run, made for it from a seed drawn here: **%d of %d answers right**." % (
+                 sum(c["cases"] for c in {c["corpus"]: c for c, _, _ in asked}.values()), right, of)]
+    if len(asked) > 1 or not asked[0][1]:
+        lines += ["", "| row | corpus | new cases | right |", "|---|---|---|---|"]
+    for c, r, i in asked if lines[-1].startswith("|") else []:
+        lines.append("| %s | %s | %d | %s |" % (i, c["corpus"], c["cases"], "%d%s" % (
+            r["right"], ", and %d answers to cases not asked" % r["extra"] if r.get("extra") else "") if r
+            else "not read: %s" % _in_ticks(c["skipped"][i]).replace("|", "/")))
+    for c, r, i in asked:
+        if r and r["wrong"]:
+            lines += ["", "Wrong on %s (%s):" % (c["corpus"], i) if len(ids) > 1 else "Wrong on %s:" % c["corpus"], ""]
+            lines += ["- `%s`, %s: want `%s`, got `%s`" % (
+                _in_ticks(w["case"]), _in_ticks(w["what"]), _in_ticks(w["want"]), _in_ticks(w["got"])) for w in r["wrong"]]
+            more = r["of"] - r["right"] - len(r["wrong"])
+            if more:
+                lines.append("- and %d more" % more)
+    lines += again
+    well = right == of and not any(r.get("extra") for _, r, _ in asked if r)
+    if not well:
+        lines += ["", "A wrong answer means that your program and this project's maker of the case read a rule differently there. "
+                  "Either can be the one that is wrong: https://github.com/ogasurfproject-jpg/tsunagi/issues. "
+                  + ("This run was asked to fail on it." if how == "fail" else "It does not change the result above, and this run does not fail on it.")]
+    return lines, right, of, seed, well
+
+
+def run_rows(spec, dirs, out, controls=(), seed=""):
     """run_board.py on the rows of spec that dirs gives a checkout ({id: directory}), and on the control rows, which it
     clones itself: board.json, or None when the board could not run, which is then on stderr."""
     os.makedirs(out, exist_ok=True)
@@ -380,7 +457,8 @@ def run_rows(spec, dirs, out, controls=()):
         os.remove(setup_log)
     p = subprocess.run([sys.executable, os.path.join(HERE, "run_board.py"), "--out", out, "--only", ",".join(list(dirs) + list(controls))]
                        + [x for i, d in dirs.items() for x in ("--local", i + "=" + d)]
-                       + ["--no-differential", "--implementations", spec_path, "--setup-log", setup_log],
+                       + ["--no-differential", "--implementations", spec_path, "--setup-log", setup_log]
+                       + (["--fresh-seed", seed] if seed else []),
                        capture_output=True, text=True)
     print_setup_log(setup_log)
     if p.returncode != 0:
@@ -438,7 +516,7 @@ def main_rows(o):
         for n, i in enumerate(ids):   # no row's setup is another's starting point, and none writes into your checkout
             dirs[i] = os.path.join(t, str(n), os.path.basename(impl) or "impl")
             shutil.copytree(impl, dirs[i], symlinks=True)
-        board = run_rows(only, dirs, os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")), controls)
+        board = run_rows(only, dirs, os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")), controls, o.seed)
     if board is None:
         return 2
     cells = [r for r in board.get("runs", []) if r.get("implementation") in ids]
@@ -447,10 +525,12 @@ def main_rows(o):
         print("the board wrote %d cells for these rows, expected %d" % (len(cells), want), file=sys.stderr)
         return 2
     lines = _rows_summary_lines(ids, board, {i: known[i].get("pin") for i in ids + controls}, [i for i in left if i not in controls], controls)
+    more, right, of, seed, well = new_questions(board, ids, o.seed, o.fresh, _again(o, ids, o.seed))
+    lines += more
     print("\n".join(lines))
     passed = all(r.get("passed") for r in cells)
-    _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines)
-    return 0 if passed else 1
+    _outputs(passed, sum(r.get("reproduced") or 0 for r in cells), sum(r.get("expected_total") or 0 for r in cells), board, lines, (right, of, seed, well))
+    return 0 if passed and (well or o.fresh != "fail") else 1
 
 
 def main(argv=None):
@@ -489,8 +569,15 @@ def main(argv=None):
     ap.add_argument("--upstream", default="", help="A2A groups: your own frozen copy of the group, relative to --impl-dir")
     ap.add_argument("--mode", default="", help="the crosswalk: saved or rerun")
     ap.add_argument("--records", default="", help="the crosswalk: the NENRIN records your checkout compared, relative to --impl-dir")
+    ap.add_argument("--fresh", default="report", choices=("report", "fail", "none"),
+                    help="new cases made for this run, where the corpus allows: say how they went (default), fail on a wrong answer, or make none")
+    ap.add_argument("--fresh-seed", default="", metavar="HEX", help="make the new cases from this seed, the one a summary names (default: one drawn here)")
     ap.add_argument("--implementations", default="", help="your rows: read them from this file (default: the registry beside this script)")
     o = ap.parse_args(a)
+    if o.fresh_seed and (o.fresh == "none" or not re.fullmatch("[0-9a-f]{64}", o.fresh_seed)):
+        print("--fresh-seed: 64 lowercase hex digits, and not with --fresh none", file=sys.stderr)
+        return 2
+    o.seed = "" if o.fresh == "none" else o.fresh_seed or secrets.token_hex(32)
     if o.row or not (o.corpus or o.command):
         return main_rows(o)
     if not (o.corpus and o.command):
@@ -532,7 +619,7 @@ def main(argv=None):
     row = build_row(o.corpus, kind, total, cmd, o.setup or None, o.cwd, o.author, o.repo, o.language,
                     readings, o.upstream or None, o.mode or None, o.records or None)
     board = run_rows({"schema": "hs-tsunagi-implementations-v1", "implementations": [row], "pairs": []}, {ROW_ID: impl},
-                     os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")))
+                     os.path.abspath(o.out or tempfile.mkdtemp(prefix="tsunagi-ci-")), (), o.seed)
     if board is None:
         return 2
     runs = [r for r in board.get("runs", []) if r.get("implementation") == ROW_ID]
@@ -541,11 +628,12 @@ def main(argv=None):
         return 2
     r = runs[0]
     impl_head = (board.get("implementations") or {}).get(ROW_ID) or {}
-    lines = _summary_lines(o.corpus, r, impl_head, board)
+    more, right, of, seed, well = new_questions(board, [ROW_ID], o.seed, o.fresh, _again(o, [], o.seed))
+    lines = _summary_lines(o.corpus, r, impl_head, board) + more
     print("\n".join(lines))
     passed = bool(r.get("passed"))
-    _outputs(passed, r.get("reproduced", 0), r.get("expected_total"), board, lines)
-    return 0 if passed else 1
+    _outputs(passed, r.get("reproduced", 0), r.get("expected_total"), board, lines, (right, of, seed, well))
+    return 0 if passed and (well or o.fresh != "fail") else 1
 
 
 if __name__ == "__main__":

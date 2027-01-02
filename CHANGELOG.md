@@ -14,6 +14,12 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   those do not show). The job that runs a program is handed the cases and never the seed. The board names the
   seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and changes no cell. They stand under
   `differential`, outside the board core, so every re-derivation still gives the core it gave.
+- An author's own CI is asked new questions too. Every run of `tsunagi-conformance.yml` or `ci_run.py`, on a row of the board or on one
+  corpus and a command, now also draws a seed, makes cases from it that did not exist before, where the corpus allows, and has the
+  program answer them. The summary says how many were right, what each wrong one was, and the command that asks them again. They change
+  no result and fail no job unless it asks for that (`fresh: fail`). A program that holds the published answers and nothing more passes
+  the corpus and is caught here. One that looks for the seed, which is in the same job, is not: that is what the nightly board is for.
+- No program the board runs is told where GitHub Actions reads a step's outputs, summary, environment, path and the like from.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.
