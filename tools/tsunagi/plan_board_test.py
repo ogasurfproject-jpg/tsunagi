@@ -189,12 +189,34 @@ with open(os.path.join(HERE, "..", "..", ".github", "workflows", "tsunagi-board.
 jobs = dict(re.findall(r"^  ([a-z]+):\n((?:(?!  [a-z]).*\n)+)", wf[wf.index("\njobs:\n") + 7:] + "\n", re.M))
 
 
+LAST = """name: Every offline test of the plan job, with the board just kept
+        run: |
+          red=0
+          for f in %s; do
+            if python3 -I "tools/tsunagi/$f.py" > "$RUNNER_TEMP/$f.log" 2>&1; then
+              echo "ok  $f: $(tail -n 1 "$RUNNER_TEMP/$f.log")" | tee -a "$GITHUB_STEP_SUMMARY"
+            else
+              red=1
+              echo "RED $f: the next night's plan would stop here" | tee -a "$GITHUB_STEP_SUMMARY"
+              cat "$RUNNER_TEMP/$f.log"
+            fi
+          done
+          exit $red"""
+
+
+def steps_of(job):
+    """(what stands before a job's steps, its steps), without comments and with a list that goes on over two lines on one."""
+    job = "\n".join(x.split("  # ")[0].rstrip() for x in job.split("\n") if not x.lstrip().startswith("#"))
+    head, steps = job.split("\n    steps:\n")
+    return head, [re.sub(r" +\\\n +", " ", s).strip() for s in re.split(r"(?m)^      - ", steps)[1:]]
+
+
 def same_tests(plan, ahead):
-    """(the plan job's offline tests, in order; or the first step that is none of the forms known here, which no list could
-    be checked against). The other steps are the files and tools both jobs need, and the plan itself, which is the last."""
-    steps, need, tests = re.split(r"(?m)^      - ", plan[plan.index("\n    steps:\n") + 12:])[1:], [], []
+    """(whether the last job runs the plan job's offline tests, in order, and nothing of it is written another way; those
+    tests, or the first step of the plan job that is none of the forms known here, which no list could be checked against).
+    The plan job's other steps are its checkout, the files and tools both jobs need, and the plan itself, which is the last."""
+    steps, need, tests = steps_of(plan)[1], [], []
     for n, s in enumerate(steps):
-        s = "\n".join(x.split("  # ")[0].rstrip() for x in s.split("\n") if not x.lstrip().startswith("#")).strip()
         one = re.fullmatch(r"name: .+\n        run: python3 -I tools/tsunagi/([a-z0-9_]+)\.py", s)
         if one and "test" in one[1]:
             tests.append(one[1])
@@ -204,9 +226,9 @@ def same_tests(plan, ahead):
             need.append(s)
         else:
             return None, s
-    again = re.search(r"^ +for f in ((?:.+\\\n)*.+); do$", ahead, re.M)[1].replace("\\\n", " ").split()
-    there = "\n".join(x.split("  # ")[0].rstrip() for x in ahead.split("\n"))
-    return tests == again and re.search(r'(?<!\S)python3 -I "tools/tsunagi/\$f\.py"(?= >| \|\||;|\n)', ahead) is not None and all(s in there for s in need[1:]), tests
+    head, again = steps_of(ahead)
+    return again[1:] == need[1:] + [LAST % " ".join(tests)] and re.match(r"uses: actions/checkout@[0-9a-f]{40} # v[0-9.]+\n", again[0]) is not None and re.search(
+        r"(?m)^    (?:env|defaults|container|continue-on-error|strategy|services):", head) is None, tests
 
 
 got = same_tests(jobs["plan"], jobs["ahead"])
@@ -224,6 +246,16 @@ t("or if the last job runs them another way, or with other tools", not any(same_
   jobs["ahead"].replace("python3 -I \"tools", "python3 \"tools"), jobs["ahead"].replace('python-version: "3.11"', 'python-version: "3.12"'),
   jobs["ahead"].replace("requirements/checker.txt", "requirements/other.txt"), jobs["ahead"].replace(" tape_gate_test", ""),
   jobs["ahead"].replace('tsunagi/$f.py"', 'tsunagi/$f.py" --quick'))))
+RUN = '            if python3 -I "tools/tsunagi/$f.py" > "$RUNNER_TEMP/$f.log" 2>&1; then\n'
+t("or so that a red test would not be seen", jobs["ahead"].count(RUN) == 1 and not any(same_tests(jobs["plan"], x)[0] for x in (
+  *(jobs["ahead"].replace(RUN, x) for x in (
+      RUN.replace("; then", " || true; then"), RUN.replace("; then", "; true; then"), RUN.replace(" 2>&1", " 2>&1 | tail"), RUN.replace("if ", "if ! "),
+      "            # " + RUN.strip() + "\n" + RUN.replace('.py"', '.py" --quick'), RUN.replace("if ", "if RECEIPTS=x "), RUN.replace("if ", "if timeout 1 "),
+      RUN.replace("if ", "if PATH=/tmp/fake:$PATH "), RUN.replace('"$RUNNER_TEMP/$f.log"', "/dev/null"), "            f=plan_board_test\n" + RUN)),
+  *(jobs["ahead"].replace(a, b, 1) for a, b in (
+      ("              red=1\n", "              red=0\n"), ("          exit $red\n", "          exit 0\n"), ("          exit $red\n", ""), ("          red=0\n", "          red=0\n          exit 0\n"),
+      ("        run: |\n", "        continue-on-error: true\n        run: |\n"), ("        run: |\n", "        if: false\n        run: |\n"),
+      ("    runs-on:", "    continue-on-error: true\n    runs-on:"), ("    runs-on:", "    env:\n      PATH: /tmp/fake\n    runs-on:"))))))
 t("that job can write nothing and reads main as it is then", "contents: read" in jobs["ahead"] and "write" not in re.sub(r"#.*", "", jobs["ahead"])
   and "ref: main" in jobs["ahead"] and "persist-credentials: false" in jobs["ahead"] and "needs.keep.outputs.kept == '1'" in jobs["ahead"])
 

@@ -1516,6 +1516,8 @@ def make_bundle(d, faults):
     return mixed(bundle), {"verdict": "refused" if ref else "accepted", "refusals": sorted(ref), "findings": sorted(find)}
 
 
+# Two faults can give a name that neither of them gives alone. Four names come about this way, by more pairs than these: one pair for
+# each name is asked every night, the others when they happen to be drawn.
 TOGETHER = (("no grant", "intent"), ("other action", "intent"), ("grant changed", "intent"), ("second by nobody", "unsigned"))
 
 
@@ -1531,10 +1533,10 @@ def each_shows(both, a, b):
 
 
 def make_bundles(d):
-    """Three bundles with nothing wrong, two that say whether signatures are asked and have a wrong one, the pairs that say
-    together what neither says alone, and each fault once: alone, or beside one of another group. Two times of three a pair is
-    tried, and it is kept only when its answer names what each of the two gives alone: one fault can take away the place another
-    stands in, and that one would not be asked."""
+    """Three bundles with nothing wrong, two that say whether signatures are asked and have a wrong one, the four pairs of
+    TOGETHER, and each fault once: alone, or beside one of another group. Two times of three a pair is tried, and it is kept only
+    when its answer names what each of the two gives alone: one fault can take away the place another stands in, and that one
+    would not be asked."""
     def one(*faults):
         b, a = make_bundle(d, faults)
         return {"expect": a}, b, "; and ".join(g[x] for x in faults for g in GROUPS if x in g) or "a bundle with nothing wrong in it"

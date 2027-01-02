@@ -1586,8 +1586,8 @@ def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     """Run one command in a process group of its own (a job object on Windows), and end that group when the command
     returns, times out or prints more than SAID_MAX. A command that is not there is exit 127; one that is there and
     cannot be started (a file without the right to run, or that is no program, a directory that is none, a link that leads
-    back to itself, a name too long) is exit 126: a row's own failure. Any other reason why nothing starts (no memory, no
-    file numbers left) is this machine's, and no row's: it is raised, and the row is written as not run."""
+    back to itself, a name or a command line too long) is exit 126: a row's own failure. Any other reason why nothing starts
+    (no memory, no file numbers left) is this machine's, and no row's: it is raised, and the row is written as not run."""
     e = {k: v for k, v in os.environ.items() if _told(k, v)}
     e.update(env or {})
     t0 = time.time()
@@ -1602,7 +1602,7 @@ def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     except NotHeld as x:
         return 126, "", "not started: %s" % x, 0.0
     except OSError as x:
-        if x.errno in (errno.EACCES, errno.ENOEXEC, errno.ENOTDIR, errno.ELOOP, errno.ENAMETOOLONG) or getattr(x, "winerror", None) == 216:   # 216: another machine's program
+        if x.errno in (errno.EACCES, errno.ENOEXEC, errno.ENOTDIR, errno.ELOOP, errno.ENAMETOOLONG, errno.E2BIG) or getattr(x, "winerror", None) == 216:   # 216: another machine's program
             return 126, "", str(x), 0.0
         raise
     return _said(p, timeout, end, t0)

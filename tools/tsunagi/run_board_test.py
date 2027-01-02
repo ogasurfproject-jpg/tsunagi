@@ -276,6 +276,8 @@ with tempfile.TemporaryDirectory() as td:
     t("sh: so is a name that is too long and a link that leads back to itself, as a program or as a directory",
       all(rb.sh([x])[0] in (126, 127) and rb.sh([sys.executable, "-c", ""], cwd=x)[0] in (126, 127) for x in at) and (
           os.name == "nt" or [rb.sh([x])[0] for x in at] == [126, 126]))
+    code, out, err, _ = rb.sh([sys.executable, "-c", "", "a" * 3_000_000])
+    t("sh: and a command line that is too long", code in ((126, 127) if os.name == "nt" else (126,)) and out == "" and err != "")
     t("sh: a file that cannot be started, or a directory that is a file, is exit 126 with the system's words, one that is not there 127, never an exception",
       [c for c, _, _, _ in got] == [126, 126, 127, 126] and all(o == "" and e for _, o, e, _ in got))
 was_popen, raised = rb.subprocess.Popen, []

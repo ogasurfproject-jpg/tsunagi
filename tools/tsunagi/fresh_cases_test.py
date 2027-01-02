@@ -152,8 +152,10 @@ def main():
     check("and every kind shows every night: alone in a bundle, or beside one that neither hides it nor says the same",
           all(asked(s) == set(alone) for s in (A, B)))
     together = {p: F.says(F.make_bundle(F.Draw(A, "together %s %s" % p), p)[1]) for p in F.TOGETHER}
-    check("and every pair that says together what neither says alone is asked every night", all(together[p] - alone[p[0]] - alone[p[1]] and all(
-        any({named.get(x) for x in w.split("; and ")} == set(p) for w in made[edge, s][2].values()) for s in (A, B)) for p in F.TOGETHER))
+    new = [together[p] - alone[p[0]] - alone[p[1]] for p in F.TOGETHER]
+    check("and so are four pairs that give a name neither of their two faults gives alone, each pair another name",
+          [len(x) for x in new] == [1] * 4 and len(set().union(*new)) == 4 and all(
+              any({named.get(x) for x in w.split("; and ")} == set(p) for w in made[edge, s][2].values()) for s in (A, B) for p in F.TOGETHER))
     check("the bundles ask every kind every night, alone or beside one of another group, and some bundles have nothing wrong", all(
         {x for w in made[edge, s][2].values() for x in w.split("; and ")} == set(every) | {"a bundle with nothing wrong in it"}
         and list(made[edge, s][2].values()).count("a bundle with nothing wrong in it") == 3 for s in (A, B)) and len(every) == len(set(every)))
