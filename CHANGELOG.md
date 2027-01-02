@@ -20,6 +20,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   no result and fail no job unless it asks for that (`fresh: fail`). A program that holds the published answers and nothing more passes
   the corpus and is caught here. One that looks for the seed, which is in the same job, is not: that is what the nightly board is for.
 - No program the board runs is told where GitHub Actions reads a step's outputs, summary, environment, path and the like from.
+- A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
+  it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
+  had already given.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.

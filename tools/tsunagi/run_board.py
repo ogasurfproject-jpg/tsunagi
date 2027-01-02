@@ -212,7 +212,7 @@ implementation's answers. A tape that is missing, made at another commit, or tha
 makes its rows not run, with the reason. Without --record or --replay, every call runs in place, as before (local runs,
 ci_run.py, the pull request preview).
 """
-import argparse, base64, copy, gzip, hashlib, importlib.util, json, os, re, shutil, signal, stat, subprocess, sys, tempfile, time, zlib
+import argparse, base64, copy, gzip, hashlib, importlib.util, json, os, re, select, shutil, signal, stat, subprocess, sys, tempfile, threading, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -1386,6 +1386,26 @@ def _end_group(pgid):
         pass
 
 
+SAID_MAX = 32 << 20    # what one command may print to stdout, and to stderr: a command that prints more is ended
+AFTER_END = 30         # seconds its outputs are still read after its group was ended
+
+
+def _to_read(pipe, over):
+    """A question to ask before each read of a pipe: wait until there is something to read or its other side is closed, and
+    say so; or say no, soon after over is set, when nobody waits for the command any more."""
+    if os.name == "nt":        # a read there ends with the command's job object
+        return lambda: not over.is_set()
+    q = select.poll()
+    q.register(pipe, select.POLLIN | select.POLLHUP)
+
+    def ask():
+        while not over.is_set():
+            if q.poll(200):
+                return True
+        return False
+    return ask
+
+
 # Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told. The runner gets
 # new files of this kind (GITHUB_ARTIFACTS is one), so any GITHUB_ name that holds the path of a file is kept back too.
 RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS")
@@ -1396,26 +1416,67 @@ def _told(name, value):
 
 
 def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
-    """Run one command in a process group of its own, and end that group when the command returns or times out."""
+    """Run one command in a process group of its own, and end that group when the command returns or times out. What it
+    prints is read while it runs, up to SAID_MAX: a command that never stops printing would otherwise take this process's
+    memory, and with it every answer the row gave before."""
     e = {k: v for k, v in os.environ.items() if _told(k, v)}
     e.update(env or {})
     t0 = time.time()
     try:
-        p = subprocess.Popen(cmd, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
-                             errors="replace", start_new_session=True)   # bytes that are not UTF-8 never stop the board
+        p = subprocess.Popen(cmd, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE, start_new_session=True)
     except FileNotFoundError as x:
         return 127, "", str(x), 0.0
-    try:
-        out, err = p.communicate(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        _end_group(p.pid)
+    said, over, back = (bytearray(), bytearray()), threading.Event(), threading.Event()
+    once, ended = threading.Lock(), []
+
+    def end():                 # once, and never after this call has come back: the number could be another group's by then
+        with once:
+            if not ended and not back.is_set():
+                ended.append(_end_group(p.pid))
+
+    def take(pipe, buf):
+        with pipe:             # closed at the end, and when this call comes back: whatever still holds the other side cannot go on writing
+            more = _to_read(pipe, back)
+            while more():
+                b = pipe.read1(1 << 16)
+                if not b:
+                    return
+                if len(buf) + len(b) > SAID_MAX:
+                    over.set()
+                    end()
+                    return
+                buf += b
+    readers = [threading.Thread(target=take, args=x, daemon=True) for x in zip((p.stdout, p.stderr), said)]
+    for r in readers:
+        r.start()
+
+    def done(seconds):
+        """Both pipes read to their end and the command gone, within the seconds: what communicate() waits for."""
+        end = time.monotonic() + seconds
+        for r in readers:
+            r.join(max(0, end - time.monotonic()))
         try:
-            out, _ = p.communicate(timeout=30)
+            p.wait(max(0, end - time.monotonic()) if not any(r.is_alive() for r in readers) else 0)
         except subprocess.TimeoutExpired:
-            out = ""
-        return 124, out or "", "timeout after %ss" % timeout, round(time.time() - t0, 1)
-    _end_group(p.pid)
-    return p.returncode, out, err, round(time.time() - t0, 1)
+            return False
+        return not any(r.is_alive() for r in readers)
+
+    def words(buf):            # bytes that are not UTF-8 never stop the board
+        return bytes(buf).decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
+    try:
+        finished = done(timeout)
+        end()
+        if over.is_set():
+            done(AFTER_END)
+            return 125, "", "ended: it printed more than %d MB" % (SAID_MAX >> 20), round(time.time() - t0, 1)
+        if not finished:
+            out = words(said[0]) if done(AFTER_END) else ""
+            return 124, out, "timeout after %ss" % timeout, round(time.time() - t0, 1)
+        return p.returncode, words(said[0]), words(said[1]), round(time.time() - t0, 1)
+    finally:
+        back.set()
+        for r in readers:
+            r.join(2)
 
 
 def clone(repo, dest, pin=None, what="pinned commit"):
