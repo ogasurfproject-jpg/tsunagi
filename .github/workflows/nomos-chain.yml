@@ -1,0 +1,38 @@
+name: nomos chain
+# New cases for readers of the NOMOS trust chain (tools/nomos_chain): our reader on many seeds, then AgentNOMOS's own verifier, at a
+# pinned commit and with no network, on a batch nobody has seen. What it answers is shown. A difference turns nothing red.
+on:
+  pull_request:
+    paths: ["tools/nomos_chain/**", "tools/tsunagi/fresh_cases.py", ".github/workflows/nomos-chain.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  chain:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      THEIRS: 31322bfab0ad62cef06282a1f830a87294178590
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --disable-pip-version-check --require-hashes --no-deps -r tools/tsunagi/requirements/checker.txt
+      - name: Our reader gives every answer, and readers that are wrong in one place do not
+        run: python3 tools/nomos_chain/selftest.py 40
+      - name: Their verifier at the pinned commit
+        run: |
+          git init -q "$RUNNER_TEMP/theirs" && cd "$RUNNER_TEMP/theirs"
+          git fetch -q --depth 1 https://github.com/AgentNOMOS/nomos-trust-chain-verifier.git "$THEIRS"
+          git checkout -q FETCH_HEAD && test "$(git rev-parse HEAD)" = "$THEIRS"
+      - name: A batch nobody has seen, and their verifier on it (no network)
+        run: |
+          cd "$RUNNER_TEMP" && seed="$(python3 -c 'import secrets; print(secrets.token_hex(32))')"
+          cases="$GITHUB_WORKSPACE/tools/nomos_chain"
+          python3 "$cases/make_cases.py" --seed "$seed" --batch in.json --answers answers.json --notes notes.json
+          sudo unshare -n sudo -u "$USER" env PATH="$PATH" "$(command -v python3)" "$cases/adapter.py" theirs in.json out.json
+          echo "The seed of this run: \`$seed\`" >> "$GITHUB_STEP_SUMMARY"
+          python3 "$cases/compare.py" answers.json out.json notes.json "The cases" | tee -a "$GITHUB_STEP_SUMMARY"
