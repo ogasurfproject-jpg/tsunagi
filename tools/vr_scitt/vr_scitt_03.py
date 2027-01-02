@@ -34,6 +34,7 @@ READINGS = [
     "verify. (-05 makes it a FAIL. No record here has such an item.)",
     "CBOR is taken as RFC 8949 writes it, in any length form, but an indefinite length, a map key that comes twice and bytes "
     "after the item are refused.",
+    "A COSE_Sign1 is read with its CBOR tag 18 or without a tag, and refused under any other tag.",
     "The algorithm is read from the protected header only (RFC 9052 allows it in either).",
     "In the Sigstore bundle, \"the log entry names the bundle's certificate and signature\" is read as: the two strings of the "
     "entry (spec.signature.content and spec.signature.publicKey.content) are the bundle's base64Signature and cert, decoded.",
@@ -45,6 +46,7 @@ READINGS = [
     "\"The bundle's certificate\" is one: a cert member with more than one PEM block is refused.",
     "A payload item and a digest list are verified with any Signed Statement or bundle among all the evidence held, cited by the "
     "record or not.",
+    "Where more than one bundle signs the same digest list, the earliest integratedTime is the list's upper time bound.",
     "The upper time bound of a Signed Statement and of its payload is none, because these statements state none that this checker "
     "reads (a receipt was not checked). An item without a bound does not make step 2 NOT RUN.",
     "A key in the anchors file that is not written as lowercase hex of the right length matches no key.",

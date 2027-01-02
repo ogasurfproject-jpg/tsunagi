@@ -6,7 +6,8 @@ TSUNAGI (繋, "to connect") is a nightly conformance board for verifiers of agen
 records, receipts, ledger proofs and the canonical bytes they are built on. Every night it fetches each registered
 implementation from its author's own repository, at the default branch head or at a pinned commit, runs it against the
 same corpora, scores the answers itself case by case, and writes down where implementations agree and where they do
-not. A disagreement is kept on the board, never removed.
+not. A disagreement is kept on the board, never removed. The published cases have published answers, so for 16 corpora it
+also makes cases every night that nobody has seen before, and names their seed once the answers are in.
 
 Implementations come from different people and organizations: the official A2A SDKs for Python, JavaScript, Go and
 .NET, the TRACE registry's own verifier, independent clean-room verifiers written only from a specification, and the
@@ -19,6 +20,8 @@ compared vector by vector, so a corpus is not only checked against frozen answer
   [`tools/tsunagi/README.md`](tools/tsunagi/README.md).
 - Run your own implementation against one corpus in your own CI with the reusable workflow
   [`.github/workflows/tsunagi-conformance.yml`](.github/workflows/tsunagi-conformance.yml).
+- Make a whole night's board again in a repository of your own and compare it with ours:
+  [tsunagi-rederive-template](https://github.com/ogasurfproject-jpg/tsunagi-rederive-template).
 - Write an A2A Agent Card so that the four official SDKs that verify signatures read the same signed bytes, whichever way
   the open question of the specification is settled: [`tools/tsunagi/common_form/`](tools/tsunagi/common_form/README.md).
 - Try it on your card in the browser, with nothing to install:
