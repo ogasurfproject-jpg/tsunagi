@@ -112,12 +112,12 @@ def stories():
 def javascript(batch):
     with tempfile.TemporaryDirectory() as d:
         src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        with open(src, "w") as f:
+        with open(src, "w", encoding="utf-8", newline="\n") as f:
             json.dump(batch, f)
-        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True)
+        r = subprocess.run(["node", os.path.join(HERE, "reader.mjs"), "--batch", src, dst], capture_output=True, text=True, encoding="utf-8")
         if r.returncode:
             return {}
-        with open(dst) as f:
+        with open(dst, encoding="utf-8") as f:
             return {k: ("error" if "error" in v else v) for k, v in json.load(f).items()}
 
 
@@ -188,11 +188,11 @@ def main():
       not apart and len(kinds) >= 20)
     for n in apart[:4]:
         print("     ", n, py[n], js.get(n), json.dumps(next(b["case"] for b in batch if b["name"] == n))[:1500])
-    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the corpus file is what build_corpus.py makes", r.returncode == 0)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "compare_nfai_handoff.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "compare_nfai_handoff.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the comparison with NFAI Engineering's 14 cases is as compare_nfai_handoff.md says", r.returncode == 0)
-    r = subprocess.run([sys.executable, os.path.join(HERE, "ucp_cancel_reply.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(HERE, "ucp_cancel_reply.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     t("the lost reply to a cancel (UCP) is as ucp_cancel_reply.md says", r.returncode == 0)
     print("%d failed" % FAILS)
     return 1 if FAILS else 0

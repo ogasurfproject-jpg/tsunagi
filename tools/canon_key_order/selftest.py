@@ -37,7 +37,7 @@ def load(name):
 def batch(cmd, cases):
     with tempfile.TemporaryDirectory() as t:
         i, o = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-        json.dump(cases, open(i, "w", encoding="utf-8"))
+        json.dump(cases, open(i, "w", encoding="utf-8", newline="\n"))
         subprocess.run(cmd + [i, o], check=True, cwd=HERE)
         return json.load(open(o, encoding="utf-8"))
 
@@ -99,7 +99,7 @@ def py_wrong(how):
 
 with tempfile.TemporaryDirectory() as t:
     i, o = os.path.join(t, "in.json"), os.path.join(t, "out.json")
-    json.dump(cases, open(i, "w", encoding="utf-8"))
+    json.dump(cases, open(i, "w", encoding="utf-8", newline="\n"))
     subprocess.run(["node", "-e", WRONG_JS, i, o], check=True)
     js_wrong = {k: v["canonical_hex"] for k, v in json.load(open(o, encoding="utf-8")).items()}
 WRONG = (("JavaScript: names sorted into a new object, then JSON.stringify", js_wrong),

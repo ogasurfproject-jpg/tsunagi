@@ -75,7 +75,7 @@ def batch(src, dst):
             out[c["name"]] = read(c["case"])
         except Exception as e:  # one unreadable case must not stop the others
             out[c["name"]] = {"error": "%s: %s" % (type(e).__name__, str(e)[:120])}
-    with open(dst, "w", encoding="utf-8") as f:
+    with open(dst, "w", encoding="utf-8", newline="\n") as f:
         json.dump(out, f, indent=1)
 
 

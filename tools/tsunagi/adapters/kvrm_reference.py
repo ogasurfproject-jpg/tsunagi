@@ -52,7 +52,7 @@ def sha(path):
 
 
 def git(args, timeout=GIT_TIMEOUT):
-    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1")
+    env = dict(os.environ, GIT_TERMINAL_PROMPT="0", GIT_LFS_SKIP_SMUDGE="1", **({"GIT_CONFIG_COUNT": "1", "GIT_CONFIG_KEY_0": "core.autocrlf", "GIT_CONFIG_VALUE_0": "false"} if os.name == "nt" else {}))   # Windows: Git for Windows has core.autocrlf=true; the bytes fetched must be the committed ones
     return subprocess.run(["git"] + args, capture_output=True, timeout=timeout, env=env)
 
 
@@ -108,7 +108,7 @@ def install(site, python=None, requirements=REQUIREMENTS):
     argv = [python or sys.executable, "-I", "-m", "pip", "install", "--disable-pip-version-check", "--no-input",
             "--require-hashes", "--only-binary=:all:", "--no-deps", "--no-compile", "--target", site, "-r", requirements]
     try:
-        p = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=PIP_TIMEOUT)
+        p = subprocess.run(argv, capture_output=True, text=True, errors="replace", timeout=PIP_TIMEOUT, encoding="utf-8")
     except subprocess.TimeoutExpired:
         sys.exit("not checked: installing the pinned packages ran past %d seconds (Read timed out)" % PIP_TIMEOUT)
     if p.returncode != 0:
@@ -181,7 +181,7 @@ def run(corpus, in_path, out_path):
         names = ["01", "02", "03"]
 
     def all_error(why):
-        with open(out_path, "w", encoding="utf-8") as f:
+        with open(out_path, "w", encoding="utf-8", newline="\n") as f:
             json.dump({n: {"error": why} for n in names}, f)
         print(why, file=sys.stderr)
     fixture, site = os.path.join(PREP, "fixture"), os.path.abspath(os.path.join(PREP, "site"))
@@ -216,7 +216,7 @@ def run(corpus, in_path, out_path):
         env.update({"PYTHONPATH": site, "PYTHONNOUSERSITE": "1", "PYTHONDONTWRITEBYTECODE": "1"})
         try:
             p = subprocess.run([sys.executable, "-B", "-s", src["runner"], "--write-expected"], cwd=here, env=env,
-                               capture_output=True, timeout=TIMEOUT, text=True, errors="replace")
+                               capture_output=True, timeout=TIMEOUT, text=True, errors="replace", encoding="utf-8")
             code, said = p.returncode, (p.stderr or "") + (p.stdout or "")
         except subprocess.TimeoutExpired:
             code, said = 124, "ran past %d seconds" % TIMEOUT
@@ -239,7 +239,7 @@ def run(corpus, in_path, out_path):
                       else dict(answer(r, doc.get("receipt_id"), code), code=dict(mine)) if r else {"error": "the runner wrote no run %s" % n})
     for n in sorted(set(by) - set(names))[:20]:
         answers[n] = answer(by[n], doc.get("receipt_id"), code)
-    with open(out_path, "w", encoding="utf-8") as f:
+    with open(out_path, "w", encoding="utf-8", newline="\n") as f:
         json.dump(answers, f)
 
 

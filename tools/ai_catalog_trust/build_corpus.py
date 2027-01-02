@@ -583,7 +583,7 @@ def main():
                 sys.exit("%s differs from what build_corpus.py builds" % OUT)
         print("%s is what build_corpus.py builds" % NAME)
         return
-    with open(OUT, "w", encoding="utf-8") as f:
+    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
     groups = {}
     for c in CASES:

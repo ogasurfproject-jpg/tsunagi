@@ -54,7 +54,7 @@ def main():
             out[c["name"]] = {"rejected": True, "why": ("%s: %s" % (type(e).__name__, e))[:200]}
         except Exception as e:  # a crash is recorded as this case's answer, never hidden
             out[c["name"]] = {"error": ("%s: %s" % (type(e).__name__, e))[:200]}
-    with open(outp, "w", encoding="utf-8") as fh:
+    with open(outp, "w", encoding="utf-8", newline="\n") as fh:
         json.dump(out, fh, ensure_ascii=False, sort_keys=True)
     return 0
 
