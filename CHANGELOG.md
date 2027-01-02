@@ -5,6 +5,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 ## Unreleased
 
+- `tools/nomos_chain`: new cases for readers of the NOMOS trust chain (AgentNOMOS), as Murat of FeedOracle Technologies proposed in #61. From a
+  seed come 90 triples of an ALLOW bundle, a DENY bundle and a key set, and a reader says which of the 21 checks do not pass. The answers
+  come from the authors' document, with the table of the envelope that they add in their pull request 3. No row on the board yet.
 - Fresh cases every night for 17 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours.
   The frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to
   them; only the NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 515 cases in
