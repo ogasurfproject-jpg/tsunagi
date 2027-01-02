@@ -362,8 +362,14 @@ def main():
     check("no job that runs someone else's program needs the job that draws it", "fresh" in needs["plan"] and needs["impl"] == {"plan"} and {n for n in job if "fresh" in needs[n]} == {"plan", "score"})
     check("the seed is first written in a log when every such job has ended", "impl" in needs["score"])
     check("cases that do not arrive whole cost a row its fresh cases, not its record", '--parts 4 \\\n            || echo "no fresh cases in this job"' in job["impl"])
-    said = attempts(job["score"])
-    check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
+    # the steps that run here are bash scripts for the Linux runner; there is no bash of its own on Windows (bash.exe is WSL's)
+    not_run = 0
+    if os.name == "nt":   # said, counted, and never counted as passed (exit 77)
+        not_run += 1
+        print("NOT RUN (Windows) fresh cases count only in the attempt that drew them: a bash script for the Linux runner", flush=True)
+    else:
+        said = attempts(job["score"])
+        check("fresh cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False] and "seed=[]" in said[1] and "attempt: ${{ github.run_attempt }}" in job["fresh"])
     check("a night without fresh cases still has its board", "!cancelled() && needs.decide.outputs.run == 'true'" in job["plan"] and "!cancelled() && needs.plan.result == 'success'" in job["impl"])
 
     # the same in the workflow that makes a night's board again and draws cases of its own
@@ -374,58 +380,62 @@ def main():
     check("re-derivation: the cases are handed on without it, and no row's job needs the job that draws it",
           set(re.findall(r"needs\.own\.[a-z_.0-9]+", job["cases"])) == {"needs.own.outputs.cases_%s" % x for x in ("1", "2", "3", "4", "sha256")}
           and {n for n in job if "own" in needs[n]} == {"cases", "score"} and needs["impl"] == {"resolve", "cases"} and "impl" in needs["score"])
-    said = attempts(job["score"])
-    check("re-derivation: a run's own cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False]
-          and "no cases of its own" in said[1] and "no cases" not in said[4] and "attempt: ${{ github.run_attempt }}" in job["own"])
     check("re-derivation: without its own cases the board is still made again", all("!cancelled() && needs.resolve.result == 'success'" in job[n] for n in ("cases", "impl", "score"))
           and 'if [ -n "$FRESH_CASES_SHA256" ]; then' in job["impl"] and '|| echo "no cases of its own in this job"' in job["impl"])
-    # the three steps that carry them, run here as the workflow writes them, for a night with fresh cases and for one from before
-    step = lambda b, name: "\n".join(x[10:] for x in re.search(r"      - name: %s.*?\n(?:        (?!run:).*\n)*        run: \|\n((?:          .*\n)+)" % re.escape(name), b)[1].split("\n"))  # noqa: E731
-    with tempfile.TemporaryDirectory() as td:
-        out, env = os.path.join(td, "out"), dict(os.environ, RUNNER_TEMP=td, GITHUB_OUTPUT=os.path.join(td, "out"), GITHUB_STEP_SUMMARY=os.devnull)
-        env.pop("RUNNER_DEBUG", None)
-        open(out, "w").close()
-        # step debug logging writes a step's outputs into the log: no seed is drawn then, here and on the nightly board
-        for what, body in (("the board", step(jobs_of("tsunagi-board.yml")[0]["fresh"], "The night's seed")), ("re-derivation", step(job["own"], "This run's own seed"))):
-            r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=dict(env, RUNNER_DEBUG="1"), capture_output=True, text=True)
-            check("%s: with step debug logging no seed is drawn, and the run says so" % what, r.returncode == 0 and "debug logging is on" in r.stdout
-                  and open(out).read() == "" and not os.path.exists(os.path.join(td, "fresh-cases.xz")))
-            r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=env, capture_output=True, text=True)
-            check("%s: and without it one is" % what, r.returncode == 0 and re.search("(?m)^fresh_seed=[0-9a-f]{64}$", open(out).read()) is not None)
-            os.remove(os.path.join(td, "fresh-cases.xz"))
+    if os.name == "nt":
+        not_run += 1
+        print("NOT RUN (Windows) the re-derivation's steps that draw and carry its own cases: bash scripts for the Linux runner", flush=True)
+    else:
+        said = attempts(job["score"])
+        check("re-derivation: a run's own cases count only in the attempt that drew them", ["seed=[%s]" % A in x for x in said] == [True, False, False, True, False]
+              and "no cases of its own" in said[1] and "no cases" not in said[4] and "attempt: ${{ github.run_attempt }}" in job["own"])
+        # the three steps that carry them, run here as the workflow writes them, for a night with fresh cases and for one from before
+        step = lambda b, name: "\n".join(x[10:] for x in re.search(r"      - name: %s.*?\n(?:        (?!run:).*\n)*        run: \|\n((?:          .*\n)+)" % re.escape(name), b)[1].split("\n"))  # noqa: E731
+        with tempfile.TemporaryDirectory() as td:
+            out, env = os.path.join(td, "out"), dict(os.environ, RUNNER_TEMP=td, GITHUB_OUTPUT=os.path.join(td, "out"), GITHUB_STEP_SUMMARY=os.devnull)
+            env.pop("RUNNER_DEBUG", None)
             open(out, "w").close()
-        r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=ROOT, env=env, capture_output=True, text=True)
-        got = dict(x.split("=", 1) for x in open(out).read().split("\n") if x)
-        check("re-derivation: the seed is drawn and not printed", r.returncode == 0 and F.SEED.fullmatch(got.get("fresh_seed", "")) is not None and got["fresh_seed"] not in r.stdout + r.stderr)
-        give = {"FRESH_" + k[6:].upper(): v for k, v in got.items() if k.startswith("fresh_cases_")}
-        r = subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **give), capture_output=True, text=True)
-        p = os.path.join(td, "plan", "fresh-cases.xz")
-        check("re-derivation: a row's job gets the cases of that seed", r.returncode == 0 and os.path.isfile(p)
-              and {c: F.batch_sha256(b) for c, b in F.read_batches(open(p, "rb").read()).items()} == {c: F.batch_sha256(F.make(c, got["fresh_seed"])[1]) for c in F.CORPORA})
-        os.remove(p)
-        r = [subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **e), capture_output=True, text=True).returncode for e in
-             (dict.fromkeys(give, ""), dict(give, FRESH_CASES_2=""))]
-        check("re-derivation: with no cases, or cases that did not arrive whole, the job goes on without them", r == [0, 0] and not os.path.isfile(p))
-        # a result that needs more than one environment variable goes from the job that scores to the job that attests it, whole
-        big = os.path.join(td, "big.json")
-        open(big, "wb").write("".join(hashlib.sha256(b"%d" % n).hexdigest() for n in range(5000)).encode())
-        line = re.search(r"(?m)^          (python3 -I tools/)tools/(tsunagi/plan_board\.py --pack result )\S+( --parts 4) >> \"\$GITHUB_OUTPUT\"$", job["score"])
-        r = subprocess.run(["bash", "-e", "-c", line[1] + line[2] + '"$BIG"' + line[3]], cwd=ROOT, env=dict(env, BIG=big), capture_output=True, text=True)
-        got = dict(x.split("=", 1) for x in r.stdout.split("\n") if x)
-        check("re-derivation: a large result leaves the scoring job in parts that one environment variable can hold",
-              sorted(got) == ["result_1", "result_2", "result_3", "result_4", "result_sha256"] and all(len(v) < 131000 for v in got.values()) and got["result_3"] != ""
-              and all("%s: ${{ steps.v.outputs.%s }}" % (k, k) in job["score"] and ("%s: ${{ needs.score.outputs.%s }}" % (k.upper(), k)) in job["rederived"] for k in got))
-        r = subprocess.run(["bash", "-e", "-c", step(job["rederived"], "The result, as the score job reported it")], cwd=td,
-                           env=dict(env, **{k.upper(): v for k, v in got.items()}), capture_output=True, text=True)
-        check("re-derivation: and the attesting job has the same bytes", r.returncode == 0 and open(os.path.join(td, "result", "tsunagi-rederivation.json"), "rb").read() == open(big, "rb").read())
-        os.makedirs(os.path.join(td, "old", "tools", "tsunagi"))
-        open(os.path.join(td, "old", "tools", "tsunagi", "plan_board.py"), "w").write("import sys; sys.exit(1)\n")
-        open(out, "w").close()
-        r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=os.path.join(td, "old"), env=env, capture_output=True, text=True)
-        check("re-derivation: a night from before the board had fresh cases draws none, and is not red", r.returncode == 0 and "did not have fresh cases yet" in r.stdout and open(out).read() == "")
+            # step debug logging writes a step's outputs into the log: no seed is drawn then, here and on the nightly board
+            for what, body in (("the board", step(jobs_of("tsunagi-board.yml")[0]["fresh"], "The night's seed")), ("re-derivation", step(job["own"], "This run's own seed"))):
+                r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=dict(env, RUNNER_DEBUG="1"), capture_output=True, text=True)
+                check("%s: with step debug logging no seed is drawn, and the run says so" % what, r.returncode == 0 and "debug logging is on" in r.stdout
+                      and open(out).read() == "" and not os.path.exists(os.path.join(td, "fresh-cases.xz")))
+                r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=env, capture_output=True, text=True)
+                check("%s: and without it one is" % what, r.returncode == 0 and re.search("(?m)^fresh_seed=[0-9a-f]{64}$", open(out).read()) is not None)
+                os.remove(os.path.join(td, "fresh-cases.xz"))
+                open(out, "w").close()
+            r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=ROOT, env=env, capture_output=True, text=True)
+            got = dict(x.split("=", 1) for x in open(out).read().split("\n") if x)
+            check("re-derivation: the seed is drawn and not printed", r.returncode == 0 and F.SEED.fullmatch(got.get("fresh_seed", "")) is not None and got["fresh_seed"] not in r.stdout + r.stderr)
+            give = {"FRESH_" + k[6:].upper(): v for k, v in got.items() if k.startswith("fresh_cases_")}
+            r = subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **give), capture_output=True, text=True)
+            p = os.path.join(td, "plan", "fresh-cases.xz")
+            check("re-derivation: a row's job gets the cases of that seed", r.returncode == 0 and os.path.isfile(p)
+                  and {c: F.batch_sha256(b) for c, b in F.read_batches(open(p, "rb").read()).items()} == {c: F.batch_sha256(F.make(c, got["fresh_seed"])[1]) for c in F.CORPORA})
+            os.remove(p)
+            r = [subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **e), capture_output=True, text=True).returncode for e in
+                 (dict.fromkeys(give, ""), dict(give, FRESH_CASES_2=""))]
+            check("re-derivation: with no cases, or cases that did not arrive whole, the job goes on without them", r == [0, 0] and not os.path.isfile(p))
+            # a result that needs more than one environment variable goes from the job that scores to the job that attests it, whole
+            big = os.path.join(td, "big.json")
+            open(big, "wb").write("".join(hashlib.sha256(b"%d" % n).hexdigest() for n in range(5000)).encode())
+            line = re.search(r"(?m)^          (python3 -I tools/)tools/(tsunagi/plan_board\.py --pack result )\S+( --parts 4) >> \"\$GITHUB_OUTPUT\"$", job["score"])
+            r = subprocess.run(["bash", "-e", "-c", line[1] + line[2] + '"$BIG"' + line[3]], cwd=ROOT, env=dict(env, BIG=big), capture_output=True, text=True)
+            got = dict(x.split("=", 1) for x in r.stdout.split("\n") if x)
+            check("re-derivation: a large result leaves the scoring job in parts that one environment variable can hold",
+                  sorted(got) == ["result_1", "result_2", "result_3", "result_4", "result_sha256"] and all(len(v) < 131000 for v in got.values()) and got["result_3"] != ""
+                  and all("%s: ${{ steps.v.outputs.%s }}" % (k, k) in job["score"] and ("%s: ${{ needs.score.outputs.%s }}" % (k.upper(), k)) in job["rederived"] for k in got))
+            r = subprocess.run(["bash", "-e", "-c", step(job["rederived"], "The result, as the score job reported it")], cwd=td,
+                               env=dict(env, **{k.upper(): v for k, v in got.items()}), capture_output=True, text=True)
+            check("re-derivation: and the attesting job has the same bytes", r.returncode == 0 and open(os.path.join(td, "result", "tsunagi-rederivation.json"), "rb").read() == open(big, "rb").read())
+            os.makedirs(os.path.join(td, "old", "tools", "tsunagi"))
+            open(os.path.join(td, "old", "tools", "tsunagi", "plan_board.py"), "w").write("import sys; sys.exit(1)\n")
+            open(out, "w").close()
+            r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=os.path.join(td, "old"), env=env, capture_output=True, text=True)
+            check("re-derivation: a night from before the board had fresh cases draws none, and is not red", r.returncode == 0 and "did not have fresh cases yet" in r.stdout and open(out).read() == "")
 
-    print("%d checks, %d failed" % (COUNT[0], len(FAILS)))
-    return 1 if FAILS else 0
+    print("%d checks, %d failed%s" % (COUNT[0], len(FAILS), ", %d not run on Windows" % not_run if not_run else ""))
+    return 1 if FAILS else 77 if not_run else 0
 
 
 def answer_of(corpus, want):

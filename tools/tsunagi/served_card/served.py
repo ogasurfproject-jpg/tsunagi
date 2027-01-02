@@ -119,7 +119,13 @@ def get(port, header):
 FETCH = {"bare": (), "v1": (("A2A-Version", "1.0"),)}
 
 
-def end(p):
+def end(p, job=None):
+    if os.name == "nt":   # no os.killpg: the job object it was started in, and one not seen to end is said to be so
+        import run_board as rb
+        ended, said = rb._end_tree_windows(p, job)
+        if not ended:
+            print("the server (pid %d) was not seen to end with all it started: %s" % (p.pid, said), flush=True)
+        return ended
     try:
         os.killpg(p.pid, signal.SIGTERM)
         p.wait(timeout=15)
@@ -141,18 +147,28 @@ def serve_cards(issuer_name, kinds, cmd, impl, env_, key, cards, out, manifest):
         with open(log, "ab") as lf:
             lf.write(("== %s %s\n" % (kind, " ".join(argv[-4:]))).encode())
             lf.flush()
-            p = subprocess.Popen(argv, cwd=impl, env=env_, stdout=lf, stderr=lf, start_new_session=True)
+            why = ""
+            if os.name == "nt":
+                import run_board as rb
+                try:
+                    p, job = rb._start_windows(argv, cwd=impl, env=env_, stdout=lf, stderr=lf)
+                except rb.NotHeld as x:    # this card's failure, not the others'
+                    p, job, why = None, None, "the server was not started: %s" % x
+            else:
+                p, job = subprocess.Popen(argv, cwd=impl, env=env_, stdout=lf, stderr=lf, start_new_session=True), None
         got, t0 = {}, time.time()
         try:
-            while time.time() - t0 < 180 and p.poll() is None:
+            while p and time.time() - t0 < 180 and p.poll() is None:
                 status, _, _, err = get(port, ())
                 if status is not None:
                     break
                 time.sleep(0.5)
             for h, header in FETCH.items():
-                got[h] = get(port, header) if p.poll() is None else (None, "", b"", "the server ended (exit %s)" % p.returncode)
+                got[h] = (None, "", b"", why) if p is None else get(port, header) if p.poll() is None else (
+                    None, "", b"", "the server ended (exit %s)" % p.returncode)
         finally:
-            end(p)
+            if p:
+                end(p, job)
         manifest["cards"][kind] = {}
         for h, (status, ctype, body, err) in got.items():
             cid = "%s.%s.%s" % (issuer_name, kind, h)
@@ -423,7 +439,7 @@ def head_of(repo, tries=3, pause=30):
     for n in range(1, tries + 1):
         try:
             p = subprocess.run(["git", "ls-remote", repo, "HEAD"], capture_output=True, text=True, timeout=120,
-                               env=dict(os.environ, GIT_TERMINAL_PROMPT="0"))
+                               env=dict(os.environ, GIT_TERMINAL_PROMPT="0"), encoding="utf-8")
             words, why = p.stdout.split(), p.stderr
         except subprocess.TimeoutExpired:
             words, why = [], "no answer in 120 seconds"

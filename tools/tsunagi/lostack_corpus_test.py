@@ -38,17 +38,17 @@ def main():
     cases, batch = lc.load(NAME)
     check("the corpus loads with 10 cases and a batch without answers",
           len(cases) == 10 and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, os.path.join(LA, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(LA, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("the pinned corpus is what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
 
     with tempfile.TemporaryDirectory() as d:
         src = os.path.join(d, "in.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py", "--batch", src, os.path.join(d, "py.json")]),
                            ("javascript", ["node", "reader.mjs", "--batch", src, os.path.join(d, "js.json")])):
-            p = subprocess.run(cmd, cwd=LA, capture_output=True, text=True)
+            p = subprocess.run(cmd, cwd=LA, capture_output=True, text=True, encoding="utf-8")
             out = os.path.join(d, "py.json" if label == "python" else "js.json")
-            res = json.load(open(out)) if p.returncode == 0 and os.path.exists(out) else None
+            res = json.load(open(out, encoding="utf-8")) if p.returncode == 0 and os.path.exists(out) else None
             s = lc.score(NAME, cases, res, 10)
             check("the %s reader reproduces 10 of 10" % label, s["reproduced"] == 10, s)
 
@@ -108,14 +108,14 @@ def second(lc):
     cases, batch = lc.load(name)
     check("second: the corpus loads with 8 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("second: the pinned corpus is what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("second: the %s reader reproduces 8 of 8" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     brother, failed = "NS-02-brother-came", "NS-01-thinks-it-failed"
@@ -140,14 +140,14 @@ def same_key(lc):
     cases, batch = lc.load(name)
     check("same key: the corpus loads with 56 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(where, "build_corpus.py"), "--check"], capture_output=True, text=True, encoding="utf-8")
     check("same key: the pinned corpus and pairs.json are what build_corpus.py makes", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("same key: the %s reader reproduces 56 of 56" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     worst, named = "SK-09-first-answer-for-other-terms", "SK-04-other-amount"
@@ -176,15 +176,15 @@ def forgotten_key(lc):
     cases, batch = lc.load(name)
     check("forgotten key: the corpus loads with 26 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("forgotten key: the corpus's own self-test passes (tools/order_forgotten_key/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("forgotten key: the %s reader reproduces 26 of 26" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     forgot = "FK-02-forgot"
@@ -212,17 +212,17 @@ def second_answer(lc):
     cases, batch = lc.load(name)
     check("second answer: the corpus loads with 105 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("second answer: the corpus's own self-test passes (tools/order_second_answer/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with open(os.path.join(where, "rules.json"), encoding="utf-8") as f:
         check("second answer: the referee knows the words the rules explain", set(json.load(f)["means"]) == set(lc.MEANS_WORDS))
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("second answer: the %s reader reproduces 105 of 105" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     acp, ucp = "SA-01-acp-409", "SA-02-ucp-409"
@@ -246,15 +246,15 @@ def withdrawn(lc):
     cases, batch = lc.load(name)
     check("withdrawn: the corpus loads with 108 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("withdrawn: the corpus's own self-test passes (tools/order_withdrawn/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("withdrawn: the %s reader reproduces 108 of 108" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     lost, known = "WD-02-lost-then-no", "WD-31-store-knows-it"
@@ -281,15 +281,15 @@ def record_holder(lc):
     cases, batch = lc.load(name)
     check("record holder: the corpus loads with 22 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("record holder: the corpus's own self-test passes (tools/order_record_holder/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("record holder: the %s reader reproduces 22 of 22" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     silent = "RH-02-silent"
@@ -315,15 +315,15 @@ def late_arrival(lc):
     cases, batch = lc.load(name)
     check("late arrival: the corpus loads with 41 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("late arrival: the corpus's own self-test passes (tools/order_late_arrival/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("late arrival: the %s reader reproduces 41 of 41" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     none, shut = "LA-01-none-is-not-final", "LA-33-store-cancel-unknown"
@@ -350,15 +350,15 @@ def second_ticket(lc):
     cases, batch = lc.load(name)
     check("second ticket: the corpus loads with 46 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("second ticket: the corpus's own self-test passes (tools/order_second_ticket/selftest.py)", r.returncode == 0,
           r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("second ticket: the %s reader reproduces 46 of 46" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     b, d2, d1 = "ST-02-case-b", "ST-08-case-d-hidden", "ST-04-case-d"
@@ -389,14 +389,14 @@ def one_night(lc):
     cases, batch = lc.load(name)
     check("one night: the corpus loads with 46 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("one night: the corpus's own self-test passes (tools/order_one_night/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("one night: the %s reader reproduces 46 of 46" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     three, ana, hidden = "ON-02-three-customers-15-dollars", "ON-03-one-person-took-the-three", "ON-13-third-has-no-name"
@@ -429,14 +429,14 @@ def open_payment(lc):
     cases, batch = lc.load(name)
     check("open payment: the corpus loads with 60 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("open payment: the corpus's own self-test passes (tools/order_open_payment/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("open payment: the %s reader reproduces 60 of 60" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     early, note, refused = "OP-38-nothing-too-early", "OP-02-note-changed-later", "OP-29-refusal-alone"
@@ -468,14 +468,14 @@ def one_transfer(lc):
     cases, batch = lc.load(name)
     check("one transfer: the corpus loads with 54 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("one transfer: the corpus's own self-test passes (tools/order_one_transfer/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("one transfer: the %s reader reproduces 54 of 54" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     open_, memo, twice = "OT-03-found-while-looking-for-A", "OT-07-memo-names-A-ask-A", "OT-40-paid-twice"
@@ -504,14 +504,14 @@ def one_transfer_v1(lc):
     cases, batch = lc.load(name)
     check("one transfer v1: the corpus loads with 78 cases and a batch without answers",
           len(cases) == total and all(set(b) == {"name", "case"} for b in batch))
-    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-I", os.path.join(where, "selftest.py")], capture_output=True, text=True, encoding="utf-8")
     check("one transfer v1: the corpus's own self-test passes (tools/order_one_transfer_v1/selftest.py)", r.returncode == 0, r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         src, out = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-        json.dump(batch, open(src, "w"))
+        json.dump(batch, open(src, "w", encoding="utf-8", newline="\n"))
         for label, cmd in (("python", [sys.executable, "-I", "reader.py"]), ("javascript", ["node", "reader.mjs"])):
-            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True)
-            s = lc.score(name, cases, json.load(open(out)) if p.returncode == 0 else None, total)
+            p = subprocess.run(cmd + ["--batch", src, out], cwd=where, capture_output=True, text=True, encoding="utf-8")
+            s = lc.score(name, cases, json.load(open(out, encoding="utf-8")) if p.returncode == 0 else None, total)
             check("one transfer v1: the %s reader reproduces 78 of 78" % label, s["reproduced"] == total, s)
             os.path.exists(out) and os.remove(out)
     spent, space = "OT-57-it-would-fit-the-new-terms-too", "OT-77-a-space-in-the-rail"
@@ -555,33 +555,33 @@ def approved_completion():
     """The seller for ACP SEP #325 and the further cases beside it (tools/approved_completion). The proposal's own file is not
     copied here, so this runs offline on the further cases only."""
     where = os.path.join(ROOT, "tools", "approved_completion")
-    r = subprocess.run([sys.executable, "-B", "run_cases.py", "more_cases.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "more_cases.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     check("approved completion: the seller follows the 13 further cases", r.returncode == 0 and r.stdout.endswith("13 of 13\n"),
           r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "more_cases.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "more_cases.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     left = [line for line in r.stdout.splitlines() if line.startswith("caught")]
     check("approved completion: the further cases catch the 14 wrong sellers the proposal's file lets through",
           all(any(name in line for line in left) for name in LET_THROUGH), r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     check("approved completion: the seller follows the 12 cases of the second round",
           r.returncode == 0 and r.stdout.endswith("12 of 12\n"), r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_45.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     lines = r.stdout.splitlines()
     check("approved completion: the 12 cases catch all 13 wrong sellers of the second round, and the 13 are still there",
           len(lines) == 52 and all(line.startswith("caught") for line in lines[34:47]), r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "run_cases.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     check("approved completion: the seller follows the 3 cases of the third round",
           r.returncode == 0 and r.stdout.endswith("3 of 3\n"), r.stdout + r.stderr)
-    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", "cases_after_58.json"], cwd=where, capture_output=True, text=True, encoding="utf-8")
     lines = r.stdout.splitlines()
     check("approved completion: the 3 cases catch all 4 wrong sellers of the third round",
           len(lines) == 52 and all(line.startswith("caught") for line in lines[47:51]), r.stdout + r.stderr)
     with tempfile.TemporaryDirectory() as d:
         one = json.load(open(os.path.join(where, "cases_after_58.json"), encoding="utf-8"))
         one["cases"][0]["expect"]["code"] = "session_changed"
-        with open(os.path.join(d, "one.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(d, "one.json"), "w", encoding="utf-8", newline="\n") as f:
             json.dump(one, f)
-        r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", os.path.join(d, "one.json")], cwd=where, capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-B", "wrong_sellers.py", os.path.join(d, "one.json")], cwd=where, capture_output=True, text=True, encoding="utf-8")
     check("approved completion: a case that the right seller fails catches nobody, the tool stops there",
           r.returncode != 0 and "caught" not in r.stdout and "does not follow one.json" in r.stderr, r.stdout + r.stderr)
 

@@ -83,20 +83,20 @@ check("no output file, and an output that is not an object", "no readable" in vc
 
 with tempfile.TemporaryDirectory() as d:
     src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump(batch, f)
     p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "..", "vr03", "vr_batch.py"), src, dst],
-                       capture_output=True, text=True)
-    got = json.load(open(dst)) if p.returncode == 0 else None
+                       capture_output=True, text=True, encoding="utf-8")
+    got = json.load(open(dst, encoding="utf-8")) if p.returncode == 0 else None
     r = vc.score(NAME, cases, got, 91)
     e = r["per_vector"].get(c03[0], {})
     check("this project's -03 reader: 90 of 91, c03 the one known difference, with its reason",
           r["reproduced"] == 90 and r.get("known_differences") == c03 and "Appendix C" in (e.get("reason") or "")
           and e.get("result") == "refused, Section 2.1", r.get("known_differences"))
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump([{"name": names[0], "vector": dict(batch[0]["vector"], expected={"state": "released"})}], f)
     p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "..", "vr03", "vr_batch.py"), src, dst],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, encoding="utf-8")
     check("the reader refuses a batch that carries an answer", p.returncode != 0 and "expected answer" in p.stderr)
 
 errs = {k: {"error": "x"} for k in cases}
@@ -149,14 +149,14 @@ def run_vector(v):
     raise KeyError("boom")
 '''
 with tempfile.TemporaryDirectory() as d:
-    with open(os.path.join(d, "vrcheck.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "vrcheck.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write(STAND_IN)
     src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump([{"name": k, "vector": {}} for k in ("r", "n", "f", "p", "x")], f)
     p = subprocess.run([sys.executable, "-I", "-B", os.path.join(HERE, "adapters", "vr_check_batch.py"), src, dst],
-                       cwd=d, capture_output=True, text=True)
-    got = json.load(open(dst)) if p.returncode == 0 else {}
+                       cwd=d, capture_output=True, text=True, encoding="utf-8")
+    got = json.load(open(dst, encoding="utf-8")) if p.returncode == 0 else {}
     check("the adapter reads a report as run_all.py does: section, nothing, the named step, PASS, and an error",
           got.get("r", {}).get("named") == "Section 2.1" and got.get("n", {}).get("named") is None
           and got.get("f", {}).get("named") == "FAIL at step 2" and got.get("p", {}).get("named") == "PASS"
@@ -176,15 +176,15 @@ with open(os.path.join(VR05, "answers_61c4828.json"), encoding="utf-8") as f:
 check("the answers published before the reveal: 72 of 72", vc.score(BLIND, bcases, published, 72)["reproduced"] == 72)
 with tempfile.TemporaryDirectory() as d:
     src, dst = os.path.join(d, "in.json"), os.path.join(d, "out.json")
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump(bbatch, f)
-    p = subprocess.run([sys.executable, "-I", "-B", os.path.join(VR05, "vr_batch.py"), src, dst], capture_output=True, text=True)
-    r = vc.score(BLIND, bcases, json.load(open(dst)) if p.returncode == 0 else None, 72)
+    p = subprocess.run([sys.executable, "-I", "-B", os.path.join(VR05, "vr_batch.py"), src, dst], capture_output=True, text=True, encoding="utf-8")
+    r = vc.score(BLIND, bcases, json.load(open(dst, encoding="utf-8")) if p.returncode == 0 else None, 72)
     check("this project's -05 reader gives them again: 72 of 72, and nothing is a known difference",
           r["reproduced"] == r["of"] == 72 and "known_differences" not in r, p.stderr or r.get("problem"))
-    with open(src, "w", encoding="utf-8") as f:
+    with open(src, "w", encoding="utf-8", newline="\n") as f:
         json.dump([{"name": "z001", "vector": dict(bbatch[0]["vector"], answer_commitment={})}], f)
-    p = subprocess.run([sys.executable, "-I", "-B", os.path.join(VR05, "vr_batch.py"), src, dst], capture_output=True, text=True)
+    p = subprocess.run([sys.executable, "-I", "-B", os.path.join(VR05, "vr_batch.py"), src, dst], capture_output=True, text=True, encoding="utf-8")
     check("the -05 reader refuses a batch that holds more than the inputs", p.returncode != 0 and "more than the checker's inputs" in p.stderr)
 one = {k: {"state": "refused", "steps": {"1": "FAIL", "2": "PASS", "3": "PASS"}, "named": "FAIL at step 1"} for k in bcases}
 check("one answer for every case is far from 72", vc.score(BLIND, bcases, one, 72)["reproduced"] < 20)
@@ -207,7 +207,7 @@ with tempfile.TemporaryDirectory() as d:
         c, v = json.load(open(case, encoding="utf-8")), json.load(open(reveal, encoding="utf-8"))
         change(c, v["cases"]["z007"])
         for path, doc in ((case, c), (reveal, v)):
-            with open(path, "w", encoding="utf-8") as f:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(doc, f)
         return raises(lambda: vc.blind_corpus_bytes(s, r, BLIND), "z007.json: the revealed answer does not open its commitment")
     check("a revealed answer that was changed is refused", tampered("answer", lambda c, r: r["answer"].update(state="released")))
@@ -248,7 +248,7 @@ if src:
         fn = os.path.join(bad, c03[0] + ".json")
         v = json.load(open(fn, encoding="utf-8"))
         v["expected"]["named"] = "Section 2.1"
-        with open(fn, "w", encoding="utf-8") as f:
+        with open(fn, "w", encoding="utf-8", newline="\n") as f:
             json.dump(v, f)
         given = os.environ[vc.SOURCE_ENV]
         os.environ[vc.SOURCE_ENV] = bad

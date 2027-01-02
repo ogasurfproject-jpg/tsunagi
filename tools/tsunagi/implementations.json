@@ -3440,7 +3440,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3461,7 +3461,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3482,7 +3482,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3503,7 +3503,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3524,7 +3524,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3556,7 +3556,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3577,7 +3577,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3598,7 +3598,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3619,7 +3619,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",
@@ -3640,7 +3640,7 @@
             "-I",
             "-B",
             "-c",
-            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, 'bin', 'python')):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, 'bin', 'python'), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
+            "import os, subprocess, sys, tempfile\nv = os.path.join(tempfile.gettempdir(), 'tsunagi-hs-cll-venv')\nif not os.path.exists(os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python')))):\n    subprocess.run([sys.executable, '-m', 'venv', v], check=True)\nsubprocess.run([os.path.join(v, *(('Scripts', 'python.exe') if os.name == 'nt' else ('bin', 'python'))), '-m', 'pip', 'install', '--disable-pip-version-check', '-q', 'cryptography==50.0.1', 'dilithium-py==1.5.1'], check=True)\n"
           ],
           "cmd": [
             "python3",

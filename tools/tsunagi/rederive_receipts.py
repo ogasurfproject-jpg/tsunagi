@@ -223,7 +223,7 @@ def gh_verify(path, bundle_path, repo):
     try:
         p = subprocess.run(["gh", "attestation", "verify", path, "--bundle", bundle_path, "--repo", repo,
                             "--signer-workflow", HOME + "/" + WF, "--predicate-type", PREDICATE, "--format", "json"],
-                           capture_output=True, text=True, timeout=180)
+                           capture_output=True, text=True, timeout=180, encoding="utf-8")
     except (OSError, subprocess.SubprocessError):
         return None
     if p.returncode != 0:
@@ -537,7 +537,7 @@ def pr_report(raw, base_rows, get_bundles, verify, ours, core_of, plain):
 def git_blob(repo_dir, ref, path, cap=1 << 20):
     """The bytes of path at ref (a commit already fetched), None when it is not there or is larger than cap."""
     try:
-        n = subprocess.run(["git", "-C", repo_dir, "cat-file", "-s", "%s:%s" % (ref, path)], capture_output=True, text=True, timeout=60)
+        n = subprocess.run(["git", "-C", repo_dir, "cat-file", "-s", "%s:%s" % (ref, path)], capture_output=True, text=True, timeout=60, encoding="utf-8")
         if n.returncode != 0 or int(n.stdout.strip() or 0) > cap:
             return None
         b = subprocess.run(["git", "-C", repo_dir, "cat-file", "blob", "%s:%s" % (ref, path)], capture_output=True, timeout=60)
@@ -574,7 +574,7 @@ def main(argv=None):
         def verify(raw, bundle, repo):
             fp, bp = os.path.join(td, SUBJECT_NAME), os.path.join(td, "bundle.json")
             open(fp, "wb").write(raw)
-            open(bp, "w", encoding="utf-8").write(json.dumps(bundle))
+            open(bp, "w", encoding="utf-8", newline="\n").write(json.dumps(bundle))
             return gh_verify(fp, bp, repo)
         ours = lambda s: bool(HEX40.fullmatch(s)) and is_ours(a.repo_dir, s)
         core_of = lambda cm: night_core(a.repo_dir, cm)
@@ -638,7 +638,7 @@ def main(argv=None):
         read, why = "ok", ""
     if read != "ok":
         st = next_state(prev, read, bsha, day, why, problems)
-        json.dump(st, open(os.path.join(d, STATE), "w", encoding="utf-8"), indent=1, sort_keys=True)
+        json.dump(st, open(os.path.join(d, STATE), "w", encoding="utf-8", newline="\n"), indent=1, sort_keys=True)
         print("receipts: %s; BOARD.md keeps its section as it was" % why)
         return 0
     for s in seen:
@@ -648,9 +648,9 @@ def main(argv=None):
     dropped = [x for x in data.get("dropped") or [] if isinstance(x, dict)]
     rb = _load("run_board")
     md = open(a.board_md, encoding="utf-8").read()
-    with open(a.board_md, "w", encoding="utf-8") as f:
+    with open(a.board_md, "w", encoding="utf-8", newline="\n") as f:
         f.write(put_section(md, render(seen, lambda t, n: rb.plain(t, n), dropped=dropped, problems=problems)))
-    json.dump(next_state(prev, "ok", bsha, day, "", problems), open(os.path.join(d, STATE), "w", encoding="utf-8"), indent=1, sort_keys=True)
+    json.dump(next_state(prev, "ok", bsha, day, "", problems), open(os.path.join(d, STATE), "w", encoding="utf-8", newline="\n"), indent=1, sort_keys=True)
     print("receipts: %d rows, %s%s" % (len(seen), json.dumps(counts(one_per_run(seen)[0]), sort_keys=True),
                                        ("; rows not read: " + "; ".join(problems)) if problems else ""))
     return 0

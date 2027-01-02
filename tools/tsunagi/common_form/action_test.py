@@ -33,6 +33,15 @@ def t(name, ok):
         FAILED.append(name)
 
 
+NOT_RUN = []
+
+
+def not_run(name, why):
+    """Windows only: a check that cannot run there is said, counted, and never counted as passed (exit 77)."""
+    print("NOT RUN (Windows) %s: %s" % (name, why))
+    NOT_RUN.append(name)
+
+
 def base():
     return {"name": "Example agent", "description": "An agent made for this test",
             "supportedInterfaces": [{"url": "https://agent.example/a2a", "protocolBinding": "JSONRPC",
@@ -137,7 +146,7 @@ def write(d):
         os.makedirs(os.path.dirname(os.path.join(d, name)), exist_ok=True)
         with open(os.path.join(d, name), "wb") as f:
             f.write(raw)
-    with open(os.path.join(d, "expected.json"), "w", encoding="utf-8") as f:
+    with open(os.path.join(d, "expected.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"cards": want, "steps": STEPS}, f, ensure_ascii=False, indent=1)
 
 
@@ -285,6 +294,11 @@ def step_checks(d):
     t("action.yml: no uses: (no other action), no token, no secret, no VERSION",
       not re.search(r"^\s*-?\s*uses:|github\.token|GITHUB_TOKEN|secrets\.|\bVERSION\b", yml, re.M))
     t("action.yml: composite, one bash step", "using: composite" in yml and yml.count("shell: bash") == 1)
+    if os.name == "nt":
+        not_run("step: the bash step of action.yml, played with stand-in PATHs (symlinked python3 and node)",
+                "no bash of its own here (bash.exe is WSL's); on Windows runners the Action's step runs under Git Bash, "
+                "and tsunagi-common-form-action.yml plays it there with --write, --check and --raw")
+        return
     bins = tempfile.mkdtemp(dir=os.environ.get("TMPDIR"))
     node = shutil.which("node")
     for name, target in (("node", node), ("python3", sys.executable)):
@@ -304,7 +318,7 @@ def step_checks(d):
                            capture_output=True, timeout=120)
         rep = ""
         if os.path.exists(e["GITHUB_OUTPUT"]):
-            rep = dict(x.partition("=")[::2] for x in open(e["GITHUB_OUTPUT"]).read().splitlines()).get("report", "")
+            rep = dict(x.partition("=")[::2] for x in open(e["GITHUB_OUTPUT"], encoding="utf-8").read().splitlines()).get("report", "")
         return r.returncode, r.stdout.decode("utf-8"), rep
 
     code, out, rep = step("auto", bins)
@@ -334,7 +348,7 @@ def step_checks(d):
                  "RUNNER_TEMP": out, "GITHUB_OUTPUT": os.path.join(out, "o"), "HOME": out}
             r = subprocess.run([bash, "--noprofile", "--norc", "-e", "-o", "pipefail", "-c", script], cwd=out, env=e,
                                capture_output=True, timeout=120)
-            o = dict(x.partition("=")[::2] for x in open(e["GITHUB_OUTPUT"]).read().splitlines())
+            o = dict(x.partition("=")[::2] for x in open(e["GITHUB_OUTPUT"], encoding="utf-8").read().splitlines())
             k = "ACT_%s_" % name.upper()
             os.environ[k + "OUTCOME"] = "success" if r.returncode == 0 else "failure"
             os.environ[k + "RESULT"], os.environ[k + "REPORT"] = o.get("result", ""), o.get("report", "")
@@ -357,10 +371,10 @@ def unit_checks(d):
         probe = os.path.join(d, "probe.mjs")
         src = open(os.path.join(HERE, "action_check.mjs"), encoding="utf-8").read()
         body = src.split("const SHOWN")[1].split("function readCard")[0]
-        with open(probe, "w", encoding="utf-8") as f:
+        with open(probe, "w", encoding="utf-8", newline="\n") as f:
             f.write("const SHOWN" + body + "const s = %s;\nconsole.log(JSON.stringify([data(s), prop('C:\\\\a,b\\n'), md(s)]));\n"
                     % json.dumps(sample))
-        r = subprocess.run(["node", probe], capture_output=True, text=True, timeout=60)
+        r = subprocess.run(["node", probe], capture_output=True, text=True, timeout=60, encoding="utf-8")
         t("data, prop and md are the same in JavaScript",
           r.returncode == 0 and json.loads(r.stdout) == [ac.data(sample), ac.prop("C:\\a,b\n"), ac.md(sample)])
     # A file name that tries the same: possible where the file system allows a line break in a name.
@@ -427,8 +441,8 @@ def main(argv):
     else:
         print(__doc__.split("\n\n")[1], file=sys.stderr)
         return 2
-    print("%d failed" % len(FAILED) if FAILED else "all passed")
-    return 1 if FAILED else 0
+    print(("%d failed" % len(FAILED) if FAILED else "all passed") + (", %d not run on Windows" % len(NOT_RUN) if NOT_RUN else ""))
+    return 1 if FAILED else 77 if NOT_RUN else 0
 
 
 if __name__ == "__main__":

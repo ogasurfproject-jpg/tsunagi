@@ -54,9 +54,10 @@ const say = (raw) => { try { const bad = findings(raw); return [bad, findings(ra
   written(raw), written(raw, true)]; }
   catch (e) { if (e instanceof Unreadable) return 'unreadable'; throw e; } };
 for (const line of readFileSync(0, 'utf8').split('\\n')) if (line) console.log(JSON.stringify(say(new Uint8Array(Buffer.from(line.slice(1), 'base64')))));
-""" % json.dumps("file://" + os.path.join(HERE, "common_form.mjs"))
+""" % json.dumps("file://" + os.path.join(HERE, "common_form.mjs") if os.name != "nt" else
+                 __import__("pathlib").Path(HERE, "common_form.mjs").as_uri())   # Windows: file:///D:/...
     r = subprocess.run(["node", "--input-type=module", "-e", program], input="\n".join("." + base64.b64encode(x).decode() for x in raws),
-                       capture_output=True, text=True, timeout=600)
+                       capture_output=True, text=True, timeout=600, encoding="utf-8")
     if r.returncode:
         raise SystemExit(r.stderr)
     return [json.loads(x) for x in r.stdout.split("\n") if x]

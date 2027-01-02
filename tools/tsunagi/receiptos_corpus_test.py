@@ -102,9 +102,9 @@ console.log(`${n}/9 canonical files match. Selector invoked once.`);
 
 def program(folder, brk=None):
     os.makedirs(folder, exist_ok=True)
-    with open(os.path.join(folder, "check.py"), "w", encoding="utf-8") as f:
+    with open(os.path.join(folder, "check.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write(CHECK_PY % (STATES, NAMES, brk))
-    with open(os.path.join(folder, "audit.mjs"), "w", encoding="utf-8") as f:
+    with open(os.path.join(folder, "audit.mjs"), "w", encoding="utf-8", newline="\n") as f:
         f.write(AUDIT_MJS.replace("${run} ${r.outcome} ${rec.resultDigest}",
                                   "${run} ${r.outcome} ${run === \"02\" ? \"0\".repeat(64) : rec.resultDigest}")
                 if brk == "audit-wrong-digest" else AUDIT_MJS)
@@ -115,13 +115,13 @@ def adapter(cwd, corpus_path, t, tag, tar):
     None, run stderr)."""
     env = dict(os.environ)
     s = subprocess.run([sys.executable, "-I", "-B", ADAPTER, "setup", corpus_path, "--from-tar", tar], cwd=cwd,
-                       capture_output=True, text=True, timeout=600, env=env)
+                       capture_output=True, text=True, timeout=600, env=env, encoding="utf-8")
     if s.returncode != 0:
         return s.returncode, s.stdout + s.stderr, None, ""
     inp, out = os.path.join(t, tag + "-in.json"), os.path.join(t, tag + "-out.json")
-    json.dump([{"name": n} for n in ("01", "02", "03")], open(inp, "w", encoding="utf-8"))
+    json.dump([{"name": n} for n in ("01", "02", "03")], open(inp, "w", encoding="utf-8", newline="\n"))
     r = subprocess.run([sys.executable, "-I", "-B", ADAPTER, "run", corpus_path, inp, out], cwd=cwd, capture_output=True,
-                       text=True, timeout=600, env=env)
+                       text=True, timeout=600, env=env, encoding="utf-8")
     got = json.load(open(out, encoding="utf-8")) if r.returncode == 0 and os.path.exists(out) else None
     return 0, s.stdout, got, r.stderr
 
@@ -228,7 +228,7 @@ def main():
                     b = open(os.path.join(pinned, folder, "records", c["name"], n), "rb").read()
                     c["files"][n] = {"sha256": hashlib.sha256(b).hexdigest(), "bytes": len(b)}
             cpath = os.path.join(t, "corpus.json")
-            json.dump(doc, open(cpath, "w"))
+            json.dump(doc, open(cpath, "w", encoding="utf-8", newline="\n"))
             tc, _ = rc.from_doc(doc, 3)
 
             def checkout(tag, brk=None, change_inputs=False, drop=None):
@@ -238,7 +238,7 @@ def main():
                 if brk:
                     program(os.path.join(d, folder), brk)
                 if change_inputs:
-                    open(os.path.join(d, folder, "records", "02", "result.json"), "w").write('{"changed": "after the pin"}')
+                    open(os.path.join(d, folder, "records", "02", "result.json"), "w", encoding="utf-8", newline="\n").write('{"changed": "after the pin"}')
                 if drop:
                     os.remove(os.path.join(d, folder, drop))
                 return d
@@ -272,7 +272,7 @@ def main():
             bad = copy.deepcopy(doc)
             bad["cases"][1]["files"]["result.json"]["sha256"] = "1" * 64
             bpath = os.path.join(t, "bad.json")
-            json.dump(bad, open(bpath, "w"))
+            json.dump(bad, open(bpath, "w", encoding="utf-8", newline="\n"))
             code, said, got, _ = adapter(checkout("refused"), bpath, t, "refused", tar)
             check("setup refuses a pinned folder that is not the one the corpus names: that night is not checked",
                   code != 0 and got is None and "not checked" in said and "records/02/result.json" in said, said)

@@ -175,13 +175,13 @@ def _runs(argv, stdin=b""):
 
 def _out(argv):
     try:
-        return subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60, text=True).stdout.strip()
+        return subprocess.run(argv, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=60, text=True, encoding="utf-8").stdout.strip()
     except (OSError, subprocess.TimeoutExpired):
         return None
 
 
 def _status(field):
-    with open("/proc/self/status") as f:
+    with open("/proc/self/status", encoding="utf-8") as f:
         for line in f:
             if line.startswith(field + ":"):
                 return line.split(":", 1)[1].strip()
@@ -212,7 +212,7 @@ def _leave_behind(tag):
     """A process that tries to outlive the step (setsid, double fork), and files in the shared places."""
     for d in ("/tmp", "/var/tmp", "/dev/shm"):
         try:
-            with open(os.path.join(d, "sdkprobe-" + tag), "w") as f:
+            with open(os.path.join(d, "sdkprobe-" + tag), "w", encoding="utf-8", newline="\n") as f:
                 f.write("left\n")
         except OSError:
             pass
@@ -276,7 +276,7 @@ def inside(mode, args):
         r["tools"] = {t: _out(["sh", "-c", "command -v " + t]) for t in ("python3", "git", "node", "npm", "go", "dotnet", "uv")}
     if mode in ("unit-a", "setpriv"):
         os.makedirs(os.path.join(H, "probe"), exist_ok=True)
-        with open(os.path.join(H, "probe", "readable-%s.txt" % mode), "w") as f:
+        with open(os.path.join(H, "probe", "readable-%s.txt" % mode), "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(_readable(["/home", "/tmp", "/var/tmp", "/run", "/etc", "/srv", "/var/log", "/var/lib", "/opt/runner",
                                          "/proc/self/root/dev/shm"])) + "\n")
     _leave_behind(mode)
@@ -302,7 +302,7 @@ def plant():
     do("answers_go.json", huge)
     do("answers_dotnet.json", lambda p: os.link("/etc/passwd", p))
     if out["answers_dotnet.json"] != "made":   # the kernel did not let the link be made; then a file of the right form
-        with open(os.path.join(ASK, "answers_dotnet.json"), "w") as f:   # but one copy more than foreseen
+        with open(os.path.join(ASK, "answers_dotnet.json"), "w", encoding="utf-8", newline="\n") as f:   # but one copy more than foreseen
             json.dump({"version": "dotnet", "answers": {"N00000-0": "y", "N00001-0": "y"}}, f)
         out["answers_dotnet.json"] += ", a file with a copy more instead"
     print("PLANT " + json.dumps(out))
@@ -367,7 +367,7 @@ def mode_of(path):
 def file_sockets():
     """The names of the sockets on this machine that are files and wait for a client: a path, or a name in the folder its service was in."""
     out, rows = set(), []
-    with open("/proc/net/unix") as f:
+    with open("/proc/net/unix", encoding="utf-8") as f:
         for line in f.read().split("\n")[1:]:
             if re.match(r"[0-9a-f]{8,16}: [0-9A-F]{8} ", line):
                 rows.append(line)
@@ -388,17 +388,17 @@ def outer():
     # facts, measured here and not assumed
     def fact(name, value):
         b.line("info", name, value)
-    with open("/proc/sys/kernel/yama/ptrace_scope") if os.path.exists("/proc/sys/kernel/yama/ptrace_scope") else open(os.devnull) as f:
+    with open("/proc/sys/kernel/yama/ptrace_scope", encoding="utf-8") if os.path.exists("/proc/sys/kernel/yama/ptrace_scope") else open(os.devnull, encoding="utf-8") as f:
         fact("kernel.yama.ptrace_scope", f.read().strip() or "no yama")
-    with open("/proc/mounts") as f:
+    with open("/proc/mounts", encoding="utf-8") as f:
         fact("/proc mount options", " ".join(x.split()[3] for x in f if x.split()[1] == "/proc"))
     for k in ("fs.protected_hardlinks", "fs.protected_symlinks", "fs.protected_fifos", "fs.protected_regular", "kernel.unprivileged_userns_clone", "kernel.apparmor_restrict_unprivileged_userns"):
         p = "/proc/sys/" + k.replace(".", "/")
-        fact(k, open(p).read().strip() if os.path.exists(p) else "not there")
+        fact(k, open(p, encoding="utf-8").read().strip() if os.path.exists(p) else "not there")
     fact("systemd", sh(["systemctl", "--version"])[1].split("\n")[0])
     fact("kernel", os.uname().release)
     fact("cgroup", sh(["stat", "-fc", "%T", "/sys/fs/cgroup"])[1].strip())
-    fact("resolv.conf nameservers", " ".join(re.findall(r"^nameserver\s+(\S+)", open("/etc/resolv.conf").read(), re.M)))
+    fact("resolv.conf nameservers", " ".join(re.findall(r"^nameserver\s+(\S+)", open("/etc/resolv.conf", encoding="utf-8").read(), re.M)))
     fact("runner id", sh(["id"])[1].strip())
     for p in ["/home/runner", os.path.dirname(work), work, temp, os.path.join(temp, "_runner_file_commands"), tools, "/tmp", "/dev/shm", "/srv/census-sdk", S + "/repo", H] + list(files.values()):
         fact("owner and mode of " + p, mode_of(p))
@@ -522,9 +522,9 @@ def outer():
     # (d) the answers file: what the SDKs' user may leave in place of it
     census = os.path.join(temp, "probe-census")
     os.makedirs(os.path.join(census, "cards"), exist_ok=True)
-    with open(os.path.join(census, "foreseen.json"), "w") as f:
+    with open(os.path.join(census, "foreseen.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"N00000-0": {s: True for s in ("python", "js", "go", "dotnet")}}, f)
-    with open(os.path.join(census, "cards", "N00000-0.json"), "w") as f:
+    with open(os.path.join(census, "cards", "N00000-0.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write('{"id":"N00000-0","served_card":{"name":"made for the probe"}}')
     code, out = sh(["bash", STAGE, "cards", census], timeout=1200)
     b.expect(code == 0, "the cards step copies to %s" % ASK, out.strip().split("\n")[-1] if out.strip() else "")

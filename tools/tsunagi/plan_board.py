@@ -94,7 +94,7 @@ def ls_remote(repo, timeout=120):
         return None, "not a github.com repository URL"
     try:
         p = subprocess.run(["git", "ls-remote", repo, "HEAD"], capture_output=True, text=True, timeout=timeout,
-                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+                           env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}, encoding="utf-8")
     except subprocess.TimeoutExpired:
         return None, "git ls-remote timed out after %ds" % timeout
     except OSError as x:
@@ -213,7 +213,7 @@ def main(argv=None):
             print("plan: the ids or heads from the plan job are not readable")
             return 1
         for name, obj in (("ids.json", ids), ("heads.json", heads)):
-            with open(os.path.join(a.unpack, name), "w", encoding="utf-8") as f:
+            with open(os.path.join(a.unpack, name), "w", encoding="utf-8", newline="\n") as f:
                 f.write(json.dumps(obj, sort_keys=True) + "\n")
         gen = unpack(os.environ.get("PLAN_GEN"), os.environ.get("PLAN_GEN_SHA256"))
         if gen is None:
@@ -258,7 +258,7 @@ def main(argv=None):
              "heads=" + json.dumps(heads, sort_keys=True, separators=(",", ":")),
              "gen=" + gen_text, "gen_sha256=" + gen_sha]
     if a.github_output:
-        with open(a.github_output, "a", encoding="utf-8") as f:
+        with open(a.github_output, "a", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(lines) + "\n")
     errors = {k: v["error"] for k, v in heads.items() if isinstance(v, dict)}
     print("TSUNAGI plan: %d implementations, one job each; %d commits resolved%s; fresh bundles %s (%d bytes)"

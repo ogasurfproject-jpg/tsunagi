@@ -25,7 +25,7 @@ def t(name, ok):
 def board(td, out, *args):
     p = subprocess.run([sys.executable, RB, "--implementations", os.path.join(td, "spec.json"), "--no-ledger-vlc",
                         "--ext-dir", os.path.join(td, "ext-" + out), "--out", os.path.join(td, out)] + list(args),
-                       capture_output=True, text=True, timeout=900)
+                       capture_output=True, text=True, timeout=900, encoding="utf-8")
     if p.returncode != 0:
         print(p.stdout[-2000:], p.stderr[-2000:])
     b = json.load(open(os.path.join(td, out, "board.json"), encoding="utf-8")) if p.returncode == 0 else None
@@ -54,26 +54,26 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-rr-") as td:
     log = os.path.join(td, "ran.log")
     src = os.path.join(td, "outside-src")
     os.makedirs(src)
-    g = lambda *a: subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True).stdout.strip()  # noqa: E731
+    g = lambda *a: subprocess.run(["git", "-C", src] + list(a), capture_output=True, text=True, check=True, encoding="utf-8").stdout.strip()  # noqa: E731
     subprocess.run(["git", "init", "-q", src], check=True)
     g("config", "user.email", "t@t"); g("config", "user.name", "t"); g("config", "uploadpack.allowAnySHA1InWant", "true")
-    with open(os.path.join(src, "count.py"), "w") as f:
+    with open(os.path.join(src, "count.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('outside count\\n')\nprint('5/5 verdict signatures reproduced')\n")
-    with open(os.path.join(src, "setup.py"), "w") as f:
+    with open(os.path.join(src, "setup.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('outside setup\\n')\n")
-    with open(os.path.join(src, "answer.py"), "w") as f:
+    with open(os.path.join(src, "answer.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, sys\nopen(sys.argv[1], 'a').write('outside diff\\n')\n"
                 "o = {c['name']: {'verdict': 'refused', 'refusals': [], 'findings': []} for c in json.load(open(sys.argv[2]))}\n"
                 "json.dump(o, open(sys.argv[3], 'w'))\n")
     g("add", "."); g("commit", "-q", "-m", "outside"); outside_head = g("rev-parse", "HEAD")
-    with open(os.path.join(td, "liar.py"), "w") as f:
+    with open(os.path.join(td, "liar.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import sys\nopen(sys.argv[1], 'a').write('liar\\n')\nopen(sys.argv[2], 'ab').write(b'changed by a run')\n"
                 "print('ALL PASS')\n")
-    with open(os.path.join(td, "gen.py"), "w") as f:
+    with open(os.path.join(td, "gen.py"), "w", encoding="utf-8", newline="\n") as f:
         f.write("import json, sys\njson.dump([{'name': 'b%d' % i, 'bundle': {'n': i}} for i in range(3)], open(sys.argv[1], 'w'))\n")
     spec = {"implementations": [
         pypi,
-        {"id": "outside-row", "ours": False, "author": "someone else", "repo": "file://" + src, "language": "Python",
+        {"id": "outside-row", "ours": False, "author": "someone else", "repo": ("file:///" + src.replace("\\", "/") if os.name == "nt" else "file://" + src), "language": "Python",
          "runs": [{"corpus": "nenrin-interop-v0", "cwd": "@impl", "setup": [sys.executable, "setup.py", log],
                    "cmd": [sys.executable, "count.py", log], "parse": "count_line", "total": 5}]},
         {"id": "liar-row", "ours": False, "author": "a liar", "repo": None, "language": "Python",
@@ -83,9 +83,9 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-rr-") as td:
         "differential": {"generator": {"cwd": td, "cmd": [sys.executable, "gen.py", "@gen"]},
                          "implementations": [pypi_diff, {"id": "outside-row", "cwd": "@impl",
                                                          "cmd": [sys.executable, "answer.py", log, "@in", "@out"]}]}}
-    with open(os.path.join(td, "spec.json"), "w") as f:
+    with open(os.path.join(td, "spec.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump(spec, f)
-    with open(os.path.join(td, "heads.json"), "w") as f:
+    with open(os.path.join(td, "heads.json"), "w", encoding="utf-8", newline="\n") as f:
         json.dump({"outside-row": outside_head}, f)
     subprocess.run([sys.executable, os.path.join(td, "gen.py"), os.path.join(td, "gen.json")], check=True)
     common = ["--heads", os.path.join(td, "heads.json"), "--gen", os.path.join(td, "gen.json")]
@@ -106,9 +106,9 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-rr-") as td:
         shas[iid] = (line, hashlib.sha256(raw).hexdigest())
         jid = str(100 + n)   # the job's log as GitHub serves it: a timestamp before every line
         jobs.append("%s\timpl (%s)\tcompleted\tsuccess\n" % (jid, iid))
-        with open(os.path.join(td, "logs", jid + ".txt"), "w", encoding="utf-8") as f:
+        with open(os.path.join(td, "logs", jid + ".txt"), "w", encoding="utf-8", newline="\n") as f:
             f.write("".join("2026-12-08T18:59:%02d.0000000Z %s\n" % (k % 60, x) for k, x in enumerate(out.splitlines())))
-    with open(os.path.join(td, "jobs.tsv"), "w", encoding="utf-8") as f:
+    with open(os.path.join(td, "jobs.tsv"), "w", encoding="utf-8", newline="\n") as f:
         f.write("".join(jobs))
     t("record: each run prints one line with its implementation's id and its tape's sha256",
       all(v[0] == ["TSUNAGI_TAPE %s %s" % (k, v[1])] for k, v in shas.items()))
@@ -144,10 +144,10 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-rr-") as td:
         else:
             tp = json.load(open(p, encoding="utf-8"))
             change(tp)
-            with open(p, "w", encoding="utf-8") as f:
+            with open(p, "w", encoding="utf-8", newline="\n") as f:
                 json.dump(tp, f)
         if gate:
-            with open(os.path.join(d, "_refused.json"), "w", encoding="utf-8") as f:
+            with open(os.path.join(d, "_refused.json"), "w", encoding="utf-8", newline="\n") as f:
                 json.dump(gate, f)
         b, _ = board(td, "replay-" + name, "--replay", d, *common)
         rows = [r for r in b["runs"] if r["implementation"] == "outside-row"]
@@ -183,7 +183,7 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-rr-") as td:
     def raw_tape(name, text):
         d = os.path.join(td, "tapes-" + name)
         shutil.copytree(os.path.join(td, "tapes"), d)
-        with open(os.path.join(d, "outside-row.json"), "w", encoding="utf-8") as f:
+        with open(os.path.join(d, "outside-row.json"), "w", encoding="utf-8", newline="\n") as f:
             f.write(text)
         b, _ = board(td, "replay-" + name, "--replay", d, *common)
         return b, [r for r in b["runs"] if r["implementation"] == "outside-row"]
@@ -233,14 +233,14 @@ def cache_restores(root):
                 except (OSError, ValueError):
                     continue
                 if isinstance(pj, dict) and ("packageManager" in pj or "devEngines" in pj):
-                    managed.append(os.path.relpath(p, root))
+                    managed.append(os.path.relpath(p, root).replace(os.sep, "/"))
     found = []
     for p in files:
         try:
             lines = open(p, encoding="utf-8").read().splitlines()
         except (OSError, UnicodeError):
             continue
-        rel = os.path.relpath(p, root)
+        rel = os.path.relpath(p, root).replace(os.sep, "/")
         for i, line in enumerate(lines):
             if "type=gha" in line:
                 found.append((rel, i + 1, "a docker cache in the Actions cache (type=gha)"))
@@ -280,7 +280,7 @@ def cache_restores(root):
 with tempfile.TemporaryDirectory(prefix="tsunagi-cache-") as cd:
     os.makedirs(os.path.join(cd, ".github", "workflows"))
     os.makedirs(os.path.join(cd, "act"))
-    with open(os.path.join(cd, ".github", "workflows", "w.yml"), "w") as f:
+    with open(os.path.join(cd, ".github", "workflows", "w.yml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("jobs:\n  a:\n    steps:\n"
                 "      - uses: actions/setup-go@x # v6\n        with:\n          go-version: '1'\n"         # 4: caches
                 "      - uses: actions/setup-go@x\n        with:\n          cache: false\n"                  # 7: off
@@ -290,13 +290,13 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-cache-") as cd:
                 "      - uses: actions/setup-python@x\n        with:\n          cache: 'pip'\n"           # 17
                 "      - uses: actions/setup-dotnet@x\n        with:\n          dotnet-version: 10\n"     # 20: no cache
                 "      - uses: astral-sh/setup-uv@x\n")                                                  # 23
-    with open(os.path.join(cd, "act", "action.yml"), "w") as f:
+    with open(os.path.join(cd, "act", "action.yml"), "w", encoding="utf-8", newline="\n") as f:
         f.write("runs:\n  using: composite\n  steps:\n    - uses: actions/cache@x\n")
     got = sorted((f, n) for f, n, _ in cache_restores(cd))
     want = sorted([(".github/workflows/w.yml", 4), (".github/workflows/w.yml", 11), (".github/workflows/w.yml", 16),
                    (".github/workflows/w.yml", 17), (".github/workflows/w.yml", 23), ("act/action.yml", 4)])
     t("caches: the reader finds each step that restores a cache, and none that does not", got == want)
-    with open(os.path.join(cd, "package.json"), "w") as f:
+    with open(os.path.join(cd, "package.json"), "w", encoding="utf-8", newline="\n") as f:
         f.write('{"packageManager": "npm@11.0.0"}')
     got2 = sorted((f, n) for f, n, _ in cache_restores(cd))
     t("caches: a package.json naming its package manager makes setup-node cache unless package-manager-cache: false",

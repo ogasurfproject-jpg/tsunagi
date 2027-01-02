@@ -469,10 +469,10 @@ try:
             for f in os.listdir(td2):
                 os.remove(os.path.join(td2, f))
         bd = dict(board, measured_at=board_day + "T19:30:00Z", board_sha256=bsha)
-        open(os.path.join(td2, "board.json"), "w").write(json.dumps(bd))
-        open(os.path.join(td2, "history.json"), "w").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
+        open(os.path.join(td2, "board.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(bd))
+        open(os.path.join(td2, "history.json"), "w", encoding="utf-8", newline="\n").write(json.dumps({"schema": "hs-tsunagi-history-v0", "cells": {}}))
         if md is not None:
-            open(os.path.join(td2, "BOARD.md"), "w").write(md)
+            open(os.path.join(td2, "BOARD.md"), "w", encoding="utf-8", newline="\n").write(md)
         txt_, sha_ = RR.pack(payload) if payload is not None else ("", "")
         os.environ["RECEIPTS"], os.environ["RECEIPTS_SHA256"] = txt_, sha_
         with contextlib.redirect_stdout(io.StringIO()):
@@ -480,7 +480,7 @@ try:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf):
             code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
-        return open(os.path.join(td2, "BOARD.md")).read(), code, buf.getvalue()
+        return open(os.path.join(td2, "BOARD.md"), encoding="utf-8").read(), code, buf.getvalue()
     ok_payload = {"schema": "hs-tsunagi-receipts-v2", "unreadable": False, "problems": [], "dropped": [], "receipts": [g]}
     md_, code, out = night(ok_payload, fresh=True)
     t("night: rows read: the section is tonight's, and no alarm", "THE NIGHT BEFORE" not in md_ and "(1, of which 1 agree)" in md_ and code == 0, out)
@@ -505,7 +505,7 @@ try:
     md_, code, out = night(dict(ok_payload, problems=["row 2 is not in the form"]), board_day="2026-12-30", bsha="6" * 64, md=None)
     t("night: rows that are not read: the others are shown, the section says so, and the night is red",
       "(1, of which 1 agree)" in md_ and "not read, so tonight's run is red (1): row 2 is not in the form" in md_ and code == 1 and "not read" in out, out)
-    open(os.path.join(td2, "board.json"), "w").write(json.dumps(dict(board, measured_at="2026-12-31T19:30:00Z", board_sha256="7" * 64)))
+    open(os.path.join(td2, "board.json"), "w", encoding="utf-8", newline="\n").write(json.dumps(dict(board, measured_at="2026-12-31T19:30:00Z", board_sha256="7" * 64)))
     buf = io.StringIO()
     with contextlib.redirect_stdout(buf):
         code = NA.main(["--board", os.path.join(td2, "board.json"), "--history", os.path.join(td2, "history.json")])
@@ -610,7 +610,7 @@ try:
     open(bp, "wb").write(good)
 
     def cli(*args):
-        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rederive.py")] + list(args), capture_output=True, text=True)
+        r = subprocess.run([sys.executable, "-I", os.path.join(HERE, "rederive.py")] + list(args), capture_output=True, text=True, encoding="utf-8")
         return r.returncode, r.stdout, r.stderr
     rc, out, err = cli("verdict", "--board", bp, "--rederived", bp, "--out", op)
     said = out.splitlines()   # a second line when the night's board has fresh cases: the same board answers them as it did
