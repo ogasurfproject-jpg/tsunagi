@@ -16,6 +16,10 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   The board names the seed once the answers are in, so anyone makes a night's cases again. A wrong answer is listed and
   changes no cell. They stand under `differential`, outside the board core, so every re-derivation still gives the core it
   gave.
+- Writing those cases found a fault in AER-1's JavaScript runner: it lost a member named `__proto__`, so two different inputs had one digest,
+  and it put whole-number names in number order, against its own Section 7.1. It was reported by mail on 2 January 2027, and Brennan Zambo
+  released the fix the same day (aer-1 21e6192, errata E-2027-01-02-1). No published result of AER-1 changed. The fresh cases for its rule
+  now hold both kinds of name every night.
 - An author's own CI is asked new questions too. Every run of `tsunagi-conformance.yml` or `ci_run.py`, on a row of the board or on one
   corpus and a command, now also draws a seed, makes cases from it that did not exist before, where the corpus allows, and has the
   program answer them. The summary says how many were right, what each wrong one was, and the command that asks them again. They change

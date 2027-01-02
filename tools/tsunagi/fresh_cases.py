@@ -136,15 +136,15 @@ def text(d, lo=0, hi=12):
     return "".join(out)
 
 
-def names(d, n, digits=True):
-    """n different member names. Some are digits only (not where digits is False), and some differ only past U+FFFF, where
-    the orders by code point and by UTF-16 unit part ways."""
+def names(d, n):
+    """n different member names. Some are digits only, and some differ only past U+FFFF, where the orders by code point and by
+    UTF-16 unit part ways."""
     out = []
     while len(out) < n:
         k = d.below(10)
         s = (text(d, 1, 8) if k < 5 else str(d.below(300)) if k < 7 else
              "k" + d.pick(HIGH) if k == 7 else "k" + d.pick(ASTRAL) if k == 8 else d.pick(LETTERS) * d.between(1, 3))
-        if s not in out and (digits or not s.isdigit()):
+        if s not in out:
             out.append(s)
     return out
 
@@ -255,7 +255,7 @@ def eighths(d):
     return Num(t + "0" * d.below(3), t)
 
 
-def value(d, depth, number, digits=True):
+def value(d, depth, number):
     """A random value: number() makes a number, or None where the corpus's form holds none."""
     k = d.below(10 if depth > 0 else 6)
     if k < 3:
@@ -265,12 +265,12 @@ def value(d, depth, number, digits=True):
     if k < 6:
         return number(d) if number else text(d, 1, 4)
     if k < 8:
-        return [value(d, depth - 1, number, digits) for _ in range(d.below(5))]
-    return Obj([(n, value(d, depth - 1, number, digits)) for n in names(d, d.below(5), digits)])
+        return [value(d, depth - 1, number) for _ in range(d.below(5))]
+    return Obj([(n, value(d, depth - 1, number)) for n in names(d, d.below(5))])
 
 
-def obj(d, depth, number, lo=2, hi=6, digits=True):
-    return Obj([(n, value(d, depth - 1, number, digits)) for n in names(d, d.between(lo, hi), digits)])
+def obj(d, depth, number, lo=2, hi=6):
+    return Obj([(n, value(d, depth - 1, number)) for n in names(d, d.between(lo, hi))])
 
 
 def numbered(d, made):
@@ -282,11 +282,14 @@ def numbered(d, made):
 
 # ---- canonical JSON --------------------------------------------------------------------------------------------------
 
-def canonical_maker(order, ascii_only, number, refuse, accept=24, digits=True):
+def canonical_maker(order, ascii_only, number, refuse, accept=24, also=None):
+    """also(d, i, v), where there is one, puts something into the i-th object."""
     def make(d):
         made = []
         for i in range(accept):
-            v = obj(d, 1 + i % 3, number, digits=digits)
+            v = obj(d, 1 + i % 3, number)
+            if also:
+                also(d, i, v)
             made.append(({"canonical_hex": canonical(v, order, ascii_only).encode("utf-8").hex()}, loose(d, v),
                          "a made object, %d levels at most, written loosely" % (2 + i % 3)))
         for what, fault in refuse:
@@ -308,6 +311,24 @@ def _spot(d, v, kinds):
             walk(y)
     walk(v)
     return d.pick(found)
+
+
+def names_an_object_changes(d, i, v):
+    """The member names that do not survive a writer which puts the sorted members back into a JavaScript object. Every fourth
+    object gets two whole numbers whose order as text is not their order as numbers; the object gives them back as numbers.
+    Every fourth gets a member named __proto__, which an assignment does not add, so it is gone."""
+    at = _spot(d, v, (Obj,))
+    if i % 4 == 0:
+        taken = {n for n, _ in at.pairs}
+        few = d.pick([x for x in range(2, 10) if str(x) not in taken])
+        many = d.pick([x for x in range(10, 10 * few) if str(x) not in taken])
+        new = [(str(x), text(d, 0, 3)) for x in d.shuffled([few, many])]
+    elif i % 4 == 2:
+        new = [("__proto__", obj(d, 1, whole, 1, 2) if d.chance(2, 3) else text(d, 0, 3))]
+    else:
+        return
+    for pair in new:
+        at.pairs.insert(d.below(len(at.pairs) + 1), pair)
 
 
 def _base(d):
@@ -1774,7 +1795,7 @@ REGISTRY = "trace-registry-verifier-v1/"
 CORPORA = {
     "a2a-task-evidence-canon-v0/rfc8785": ("batch_canonical_referee", canonical_maker(by_unit, False, whole_or_eighths, ()), None),
     "a2a-task-evidence-canon-v0/codepoint-ascii-integer":
-        ("batch_canonical_referee", canonical_maker(lambda s: s, True, whole, (), digits=False), None),
+        ("batch_canonical_referee", canonical_maker(lambda s: s, True, whole, (), also=names_an_object_changes), None),
     "erc8404-rvr-canonical-json-v0": ("batch_canonical_referee", canonical_maker(lambda s: s, False, None, RVR_REFUSED), None),
     "trace-anchor-inclusion-v1": ("batch_trace_referee", make_anchor, "tsunagi-trace-anchor-batch-v1"),
     "trace-canonicalization-v1": ("batch_trace_referee", make_records, "tsunagi-trace-canonicalization-batch-v1"),

@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -204,6 +205,27 @@ def main():
     check("and around the actions they have the one form the frozen bundles have, so a program is asked about nothing else", len(
         {around(x["bundle"]) for b in [items(loaded(acts)[1]), made[acts, A][1], made[acts, B][1]] for x in b}) == 1)
     check("1 and true are not the same action, and 1 and 1 are", F.differ({"n": 1}, {"n": True}) and F.differ({"n": 0}, {"n": False}) and not F.differ({"n": 1}, {"n": 1}))
+
+    # names that do not survive a writer which puts the sorted members back into a JavaScript object (two runners did, until 2 January 2027)
+    def put_back(x, drop, number_order):
+        if isinstance(x, list):
+            return [put_back(y, drop, number_order) for y in x]
+        if not isinstance(x, dict):
+            return x
+        whole = lambda k: number_order and k.isascii() and k.isdigit() and str(int(k)) == k and int(k) < 2 ** 32 - 1  # noqa: E731
+        keys = sorted((k for k in x if not (drop and k == "__proto__")), key=lambda k: (not whole(k), int(k) if whole(k) else 0, k))
+        return {k: put_back(x[k], drop, number_order) for k in keys}
+    wrong = {"drops __proto__": [], "puts numbers in order": [], "neither": []}
+    for s in [A, B] + ["%064x" % (7 * n + 1) for n in range(30)]:
+        want, batch = F.make("a2a-task-evidence-canon-v0/codepoint-ascii-integer", s)[:2]
+        made_ = {x["name"]: json.loads(x["input"], parse_float=lambda t: int(Decimal(t))) for x in items(batch)}  # the rule writes 5.0 as 5
+        for what, drop, number_order in (("drops __proto__", True, False), ("puts numbers in order", False, True), ("neither", False, False)):
+            wrong[what].append(sum(json.dumps(put_back(made_[i], drop, number_order), separators=(",", ":")).encode().hex() != want[i]["canonical_hex"] for i in want))
+    check("AER-1's rule: each night has at least six objects that a writer spoils by dropping __proto__ and six by ordering whole numbers, and none by neither "
+          "(least %d and %d of 24)" % (min(wrong["drops __proto__"]), min(wrong["puts numbers in order"])),
+          min(wrong["drops __proto__"]) >= 6 and min(wrong["puts numbers in order"]) >= 6 and not any(wrong["neither"]))
+    check("no other corpus gets a member named __proto__ from us", all("__proto__" not in json.dumps(made[c, s], default=str) for c in F.CORPORA for s in (A, B)
+          if c != "a2a-task-evidence-canon-v0/codepoint-ascii-integer"))
 
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
@@ -550,7 +572,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "4cda3999410e67c8ef481c89943a4ff38b18a187096abc53e5c9a5b8f60d02c3"
+FIXED = "220f729b98a3ce5b7e8ec1623c224d6a7468fda1a974e99037694954d74f2605"
 
 if __name__ == "__main__":
     sys.exit(main())
