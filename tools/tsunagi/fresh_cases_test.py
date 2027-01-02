@@ -138,6 +138,22 @@ def main():
                                                             + int((F.moment(x)[19:-1] or ".000")[1:]) == x for x in at))
     edge = "nenrin-interop-v0.2-edge"
     every = [w for g in F.GROUPS for w in g.values()]
+    alone = {k: F.says(F.make_bundle(F.Draw(A, "alone " + k), (k,))[1]) for g in F.GROUPS for k in g}
+    named = {w: k for g in F.GROUPS for k, w in g.items()}
+
+    def asked(s):
+        """The kinds a night asks so that a reader which misses them is wrong somewhere: alone, or where the answer names them."""
+        out = set()
+        for i, w in made[edge, s][2].items():
+            kinds = [named[x] for x in w.split("; and ") if x in named]
+            told = F.says(made[edge, s][0][i]["expect"])
+            out |= {k for k in kinds if len(kinds) == 1 or alone[k] and alone[k] <= told and not any(alone[k] <= alone[o] for o in kinds if o != k)}
+        return out
+    check("and every kind shows every night: alone in a bundle, or beside one that neither hides it nor says the same",
+          all(asked(s) == set(alone) for s in (A, B)))
+    together = {p: F.says(F.make_bundle(F.Draw(A, "together %s %s" % p), p)[1]) for p in F.TOGETHER}
+    check("and every pair that says together what neither says alone is asked every night", all(together[p] - alone[p[0]] - alone[p[1]] and all(
+        any({named.get(x) for x in w.split("; and ")} == set(p) for w in made[edge, s][2].values()) for s in (A, B)) for p in F.TOGETHER))
     check("the bundles ask every kind every night, alone or beside one of another group, and some bundles have nothing wrong", all(
         {x for w in made[edge, s][2].values() for x in w.split("; and ")} == set(every) | {"a bundle with nothing wrong in it"}
         and list(made[edge, s][2].values()).count("a bundle with nothing wrong in it") == 3 for s in (A, B)) and len(every) == len(set(every)))
@@ -493,7 +509,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "13357246a13cb471b55162a37a3ad133564482dc7422fb5d04468da61f9e0b8b"
+FIXED = "ad1921c7e613e57e56e4d088977335277356d1c899513e8658e44f2d37b446cb"
 
 if __name__ == "__main__":
     sys.exit(main())

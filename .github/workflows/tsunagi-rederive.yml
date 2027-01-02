@@ -384,6 +384,10 @@ jobs:
           RESULT_4: ${{ needs.score.outputs.result_4 }}
           RESULT_SHA256: ${{ needs.score.outputs.result_sha256 }}
         run: |
+          if [ -z "$RESULT_SHA256" ]; then
+            echo "The result did not fit in the outputs of the score job, so it is not attested." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
           mkdir -p "$RUNNER_TEMP/result"
           python3 -I -c 'import base64, gzip, hashlib, os, sys
           raw = gzip.decompress(base64.b64decode("".join(os.environ["RESULT_%d" % i] for i in (1, 2, 3, 4)), validate=True))

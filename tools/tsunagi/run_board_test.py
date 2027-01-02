@@ -255,7 +255,8 @@ with tempfile.TemporaryDirectory() as td:
     size = os.path.getsize(beat)
     time.sleep(1)
     t("sh: a child that left the group and prints slowly is ended by its next word once the call is back, and no reader stays",
-      (code, out) == (124, "") and size > 20 and os.path.getsize(beat) == size and left == 0)
+      # on Windows it cannot leave the job object: it ends with the command, and what it printed is read to its end
+      code == 124 and (out == "" or os.name == "nt") and size > 0 and os.path.getsize(beat) == size and left == 0)
 code, out, err, secs = py("print('so far', flush=True)\ntime.sleep(60)", timeout=2)
 t("sh: a command out of time is ended, and what it printed so far is kept", (code, out, err) == (124, "so far\n", "timeout after 2s") and secs < 20)
 code, out, err, secs = py("os.close(1); os.close(2); time.sleep(60)", timeout=2)
@@ -268,6 +269,13 @@ with tempfile.TemporaryDirectory() as td:
         os.chmod(os.path.join(td, name), mode)
         got.append(rb.sh([os.path.join(td, name)]))
     got += [rb.sh([os.path.join(td, "not-there.exe")]), rb.sh([sys.executable, "-c", ""], cwd=os.path.join(td, "no-program.exe"))]
+    at = [os.path.join(td, "n" * 300 + ".exe")]
+    if os.name != "nt":
+        os.symlink("round", os.path.join(td, "round"))
+        at.append(os.path.join(td, "round"))
+    t("sh: so is a name that is too long and a link that leads back to itself, as a program or as a directory",
+      all(rb.sh([x])[0] in (126, 127) and rb.sh([sys.executable, "-c", ""], cwd=x)[0] in (126, 127) for x in at) and (
+          os.name == "nt" or [rb.sh([x])[0] for x in at] == [126, 126]))
     t("sh: a file that cannot be started, or a directory that is a file, is exit 126 with the system's words, one that is not there 127, never an exception",
       [c for c, _, _, _ in got] == [126, 126, 127, 126] and all(o == "" and e for _, o, e, _ in got))
 was_popen, raised = rb.subprocess.Popen, []
@@ -332,6 +340,14 @@ with tempfile.TemporaryDirectory(prefix="tsunagi-read-") as td:
     rows_x, _, _, _ = rb.run_board(spec_x, os.path.join(td, "ext"))
     t("a row the board cannot read stops as not run with the error's name, never the board",
       rows_x[0]["status"] == "not_run" and "ValueError" in rows_x[0]["reason"] and "passed" not in rows_x[0])
+    was_sh = rb.sh
+    rb.sh = lambda cmd, **k: none_left() if cmd == [sys.executable, impl] else was_sh(cmd, **k)   # the last of them: no memory left
+    try:
+        rows_m, _, _, _ = rb.run_board(spec_x, os.path.join(td, "ext_m"))
+    finally:
+        rb.sh = was_sh
+    t("and where nothing could start, its reason names what was missing", rows_m[0]["status"] == "not_run" and "exit" not in rows_m[0]
+      and rows_m[0]["reason"] == "the board could not start this run or read its answer (OSError ENOMEM)")
     suite = os.path.join(td, "suite.py"); open(suite, "w", encoding="utf-8", newline="\n").write("import sys\nsys.stdout.write(%r)\n" % NOMOS)
     spec_n = {"implementations": [{"id": "n", "ours": False, "author": "a", "repo": None, "language": "Python",
                                    "runs": [{"corpus": "c", "cwd": td, "cmd": [sys.executable, suite],

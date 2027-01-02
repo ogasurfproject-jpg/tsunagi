@@ -7,7 +7,7 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
 
 - Fresh cases every night for 16 corpora (`tools/tsunagi/fresh_cases.py`), each read by someone else's program beside ours. The
   frozen corpora are public with their answers, and the README said that refereeing does not stop a program written to them; only
-  the NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 480 cases in the corpora's
+  the NENRIN bundles had new cases each night. Now a seed is drawn each night, and from it come about 490 cases in the corpora's
   own forms: canonical JSON (RFC 8785, ERC-8404's, AER-1's), TRACE anchors, record signatures and policies, the TRACE registry's
   five operations, the ledger's TRACE intake, NENRIN provenance bundles (67 kinds of fault or edge, each at least once a night), a
   pinned approver's signature, x402 payments and a delivered resource. Each case is built from its answer and no reader is asked
@@ -36,8 +36,8 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   not run. In a trial on GitHub's Windows and Linux runners this project's rows gave the same board core on both, and the official Go
   SDK's row passed on both.
 - A command that is there and cannot be started (a file without the right to run, or that is no program, or whose directory is a file)
-  is exit 126 on its row. Until now it ended the run it was in. When nothing can start because the machine has no memory or no file
-  numbers left, that still ends the run: it is no row's failure.
+  is exit 126 on its row. Until now that row said that the board could not read its answer. When nothing can start because the machine
+  has no memory or no file numbers left, no exit is written: the row is not run, and its reason names what was missing.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.

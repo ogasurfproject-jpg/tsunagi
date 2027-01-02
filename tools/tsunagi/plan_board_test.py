@@ -206,7 +206,7 @@ def same_tests(plan, ahead):
             return None, s
     again = re.search(r"^ +for f in ((?:.+\\\n)*.+); do$", ahead, re.M)[1].replace("\\\n", " ").split()
     there = "\n".join(x.split("  # ")[0].rstrip() for x in ahead.split("\n"))
-    return tests == again and 'python3 -I "tools/tsunagi/$f.py"' in ahead and all(s in there for s in need[1:]), tests
+    return tests == again and re.search(r'(?<!\S)python3 -I "tools/tsunagi/\$f\.py"(?= >| \|\||;|\n)', ahead) is not None and all(s in there for s in need[1:]), tests
 
 
 got = same_tests(jobs["plan"], jobs["ahead"])
@@ -222,7 +222,8 @@ t("and a test that the plan job runs and the last job does not is seen, however 
       "        env:\n          A: b\n" + line, "        if: false\n" + line, line.replace(" -I", ""), "        run: python3 -I tools/tsunagi/other.py\n", "")))
 t("or if the last job runs them another way, or with other tools", not any(same_tests(jobs["plan"], x)[0] for x in (
   jobs["ahead"].replace("python3 -I \"tools", "python3 \"tools"), jobs["ahead"].replace('python-version: "3.11"', 'python-version: "3.12"'),
-  jobs["ahead"].replace("requirements/checker.txt", "requirements/other.txt"), jobs["ahead"].replace(" tape_gate_test", ""))))
+  jobs["ahead"].replace("requirements/checker.txt", "requirements/other.txt"), jobs["ahead"].replace(" tape_gate_test", ""),
+  jobs["ahead"].replace('tsunagi/$f.py"', 'tsunagi/$f.py" --quick'))))
 t("that job can write nothing and reads main as it is then", "contents: read" in jobs["ahead"] and "write" not in re.sub(r"#.*", "", jobs["ahead"])
   and "ref: main" in jobs["ahead"] and "persist-credentials: false" in jobs["ahead"] and "needs.keep.outputs.kept == '1'" in jobs["ahead"])
 

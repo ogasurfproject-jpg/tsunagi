@@ -1516,25 +1516,39 @@ def make_bundle(d, faults):
     return mixed(bundle), {"verdict": "refused" if ref else "accepted", "refusals": sorted(ref), "findings": sorted(find)}
 
 
-def make_bundles(d):
-    """Three bundles with nothing wrong, two that say whether signatures are asked and have a wrong one, and each fault once:
-    alone, or two times of three beside one of another group."""
-    made = []
+TOGETHER = (("no grant", "intent"), ("other action", "intent"), ("grant changed", "intent"), ("second by nobody", "unsigned"))
 
-    def put(*faults):
+
+def says(answer):
+    """What an answer names that a bundle with nothing wrong does not."""
+    return set(answer["refusals"] + answer["findings"]) - {"evidence_bound_unchecked", "self_authorized"}
+
+
+def each_shows(both, a, b):
+    """Whether the answer to two faults in one bundle names what each of them gives alone, and neither says only what the other does."""
+    a, b = says(a), says(b)
+    return bool(a - b and b - a) and a | b <= says(both)
+
+
+def make_bundles(d):
+    """Three bundles with nothing wrong, two that say whether signatures are asked and have a wrong one, the pairs that say
+    together what neither says alone, and each fault once: alone, or beside one of another group. Two times of three a pair is
+    tried, and it is kept only when its answer names what each of the two gives alone: one fault can take away the place another
+    stands in, and that one would not be asked."""
+    def one(*faults):
         b, a = make_bundle(d, faults)
-        made.append(({"expect": a}, b, "; and ".join(g[x] for x in faults for g in GROUPS if x in g) or "a bundle with nothing wrong in it"))
-    for _ in range(3):
-        put()
-    for x in SIGNATURES:           # whether signatures are asked shows where one is wrong
-        put(x, d.pick(SIGNED_BADLY))
+        return {"expect": a}, b, "; and ".join(g[x] for x in faults for g in GROUPS if x in g) or "a bundle with nothing wrong in it"
+    made = [one() for _ in range(3)] + [one(x, d.pick(SIGNED_BADLY)) for x in SIGNATURES]   # whether signatures are asked shows where one is wrong
+    made += [one(*p) for p in TOGETHER]
     left = d.shuffled([(n, x) for n, g in enumerate(GROUPS) for x in g])
     while left:
         n, x = left.pop()
         beside = next((y for y in left if y[0] != n), None) if d.chance(2, 3) else None
         if beside:
             left.remove(beside)
-        put(x, *(beside[1:] if beside else ()))
+        alone = [one(y) for y in (x, *(beside[1:] if beside else ()))]
+        both = one(x, beside[1]) if beside else None
+        made += [both] if both and each_shows(both[0]["expect"], *(a["expect"] for a, _, _ in alone)) else alone
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
             {i: w for i, (_, _, w) in zip(ids, made)})
