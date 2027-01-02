@@ -145,13 +145,13 @@ def same_again():
         subprocess.run([sys.executable, os.path.join(HERE, "adapters", "rvr_reader_batch.py"), given, os.path.join(sub, "known.json")], check=True)
         open(os.path.join(sub, "tells.py"), "w", encoding="utf-8").write(TELLS)
         open(os.path.join(sub, "ready.py"), "w", encoding="utf-8").write("open('ready', 'w').write('yes')\n")
-        files = {k: os.path.join(t, k) for k in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE")}
+        files = {k: os.path.join(t, k) for k in ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS", "GITHUB_A_FILE_TO_COME")}
         for f in files.values():
             open(f, "w").close()
         command = "python3 tells.py {in} {out} " + shlex.quote("it's ```two```  words\n::error::x")
         code, out, err = ci(["--corpus", "erc8404-rvr-canonical-json-v0", "--impl-dir", t, "--cwd", "a dir", "--setup", "python3 ready.py", "--command", command], env=files)
         said = open(files["GITHUB_OUTPUT"], encoding="utf-8").read() + "".join(open(files[k], encoding="utf-8").read() for k in files if k != "GITHUB_OUTPUT")
-        check("new questions: the program is not told where the step's outputs, summary, environment, path and state are written",
+        check("new questions: the program is not told of any file that the runner reads after the step",
               code == 0 and "told=" not in said and said.count("fresh_passed=") == 1 and "fresh_passed=false" in said, said[-600:] + err)
         block = re.search(r"(?m)^(```)\n(python3 tools/tsunagi/ci_run\.py .+)\n```$", out)
         check("new questions: the command that asks them again is one line in a block of its own",

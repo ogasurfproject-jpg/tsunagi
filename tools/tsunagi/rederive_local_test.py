@@ -535,7 +535,7 @@ def test_cases(rl, td):
     t("cases: a run's own seed is new each time, and never the night's", all(rl.HEX64.fullmatch(x) for x in (a, b)) and len({a, b, seed}) == 3)
     t("cases: the night's seed is the one its board names", rl.seed_for("night", board, TOOLS) == (seed, None))
     t("cases: a board that names none, or something else, gives none",
-      all(rl.seed_for("night", x, TOOLS)[0] is None for x in ({}, {"differential": None}, {"differential": {"fresh": {"seed": "zz"}}}, {"differential": {"fresh": {"seed": 5}}})))
+      all(rl.seed_for("night", x, TOOLS)[0] is None for x in ({}, {"differential": None}, {"differential": {"fresh": {"seed": "zz"}}}, {"differential": {"fresh": {"seed": 5}}}, {"differential": [1]}, {"differential": {"fresh": "x"}})))
     t("cases: none are made when none are asked for", rl.seed_for("none", board, TOOLS) == (None, "not asked for"))
     t("cases: none are made for a night from before the board had them", rl.seed_for("own", board, made)[0] is None and rl.seed_for("night", board, made)[0] is None)
     mounts = lambda argv: [argv[i + 1] for i, x in enumerate(argv) if x == "-v"]  # noqa: E731

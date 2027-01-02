@@ -164,7 +164,11 @@ jobs:
       - name: This run's own seed, and the cases it gives (the seed is not printed)
         id: f
         run: |
-          if [ -f tools/tsunagi/fresh_cases.py ] && grep -q -e '"--fresh"' tools/tsunagi/plan_board.py; then
+          # With step debug logging (the variable or secret ACTIONS_STEP_DEBUG) the runner writes each output of a step into the
+          # log of its job, and a row's job, which starts later, can read that log: no seed is drawn in such a run.
+          if [ "${RUNNER_DEBUG:-}" = "1" ]; then
+            echo "no cases of its own in this run: step debug logging is on, and it would write their seed into a log that a row's job can read" | tee -a "$GITHUB_STEP_SUMMARY"
+          elif [ -f tools/tsunagi/fresh_cases.py ] && grep -q -e '"--fresh"' tools/tsunagi/plan_board.py; then
             python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
             python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 5 >> "$GITHUB_OUTPUT"
           else
@@ -269,7 +273,10 @@ jobs:
       night: ${{ steps.v.outputs.night }}
       core: ${{ steps.v.outputs.core }}
       verdict: ${{ steps.v.outputs.verdict }}
-      result: ${{ steps.v.outputs.result }}
+      result_1: ${{ steps.v.outputs.result_1 }}
+      result_2: ${{ steps.v.outputs.result_2 }}
+      result_3: ${{ steps.v.outputs.result_3 }}
+      result_4: ${{ steps.v.outputs.result_4 }}
       result_sha256: ${{ steps.v.outputs.result_sha256 }}
       own_cases: ${{ steps.v.outputs.own_cases }}
     steps:
@@ -355,7 +362,7 @@ jobs:
           python3 -I tools/tools/tsunagi/rederive.py verdict --board night/ops/tsunagi/board.json --rederived "$RUNNER_TEMP/board-out/board.json" \
             --board-commit "$BC" --tools-commit "$TC" --result "$RUNNER_TEMP/result/tsunagi-rederivation.json" \
             --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
-          python3 -I tools/tools/tsunagi/plan_board.py --pack result "$RUNNER_TEMP/result/tsunagi-rederivation.json" >> "$GITHUB_OUTPUT"
+          python3 -I tools/tools/tsunagi/plan_board.py --pack result "$RUNNER_TEMP/result/tsunagi-rederivation.json" --parts 4 >> "$GITHUB_OUTPUT"
 
   rederived:
     needs: score
@@ -371,12 +378,15 @@ jobs:
     steps:
       - name: The result, as the score job reported it (checked by its sha256)
         env:
-          RESULT: ${{ needs.score.outputs.result }}
+          RESULT_1: ${{ needs.score.outputs.result_1 }}
+          RESULT_2: ${{ needs.score.outputs.result_2 }}
+          RESULT_3: ${{ needs.score.outputs.result_3 }}
+          RESULT_4: ${{ needs.score.outputs.result_4 }}
           RESULT_SHA256: ${{ needs.score.outputs.result_sha256 }}
         run: |
           mkdir -p "$RUNNER_TEMP/result"
           python3 -I -c 'import base64, gzip, hashlib, os, sys
-          raw = gzip.decompress(base64.b64decode(os.environ["RESULT"], validate=True))
+          raw = gzip.decompress(base64.b64decode("".join(os.environ["RESULT_%d" % i] for i in (1, 2, 3, 4)), validate=True))
           assert hashlib.sha256(raw).hexdigest() == os.environ["RESULT_SHA256"]
           open(sys.argv[1], "wb").write(raw)' "$RUNNER_TEMP/result/tsunagi-rederivation.json"
           echo "result sha256 $RESULT_SHA256" | tee -a "$GITHUB_STEP_SUMMARY"

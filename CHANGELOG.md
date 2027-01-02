@@ -20,12 +20,14 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   program answer them. The summary says how many were right, what each wrong one was, and the command that asks them again. They change
   no result and fail no job unless it asks for that (`fresh: fail`). A program that holds the published answers and nothing more passes
   the corpus and is caught here. One that looks for the seed, which is in the same job, is not: that is what the nightly board is for.
-- No program the board runs is told where GitHub Actions reads a step's outputs, summary, environment and path from.
+- No program the board runs is told where GitHub Actions reads a step's outputs, summary, environment, path and the like from.
 - A re-derivation asks questions of its own. Whoever makes a night's board again, with `tsunagi-rederive.yml` in their own repository or
   `rederive_local.py` on their own machine, now also draws a seed there and has every row answer the fresh cases it gives: cases that
-  nobody had seen, this project included. The result names the seed, counts the right answers row by row and lists each wrong one, inside
-  the file that is attested. They change no verdict. `rederive_local.py run --cases night` asks the night's own cases again and says
+  nobody had seen, this project included. The result names the seed, counts the right answers row by row and lists the wrong ones (up to
+  300), inside the file that is attested. They change no verdict. `rederive_local.py run --cases night` asks the night's own cases again and says
   whether every row answers as it did.
+- A run with step debug logging (`ACTIONS_STEP_DEBUG`) draws no fresh cases, on the board and in a re-derivation: GitHub then writes the
+  outputs of every step into the log, the seed with them, while the jobs that run the programs are still to come. It was never on here.
 - A command on the board may print 32 MB to each of its two outputs. One that prints more is ended, and its row says so. Until now all of
   it was read into memory, so a program that never stopped printing could have taken down its whole job, and with it the answers the row
   had already given.
@@ -33,8 +35,9 @@ Each release is a tag on the commit that adds its manifest in [`releases/`](rele
   a Linux runner, name each one, and end with 77, never with 0. A command is put into a job object before its first instruction, or is
   not run. In a trial on GitHub's Windows and Linux runners this project's rows gave the same board core on both, and the official Go
   SDK's row passed on both.
-- A command that is there and cannot be started (a file without the right to run, or that is no program) is exit 126 on its row. Until
-  now it ended the run it was in.
+- A command that is there and cannot be started (a file without the right to run, or that is no program, or whose directory is a file)
+  is exit 126 on its row. Until now it ended the run it was in. When nothing can start because the machine has no memory or no file
+  numbers left, that still ends the run: it is no row's failure.
 - The keep job's offline test reads the board that is on main, and it did not know a board with fresh cases in it: from the first
   such night on it failed, and the next night's plan would have ended before any program ran. It now checks the kept board's fresh
   cases too, and reads a board whose cases an older maker made.

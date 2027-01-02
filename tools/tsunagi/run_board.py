@@ -212,7 +212,7 @@ implementation's answers. A tape that is missing, made at another commit, or tha
 makes its rows not run, with the reason. Without --record or --replay, every call runs in place, as before (local runs,
 ci_run.py, the pull request preview).
 """
-import argparse, base64, copy, gzip, hashlib, importlib.util, json, os, re, shutil, signal, stat, subprocess, sys, tempfile, threading, time, zlib
+import argparse, base64, copy, errno, gzip, hashlib, importlib.util, json, os, re, select, shutil, signal, stat, subprocess, sys, tempfile, threading, time, zlib
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
@@ -1387,17 +1387,42 @@ def _end_group(pgid):
 
 
 SAID_MAX = 32 << 20    # what one command may print to stdout, and to stderr: a command that prints more is ended
+AFTER_END = 30         # seconds its outputs are still read after its group was ended
 
 
-def _said(p, timeout, end, t0):
+def _to_read(pipe, over):
+    """A question to ask before each read of a pipe: wait until there is something to read or its other side is closed, and
+    say so; or say no, soon after over is set, when nobody waits for the command any more."""
+    if os.name == "nt":        # a read there ends with the command's job object
+        return lambda: not over.is_set()
+    q = select.poll()
+    q.register(pipe, select.POLLIN | select.POLLHUP)
+
+    def ask():
+        while not over.is_set():
+            if q.poll(200):
+                return True
+        return False
+    return ask
+
+
+def _said(p, timeout, stop, t0):
     """What p prints, read while it runs, up to SAID_MAX on each output: a command that never stops printing would
-    otherwise take this process's memory, and with it every answer the row gave before. end() ends p and what it started;
+    otherwise take this process's memory, and with it every answer the row gave before. stop() ends p and what it started;
     where the system can tell, it returns (seen to end, what was seen). (exit, stdout, stderr, seconds)."""
-    said, over = (bytearray(), bytearray()), threading.Event()
+    said, over, back = (bytearray(), bytearray()), threading.Event(), threading.Event()
+    once, ended = threading.Lock(), []
+
+    def end():                 # once, and never after this call has come back: the number could be another group's by then
+        with once:
+            if not ended and not back.is_set():
+                ended.append(stop())
+            return ended[0] if ended else None
 
     def take(pipe, buf):
-        with pipe:             # closed at the end: whatever still holds the other side cannot go on writing
-            while True:
+        with pipe:             # closed at the end, and when this call comes back: whatever still holds the other side cannot go on writing
+            more = _to_read(pipe, back)
+            while more():
                 b = pipe.read1(1 << 16)
                 if not b:
                     return
@@ -1423,18 +1448,23 @@ def _said(p, timeout, end, t0):
 
     def words(buf):            # bytes that are not UTF-8 never stop the board
         return bytes(buf).decode("utf-8", "replace").replace("\r\n", "\n").replace("\r", "\n")
-    finished = done(timeout)
-    seen = end()
-    more = "" if seen is None or seen[0] else "; not seen to end: %s" % seen[1]
-    if over.is_set():
-        done(30)
-        return 125, "", "ended: it printed more than %d MB%s" % (SAID_MAX >> 20, more), round(time.time() - t0, 1)
-    if not finished:
-        out = words(said[0]) if done(30) else ""
-        return 124, out, "timeout after %ss%s" % (timeout, more), round(time.time() - t0, 1)
-    if more:                   # it answered, and something it started could not be ended: no answer is read beside that
-        return 125, "", "ended%s" % more, round(time.time() - t0, 1)
-    return p.returncode, words(said[0]), words(said[1]), round(time.time() - t0, 1)
+    try:
+        finished = done(timeout)
+        seen = end()
+        more = "" if seen is None or seen[0] else "; not seen to end: %s" % seen[1]
+        if over.is_set():
+            done(AFTER_END)
+            return 125, "", "ended: it printed more than %d MB%s" % (SAID_MAX >> 20, more), round(time.time() - t0, 1)
+        if not finished:
+            out = words(said[0]) if done(AFTER_END) else ""
+            return 124, out, "timeout after %ss%s" % (timeout, more), round(time.time() - t0, 1)
+        if more:               # it answered, and something it started could not be ended: no answer is read beside that
+            return 125, "", "ended%s" % more, round(time.time() - t0, 1)
+        return p.returncode, words(said[0]), words(said[1]), round(time.time() - t0, 1)
+    finally:
+        back.set()
+        for r in readers:
+            r.join(2)
 
 
 class NotHeld(Exception):
@@ -1484,7 +1514,10 @@ def _start_windows(argv, **kw):
         for pipe in (p.stdin, p.stdout, p.stderr):
             if pipe:
                 pipe.close()
-        p.wait(timeout=15)
+        try:
+            p.wait(timeout=15)
+        except subprocess.TimeoutExpired:
+            why += "; it was ended, and not seen to end"
         k32.CloseHandle(job)
         raise NotHeld(why)
     return p, (k32, job)
@@ -1537,26 +1570,25 @@ def _open_windows(cmd, cwd, e):
     if "GIT_CONFIG_COUNT" not in e:   # Git for Windows has core.autocrlf=true: what is cloned must be the committed bytes
         e = dict(e, GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="core.autocrlf", GIT_CONFIG_VALUE_0="false")
     p, job = _start_windows(argv, cwd=cwd, env=e, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-    held, once = [], threading.Lock()
-
-    def end():                 # once: the job object is closed at the end of it
-        with once:
-            if not held:
-                held.append(_end_tree_windows(p, job))
-            return held[0]
-    return p, end
+    return p, lambda: _end_tree_windows(p, job)   # once (_said): the job object is closed at the end of it
 
 
-# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told.
-RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE")
+# Where a step of GitHub Actions writes what later steps and jobs read: no program the board runs is told. The runner gets
+# new files of this kind (GITHUB_ARTIFACTS is one), so any GITHUB_ name that holds the path of a file is kept back too.
+RUNNER_FILES = ("GITHUB_OUTPUT", "GITHUB_STEP_SUMMARY", "GITHUB_ENV", "GITHUB_PATH", "GITHUB_STATE", "GITHUB_ARTIFACTS")
+
+
+def _told(name, value):
+    return name not in RUNNER_FILES and not (name.upper().startswith("GITHUB_") and os.path.isfile(value))
 
 
 def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     """Run one command in a process group of its own (a job object on Windows), and end that group when the command
     returns, times out or prints more than SAID_MAX. A command that is not there is exit 127; one that is there and
-    cannot be started (a file without the right to run, or that is no program) is exit 126: a row's own failure, never
-    the end of the board."""
-    e = {k: v for k, v in os.environ.items() if k not in RUNNER_FILES}
+    cannot be started (a file without the right to run, or that is no program, or a directory that is none) is exit 126:
+    a row's own failure, never the end of the board. Any other reason why nothing starts (no memory, no file numbers left)
+    is this machine's, and no row's: it is not caught here."""
+    e = {k: v for k, v in os.environ.items() if _told(k, v)}
     e.update(env or {})
     t0 = time.time()
     try:
@@ -1570,7 +1602,9 @@ def sh(cmd, cwd=None, env=None, timeout=TIMEOUT):
     except NotHeld as x:
         return 126, "", "not started: %s" % x, 0.0
     except OSError as x:
-        return 126, "", str(x), 0.0
+        if x.errno in (errno.EACCES, errno.ENOEXEC, errno.ENOTDIR) or getattr(x, "winerror", None) == 216:   # 216: another machine's program
+            return 126, "", str(x), 0.0
+        raise
     return _said(p, timeout, end, t0)
 
 

@@ -147,22 +147,28 @@ def serve_cards(issuer_name, kinds, cmd, impl, env_, key, cards, out, manifest):
         with open(log, "ab") as lf:
             lf.write(("== %s %s\n" % (kind, " ".join(argv[-4:]))).encode())
             lf.flush()
+            why = ""
             if os.name == "nt":
                 import run_board as rb
-                p, job = rb._start_windows(argv, cwd=impl, env=env_, stdout=lf, stderr=lf)
+                try:
+                    p, job = rb._start_windows(argv, cwd=impl, env=env_, stdout=lf, stderr=lf)
+                except rb.NotHeld as x:    # this card's failure, not the others'
+                    p, job, why = None, None, "the server was not started: %s" % x
             else:
                 p, job = subprocess.Popen(argv, cwd=impl, env=env_, stdout=lf, stderr=lf, start_new_session=True), None
         got, t0 = {}, time.time()
         try:
-            while time.time() - t0 < 180 and p.poll() is None:
+            while p and time.time() - t0 < 180 and p.poll() is None:
                 status, _, _, err = get(port, ())
                 if status is not None:
                     break
                 time.sleep(0.5)
             for h, header in FETCH.items():
-                got[h] = get(port, header) if p.poll() is None else (None, "", b"", "the server ended (exit %s)" % p.returncode)
+                got[h] = (None, "", b"", why) if p is None else get(port, header) if p.poll() is None else (
+                    None, "", b"", "the server ended (exit %s)" % p.returncode)
         finally:
-            end(p, job)
+            if p:
+                end(p, job)
         manifest["cards"][kind] = {}
         for h, (status, ctype, body, err) in got.items():
             cid = "%s.%s.%s" % (issuer_name, kind, h)

@@ -260,6 +260,19 @@ def main():
                              "k", "c", out3, man)
     t("it is counted bad, both ways, with the reason", bad == 2 and "ended" in man["cards"]["plain"]["bare"]["error"])
     t("and no case is written for it", os.listdir(os.path.join(out3, "cases")) == [])
+    import run_board as rb
+    man, real, system = {"issuer": "python", "sdk": "python", "cards": {}}, rb._start_windows, os.name
+
+    def not_held(*a, **k):
+        raise rb.NotHeld("AssignProcessToJobObject failed (error 5)")
+    rb._start_windows, os.name = not_held, "nt"
+    try:
+        bad = served.serve_cards("python", ("plain", "signed"), ["x"], root, {}, "k", "c", out3, man)
+    finally:
+        rb._start_windows, os.name = real, system
+    t("on Windows, one that no job object takes is not started: counted bad with the reason, and the next card is still tried", bad == 4
+      and [man["cards"][k][h]["error"] for k in ("plain", "signed") for h in sorted(served.FETCH)]
+      == ["the server was not started: AssignProcessToJobObject failed (error 5)"] * 4)
 
     print("serve and receive from the first line to the last, with a repository made here in place of an SDK")
     whole(root, fake)

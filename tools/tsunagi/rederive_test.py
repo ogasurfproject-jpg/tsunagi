@@ -189,6 +189,26 @@ va, vb, vc_ = (RD.verdict(night_f, dict(copy.deepcopy(again), differential=f)) f
 t("own cases: with the night's seed it says whether the answers are the night's, with another seed it does not",
   va["fresh"]["as_the_night"] is True and vb["fresh"]["as_the_night"] is False and "as_the_night" not in vc_["fresh"]
   and "answered as it did that night" in RD.md(va) and "is not what it was that night" in RD.md(vb) and "The night's own 3 fresh cases" in RD.md(va))
+other = copy.deepcopy(night_f)
+other["differential"]["fresh"]["corpora"][0]["skipped"] = {"z": "it could not be cloned this time", "b": "no time"}
+other["differential"]["fresh"]["corpora"][0]["rows"][0]["ours"] = True
+fewer = copy.deepcopy(night_f)
+fewer["differential"]["fresh"]["corpora"][0]["rows"] = []
+bent = copy.deepcopy(night_f)
+bent["differential"]["fresh"]["corpora"] = [{"corpus": "c1"}]
+t("own cases: it is the answers that are compared, not the reason why a row did not read them; a row less, or a record of another shape, is not the night's",
+  [RD.verdict(x, dict(copy.deepcopy(again), differential=fresh("5" * 64, 2)), "a" * 40, "b" * 40)["fresh"]["as_the_night"] for x in (other, fewer, bent)] == [True, False, False])
+many = fresh("7" * 64)
+many["fresh"]["corpora"] = [dict(many["fresh"]["corpora"][0], corpus="c%d" % n, cases=40, rows=[{"implementation": "i%d" % k, "ours": False, "right": 0, "of": 40, "wrong": [
+    {"case": "fresh-%03d" % w, "what": "\u6f22" * 95, "want": "sha256:" + "0" * 64, "got": "".join(chr(0x4e00 + (n * 7919 + k * 104729 + w * 1299709 + j * 15485863) % 20000) for j in range(200))}
+    for w in range(12)]} for k in range(10)]) for n in range(15)]
+vm = RD.verdict(board, dict(copy.deepcopy(again), differential=many), "a" * 40, "b" * 40)
+raw = RD.result_bytes(vm)
+import plan_board as PB
+parts, sha_ = PB.pack_parts(raw, 4)
+t("own cases: 150 rows that are wrong everywhere, in words that do not pack, still travel: 300 are listed, all are counted",
+  sum(len(r["wrong"]) for r in vm["fresh"]["rows"]) == RD.OWN_WRONG == 300 and vm["fresh"]["answers"] == 6000 and vm["fresh"]["right"] == 0
+  and sha_ and PB.unpack_parts(parts, sha_) == raw and "- wrong: i9 on `c14`: 40 more" in RD.md(vm) and "- wrong: i0 on `c0`: 28 more" in RD.md(vm))
 t("own cases: a board whose record of them is not one gives none", all("fresh" not in RD.verdict(board, dict(copy.deepcopy(again), differential=x))
                                                                      for x in (None, 5, {}, {"fresh": None}, {"fresh": {"seed": 5, "corpora": []}}, {"fresh": {"seed": "5" * 64}})))
 with tempfile.TemporaryDirectory() as d_:

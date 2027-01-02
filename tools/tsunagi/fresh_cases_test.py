@@ -410,7 +410,17 @@ def main():
         step = lambda b, name: "\n".join(x[10:] for x in re.search(r"      - name: %s.*?\n(?:        (?!run:).*\n)*        run: \|\n((?:          .*\n)+)" % re.escape(name), b)[1].split("\n"))  # noqa: E731
         with tempfile.TemporaryDirectory() as td:
             out, env = os.path.join(td, "out"), dict(os.environ, RUNNER_TEMP=td, GITHUB_OUTPUT=os.path.join(td, "out"), GITHUB_STEP_SUMMARY=os.devnull)
+            env.pop("RUNNER_DEBUG", None)
             open(out, "w").close()
+            # step debug logging writes a step's outputs into the log: no seed is drawn then, here and on the nightly board
+            for what, body in (("the board", step(jobs_of("tsunagi-board.yml")[0]["fresh"], "The night's seed")), ("re-derivation", step(job["own"], "This run's own seed"))):
+                r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=dict(env, RUNNER_DEBUG="1"), capture_output=True, text=True)
+                check("%s: with step debug logging no seed is drawn, and the run says so" % what, r.returncode == 0 and "debug logging is on" in r.stdout
+                      and open(out).read() == "" and not os.path.exists(os.path.join(td, "fresh-cases.xz")))
+                r = subprocess.run(["bash", "-e", "-c", body], cwd=ROOT, env=env, capture_output=True, text=True)
+                check("%s: and without it one is" % what, r.returncode == 0 and re.search("(?m)^fresh_seed=[0-9a-f]{64}$", open(out).read()) is not None)
+                os.remove(os.path.join(td, "fresh-cases.xz"))
+                open(out, "w").close()
             r = subprocess.run(["bash", "-e", "-c", step(job["own"], "This run's own seed")], cwd=ROOT, env=env, capture_output=True, text=True)
             got = dict(x.split("=", 1) for x in open(out).read().split("\n") if x)
             check("re-derivation: the seed is drawn and not printed", r.returncode == 0 and F.SEED.fullmatch(got.get("fresh_seed", "")) is not None and got["fresh_seed"] not in r.stdout + r.stderr)
@@ -423,6 +433,18 @@ def main():
             r = [subprocess.run(["bash", "-e", "-c", step(job["impl"], "This run's own cases")], cwd=ROOT, env=dict(env, **e), capture_output=True, text=True).returncode for e in
                  (dict.fromkeys(give, ""), dict(give, FRESH_CASES_2=""))]
             check("re-derivation: with no cases, or cases that did not arrive whole, the job goes on without them", r == [0, 0] and not os.path.isfile(p))
+            # a result that needs more than one environment variable goes from the job that scores to the job that attests it, whole
+            big = os.path.join(td, "big.json")
+            open(big, "wb").write("".join(hashlib.sha256(b"%d" % n).hexdigest() for n in range(5000)).encode())
+            line = re.search(r"(?m)^          (python3 -I tools/)tools/(tsunagi/plan_board\.py --pack result )\S+( --parts 4) >> \"\$GITHUB_OUTPUT\"$", job["score"])
+            r = subprocess.run(["bash", "-e", "-c", line[1] + line[2] + '"$BIG"' + line[3]], cwd=ROOT, env=dict(env, BIG=big), capture_output=True, text=True)
+            got = dict(x.split("=", 1) for x in r.stdout.split("\n") if x)
+            check("re-derivation: a large result leaves the scoring job in parts that one environment variable can hold",
+                  sorted(got) == ["result_1", "result_2", "result_3", "result_4", "result_sha256"] and all(len(v) < 131000 for v in got.values()) and got["result_3"] != ""
+                  and all("%s: ${{ steps.v.outputs.%s }}" % (k, k) in job["score"] and ("%s: ${{ needs.score.outputs.%s }}" % (k.upper(), k)) in job["rederived"] for k in got))
+            r = subprocess.run(["bash", "-e", "-c", step(job["rederived"], "The result, as the score job reported it")], cwd=td,
+                               env=dict(env, **{k.upper(): v for k, v in got.items()}), capture_output=True, text=True)
+            check("re-derivation: and the attesting job has the same bytes", r.returncode == 0 and open(os.path.join(td, "result", "tsunagi-rederivation.json"), "rb").read() == open(big, "rb").read())
             os.makedirs(os.path.join(td, "old", "tools", "tsunagi"))
             open(os.path.join(td, "old", "tools", "tsunagi", "plan_board.py"), "w").write("import sys; sys.exit(1)\n")
             open(out, "w").close()

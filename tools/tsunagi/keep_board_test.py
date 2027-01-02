@@ -409,6 +409,24 @@ elif os.name == "nt":   # the same two, without sh: the job object must end what
         t("sh (Windows): a command that no job takes is not run, exit 126, and says so", code == 126
           and err.startswith("not started: AssignProcessToJobObject failed") and not os.path.exists(wrote))
 
+        def asleep():   # a process that the system does not let go
+            k32, nt, job = real()
+            return k32, K32(nt, NtResumeProcess=lambda h: -1073741823), job   # 0xc0000001, as the signed number it comes back as
+        RB._job_windows = asleep
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        time.sleep(0.5)
+        t("sh (Windows): a command that cannot be let go is not run either, exit 126, with the system's number", code == 126
+          and err == "not started: NtResumeProcess failed (0xc0000001)" and not os.path.exists(wrote))
+        RB._job_windows, waits = never, subprocess.Popen.wait
+
+        def no_end(self, timeout=None):
+            raise subprocess.TimeoutExpired("cmd", timeout)
+        subprocess.Popen.wait = no_end
+        code, out, err, secs = RB.sh(["cmd", "/c", "echo x> wrote"], cwd=td)
+        subprocess.Popen.wait = waits
+        t("sh (Windows): and when its end is not seen, that is said and the board goes on", code == 126 and not os.path.exists(wrote)
+          and err.startswith("not started: AssignProcessToJobObject failed") and err.endswith("it was ended, and not seen to end"))
+
         def weak():   # a job whose end does nothing until it is closed
             k32, nt, job = real()
 

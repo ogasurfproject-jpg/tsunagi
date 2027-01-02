@@ -250,9 +250,13 @@ def verdict(orig, again, board_commit=None, tools_commit=None):
             "outputs_differ": listed(printed), "outputs_differ_total": len(printed), "notes_differ": notes}
 
 
+OWN_WRONG = 300   # wrong answers on fresh cases that a result lists, over all its rows; the board lists 12 a row and corpus
+
+
 def own_cases(orig, again):
     """What the rows answered on the fresh cases of R's seed, or None when R has none. Lists only: an object whose names
-    look like numbers would come back from the attestation in another order."""
+    look like numbers would come back from the attestation in another order. The result travels as job outputs, so it lists
+    at most OWN_WRONG wrong answers; right and of count them all."""
     def of(board):
         d = board.get("differential") if isinstance(board, dict) else None
         f = d.get("fresh") if isinstance(d, dict) else None
@@ -260,14 +264,25 @@ def own_cases(orig, again):
     f, theirs = of(again), of(orig)
     if f is None:
         return None
-    rows = [dict({"corpus": c["corpus"], "implementation": r["implementation"], "right": r["right"], "of": r["of"], "wrong": r["wrong"]},
-                 **({"extra": r["extra"]} if "extra" in r else {})) for c in f["corpora"] for r in c["rows"]]
+    rows, room = [], OWN_WRONG
+    for c in f["corpora"]:
+        for r in c["rows"]:
+            rows.append(dict({"corpus": c["corpus"], "implementation": r["implementation"], "right": r["right"], "of": r["of"],
+                              "wrong": r["wrong"][:room]}, **({"extra": r["extra"]} if "extra" in r else {})))
+            room -= len(rows[-1]["wrong"])
+
+    def said(g):   # which cases, and what each row that read them answered; not why another row did not read them
+        return [(c["corpus"], c["cases_sha256"], sorted(json.dumps([r["implementation"], r["right"], r["of"], r.get("extra", 0), r["wrong"]], sort_keys=True)
+                                                        for r in c["rows"])) for c in g["corpora"]]
     out = {"schema": f["schema"], "seed": f["seed"], "cases": sum(c["cases"] for c in f["corpora"]),
            "corpora": [{"corpus": c["corpus"], "cases": c["cases"], "cases_sha256": c["cases_sha256"]} for c in f["corpora"]],
            "right": sum(r["right"] for r in rows), "answers": sum(r["of"] for r in rows), "rows": rows,
            "not_read": [{"corpus": c["corpus"], "implementation": i, "why": c["skipped"][i]} for c in f["corpora"] for i in sorted(c["skipped"])]}
     if theirs is not None and theirs["seed"] == f["seed"]:   # the night's own seed again: the night's answers are to compare with
-        out["as_the_night"] = theirs == f
+        try:
+            out["as_the_night"] = said(theirs) == said(f)
+        except (KeyError, TypeError):   # the night's record of them has another shape
+            out["as_the_night"] = False
     return out
 
 
@@ -298,6 +313,8 @@ def md(res):
             for w in r["wrong"]:
                 lines.append("- wrong: %s on `%s`, %s (%s): %s, not %s" % tuple(str(x).replace("`", "?").replace("|", "?") for x in
                              (r["implementation"], r["corpus"], w["case"], w["what"], w["got"], w["want"])))
+            if r["of"] - r["right"] > len(r["wrong"]):
+                lines.append("- wrong: %s on `%s`: %d more" % (r["implementation"], r["corpus"], r["of"] - r["right"] - len(r["wrong"])))
         for x in f["not_read"]:
             lines.append("- not read: %s on `%s`: %s" % (x["implementation"], x["corpus"], x["why"].replace("|", "?")))
         lines.append("")

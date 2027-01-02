@@ -127,6 +127,12 @@ jobs:
       - name: The night's seed, and the cases it gives (the seed is not printed)
         id: f
         run: |
+          # With step debug logging (the variable or secret ACTIONS_STEP_DEBUG) the runner writes each output of a step into the
+          # log of its job, and a row's job, which starts later, can read that log: no seed is drawn in such a run.
+          if [ "${RUNNER_DEBUG:-}" = "1" ]; then
+            echo "no fresh cases on this board: step debug logging is on, and it would write their seed into a log that a row's job can read" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           python3 tools/tsunagi/plan_board.py --fresh "$RUNNER_TEMP/fresh-cases.xz" --github-output "$GITHUB_OUTPUT"
           python3 -I tools/tsunagi/plan_board.py --pack fresh_cases "$RUNNER_TEMP/fresh-cases.xz" --parts 5 >> "$GITHUB_OUTPUT"
 

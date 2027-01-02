@@ -235,6 +235,20 @@ try:
     t("sh: so is one whose child left the group and goes on printing", code == 125 and secs < 30)
 finally:
     rb.SAID_MAX = was_max
+import errno, threading, time
+# a child that left the group and prints a little now and then: once the call is back nobody reads it, and its next word ends it
+with tempfile.TemporaryDirectory() as td:
+    beat = os.path.join(td, "beat")
+    child = ("import sys, time" + chr(10) + "while True:" + chr(10) + "    sys.stdout.write('x' * 100); sys.stdout.flush()" + chr(10)
+             + "    open(%r, 'a').write('x')" % beat + chr(10) + "    time.sleep(0.05)")
+    here, was_after, rb.AFTER_END = threading.active_count(), rb.AFTER_END, 1
+    code, out, err, secs = py("subprocess.Popen([sys.executable, '-c', %r], start_new_session=True)" % child, timeout=2)
+    left, rb.AFTER_END = threading.active_count() - here, was_after
+    time.sleep(1)
+    size = os.path.getsize(beat)
+    time.sleep(1)
+    t("sh: a child that left the group and prints slowly is ended by its next word once the call is back, and no reader stays",
+      (code, out) == (124, "") and size > 20 and os.path.getsize(beat) == size and left == 0)
 code, out, err, secs = py("print('so far', flush=True)\ntime.sleep(60)", timeout=2)
 t("sh: a command out of time is ended, and what it printed so far is kept", (code, out, err) == (124, "so far\n", "timeout after 2s") and secs < 20)
 code, out, err, secs = py("os.close(1); os.close(2); time.sleep(60)", timeout=2)
@@ -246,9 +260,22 @@ with tempfile.TemporaryDirectory() as td:
             f.write(b"not a program\n")
         os.chmod(os.path.join(td, name), mode)
         got.append(rb.sh([os.path.join(td, name)]))
-    got.append(rb.sh([os.path.join(td, "not-there.exe")]))
-    t("sh: a file that cannot be started is exit 126 with the system's words, one that is not there 127, never an exception",
-      [c for c, _, _, _ in got] == [126, 126, 127] and all(o == "" and e for _, o, e, _ in got))
+    got += [rb.sh([os.path.join(td, "not-there.exe")]), rb.sh([sys.executable, "-c", ""], cwd=os.path.join(td, "no-program.exe"))]
+    t("sh: a file that cannot be started, or a directory that is a file, is exit 126 with the system's words, one that is not there 127, never an exception",
+      [c for c, _, _, _ in got] == [126, 126, 127, 126] and all(o == "" and e for _, o, e, _ in got))
+was_popen, raised = rb.subprocess.Popen, []
+for no in (errno.EMFILE, errno.EAGAIN, errno.ENOMEM):
+    def none_left(*a, **k):
+        raise OSError(no, os.strerror(no))
+    rb.subprocess.Popen = none_left
+    try:
+        raised.append(rb.sh([sys.executable, "-c", ""]))
+    except OSError as x:
+        raised.append(x.errno)
+    finally:
+        rb.subprocess.Popen = was_popen
+t("sh: nothing starts because this machine has no file numbers, processes or memory left: no row's failure, so it is not written as one",
+  raised == [errno.EMFILE, errno.EAGAIN, errno.ENOMEM])
 cl = rb.clean({"a\ud800": ["x\udfff", float("nan"), float("inf"), 1.5, {"k": "\ud83d"}], "ok": "fine"})
 t("clean: halves of surrogate pairs become U+FFFD and numbers that are not finite become null, in keys and values",
   cl == {"a\ufffd": ["x\ufffd", None, None, 1.5, {"k": "\ufffd"}], "ok": "fine"} and json.dumps(cl, ensure_ascii=False).encode())

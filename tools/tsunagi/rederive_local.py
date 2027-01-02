@@ -397,7 +397,9 @@ def seed_for(which, board, made):
         return None, "the board did not have them yet that night"
     if which == "own":
         return secrets.token_hex(32), None
-    s = ((board.get("differential") or {}).get("fresh") or {}).get("seed")
+    s = board
+    for name in ("differential", "fresh", "seed"):
+        s = s.get(name) if isinstance(s, dict) else None
     return (s, None) if isinstance(s, str) and HEX64.fullmatch(s) else (None, "the night's board names no seed")
 
 
