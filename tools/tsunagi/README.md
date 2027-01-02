@@ -54,7 +54,10 @@ answer (`result`) beside the expected value (`want`).
   (`workers/a2a-task-evidence/canon-v0`, where `vectors.json` also carries the other forms). Since 2026-12-08 a third,
   `a2a-task-evidence-canon-v0/codepoint-ascii-integer`: the rule of AER-1's Section 7.1, on which the board runs the
   serializers of AER-1's own conformance runners (zambodotdev/aer-1, Python and JavaScript) every night. Score your
-  binding on the corpus of the rule it implements.
+  binding on the corpus of the rule it implements. Its fresh cases hold, every night, member names that are whole numbers and
+  a member named `__proto__`: a writer that puts the sorted members back into a JavaScript object reorders the first and
+  loses the second. AER-1's JavaScript runner did until 2 January 2027; its author mended it the day it was reported
+  (ERRATA.md there, E-2027-01-02-1).
   Since 2026-12-28 `canon-key-order-v0` (18 cases, `tools/canon_key_order/SPEC.md`): the member order of RFC 8785
   section 3.2.3 alone, where writers part, names that are array indices ("0" to "4294967294", which a JavaScript object
   lists first) and names above U+FFFF (which code point order puts after U+E000 to U+FFFF), at every level and in arrays,
@@ -414,8 +417,9 @@ What a fresh case does not show:
 
 Corpora without fresh cases yet: those whose cases need a key or a log that only their author has (`mhw-0`), the verdict
 record drafts, the ERC-8404 V4 lab, the repeated exercises, the crosswalks and the signed Agent Cards. Of the NENRIN
-corpora `nenrin-interop-v0.2-edge` has them (67 kinds of fault or edge in signed bundles, each at least once a night), and every row that
-reads NENRIN bundles has tonight's fresh bundles as well.
+corpora `nenrin-interop-v0.2-edge` has them (67 kinds of fault or edge in signed bundles, each at least once a night), and so has
+`nenrin-interop-v0.2-action-presence` (bundles whose records name no action, each way of it on both sides of each comparison),
+so every program that reads NENRIN bundles reads new ones every night.
 
 ## The same fresh cases again
 

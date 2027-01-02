@@ -246,7 +246,7 @@ counts the answers.
 - "Re-run failed jobs" counts none, because the seed has then stood in a log. Start a new run instead.
 - A night from before the board had fresh cases has no `fresh_cases.py` to make them with: the run says so and goes on.
 
-What they do not show: how a program does outside those fifteen corpora and the kinds of case `fresh_cases.py` makes, which are
+What they do not show: how a program does outside those corpora and the kinds of case `fresh_cases.py` makes, which are
 written down there. And the draw is your run's own word, as the whole result is: a run in this project's account is not
 independent here either.
 

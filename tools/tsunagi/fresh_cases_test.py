@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from decimal import Decimal
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
@@ -165,6 +166,66 @@ def main():
               "execution_signature_invalid", "execution_unreconciled", "execution_equivocation", "preflight_without_grant", "preflight_invalid", "preflight_signature_invalid",
               "evidence_invalid", "linkage_receipt_mismatch", "no_delegation_observations", "witness_disagreement", "no_execution_records", "open_grant", "self_authorized",
               "declared_executed_divergence", "no_evidence_bound", "evidence_bound_unchecked", "no_digest_link"})
+
+    acts = "nenrin-interop-v0.2-action-presence"
+    none = [w for w, _ in F.NO_ACTION]
+    check("the five things that are no action are the rule's: missing, null, false, 0 and the empty string",
+          none == ["missing", "null", "0", "an empty string", "false"] and [repr(v) for _, v in F.NO_ACTION[1:]] == ["None", "0", "''", "False"])
+
+    def named_by(bundle):
+        """What the grant, the receipt and the intent of a bundle name as the action: one of the five things that are none, "{}",
+        "an action", or "-" where there is no intent."""
+        said = [bundle["grant"].get("action", F.ABSENT), bundle["receipt"].get("executed_action", F.ABSENT)]
+        said += [bundle["intent"].get("proposed_action", F.ABSENT)] if "intent" in bundle else []
+        return tuple([next((w for w, v in F.NO_ACTION if v is x or type(v) is type(x) and v == x), "{}" if x == {} else "an action") for x in said] + ["-"])[:3]
+    R1, R3, OK = ("refused", ("execution_invalid",)), ("refused", ("preflight_invalid",)), ("accepted", ())
+    for s in (A, B):
+        ans, b, notes = made[acts, s]
+        names = {x["name"]: named_by(x["bundle"]) for x in b}
+        says = {k: (a["expect"]["verdict"], tuple(a["expect"]["refusals"])) for k, a in ans.items()}
+        check("each of the five things that are no action stands on both sides of each of the rule's three comparisons", all(
+            {(w, w, "-"), ("an action", w, w), (w, "an action", w)} <= set(names.values()) for w in none))
+        check("whoever names none, the grant's comparisons with the receipt and with the intent refuse, and a receipt beside an intent is found to diverge", all(
+            (set(n[:2]) & set(none) != set()) == ("execution_invalid" in says[k][1]) and ({n[0], n[2]} & set(none) != set() and n[2] != "-") == ("preflight_invalid" in says[k][1])
+            and (set(n[1:]) & set(none) != set() and n[2] != "-") == ("declared_executed_divergence" in ans[k]["expect"]["findings"])
+            for k, n in names.items() if set(n) & set(none)))
+        check("{} on both sides is an action like any other, and {} against another action is not the same", sorted(
+            (n, says[k]) for k, n in names.items() if "{}" in n) == [(("{}", "an action", "-"), R1), (("{}", "{}", "-"), OK), (("{}",) * 3, OK)])
+        check("and a reader that refuses every bundle, or none, or compares only, is wrong somewhere", {R1, R3, OK} <= set(says.values()) and any(
+            n[0] == n[1] in none for n in names.values()))
+    check("the bundles give their records the way the frozen corpus gives them: one receipt, under `receipt`, and signatures asked", all(
+        {"task_id", "grant", "receipt"} <= set(x["bundle"]) <= {"task_id", "grant", "receipt", "intent", "observations"} for s in (A, B) for x in made[acts, s][1]))
+    check("every pair or three of actions the frozen corpus holds is asked every night", all(
+        {named_by(x["bundle"]) for x in items(loaded(acts)[1])} <= {named_by(x["bundle"]) for x in made[acts, s][1]} for s in (A, B)))
+
+    def around(b):
+        """What a bundle holds beside its actions: how many observations at which hops, the grant's members and window, and whom it lets act."""
+        return (tuple(o["hop"]["seq"] for o in b["observations"]), tuple(sorted(set(b["grant"]) - {"action"})),
+                all(isinstance(b["grant"][k], str) for k in ("not_before", "not_after")), b["grant"]["caller_id"] == b["grant"]["provider_id"])
+    check("and around the actions they have the one form the frozen bundles have, so a program is asked about nothing else", len(
+        {around(x["bundle"]) for b in [items(loaded(acts)[1]), made[acts, A][1], made[acts, B][1]] for x in b}) == 1)
+    check("1 and true are not the same action, and 1 and 1 are", F.differ({"n": 1}, {"n": True}) and F.differ({"n": 0}, {"n": False}) and not F.differ({"n": 1}, {"n": 1}))
+
+    # names that do not survive a writer which puts the sorted members back into a JavaScript object (two runners did, until 2 January 2027)
+    def put_back(x, drop, number_order):
+        if isinstance(x, list):
+            return [put_back(y, drop, number_order) for y in x]
+        if not isinstance(x, dict):
+            return x
+        whole = lambda k: number_order and k.isascii() and k.isdigit() and str(int(k)) == k and int(k) < 2 ** 32 - 1  # noqa: E731
+        keys = sorted((k for k in x if not (drop and k == "__proto__")), key=lambda k: (not whole(k), int(k) if whole(k) else 0, k))
+        return {k: put_back(x[k], drop, number_order) for k in keys}
+    wrong = {"drops __proto__": [], "puts numbers in order": [], "neither": []}
+    for s in [A, B] + ["%064x" % (7 * n + 1) for n in range(30)]:
+        want, batch = F.make("a2a-task-evidence-canon-v0/codepoint-ascii-integer", s)[:2]
+        made_ = {x["name"]: json.loads(x["input"], parse_float=lambda t: int(Decimal(t))) for x in items(batch)}  # the rule writes 5.0 as 5
+        for what, drop, number_order in (("drops __proto__", True, False), ("puts numbers in order", False, True), ("neither", False, False)):
+            wrong[what].append(sum(json.dumps(put_back(made_[i], drop, number_order), separators=(",", ":")).encode().hex() != want[i]["canonical_hex"] for i in want))
+    check("AER-1's rule: each night has at least six objects that a writer spoils by dropping __proto__ and six by ordering whole numbers, and none by neither "
+          "(least %d and %d of 24)" % (min(wrong["drops __proto__"]), min(wrong["puts numbers in order"])),
+          min(wrong["drops __proto__"]) >= 6 and min(wrong["puts numbers in order"]) >= 6 and not any(wrong["neither"]))
+    check("no other corpus gets a member named __proto__ from us", all("__proto__" not in json.dumps(made[c, s], default=str) for c in F.CORPORA for s in (A, B)
+          if c != "a2a-task-evidence-canon-v0/codepoint-ascii-integer"))
 
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
@@ -511,7 +572,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "ad1921c7e613e57e56e4d088977335277356d1c899513e8658e44f2d37b446cb"
+FIXED = "220f729b98a3ce5b7e8ec1623c224d6a7468fda1a974e99037694954d74f2605"
 
 if __name__ == "__main__":
     sys.exit(main())

@@ -136,15 +136,15 @@ def text(d, lo=0, hi=12):
     return "".join(out)
 
 
-def names(d, n, digits=True):
-    """n different member names. Some are digits only (not where digits is False), and some differ only past U+FFFF, where
-    the orders by code point and by UTF-16 unit part ways."""
+def names(d, n):
+    """n different member names. Some are digits only, and some differ only past U+FFFF, where the orders by code point and by
+    UTF-16 unit part ways."""
     out = []
     while len(out) < n:
         k = d.below(10)
         s = (text(d, 1, 8) if k < 5 else str(d.below(300)) if k < 7 else
              "k" + d.pick(HIGH) if k == 7 else "k" + d.pick(ASTRAL) if k == 8 else d.pick(LETTERS) * d.between(1, 3))
-        if s not in out and (digits or not s.isdigit()):
+        if s not in out:
             out.append(s)
     return out
 
@@ -255,7 +255,7 @@ def eighths(d):
     return Num(t + "0" * d.below(3), t)
 
 
-def value(d, depth, number, digits=True):
+def value(d, depth, number):
     """A random value: number() makes a number, or None where the corpus's form holds none."""
     k = d.below(10 if depth > 0 else 6)
     if k < 3:
@@ -265,12 +265,12 @@ def value(d, depth, number, digits=True):
     if k < 6:
         return number(d) if number else text(d, 1, 4)
     if k < 8:
-        return [value(d, depth - 1, number, digits) for _ in range(d.below(5))]
-    return Obj([(n, value(d, depth - 1, number, digits)) for n in names(d, d.below(5), digits)])
+        return [value(d, depth - 1, number) for _ in range(d.below(5))]
+    return Obj([(n, value(d, depth - 1, number)) for n in names(d, d.below(5))])
 
 
-def obj(d, depth, number, lo=2, hi=6, digits=True):
-    return Obj([(n, value(d, depth - 1, number, digits)) for n in names(d, d.between(lo, hi), digits)])
+def obj(d, depth, number, lo=2, hi=6):
+    return Obj([(n, value(d, depth - 1, number)) for n in names(d, d.between(lo, hi))])
 
 
 def numbered(d, made):
@@ -282,11 +282,14 @@ def numbered(d, made):
 
 # ---- canonical JSON --------------------------------------------------------------------------------------------------
 
-def canonical_maker(order, ascii_only, number, refuse, accept=24, digits=True):
+def canonical_maker(order, ascii_only, number, refuse, accept=24, also=None):
+    """also(d, i, v), where there is one, puts something into the i-th object."""
     def make(d):
         made = []
         for i in range(accept):
-            v = obj(d, 1 + i % 3, number, digits=digits)
+            v = obj(d, 1 + i % 3, number)
+            if also:
+                also(d, i, v)
             made.append(({"canonical_hex": canonical(v, order, ascii_only).encode("utf-8").hex()}, loose(d, v),
                          "a made object, %d levels at most, written loosely" % (2 + i % 3)))
         for what, fault in refuse:
@@ -308,6 +311,24 @@ def _spot(d, v, kinds):
             walk(y)
     walk(v)
     return d.pick(found)
+
+
+def names_an_object_changes(d, i, v):
+    """The member names that do not survive a writer which puts the sorted members back into a JavaScript object. Every fourth
+    object gets two whole numbers whose order as text is not their order as numbers; the object gives them back as numbers.
+    Every fourth gets a member named __proto__, which an assignment does not add, so it is gone."""
+    at = _spot(d, v, (Obj,))
+    if i % 4 == 0:
+        taken = {n for n, _ in at.pairs}
+        few = d.pick([x for x in range(2, 10) if str(x) not in taken])
+        many = d.pick([x for x in range(10, 10 * few) if str(x) not in taken])
+        new = [(str(x), text(d, 0, 3)) for x in d.shuffled([few, many])]
+    elif i % 4 == 2:
+        new = [("__proto__", obj(d, 1, whole, 1, 2) if d.chance(2, 3) else text(d, 0, 3))]
+    else:
+        return
+    for pair in new:
+        at.pairs.insert(d.below(len(at.pairs) + 1), pair)
 
 
 def _base(d):
@@ -1245,8 +1266,21 @@ GROUPS = (DELEGATION, EXECUTION, PREFLIGHT, EVIDENCE, LINKAGE, IDENTITY, SIGNATU
 SIGNED_BADLY = ("witness signature", "edge signature", "caller signature", "provider signature", "signature form", "second by nobody", "intent signature")
 
 
-def make_bundle(d, faults):
-    """(a bundle with these faults, the answer: verdict, refusals, findings)."""
+# An action that is none of the ones below is compared as it stands, {} included; these are not an action at all, and equal to
+# nothing, each other and themselves included (VERIFIER.md, section 5, missing fields inside a record).
+ABSENT = object()
+NO_ACTION = (("missing", ABSENT), ("null", None), ("0", 0), ("an empty string", ""), ("false", False))
+
+
+def differ(a, b):
+    """Whether the rule takes two actions for different ones: as canonical bytes, where 1 and true are not the same."""
+    return any(x == y for x in (a, b) for _, y in NO_ACTION) or utf8_sorted(a) != utf8_sorted(b)
+
+
+def make_bundle(d, faults, acts=None, plain=False):
+    """(a bundle with these faults, the answer: verdict, refusals, findings). acts: the actions the grant, the receipt and the
+    intent name, where they are not the drawn one. plain: two hops with one witness each, a grant to somebody else with both ends of
+    its window and no member of its own, as in the corpus that is about actions only (make_actions)."""
     f = set(faults)
     ref, find = set(), set()
     a_, b_, c_, x_ = keys = [Key(d) for _ in range(4)]
@@ -1259,6 +1293,9 @@ def make_bundle(d, faults):
     action = {"tool": "a2a." + label(d), "target": "/" + label(d), "args_sha256": d.hex(32)}
     if d.chance(1, 2):
         action["args"] = {"n": d.below(10 ** 6), label(d): text(d), "deep": [d.below(9), {"on": d.chance(1, 2), "no": None}]}
+
+    action, ran, asks = acts(action) if acts else (action,) * 3     # what the grant allows, what the receipt says was run, what the intent says will be
+    told = lambda k, v: {} if v is ABSENT else {k: mixed(v) if isinstance(v, dict) else v}   # noqa: E731
 
     def other(v, but=()):
         """The same action with one of its words changed, and not one of `but`."""
@@ -1291,22 +1328,22 @@ def make_bundle(d, faults):
                                        "0000" + w[4:], w + "\n", w.replace("T", " "), None, 5))
     it = task + "x" if "one other task" in f else task
     other_task = d.pick(["grant", "receipt"] + (["observation"] if "none" not in f else [])) if "one other task" in f else ""
-    self_ = d.chance(1, 8) and "open grant" not in f
+    self_ = not plain and d.chance(1, 8) and "open grant" not in f
 
     # the grant
-    grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, "action": action,
+    grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, **({} if action is ABSENT else {"action": action}),
              "caller_id": (b_ if self_ else a_).id, "provider_id": b_.id, "nonce": d.hex(8), "not_before": moment(nb, d), "not_after": moment(na, d)}
     if "open grant" in f:
         if d.chance(1, 2):
             del grant["provider_id"]
         else:
             grant["provider_id"] = None
-    if strict and d.chance(1, 4):
+    if strict and not plain and d.chance(1, 4):
         grant[d.pick(("not_before", "not_after"))] = None
     if "window form" in f:
         k, t = d.pick((("not_before", nb), ("not_after", na)))
         grant[k] = d.pick((moment(t if k == "not_before" else t + 86400000)[:10], moment(t, d)[:-1] + "+00:00", 0, False, ""))
-    if d.chance(1, 4):
+    if not plain and d.chance(1, 4):
         grant["x" + d.hex(2)] = text(d)
     gref = digest(grant)
     grant = dict(grant, grant_ref=gref, caller_sig=signed(x_ if "caller signature" in f else b_ if self_ else a_, grant))
@@ -1334,13 +1371,13 @@ def make_bundle(d, faults):
     outcome = {"status": "completed", "result_sha256": d.hex(32)}
     if "no evidence" not in f:
         outcome["evidence"] = d.pick((None, False, 0, "")) if "evidence false" in f else evidence()
-    done = other(action) if "other action" in f else action
+    done = other(action) if "other action" in f else ran
     runs = c_ if "other provider" in f else b_
     when = moment(at, d)
     if "no instant" in f:
         when = not_an_instant(when)
     receipt = {"schema": "task-execution-bind-v0/receipt", "task_id": it if other_task == "receipt" else task, "grant_ref": d.hex(32) if "unbound" in f else gref,
-               "executed_action": mixed(done), "outcome": outcome, "provider_id": runs.id, "executed_at": when}
+               **told("executed_action", done), "outcome": outcome, "provider_id": runs.id, "executed_at": when}
 
     def finished(r, key=None):
         sig = signed(key or runs, r)
@@ -1376,7 +1413,7 @@ def make_bundle(d, faults):
     elif not has_grant:
         find.add("no_execution_records")
     else:
-        if not pair or "other action" in f:
+        if not pair or differ(action, done):
             ref.add("execution_invalid")
         if pair:
             find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
@@ -1396,15 +1433,15 @@ def make_bundle(d, faults):
         ref.add("preflight_invalid")
     elif plan:
         by = c_ if plan == "intent provider" else b_
-        wants = other(action, (done,)) if plan == "intent action" else action
-        i = {"schema": "task-execution-bind-v0/intent", "task_id": task, "grant_ref": d.hex(32) if plan == "intent unbound" else gref, "proposed_action": mixed(wants),
+        wants = other(action, (done,)) if plan == "intent action" else asks
+        i = {"schema": "task-execution-bind-v0/intent", "task_id": task, "grant_ref": d.hex(32) if plan == "intent unbound" else gref, **told("proposed_action", wants),
              "provider_id": by.id, "declared_at": moment({"intent early": nb - d.between(1, 10 ** 6), "intent late": na + d.between(1, 10 ** 6)}.get(plan, nb + d.between(0, 599000)), d)}
         if plan == "intent instant":
             i["declared_at"] = not_an_instant(i["declared_at"])
         intent = dict(i, intent_id=digest(i), intent_sig=signed(x_ if plan == "intent signature" else by, i))
         if plan == "intent id":
             intent["intent_id"] = flip(d, intent["intent_id"])
-        if plan == "intent digest" or plan == "intent" and d.chance(1, 2):
+        if plan == "intent digest" or plan == "intent" and d.chance(1, 2) and not differ(wants, wants):
             intent["action_binding"] = beside(wants, "own digest" if plan == "intent" else d.pick(("other digest", "digest form")))
         if plan == "intent changed":
             intent["declared_at"] = moment(nb + d.between(600000, 700000), d)
@@ -1414,13 +1451,13 @@ def make_bundle(d, faults):
             provider_ok = plan != "intent provider" or "open grant" in f
             good = not f & {"grant changed", "grant id", "window form"} and provider_ok and plan not in (
                 "intent changed", "intent unbound", "intent early", "intent late", "intent instant", "intent id", "intent digest")
-            if not good or plan == "intent action":
+            if not good or differ(action, wants):
                 ref.add("preflight_invalid")
             if good:
                 find |= {"open_grant"} if "open grant" in f else {"self_authorized"} if self_ else set()
             if asked and plan in ("intent signature", "intent changed"):
                 ref.add("preflight_signature_invalid")
-            if reconciled and wants != done:
+            if reconciled and differ(wants, done):
                 find.add("declared_executed_divergence")
 
     # step 4
@@ -1432,7 +1469,7 @@ def make_bundle(d, faults):
 
     # step 1, the delegation, and the links step 5 reads
     hops, seen = [], []
-    n = 0 if "none" in f else d.pick((2, 2, 3)) if f & {"changed middle", "gap", "broken"} else d.pick((1, 1, 2, 3))
+    n = 0 if "none" in f else 2 if plain else d.pick((2, 2, 3)) if f & {"changed middle", "gap", "broken"} else d.pick((1, 1, 2, 3))
     path = [a_, b_, c_, x_]
     links = {"other link": "nenrin-exec://" + d.hex(32), "capital link": "nenrin-exec://" + rid.upper(), "no link": None,
              "capital scheme": "NENRIN-EXEC://" + rid}
@@ -1442,7 +1479,7 @@ def make_bundle(d, faults):
     before = []
     for s in range(n):
         seq = s + 1 if "gap" in f and s >= 1 else s
-        both = "two verdicts" in f and s == linked or (s != lone and d.chance(1, 4))
+        both = "two verdicts" in f and s == linked or (not plain and s != lone and d.chance(1, 4))
         here, word = [], d.pick(("ok", "pass", "done as asked", text(d, 1, 6)))
         for w in range(2 if both else 1):
             wit = Key(d)
@@ -1481,7 +1518,7 @@ def make_bundle(d, faults):
             ref.add("linkage_receipt_mismatch")
         if f & {"no link", "capital scheme"}:
             find.add("no_digest_link")
-    seen = d.shuffled(seen)
+    seen = seen if plain else d.shuffled(seen)
     if "no observation" in f:
         seen.insert(d.below(len(seen) + 1), d.pick((5, "observation", None, [], True)))
 
@@ -1551,6 +1588,36 @@ def make_bundles(d):
         alone = [one(y) for y in (x, *(beside[1:] if beside else ()))]
         both = one(x, beside[1]) if beside else None
         made += [both] if both and each_shows(both[0]["expect"], *(a["expect"] for a, _, _ in alone)) else alone
+    ids, made = numbered(d, made)
+    return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
+            {i: w for i, (_, _, w) in zip(ids, made)})
+
+
+def make_actions(d):
+    """What nenrin-interop-v0.2-action-presence freezes, in new bundles that have nothing else wrong: two records that name the same
+    thing that is no action do not agree by that, and {} is an action like any other. Each of the five things that are no action
+    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each. The rest of a bundle has the
+    form the frozen ones have, its one receipt under `receipt` included: a program that reads this corpus is asked about actions."""
+    cases = [("a bundle with nothing wrong in it", (), None), ("a bundle with nothing wrong in it, an intent declared first", ("intent",), None),
+             ("the receipt says another action was run than the grant allows", ("other action",), None),
+             ("an intent for another action than the grant allows", ("intent action",), None)]
+    for word, v in NO_ACTION:
+        cases.append(("the action of the grant and of the receipt is %s" % word, (), lambda a, v=v: (v, v, a)))
+        cases.append(("the action of the intent and of the receipt is %s, the grant's is an action" % word, ("intent",), lambda a, v=v: (a, v, v)))
+        cases.append(("the action of the grant and of the intent is %s, the receipt's is an action" % word, ("intent",), lambda a, v=v: (v, a, v)))
+    for who, at in (("grant", 0), ("receipt", 1), ("intent", 2)):
+        word, v = d.pick(NO_ACTION)
+        cases.append(("only the action of the %s is %s" % (who, word), ("intent",) if at == 2 or d.chance(1, 2) else (),
+                      lambda a, v=v, at=at: tuple(v if i == at else a for i in range(3))))
+    (w1, v1), (w2, v2) = d.shuffled(NO_ACTION)[:2]
+    cases.append(("the action of the grant is %s, the receipt's is %s" % (w1, w2), (), lambda a: (v1, v2, a)))
+    cases.append(("the action of the grant and of the receipt is an empty object", (), lambda a: ({}, {}, a)))
+    cases.append(("the action of the grant, of the receipt and of the intent is an empty object", ("intent",), lambda a: ({},) * 3))
+    cases.append(("the action of the grant is an empty object, the receipt's is not", (), lambda a: ({}, a, a)))
+    made = []
+    for what, faults, acts in cases:
+        b, a = make_bundle(d, faults, acts, plain=True)
+        made.append(({"expect": a}, {"receipt" if k == "receipts" else k: v[0] if k == "receipts" else v for k, v in b.items()}, what))
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
             {i: w for i, (_, _, w) in zip(ids, made)})
@@ -1728,7 +1795,7 @@ REGISTRY = "trace-registry-verifier-v1/"
 CORPORA = {
     "a2a-task-evidence-canon-v0/rfc8785": ("batch_canonical_referee", canonical_maker(by_unit, False, whole_or_eighths, ()), None),
     "a2a-task-evidence-canon-v0/codepoint-ascii-integer":
-        ("batch_canonical_referee", canonical_maker(lambda s: s, True, whole, (), digits=False), None),
+        ("batch_canonical_referee", canonical_maker(lambda s: s, True, whole, (), also=names_an_object_changes), None),
     "erc8404-rvr-canonical-json-v0": ("batch_canonical_referee", canonical_maker(lambda s: s, False, None, RVR_REFUSED), None),
     "trace-anchor-inclusion-v1": ("batch_trace_referee", make_anchor, "tsunagi-trace-anchor-batch-v1"),
     "trace-canonicalization-v1": ("batch_trace_referee", make_records, "tsunagi-trace-canonicalization-batch-v1"),
@@ -1740,6 +1807,7 @@ CORPORA = {
     REGISTRY + "checkpoint_signature": ("batch_trace_referee", make_checkpoint_signature, "tsunagi-trace-registry-batch-v1"),
     "nenrin-trace-intake-v0": ("batch_referee", make_intake, None),
     "nenrin-interop-v0.2-edge": ("batch_referee", make_bundles, None),
+    "nenrin-interop-v0.2-action-presence": ("batch_referee", make_actions, None),
     "musubi-approval-v2": ("batch_approval_referee", make_approvals, None),
     "check-payment-v1": ("batch_payment_referee", make_payments, None),
     "x402-delivered-resource-v1": ("batch_receipt_referee", make_delivered, None),
@@ -1766,7 +1834,8 @@ def digest(answers, batch):
 
 def batch_bytes(batches):
     """The night's batches, by corpus, as one file (xz): what the jobs that run programs are handed. No answer, no note, no seed."""
-    return lzma.compress(json.dumps(batches, ensure_ascii=True, separators=(",", ":")).encode("ascii"), preset=9)
+    return lzma.compress(json.dumps(batches, ensure_ascii=True, separators=(",", ":")).encode("ascii"), format=lzma.FORMAT_XZ,
+                         filters=[{"id": lzma.FILTER_LZMA2, "preset": 9, "lc": 4, "lp": 0, "pb": 0}])   # text, so no alignment: 2% smaller
 
 
 def read_batches(raw, limit=64 << 20):
