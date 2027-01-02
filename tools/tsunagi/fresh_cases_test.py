@@ -184,8 +184,9 @@ def main():
         says = {k: (a["expect"]["verdict"], tuple(a["expect"]["refusals"])) for k, a in ans.items()}
         check("each of the five things that are no action stands on both sides of each of the rule's three comparisons", all(
             {(w, w, "-"), ("an action", w, w), (w, "an action", w)} <= set(names.values()) for w in none))
-        check("whoever names none, the grant, the receipt or the intent, the comparison it stands in refuses", all(
+        check("whoever names none, the grant's comparisons with the receipt and with the intent refuse, and a receipt beside an intent is found to diverge", all(
             (set(n[:2]) & set(none) != set()) == ("execution_invalid" in says[k][1]) and ({n[0], n[2]} & set(none) != set() and n[2] != "-") == ("preflight_invalid" in says[k][1])
+            and (set(n[1:]) & set(none) != set() and n[2] != "-") == ("declared_executed_divergence" in ans[k]["expect"]["findings"])
             for k, n in names.items() if set(n) & set(none)))
         check("{} on both sides is an action like any other, and {} against another action is not the same", sorted(
             (n, says[k]) for k, n in names.items() if "{}" in n) == [(("{}", "an action", "-"), R1), (("{}", "{}", "-"), OK), (("{}",) * 3, OK)])
@@ -193,8 +194,16 @@ def main():
             n[0] == n[1] in none for n in names.values()))
     check("the bundles give their records the way the frozen corpus gives them: one receipt, under `receipt`, and signatures asked", all(
         {"task_id", "grant", "receipt"} <= set(x["bundle"]) <= {"task_id", "grant", "receipt", "intent", "observations"} for s in (A, B) for x in made[acts, s][1]))
-    check("every shape the frozen corpus holds is asked every night", all(
+    check("every pair or three of actions the frozen corpus holds is asked every night", all(
         {named_by(x["bundle"]) for x in items(loaded(acts)[1])} <= {named_by(x["bundle"]) for x in made[acts, s][1]} for s in (A, B)))
+
+    def around(b):
+        """What a bundle holds beside its actions: how many observations at which hops, the grant's members and window, and whom it lets act."""
+        return (tuple(o["hop"]["seq"] for o in b["observations"]), tuple(sorted(set(b["grant"]) - {"action"})),
+                all(isinstance(b["grant"][k], str) for k in ("not_before", "not_after")), b["grant"]["caller_id"] == b["grant"]["provider_id"])
+    check("and around the actions they have the one form the frozen bundles have, so a program is asked about nothing else", len(
+        {around(x["bundle"]) for b in [items(loaded(acts)[1]), made[acts, A][1], made[acts, B][1]] for x in b}) == 1)
+    check("1 and true are not the same action, and 1 and 1 are", F.differ({"n": 1}, {"n": True}) and F.differ({"n": 0}, {"n": False}) and not F.differ({"n": 1}, {"n": 1}))
 
     # our own rows, each with its registered command, on two seeds; then programs that answer wrong
     ours = {"implementations": [i for i in reg["implementations"] if i["ours"]]}
@@ -541,7 +550,7 @@ if n == "more":
 json.dump(right, open(dst, "w"))
 sys.exit(int(rc))
 """
-FIXED = "67d3b6c468a2c8f8ee38747e35398ea8dcf3b7331454bbd8a33b233963cb7cae"
+FIXED = "4cda3999410e67c8ef481c89943a4ff38b18a187096abc53e5c9a5b8f60d02c3"
 
 if __name__ == "__main__":
     sys.exit(main())

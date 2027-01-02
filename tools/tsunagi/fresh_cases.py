@@ -1252,13 +1252,14 @@ NO_ACTION = (("missing", ABSENT), ("null", None), ("0", 0), ("an empty string", 
 
 
 def differ(a, b):
-    """Whether the rule takes two actions for different ones."""
-    return any(x == y for x in (a, b) for _, y in NO_ACTION) or a != b
+    """Whether the rule takes two actions for different ones: as canonical bytes, where 1 and true are not the same."""
+    return any(x == y for x in (a, b) for _, y in NO_ACTION) or utf8_sorted(a) != utf8_sorted(b)
 
 
-def make_bundle(d, faults, acts=None):
+def make_bundle(d, faults, acts=None, plain=False):
     """(a bundle with these faults, the answer: verdict, refusals, findings). acts: the actions the grant, the receipt and the
-    intent name, where they are not the drawn one (make_actions)."""
+    intent name, where they are not the drawn one. plain: two hops with one witness each, a grant to somebody else with both ends of
+    its window and no member of its own, as in the corpus that is about actions only (make_actions)."""
     f = set(faults)
     ref, find = set(), set()
     a_, b_, c_, x_ = keys = [Key(d) for _ in range(4)]
@@ -1306,7 +1307,7 @@ def make_bundle(d, faults, acts=None):
                                        "0000" + w[4:], w + "\n", w.replace("T", " "), None, 5))
     it = task + "x" if "one other task" in f else task
     other_task = d.pick(["grant", "receipt"] + (["observation"] if "none" not in f else [])) if "one other task" in f else ""
-    self_ = d.chance(1, 8) and "open grant" not in f
+    self_ = not plain and d.chance(1, 8) and "open grant" not in f
 
     # the grant
     grant = {"schema": "task-execution-bind-v0/grant", "task_id": it if other_task == "grant" else task, **({} if action is ABSENT else {"action": action}),
@@ -1316,12 +1317,12 @@ def make_bundle(d, faults, acts=None):
             del grant["provider_id"]
         else:
             grant["provider_id"] = None
-    if strict and d.chance(1, 4):
+    if strict and not plain and d.chance(1, 4):
         grant[d.pick(("not_before", "not_after"))] = None
     if "window form" in f:
         k, t = d.pick((("not_before", nb), ("not_after", na)))
         grant[k] = d.pick((moment(t if k == "not_before" else t + 86400000)[:10], moment(t, d)[:-1] + "+00:00", 0, False, ""))
-    if d.chance(1, 4):
+    if not plain and d.chance(1, 4):
         grant["x" + d.hex(2)] = text(d)
     gref = digest(grant)
     grant = dict(grant, grant_ref=gref, caller_sig=signed(x_ if "caller signature" in f else b_ if self_ else a_, grant))
@@ -1447,7 +1448,7 @@ def make_bundle(d, faults, acts=None):
 
     # step 1, the delegation, and the links step 5 reads
     hops, seen = [], []
-    n = 0 if "none" in f else d.pick((2, 2, 3)) if f & {"changed middle", "gap", "broken"} else d.pick((1, 1, 2, 3))
+    n = 0 if "none" in f else 2 if plain else d.pick((2, 2, 3)) if f & {"changed middle", "gap", "broken"} else d.pick((1, 1, 2, 3))
     path = [a_, b_, c_, x_]
     links = {"other link": "nenrin-exec://" + d.hex(32), "capital link": "nenrin-exec://" + rid.upper(), "no link": None,
              "capital scheme": "NENRIN-EXEC://" + rid}
@@ -1457,7 +1458,7 @@ def make_bundle(d, faults, acts=None):
     before = []
     for s in range(n):
         seq = s + 1 if "gap" in f and s >= 1 else s
-        both = "two verdicts" in f and s == linked or (s != lone and d.chance(1, 4))
+        both = "two verdicts" in f and s == linked or (not plain and s != lone and d.chance(1, 4))
         here, word = [], d.pick(("ok", "pass", "done as asked", text(d, 1, 6)))
         for w in range(2 if both else 1):
             wit = Key(d)
@@ -1496,7 +1497,7 @@ def make_bundle(d, faults, acts=None):
             ref.add("linkage_receipt_mismatch")
         if f & {"no link", "capital scheme"}:
             find.add("no_digest_link")
-    seen = d.shuffled(seen)
+    seen = seen if plain else d.shuffled(seen)
     if "no observation" in f:
         seen.insert(d.below(len(seen) + 1), d.pick((5, "observation", None, [], True)))
 
@@ -1574,8 +1575,8 @@ def make_bundles(d):
 def make_actions(d):
     """What nenrin-interop-v0.2-action-presence freezes, in new bundles that have nothing else wrong: two records that name the same
     thing that is no action do not agree by that, and {} is an action like any other. Each of the five things that are no action
-    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each. Every bundle of that corpus
-    gives its one receipt under `receipt`, and a program that reads it may take no other form: so do these."""
+    stands on both sides of each of the rule's comparisons at least once a night, and on one side of each. The rest of a bundle has the
+    form the frozen ones have, its one receipt under `receipt` included: a program that reads this corpus is asked about actions."""
     cases = [("a bundle with nothing wrong in it", (), None), ("a bundle with nothing wrong in it, an intent declared first", ("intent",), None),
              ("the receipt says another action was run than the grant allows", ("other action",), None),
              ("an intent for another action than the grant allows", ("intent action",), None)]
@@ -1594,7 +1595,7 @@ def make_actions(d):
     cases.append(("the action of the grant is an empty object, the receipt's is not", (), lambda a: ({}, a, a)))
     made = []
     for what, faults, acts in cases:
-        b, a = make_bundle(d, faults, acts)
+        b, a = make_bundle(d, faults, acts, plain=True)
         made.append(({"expect": a}, {"receipt" if k == "receipts" else k: v[0] if k == "receipts" else v for k, v in b.items()}, what))
     ids, made = numbered(d, made)
     return ({i: a for i, (a, _, _) in zip(ids, made)}, [{"name": i, "bundle": b} for i, (_, b, _) in zip(ids, made)],
@@ -1812,7 +1813,8 @@ def digest(answers, batch):
 
 def batch_bytes(batches):
     """The night's batches, by corpus, as one file (xz): what the jobs that run programs are handed. No answer, no note, no seed."""
-    return lzma.compress(json.dumps(batches, ensure_ascii=True, separators=(",", ":")).encode("ascii"), preset=9)
+    return lzma.compress(json.dumps(batches, ensure_ascii=True, separators=(",", ":")).encode("ascii"), format=lzma.FORMAT_XZ,
+                         filters=[{"id": lzma.FILTER_LZMA2, "preset": 9, "lc": 4, "lp": 0, "pb": 0}])   # text, so no alignment: 2% smaller
 
 
 def read_batches(raw, limit=64 << 20):
